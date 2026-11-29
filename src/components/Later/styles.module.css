@@ -18,8 +18,8 @@
 }
 
 /* Faint until the heading is hovered or focused; always clear on touch screens and when marked. */
-:global(h2:hover) .laterBtn,
-:global(h3:hover) .laterBtn,
+:global(h2):hover .laterBtn,
+:global(h3):hover .laterBtn,
 .laterBtn:focus-visible,
 .laterOn {
   opacity: 1;
@@ -53,8 +53,8 @@
 }
 
 /* Marked headings get an amber bar on the left. */
-:global(h2:has(.laterOn)),
-:global(h3:has(.laterOn)) {
+:global(h2):has(.laterOn),
+:global(h3):has(.laterOn) {
   box-shadow: inset 4px 0 0 #f59e0b;
   padding-left: 0.6rem;
 }
