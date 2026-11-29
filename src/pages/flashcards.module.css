@@ -423,3 +423,40 @@
   border: 1px solid var(--ifm-color-emphasis-200);
   background: var(--ifm-background-surface-color);
 }
+
+.boxRow {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+}
+
+.boxCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.25rem 0.2rem;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.boxCellLast {
+  background: rgba(22, 163, 74, 0.14);
+}
+
+.boxLabel {
+  font-size: 0.68rem;
+  color: var(--ifm-color-emphasis-700);
+  white-space: nowrap;
+}
+
+.moveMsg {
+  min-height: 1.4em;
+  margin: 0.6rem 0 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-800);
+}

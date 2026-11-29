@@ -209,6 +209,7 @@ export default function FlashcardsPage() {
   const [order, setOrder] = useState(() => allCards.map((c) => c.id));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [lastMove, setLastMove] = useState('');
 
   useEffect(() => {
     const loaded = loadLeitner();
@@ -287,6 +288,20 @@ export default function FlashcardsPage() {
       else next = forget(leitner, currentCard.id);
       persistLeitner(next);
       setFlipped(false);
+      if (next[currentCard.id]) {
+        const {box, due} = next[currentCard.id];
+        const days = daysBetween(today, due);
+        const when = days === 1 ? 'tomorrow' : `in ${days} days`;
+        setLastMove(
+          status === 'mastered'
+            ? box >= MAX_BOX
+              ? `✓ Mastered: box ${MAX_BOX} of ${MAX_BOX}. Next review ${when}.`
+              : `Moved up to box ${box} of ${MAX_BOX}. Next review ${when}.`
+            : `Back to box 1 of ${MAX_BOX}. Next review ${when}.`,
+        );
+      } else {
+        setLastMove('Card reset: it is new again.');
+      }
       // In the filtered views the graded card leaves the list, so the index already points to the next one.
       if ((statusFilter === 'all' || (statusFilter === 'review' && status === 'review')) && visibleCards.length > 1) {
         setIndex((i) => (i + 1) % visibleCards.length);
@@ -336,6 +351,12 @@ export default function FlashcardsPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [goNext, goPrev, markStatus]);
 
+  const boxCounts = useMemo(() => {
+    const counts = [0, 0, 0, 0, 0];
+    for (const entry of Object.values(leitner)) counts[entry.box - 1] += 1;
+    return counts;
+  }, [leitner]);
+
   const totalCount = allCards.length;
   const masteredCount = mastered.size;
   const pct = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
@@ -366,6 +387,18 @@ export default function FlashcardsPage() {
             </div>
             <div className={styles.progressTrack} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
               <div className={styles.progressFill} style={{width: `${pct}%`}} />
+            </div>
+            <div className={styles.boxRow} aria-label="Cards in each Leitner box">
+              <div className={styles.boxCell}>
+                <span className={styles.boxLabel}>New</span>
+                <strong>{totalCount - Object.keys(leitner).length}</strong>
+              </div>
+              {boxCounts.map((n, i) => (
+                <div key={i} className={`${styles.boxCell} ${i === MAX_BOX - 1 ? styles.boxCellLast : ''}`}>
+                  <span className={styles.boxLabel}>Box {i + 1}</span>
+                  <strong>{n}</strong>
+                </div>
+              ))}
             </div>
           </div>
         </header>
@@ -416,7 +449,7 @@ export default function FlashcardsPage() {
                 type="button"
                 className={`${styles.statusPill} ${styles.statusPillMastered} ${statusFilter === 'mastered' ? styles.statusPillMasteredActive : ''}`}
                 onClick={() => { setStatusFilter('mastered'); setIndex(0); setFlipped(false); }}>
-                ✓ Mastered ({statusCounts.mastered})
+                ✓ Mastered · box {MAX_BOX} ({statusCounts.mastered})
               </button>
             </div>
             <div className={styles.toolBtns}>
@@ -452,11 +485,12 @@ export default function FlashcardsPage() {
                 Card <strong>{safeIndex + 1}</strong> of <strong>{visibleCards.length}</strong>
               </span>
               {mastered.has(currentCard.id) && (
-                <span className={styles.masteredTag}>✓ Mastered</span>
+                <span className={styles.masteredTag}>✓ Mastered · box {MAX_BOX} of {MAX_BOX}</span>
               )}
               {!mastered.has(currentCard.id) && needsReview.has(currentCard.id) && (
-                <span className={styles.reviewTag}>↻ Box {leitner[currentCard.id].box}</span>
+                <span className={styles.reviewTag}>Box {leitner[currentCard.id].box} of {MAX_BOX}</span>
               )}
+              {!leitner[currentCard.id] && <span className={styles.sideLabel}>New card</span>}
               {leitner[currentCard.id] && (
                 <span className={styles.sideLabel}>
                   {isDue(leitner, currentCard.id, today)
@@ -568,6 +602,8 @@ export default function FlashcardsPage() {
                 Next →
               </button>
             </div>
+
+            <p className={styles.moveMsg} role="status" aria-live="polite">{lastMove}</p>
 
             <p className={styles.kbdHint}>
               Shortcuts: <kbd>Space</kbd> flip · <kbd>←</kbd>/<kbd>→</kbd> prev/next · <kbd>U</kbd> reset card · <kbd>R</kbd> didn&apos;t know it · <kbd>M</kbd> knew it
