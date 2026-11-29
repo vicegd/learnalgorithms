@@ -206,6 +206,9 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
   [class*='listenBar'],
   [class*='progressBar'],
   [class*='relatedBox'],
+  section[aria-label='Finish this lesson'],
+  section[aria-label='Questions and feedback'],
+  [class*='notice_'],
   [class*='feedback'],
   [class*='copyButton'],
   [class*='skipToContent'] {
@@ -239,4 +242,51 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
   details {
     break-inside: avoid;
   }
+}
+
+/* Previous / Next lesson: same look as the lesson footer cards */
+.pagination-nav {
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pagination-nav__link {
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-color-emphasis-100);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+  transform: translateY(-1px);
+}
+
+.pagination-nav__sublabel {
+  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.pagination-nav__label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ifm-color-primary-darkest);
+}
+
+[data-theme='dark'] .pagination-nav__label {
+  color: var(--ifm-color-primary-lightest);
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before {
+  content: '← ';
+}
+
+.pagination-nav__link--next .pagination-nav__label::after {
+  content: ' →';
 }
