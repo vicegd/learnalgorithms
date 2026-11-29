@@ -378,6 +378,77 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(sv_json["averages"]["overall"], 5.0)
         self.assertEqual(sv_json["entries"][0]["comment"], "Super helpful course!")
 
+    # -- anonymous questions --------------------------------------------------
+
+    def test_questions_flow(self):
+        admin = {"Authorization": "Bearer admintoken"}
+        status, body, _ = self.req("POST", "/questions", {
+            "page": "/concepts/sorting/quicksort", "question": "Why is the pivot swapped at the end?",
+            "elapsed": 5000})
+        self.assertEqual(status, 201)
+        ticket = body["ticket"]
+        self.assertRegex(ticket, server.TICKET_RE)
+        # Only the hash of the ticket is stored.
+        rows = self.app.store.db.execute("SELECT ticket_hash FROM questions").fetchall()
+        self.assertNotIn(ticket, [r[0] for r in rows])
+        # Pending, and not public.
+        status, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket.lower()]})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["questions"][0]["status"], "pending")
+        self.assertIsNone(body["questions"][0]["answer"])
+        # Admin inbox requires the token.
+        self.assertEqual(self.req("GET", "/admin/questions")[0], 401)
+        status, body, _ = self.req("GET", "/admin/questions?status=pending", headers=admin)
+        self.assertEqual(status, 200)
+        qid = [q["id"] for q in body["questions"] if q["question"].startswith("Why is the pivot")][0]
+        # Private answer: visible with the ticket, absent from the FAQ.
+        status, _, _ = self.req("POST", f"/admin/questions/{qid}/answer",
+                                {"answer": "To put it in its final position.", "public": False}, headers=admin)
+        self.assertEqual(status, 200)
+        _, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket]})
+        self.assertEqual(body["questions"][0]["status"], "answered")
+        self.assertEqual(body["questions"][0]["answer"], "To put it in its final position.")
+        _, faq, _ = self.req("GET", "/questions/faq")
+        self.assertNotIn(qid, [q["id"] for q in faq["questions"]])
+        # Publish it, rewording the question.
+        self.req("POST", f"/admin/questions/{qid}/answer",
+                 {"answer": "To put it in its final position.", "public": True,
+                  "question": "Why is the pivot moved at the end of the partition?"}, headers=admin)
+        _, faq, _ = self.req("GET", "/questions/faq")
+        published = [q for q in faq["questions"] if q["id"] == qid][0]
+        self.assertEqual(published["question"], "Why is the pivot moved at the end of the partition?")
+        self.assertNotIn("ticket", published)
+        # Delete.
+        self.assertEqual(self.req("DELETE", f"/admin/questions/{qid}", headers=admin)[0], 200)
+        _, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket]})
+        self.assertEqual(body["questions"], [])
+
+    def test_questions_validation(self):
+        self.assertEqual(self.req("POST", "/questions", {"question": "", "elapsed": 5000})[0], 400)
+        self.assertEqual(self.req("POST", "/questions", {"question": "x" * 2001, "elapsed": 5000})[0], 400)
+        self.assertEqual(self.req("POST", "/questions", {"question": "Hi?", "page": "/etc/passwd",
+                                                         "elapsed": 5000})[0], 400)
+        self.assertEqual(self.req("POST", "/questions", {"question": "Hi?", "elapsed": 5000},
+                                  headers={"Origin": "https://evil.example"})[0], 403)
+        # Bots: honeypot or too fast -> accepted, but no ticket and nothing stored.
+        status, body, _ = self.req("POST", "/questions", {"question": "spam", "website": "x", "elapsed": 5000})
+        self.assertEqual((status, "ticket" in body), (202, False))
+        status, body, _ = self.req("POST", "/questions", {"question": "spam", "elapsed": 10})
+        self.assertEqual((status, "ticket" in body), (202, False))
+        # Status: malformed or too many tickets.
+        self.assertEqual(self.req("POST", "/questions/status", {"tickets": ["ABC"]})[0], 400)
+        self.assertEqual(self.req("POST", "/questions/status", {"tickets": []})[0], 400)
+        self.assertEqual(self.req("POST", "/questions/status",
+                                  {"tickets": ["AAAA-BBBB-CCCC"] * 21})[0], 400)
+        # Unknown ticket: simply not found.
+        _, body, _ = self.req("POST", "/questions/status", {"tickets": ["AAAA-BBBB-CCCC"]})
+        self.assertEqual(body["questions"], [])
+        # Admin answer validation.
+        admin = {"Authorization": "Bearer admintoken"}
+        self.assertEqual(self.req("POST", "/admin/questions/999999/answer", {"answer": "x"}, headers=admin)[0], 404)
+        self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": "x", "public": "yes"},
+                                  headers=admin)[0], 400)
+        self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": "x"})[0], 401)
 
 if __name__ == "__main__":
     unittest.main()

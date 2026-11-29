@@ -105,6 +105,38 @@ const GROUPS = [
 }`,
         responses: ['201 Created — {"status":"saved"}', '202 Accepted — bot check', '400 Bad Request', '403 Forbidden'],
       },
+      {
+        method: 'POST',
+        path: '/questions',
+        summary: 'Ask an anonymous private question',
+        auth: 'Origin: learnalgorithms.dev',
+        details:
+          'Stores a question (up to 2,000 characters) with no account, contact data or IP, and returns a one-time ticket. Only a SHA-256 hash of the ticket is stored. Questions are never sent to the external LLM.',
+        payload: `{
+  "page": "/concepts/sorting/quicksort",
+  "question": "Why is the pivot swapped at the end of the partition?",
+  "elapsed": 8000,
+  "website": ""
+}`,
+        responses: ['201 Created — {"status":"saved","ticket":"K7Q4-MXP2-D9RT"}', '202 Accepted — bot check', '400 Bad Request', '403 Forbidden'],
+      },
+      {
+        method: 'POST',
+        path: '/questions/status',
+        summary: 'Check the answers of your tickets',
+        auth: 'Origin: learnalgorithms.dev',
+        details: 'Up to 20 tickets, kept in the asker\'s browser. Returns the status (pending or answered) and the answer of the known ones.',
+        payload: `{ "tickets": ["K7Q4-MXP2-D9RT"] }`,
+        responses: ['200 OK — {"questions":[...]}', '400 Bad Request'],
+      },
+      {
+        method: 'GET',
+        path: '/questions/faq',
+        summary: 'Published questions and answers (anonymous FAQ)',
+        details: 'Answered questions that the teacher chose to publish, newest first. Cached for 5 minutes.',
+        tryUrl: `${API_BASE}/questions/faq`,
+        responses: ['200 OK — {"questions":[...]}'],
+      },
     ],
   },
   {
@@ -170,6 +202,15 @@ const GROUPS = [
         details: 'Query parameter: days (0 = all time, 1–3650, default 30). Returns total responses, 1–5 averages, score distribution, and recent comments.',
         responses: ['200 OK — JSON summary', '401 Unauthorized'],
         example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/survey?days=30"`,
+      },
+      {
+        method: 'GET',
+        path: '/admin/questions',
+        summary: 'Anonymous questions inbox',
+        auth: 'Bearer Token',
+        details: 'Query parameter: status (all | pending | answered). POST /admin/questions/{id}/answer answers one (with "public": true to publish it in the FAQ, and an optional reworded "question"); DELETE /admin/questions/{id} removes it.',
+        responses: ['200 OK — {"questions":[...]}', '401 Unauthorized'],
+        example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/questions?status=pending"`,
       },
       {
         method: 'GET',

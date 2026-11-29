@@ -160,7 +160,7 @@ const config = {
       },
       footer: {
         style: 'dark',
-        copyright: `Copyright © ${new Date().getFullYear()} learnalgorithms.dev · Created by <a href="https://www.vicentegarciadiaz.com" target="_blank" rel="noopener noreferrer">Vicente García Díaz</a> · <a href="/survey">Course survey</a> · <a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">Report an issue</a>`,
+        copyright: `Copyright © ${new Date().getFullYear()} learnalgorithms.dev · Created by <a href="https://www.vicentegarciadiaz.com" target="_blank" rel="noopener noreferrer">Vicente García Díaz</a> · <a href="/survey">Course survey</a> · <a href="/ask">Ask a question</a> · <a href="/questions">Answered questions</a> · <a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">Report an issue</a>`,
       },
       prism: {
         theme: prismThemes.oneLight,

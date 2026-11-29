@@ -8,6 +8,8 @@ import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgres
 import {trackEvent} from '@site/src/telemetry';
 import PageFeedback from '@site/src/components/PageFeedback';
 import SurveyPrompt from '@site/src/components/SurveyPrompt';
+import AskForm from '@site/src/components/Questions/AskForm';
+import askStyles from '@site/src/components/Questions/styles.module.css';
 import styles from './styles.module.css';
 
 const REPO = 'https://github.com/vicegd/learnalgorithms';
@@ -84,6 +86,17 @@ export default function FooterWrapper(props) {
         </aside>
       )}
       {trackable && <PageFeedback permalink={metadata.permalink} />}
+      {trackable && (
+        <details className={askStyles.askBox}>
+          <summary className={askStyles.askSummary}>
+            🙋 Ask the teacher a question about this lesson{' '}
+            <span>— private and anonymous</span>
+          </summary>
+          <div className={askStyles.askBody}>
+            <AskForm page={currentNorm} pageTitle={title} />
+          </div>
+        </details>
+      )}
       <div className={styles.feedback}>
         <span className={styles.label}>Feedback on this page:</span>
         <a href={issueUrl('1-report-error.yml', '[Error]', title, pageUrl)}
@@ -91,7 +104,8 @@ export default function FooterWrapper(props) {
         <a href={issueUrl('2-suggest-improvement.yml', '[Suggestion]', title, pageUrl)}
            target="_blank" rel="noopener noreferrer">💡 Suggest an improvement</a>
         <a href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
-           target="_blank" rel="noopener noreferrer">❓ Ask a question</a>
+           target="_blank" rel="noopener noreferrer">❓ Ask in public (GitHub)</a>
+        <Link to="/questions">📚 Answered questions</Link>
       </div>
       <Footer {...props} />
     </>

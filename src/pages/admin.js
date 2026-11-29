@@ -3,6 +3,8 @@ import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import MarkdownView from '@site/src/components/MarkdownView';
+import QuestionsInbox from '@site/src/components/Questions/QuestionsInbox';
+import useLessonTitles from '@site/src/components/Questions/useLessonTitles';
 import styles from './admin.module.css';
 
 const API_BASE = 'https://api.learnalgorithms.dev';
@@ -91,6 +93,7 @@ function Pagination({page, totalItems, pageSize, onPageChange, loading = false})
 export default function AdminDashboardPage() {
   const siteData = usePluginData('docusaurus-plugin-site-data');
   const [token, setToken] = useState('');
+  const lessonTitles = useLessonTitles();
   const [tokenInput, setTokenInput] = useState('');
   const [days, setDays] = useState('30');
   const [loading, setLoading] = useState(false);
@@ -974,6 +977,13 @@ export default function AdminDashboardPage() {
                   )}
                 </>
               )}
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                Anonymous questions <code className={styles.endpointTag}>GET /admin/questions</code>
+              </h2>
+              <QuestionsInbox token={token} apiBase={API_BASE} titles={lessonTitles} />
             </section>
 
             <section className={styles.section}>

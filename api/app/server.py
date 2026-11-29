@@ -20,6 +20,12 @@ GET  /admin/events              Raw anonymized telemetry events in JSON or CSV (
 GET  /admin/report              ETL teaching report & Core Web Vitals in JSON or Markdown (Bearer token).
 GET  /admin/metrics             Prometheus-format observability metrics (Bearer token).
 POST /admin/report/interpret    AI-assisted pedagogical interpretation of the ETL report (Bearer token).
+POST /questions                 Anonymous private question; returns a one-time ticket.
+POST /questions/status          Status and answers of up to 20 tickets (kept in the asker's browser).
+GET  /questions/faq             Answered questions the teacher chose to publish (anonymous FAQ).
+GET  /admin/questions           Anonymous questions inbox (Bearer token).
+POST /admin/questions/{id}/answer  Answer a question, optionally publishing it in the FAQ (Bearer token).
+DELETE /admin/questions/{id}    Delete a question (Bearer token).
 
 Security
 --------
@@ -31,6 +37,8 @@ Security
 * Secrets (Matomo token, webhook secret, admin token) only in environment
   variables; tokens compared in constant time.
 * Restrictive security headers on every response.
+* Anonymous questions: no IP, account or contact data; only a SHA-256 hash of
+  each ticket is stored, and questions are never sent to the external LLM.
 """
 import csv
 import datetime as dt
@@ -79,6 +87,8 @@ PORT = int(os.environ.get("PORT", "8080"))
 MAX_BODY = 4 * 1024             # bytes, public endpoints
 MAX_WEBHOOK_BODY = 512 * 1024   # bytes, GitHub webhooks
 MAX_COMMENT = 500               # characters
+MAX_QUESTION = 2000             # characters, anonymous questions and answers
+MAX_TICKETS = 20                # tickets per status request
 MAX_META = 512                  # bytes, serialized event metadata
 MAX_EVENT_BATCH = 20            # events per POST /events request
 MAX_DURATION_MS = 3_600_000     # 1 hour cap per page_leave event
@@ -111,6 +121,8 @@ ALLOWED_EVENT_TYPES = frozenset({
 })
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 CLIENT_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+TICKET_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0/O, 1/I/L
+TICKET_RE = re.compile(r"^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$")
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
@@ -178,6 +190,18 @@ CREATE TABLE IF NOT EXISTS ai_reports (
     analysis   TEXT    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ai_reports_created ON ai_reports (created_at);
+CREATE TABLE IF NOT EXISTS questions (
+    id           INTEGER PRIMARY KEY,
+    ticket_hash  TEXT    NOT NULL UNIQUE,
+    page         TEXT,
+    question     TEXT    NOT NULL,
+    day          TEXT    NOT NULL,
+    status       TEXT    NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'answered')),
+    answer       TEXT,
+    answered_day TEXT,
+    public       INTEGER NOT NULL DEFAULT 0 CHECK (public IN (0, 1))
+);
+CREATE INDEX IF NOT EXISTS questions_status ON questions (status);
 """
 
 
@@ -264,6 +288,79 @@ class Store:
                     (param, limit),
                 ).fetchall()
         return [{"page": p, "helpful": bool(h), "comment": c, "day": d} for p, h, c, d in rows]
+
+    # -- anonymous questions ----------------------------------------------------
+
+    def add_question(self, page, question, day):
+        """Store an anonymous question and return its ticket (shown once to the asker)."""
+        with self.lock:
+            while True:
+                ticket = new_ticket()
+                try:
+                    self.db.execute(
+                        "INSERT INTO questions (ticket_hash, page, question, day) VALUES (?, ?, ?, ?)",
+                        (ticket_hash(ticket), page, question, day),
+                    )
+                    self.db.commit()
+                    return ticket
+                except sqlite3.IntegrityError:  # astronomically unlikely collision
+                    continue
+
+    def question_status(self, tickets):
+        out = []
+        with self.lock:
+            for t in tickets:
+                row = self.db.execute(
+                    "SELECT page, question, day, status, answer, answered_day FROM questions WHERE ticket_hash = ?",
+                    (ticket_hash(t),),
+                ).fetchone()
+                if row:
+                    page, question, day, status, answer, answered_day = row
+                    out.append({
+                        "ticket": t, "page": page, "question": question, "day": day,
+                        "status": status, "answer": answer, "answeredDay": answered_day,
+                    })
+        return out
+
+    def list_questions(self, status=None, limit=500):
+        where, params = ("", ()) if status is None else ("WHERE status = ?", (status,))
+        with self.lock:
+            rows = self.db.execute(
+                f"""SELECT id, page, question, day, status, answer, answered_day, public
+                    FROM questions {where} ORDER BY id DESC LIMIT ?""",
+                params + (limit,),
+            ).fetchall()
+        return [
+            {"id": i, "page": p, "question": q, "day": d, "status": st, "answer": a,
+             "answeredDay": ad, "public": bool(pub)}
+            for i, p, q, d, st, a, ad, pub in rows
+        ]
+
+    def answer_question(self, qid, answer, public, day, question=None):
+        with self.lock:
+            cur = self.db.execute(
+                """UPDATE questions SET answer = ?, public = ?, status = 'answered', answered_day = ?,
+                       question = COALESCE(?, question)
+                   WHERE id = ?""",
+                (answer, 1 if public else 0, day, question, qid),
+            )
+            self.db.commit()
+            return cur.rowcount > 0
+
+    def delete_question(self, qid):
+        with self.lock:
+            cur = self.db.execute("DELETE FROM questions WHERE id = ?", (qid,))
+            self.db.commit()
+            return cur.rowcount > 0
+
+    def public_questions(self, limit=500):
+        with self.lock:
+            rows = self.db.execute(
+                """SELECT id, page, question, answer, answered_day FROM questions
+                   WHERE status = 'answered' AND public = 1 ORDER BY id DESC LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        return [{"id": i, "page": p, "question": q, "answer": a, "answeredDay": d} for i, p, q, a, d in rows]
 
     def add_survey(self, clarity, usefulness, tools, overall, comment, day, voter):
         """Record or update one anonymous satisfaction survey per (day, voter)."""
@@ -607,6 +704,30 @@ def clean_comment(value):
     if len(value) > MAX_COMMENT:
         raise ValueError("comment too long")
     return value or None
+
+
+def clean_long_text(value, field):
+    """Free text up to MAX_QUESTION characters (questions and answers)."""
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be a string")
+    value = CONTROL_RE.sub("", value).strip()
+    if not value:
+        raise ValueError(f"{field} is empty")
+    if len(value) > MAX_QUESTION:
+        raise ValueError(f"{field} too long")
+    return value
+
+
+def new_ticket():
+    """Random, human-friendly ticket such as K7Q4-MXP2-D9RT (about 59 bits)."""
+    chars = "".join(secrets.choice(TICKET_ALPHABET) for _ in range(12))
+    return f"{chars[0:4]}-{chars[4:8]}-{chars[8:12]}"
+
+
+def ticket_hash(ticket):
+    """Only a hash of the ticket is stored: a copy of the database cannot be used
+    to read the private answers addressed to the holders of the tickets."""
+    return hashlib.sha256(ticket.encode()).hexdigest()
 
 
 def valid_page(value):
@@ -1046,6 +1167,10 @@ def make_handler(app):
             self.send_json(429, {"error": "too many requests"}, {"Retry-After": str(RATE_WINDOW)})
             return True
 
+        def is_admin(self):
+            auth = self.headers.get("Authorization", "")
+            return bool(ADMIN_TOKEN) and hmac.compare_digest(auth, "Bearer " + ADMIN_TOKEN)
+
         # -- routes ---------------------------------------------------------------
 
         def do_OPTIONS(self):
@@ -1075,6 +1200,19 @@ def make_handler(app):
                     log.exception("popular: Matomo request failed")
                     data = []
                 return self.send_json(200, {"pages": data}, {"Cache-Control": "public, max-age=300"})
+            if url.path == "/questions/faq":
+                if self.rate_limited(app.read_limiter):
+                    return
+                return self.send_json(200, {"questions": app.store.public_questions()},
+                                      {"Cache-Control": "public, max-age=300"})
+            if url.path == "/admin/questions":
+                if not self.is_admin():
+                    return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+                status = urllib.parse.parse_qs(url.query).get("status", ["all"])[0]
+                if status not in ("all", "pending", "answered"):
+                    return self.send_json(400, {"error": "invalid status"})
+                return self.send_json(200, {"questions": app.store.list_questions(None if status == "all" else status)},
+                                      {"Cache-Control": "no-store"})
             if url.path == "/admin/feedback":
                 auth = self.headers.get("Authorization", "")
                 if not ADMIN_TOKEN or not hmac.compare_digest(auth, "Bearer " + ADMIN_TOKEN):
@@ -1224,6 +1362,13 @@ def make_handler(app):
 
         def do_DELETE(self):
             url = urllib.parse.urlparse(self.path)
+            mq = re.match(r"^/admin/questions/(\d+)$", url.path)
+            if mq:
+                if not self.is_admin():
+                    return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+                if not app.store.delete_question(int(mq.group(1))):
+                    return self.send_json(404, {"error": "not found"})
+                return self.send_json(200, {"status": "deleted", "id": int(mq.group(1))}, {"Cache-Control": "no-store"})
             m = re.match(r"^/admin/report/history/(\d+)$", url.path)
             if not m:
                 return self.send_json(404, {"error": "not found"})
@@ -1247,7 +1392,74 @@ def make_handler(app):
                 return self.post_github()
             if path == "/admin/report/interpret":
                 return self.post_report_interpret()
+            if path == "/questions":
+                return self.post_question()
+            if path == "/questions/status":
+                return self.post_question_status()
+            m = re.match(r"^/admin/questions/(\d+)/answer$", path)
+            if m:
+                return self.post_question_answer(int(m.group(1)))
             self.send_json(404, {"error": "not found"})
+
+        def post_question(self):
+            if self.headers.get("Origin") != ALLOWED_ORIGIN:
+                return self.send_json(403, {"error": "origin not allowed"})
+            if self.rate_limited():
+                return
+            data = self.read_json()
+            if data is None:
+                return self.send_json(400, {"error": "invalid request"})
+            try:
+                question = clean_long_text(data.get("question"), "question")
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            page = data.get("page")
+            if page is not None and not valid_page(page):
+                return self.send_json(400, {"error": "invalid page"})
+            elapsed = data.get("elapsed")
+            if data.get("website") or (isinstance(elapsed, (int, float)) and elapsed < MIN_TIME_ON_PAGE_MS):
+                return self.send_json(202, {"status": "accepted"})
+            day = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            ticket = app.store.add_question(page.rstrip("/") if page else None, question, day)
+            return self.send_json(201, {"status": "saved", "ticket": ticket}, {"Cache-Control": "no-store"})
+
+        def post_question_status(self):
+            if self.headers.get("Origin") != ALLOWED_ORIGIN:
+                return self.send_json(403, {"error": "origin not allowed"})
+            if self.rate_limited(app.read_limiter):
+                return
+            data = self.read_json()
+            tickets = data.get("tickets") if data else None
+            if not isinstance(tickets, list) or not (1 <= len(tickets) <= MAX_TICKETS):
+                return self.send_json(400, {"error": "invalid tickets"})
+            clean = []
+            for t in tickets:
+                if not isinstance(t, str):
+                    return self.send_json(400, {"error": "invalid tickets"})
+                t = t.strip().upper()
+                if not TICKET_RE.match(t):
+                    return self.send_json(400, {"error": "invalid tickets"})
+                clean.append(t)
+            return self.send_json(200, {"questions": app.store.question_status(clean)}, {"Cache-Control": "no-store"})
+
+        def post_question_answer(self, qid):
+            if not self.is_admin():
+                return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+            data = self.read_json(limit=4 * MAX_QUESTION + 1024)
+            if data is None:
+                return self.send_json(400, {"error": "invalid request"})
+            try:
+                answer = clean_long_text(data.get("answer"), "answer")
+                question = None if data.get("question") is None else clean_long_text(data.get("question"), "question")
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            public = data.get("public", False)
+            if not isinstance(public, bool):
+                return self.send_json(400, {"error": "invalid public"})
+            day = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            if not app.store.answer_question(qid, answer, public, day, question):
+                return self.send_json(404, {"error": "not found"})
+            return self.send_json(200, {"status": "answered", "id": qid}, {"Cache-Control": "no-store"})
 
         def post_survey(self):
             if self.headers.get("Origin") != ALLOWED_ORIGIN:
