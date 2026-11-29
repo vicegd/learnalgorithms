@@ -38,6 +38,30 @@ The base case takes constant time (or, more generally, $c \cdot n^k$ for its sma
 
 ---
 
+## Before the Formulas: a Recurrence with Numbers
+
+A recurrence such as $T(n) = 2\,T(n/2) + n$ often looks like magic, but it is just the code described in one line. Take Mergesort: sorting $n$ elements means sorting two halves and then merging them, which goes through the $n$ elements once. If $T(n)$ is the time to sort $n$ elements:
+
+$$
+T(n) = \underbrace{2\,T(n/2)}_{\text{two halves}} + \underbrace{n}_{\text{merge}}, \qquad T(1) = 1
+$$
+
+Nothing stops us from computing it by hand, from small to large, exactly as the computer would:
+
+| $n$ | $T(n) = 2\,T(n/2) + n$ | Value |
+| :---: | :--- | :---: |
+| 1 | base case | 1 |
+| 2 | $2 \cdot T(1) + 2 = 2 \cdot 1 + 2$ | 4 |
+| 4 | $2 \cdot T(2) + 4 = 2 \cdot 4 + 4$ | 12 |
+| 8 | $2 \cdot T(4) + 8 = 2 \cdot 12 + 8$ | 32 |
+| 16 | $2 \cdot T(8) + 16 = 2 \cdot 32 + 16$ | 80 |
+
+Now look for the pattern, as with the loops of the first chapter. Each value is exactly $n \log_2 n + n$: for $n = 16$, $16 \cdot 4 + 16 = 80$. The reason is the recursion tree: every level of the tree does $n$ units of merging in total (one merge of 16, two of 8, four of 4...), and there are $\log_2 n$ levels. Keeping the important part, Mergesort is $O(n \log n)$.
+
+The formulas below do exactly this, once and for all, for every recurrence of the same shape. When one of them looks mysterious, go back to these three steps: **write the recurrence from the code, compute a few values by hand, and look at the work per level of the tree.**
+
+---
+
 ## Division Scheme
 
 The execution time satisfies:

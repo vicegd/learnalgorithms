@@ -181,18 +181,36 @@ Partitioning a part of $m$ elements costs $O(m)$: each element is compared with 
 <Tabs>
 <TabItem value="best" label="🟢 Best case" default>
 
-The pivot always divides the part into **two halves**. The tree of partitions has $\log_2 n$ levels, and at each level, the parts together contain at most $n$ elements, so each level costs $O(n)$:
+The pivot always divides the part into **two halves**. Read the cost directly from the code: sorting $n$ elements means partitioning them (about $n$ steps) and then sorting two halves of $n/2$ elements. If $T(n)$ is the time to sort $n$ elements, that sentence written as an equation is:
 
 $$
-T(n) = 2\,T\!\left(\frac{n}{2}\right) + O(n) \quad\Longrightarrow\quad T(n) \in O(n \log n)
+T(n) = \underbrace{2\,T\!\left(\frac{n}{2}\right)}_{\text{sort the two halves}} + \underbrace{O(n)}_{\text{partition}}
 $$
 
-(You will learn to solve this kind of equation, called a **recurrence**, in the divide and conquer chapter.)
+It is not magic: it is the code, described in one line. To see what it adds up to, follow it with $n = 16$:
+
+| Level | Parts | Size of each part | Partition work at the level |
+| :---: | :---: | :---: | :---: |
+| 0 | 1 | 16 | 16 |
+| 1 | 2 | 8 | 16 |
+| 2 | 4 | 4 | 16 |
+| 3 | 8 | 2 | 16 |
+| | | **Total** | **64** |
+
+At every level the parts together contain the $n$ elements, so every level costs about $n$. The sizes halve until they reach 1, which takes $\log_2 n$ levels ($\log_2 16 = 4$). Total: $n$ per level times $\log_2 n$ levels, $16 \cdot 4 = 64$:
+
+$$
+T(n) \in O(n \log n)
+$$
+
+The divide and conquer chapter turns this reasoning into a general formula for this kind of equation, called a **recurrence**.
 
 </TabItem>
 <TabItem value="worst" label="🔴 Worst case">
 
 The pivot is always the **smallest** (or largest) element of its part, so one of the parts is empty and the other one has $m - 1$ elements. The tree has $n$ levels, with parts of sizes $n, n-1, n-2, \dots$:
+
+In words: sorting $n$ elements costs partitioning them (about $n$ steps) plus sorting the $n - 1$ that remain on one side:
 
 $$
 T(n) = T(n-1) + O(n) \quad\Longrightarrow\quad T(n) \in O(n^2)
