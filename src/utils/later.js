@@ -94,7 +94,7 @@ export function setReview(review) {
 
 export function startReview(items) {
   if (!items.length) return;
-  const queue = items.map((x) => ({page: x.page, anchor: x.anchor, title: x.title}));
+  const queue = items.map((x) => ({page: x.page, anchor: x.anchor, title: x.title, lesson: x.lesson}));
   setReview({queue, index: 0, total: queue.length});
   window.location.assign(hrefOf(queue[0]));
 }

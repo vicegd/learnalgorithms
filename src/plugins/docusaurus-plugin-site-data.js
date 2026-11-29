@@ -153,11 +153,21 @@ export default function pluginSiteData(context, options = {}) {
       const conDir = path.join(siteDir, 'concepts');
       const SKIP = new Set(['index.mdx', '00-index.mdx', 'glossary.mdx']);
 
-      function scanConcepts(dir, category) {
+      function chapterLabel(dirName, category) {
+        const m = dirName.match(/^(\d+)-/);
+        if (!m) return category;
+        const n = Number(m[1]);
+        if (n <= 9) return `${n}. ${category}`;
+        if (n === 10) return `A. ${category}`;
+        return category;
+      }
+
+      function scanConcepts(dir, category, chapter) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
           const fullPath = path.join(dir, entry.name);
           if (entry.isDirectory()) {
-            scanConcepts(fullPath, toLabel(entry.name));
+            const label = toLabel(entry.name);
+            scanConcepts(fullPath, label, chapterLabel(entry.name, label));
           } else if (entry.name.endsWith('.mdx') && !SKIP.has(entry.name)) {
             const content = fs.readFileSync(fullPath, 'utf-8');
             const slug = path.basename(entry.name, '.mdx').replace(/^\d+-/, '');
@@ -170,6 +180,7 @@ export default function pluginSiteData(context, options = {}) {
             concepts.push({
               title: extractTitle(content, slug),
               category: category || 'Other',
+              chapter: chapter || null,
               url,
               comingSoon: isComingSoon(content),
               prerequisites: extractPrerequisites(content),
@@ -180,7 +191,7 @@ export default function pluginSiteData(context, options = {}) {
         }
       }
 
-      if (fs.existsSync(conDir)) scanConcepts(conDir, null);
+      if (fs.existsSync(conDir)) scanConcepts(conDir, null, null);
 
       // ── NLP: TF-IDF + Cosine Similarity across core lessons ───────────────
       const isCoreLesson = (u) => !/\/(exercises|proofs|references|summary)$/.test(u);

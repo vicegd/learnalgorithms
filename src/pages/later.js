@@ -11,15 +11,17 @@ export default function LaterPage() {
   const [items, setItems] = useState([]);
   const [finished, setFinished] = useState(false);
 
-  const {order, titles} = useMemo(() => {
+  const {order, titles, chapters} = useMemo(() => {
     const o = {};
     const t = {};
+    const ch = {};
     (data?.concepts || []).forEach((c, i) => {
       const url = (c.url || '').replace(/\/$/, '');
       o[url] = i;
       t[url] = c.title;
+      ch[url] = c.chapter || c.category || '';
     });
-    return {order: o, titles: t};
+    return {order: o, titles: t, chapters: ch};
   }, [data]);
 
   useEffect(() => {
@@ -30,11 +32,21 @@ export default function LaterPage() {
     return () => window.removeEventListener(LATER_EVENT, sync);
   }, [order]);
 
-  const groups = [];
+  // Chapter -> lesson -> sections, in course order.
+  const chaptersList = [];
   for (const item of items) {
-    const last = groups[groups.length - 1];
-    if (last && last.page === item.page) last.items.push(item);
-    else groups.push({page: item.page, title: titles[item.page] || item.lesson || item.page, items: [item]});
+    const chapter = chapters[item.page] || 'Other';
+    let ch = chaptersList[chaptersList.length - 1];
+    if (!ch || ch.name !== chapter) {
+      ch = {name: chapter, lessons: []};
+      chaptersList.push(ch);
+    }
+    let lesson = ch.lessons[ch.lessons.length - 1];
+    if (!lesson || lesson.page !== item.page) {
+      lesson = {page: item.page, title: titles[item.page] || item.lesson || item.page, items: []};
+      ch.lessons.push(lesson);
+    }
+    lesson.items.push(item);
   }
 
   return (
@@ -62,21 +74,31 @@ export default function LaterPage() {
             <button type="button" className={styles.startBtn} onClick={() => startReview(items)}>
               Review them one by one ({items.length}) →
             </button>
-            {groups.map((g) => (
-              <section key={g.page} className={styles.lesson}>
-                <h2><Link to={g.page}>{g.title}</Link></h2>
-                <ul className={styles.list}>
-                  {g.items.map((it) => (
-                    <li key={it.anchor} className={`${styles.item} ${it.level === 3 ? styles.itemSub : ''}`}>
-                      <Link to={hrefOf(it)} className={styles.itemTitle}>{it.title}</Link>
-                      <span className={styles.meta}>{it.addedAt}</span>
-                      <button type="button" className={styles.removeBtn}
-                        onClick={() => removeLater(it.page, it.anchor, 'remove')}>
-                        Remove
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+            {chaptersList.map((ch) => (
+              <section key={ch.name} className={styles.chapter}>
+                <h2 className={styles.chapterTitle}>Chapter {ch.name}</h2>
+                {ch.lessons.map((g) => (
+                  <div key={g.page} className={styles.lesson}>
+                    <h3 className={styles.lessonTitle}>
+                      <Link to={g.page}>{g.title}</Link>
+                      <span className={styles.meta}> · {g.items.length} {g.items.length === 1 ? 'section' : 'sections'}</span>
+                    </h3>
+                    <ul className={styles.list}>
+                      {g.items.map((it) => (
+                        <li key={it.anchor} className={`${styles.item} ${it.level === 3 ? styles.itemSub : ''}`}>
+                          <Link to={hrefOf(it)} className={styles.itemTitle}>
+                            {it.level === 3 ? '↳ ' : ''}{it.title}
+                          </Link>
+                          <span className={styles.meta}>{it.addedAt}</span>
+                          <button type="button" className={styles.removeBtn}
+                            onClick={() => removeLater(it.page, it.anchor, 'remove')}>
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </section>
             ))}
           </>

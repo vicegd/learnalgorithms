@@ -32,6 +32,7 @@ export default function ReviewBar() {
     <div className={styles.reviewBar} role="region" aria-label="Review of sections marked for later">
       <span className={styles.reviewCount}>🔖 {review.index + 1} / {review.queue.length}</span>
       <span className={styles.reviewTitle}>
+        {current.lesson && <span className={styles.reviewLesson}>{current.lesson} › </span>}
         {here ? current.title : <a href={hrefOf(current)}>Go to: {current.title}</a>}
       </span>
       <div className={styles.reviewActions}>

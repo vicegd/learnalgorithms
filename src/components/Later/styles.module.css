@@ -126,8 +126,29 @@
 }
 
 /* /later page */
+.chapter {
+  margin-top: 2rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--ifm-color-emphasis-200);
+}
+
+.chapterTitle {
+  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+}
+
 .lesson {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
+}
+
+.lessonTitle {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.reviewLesson {
+  font-weight: 400;
+  color: var(--ifm-color-emphasis-700);
 }
 
 .list {
