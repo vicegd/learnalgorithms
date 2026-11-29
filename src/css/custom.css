@@ -283,12 +283,66 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
   color: var(--ifm-color-primary-lightest);
 }
 
-.pagination-nav__link--prev .pagination-nav__label::before {
-  content: '← ';
+
+/* Big arrows that read at a glance, without reading the labels */
+.pagination-nav__link {
+  display: grid;
+  align-items: center;
+  column-gap: 0.9rem;
 }
 
+.pagination-nav__link--prev {
+  grid-template-columns: auto 1fr;
+}
+
+.pagination-nav__link--next {
+  grid-template-columns: 1fr auto;
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before,
 .pagination-nav__link--next .pagination-nav__label::after {
-  content: ' →';
+  content: none;
+}
+
+.pagination-nav__link--prev::before,
+.pagination-nav__link--next::after {
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.pagination-nav__link--prev::before {
+  content: '←';
+  grid-column: 1;
+}
+
+.pagination-nav__link--next::after {
+  content: '→';
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.pagination-nav__link--next .pagination-nav__sublabel,
+.pagination-nav__link--next .pagination-nav__label {
+  grid-column: 1;
+}
+
+.pagination-nav__link--prev:hover::before {
+  transform: translateX(-3px);
+}
+
+.pagination-nav__link--next:hover::after {
+  transform: translateX(3px);
 }
 
 /* Tags at the end of a lesson: same card and pill style as "Related lessons" */
