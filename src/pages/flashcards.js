@@ -3,9 +3,24 @@ import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import {ALGORITHMS} from './cheat-sheet';
 import styles from './flashcards.module.css';
+import {
+  BOX_INTERVALS,
+  MAX_BOX,
+  daysBetween,
+  demote,
+  forget,
+  isDue,
+  isMastered,
+  migrate,
+  promote,
+  sanitize,
+  todayIso,
+} from '../utils/leitner';
 
 const STORAGE_KEY = 'la.flashcards.mastered:v1';
 const REVIEW_STORAGE_KEY = 'la.flashcards.review:v1';
+// Spaced repetition (Leitner boxes); supersedes the two keys above, which are only read to migrate old progress.
+const LEITNER_STORAGE_KEY = 'la.flashcards.leitner:v1';
 
 const THEORY_CARDS = [
   {
@@ -151,6 +166,16 @@ function buildDeck() {
   return [...THEORY_CARDS, ...algoCards];
 }
 
+function loadLeitner() {
+  try {
+    const raw = window.localStorage.getItem(LEITNER_STORAGE_KEY);
+    if (raw) return sanitize(JSON.parse(raw));
+  } catch {
+    // fall through to the migration
+  }
+  return migrate([...loadSet(STORAGE_KEY)], [...loadSet(REVIEW_STORAGE_KEY)]);
+}
+
 function loadSet(key) {
   try {
     const raw = window.localStorage.getItem(key);
@@ -170,24 +195,32 @@ export default function FlashcardsPage() {
   }, [allCards]);
 
   const [selectedParadigm, setSelectedParadigm] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'unseen' | 'review' | 'mastered'
-  const [mastered, setMastered] = useState(() => new Set());
-  const [needsReview, setNeedsReview] = useState(() => new Set());
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'due' | 'unseen' | 'review' | 'mastered'
+  const [leitner, setLeitner] = useState({});
+  const today = todayIso();
+  const mastered = useMemo(
+    () => new Set(Object.keys(leitner).filter((id) => isMastered(leitner, id))),
+    [leitner],
+  );
+  const needsReview = useMemo(
+    () => new Set(Object.keys(leitner).filter((id) => !isMastered(leitner, id))),
+    [leitner],
+  );
   const [order, setOrder] = useState(() => allCards.map((c) => c.id));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
-    setMastered(loadSet(STORAGE_KEY));
-    setNeedsReview(loadSet(REVIEW_STORAGE_KEY));
+    const loaded = loadLeitner();
+    setLeitner(loaded);
+    // Start with the cards whose review is due, if there are any.
+    if (Object.keys(loaded).some((id) => isDue(loaded, id))) setStatusFilter('due');
   }, []);
 
-  const persistSets = useCallback((nextMastered, nextReview) => {
-    setMastered(nextMastered);
-    setNeedsReview(nextReview);
+  const persistLeitner = useCallback((next) => {
+    setLeitner(next);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...nextMastered]));
-      window.localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify([...nextReview]));
+      window.localStorage.setItem(LEITNER_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore storage errors
     }
@@ -210,22 +243,25 @@ export default function FlashcardsPage() {
     let mCount = 0;
     let rCount = 0;
     let uCount = 0;
+    let dCount = 0;
     for (const c of paradigmCards) {
+      if (isDue(leitner, c.id, today)) dCount += 1;
       if (mastered.has(c.id)) mCount += 1;
       else if (needsReview.has(c.id)) rCount += 1;
       else uCount += 1;
     }
-    return {all: paradigmCards.length, unseen: uCount, review: rCount, mastered: mCount};
-  }, [paradigmCards, mastered, needsReview]);
+    return {all: paradigmCards.length, due: dCount, unseen: uCount, review: rCount, mastered: mCount};
+  }, [paradigmCards, mastered, needsReview, leitner, today]);
 
   const visibleCards = useMemo(() => {
     if (statusFilter === 'all') return paradigmCards;
+    if (statusFilter === 'due') return paradigmCards.filter((c) => isDue(leitner, c.id, today));
     if (statusFilter === 'mastered') return paradigmCards.filter((c) => mastered.has(c.id));
     if (statusFilter === 'review') {
       return paradigmCards.filter((c) => !mastered.has(c.id) && needsReview.has(c.id));
     }
     return paradigmCards.filter((c) => !mastered.has(c.id) && !needsReview.has(c.id));
-  }, [paradigmCards, statusFilter, mastered, needsReview]);
+  }, [paradigmCards, statusFilter, mastered, needsReview, leitner, today]);
 
   const safeIndex = visibleCards.length > 0 ? Math.min(index, visibleCards.length - 1) : 0;
   const currentCard = visibleCards[safeIndex] || null;
@@ -245,25 +281,18 @@ export default function FlashcardsPage() {
   const markStatus = useCallback(
     (status) => {
       if (!currentCard) return;
-      const nextMastered = new Set(mastered);
-      const nextReview = new Set(needsReview);
-      if (status === 'mastered') {
-        nextMastered.add(currentCard.id);
-        nextReview.delete(currentCard.id);
-      } else if (status === 'review') {
-        nextMastered.delete(currentCard.id);
-        nextReview.add(currentCard.id);
-      } else {
-        nextMastered.delete(currentCard.id);
-        nextReview.delete(currentCard.id);
-      }
-      persistSets(nextMastered, nextReview);
+      let next;
+      if (status === 'mastered') next = promote(leitner, currentCard.id, today); // knew it
+      else if (status === 'review') next = demote(leitner, currentCard.id, today); // did not know it
+      else next = forget(leitner, currentCard.id);
+      persistLeitner(next);
       setFlipped(false);
-      if (statusFilter === 'all' && visibleCards.length > 1) {
+      // In the filtered views the graded card leaves the list, so the index already points to the next one.
+      if ((statusFilter === 'all' || (statusFilter === 'review' && status === 'review')) && visibleCards.length > 1) {
         setIndex((i) => (i + 1) % visibleCards.length);
       }
     },
-    [currentCard, mastered, needsReview, persistSets, statusFilter, visibleCards.length],
+    [currentCard, leitner, today, persistLeitner, statusFilter, visibleCards.length],
   );
 
   function handleShuffle() {
@@ -278,7 +307,7 @@ export default function FlashcardsPage() {
   }
 
   function handleResetProgress() {
-    persistSets(new Set(), new Set());
+    persistLeitner({});
     setIndex(0);
     setFlipped(false);
   }
@@ -318,10 +347,13 @@ export default function FlashcardsPage() {
       <main className={styles.main}>
         <header className={styles.header}>
           <div>
-            <p className={styles.eyebrow}>Active Recall Study Mode</p>
+            <p className={styles.eyebrow}>Active Recall · Spaced Repetition</p>
             <h1 className={styles.title}>Algorithm Flashcards</h1>
             <p className={styles.subtitle}>
-              Test yourself on complexities, trade-offs, and core theorems before the exam.
+              Test yourself on complexities, trade-offs, and core theorems. Each card you know moves up
+              one of {MAX_BOX} boxes and comes back after a longer interval ({BOX_INTERVALS[1]}, {BOX_INTERVALS[2]},{' '}
+              {BOX_INTERVALS[3]}, {BOX_INTERVALS[4]} and {BOX_INTERVALS[5]} days); a card you miss goes back to box 1.
+              Study the <strong>Due today</strong> cards a little every day rather than everything before the exam.
               Progress is stored privately in your browser (<code>localStorage</code>).
             </p>
           </div>
@@ -364,6 +396,12 @@ export default function FlashcardsPage() {
               </button>
               <button
                 type="button"
+                className={`${styles.statusPill} ${statusFilter === 'due' ? styles.statusPillActive : ''}`}
+                onClick={() => { setStatusFilter('due'); setIndex(0); setFlipped(false); }}>
+                📅 Due today ({statusCounts.due})
+              </button>
+              <button
+                type="button"
                 className={`${styles.statusPill} ${statusFilter === 'unseen' ? styles.statusPillActive : ''}`}
                 onClick={() => { setStatusFilter('unseen'); setIndex(0); setFlipped(false); }}>
                 Unseen ({statusCounts.unseen})
@@ -372,7 +410,7 @@ export default function FlashcardsPage() {
                 type="button"
                 className={`${styles.statusPill} ${styles.statusPillReview} ${statusFilter === 'review' ? styles.statusPillReviewActive : ''}`}
                 onClick={() => { setStatusFilter('review'); setIndex(0); setFlipped(false); }}>
-                ↻ Needs review ({statusCounts.review})
+                ↻ Learning ({statusCounts.review})
               </button>
               <button
                 type="button"
@@ -395,8 +433,10 @@ export default function FlashcardsPage() {
         {!currentCard ? (
           <div className={styles.emptyBox} role="status">
             <h2>
-              {statusFilter === 'review'
-                ? 'No cards marked for review 🎉'
+              {statusFilter === 'due'
+                ? 'Nothing due today 🎉'
+                : statusFilter === 'review'
+                ? 'No cards in progress'
                 : statusFilter === 'unseen'
                 ? 'All cards reviewed! 🎉'
                 : statusFilter === 'mastered'
@@ -415,7 +455,14 @@ export default function FlashcardsPage() {
                 <span className={styles.masteredTag}>✓ Mastered</span>
               )}
               {!mastered.has(currentCard.id) && needsReview.has(currentCard.id) && (
-                <span className={styles.reviewTag}>↻ Needs review</span>
+                <span className={styles.reviewTag}>↻ Box {leitner[currentCard.id].box}</span>
+              )}
+              {leitner[currentCard.id] && (
+                <span className={styles.sideLabel}>
+                  {isDue(leitner, currentCard.id, today)
+                    ? 'Review due'
+                    : `Next review in ${daysBetween(today, leitner[currentCard.id].due)} day(s)`}
+                </span>
               )}
             </div>
 
@@ -502,19 +549,19 @@ export default function FlashcardsPage() {
                   className={styles.unseenBtn}
                   disabled={!mastered.has(currentCard.id) && !needsReview.has(currentCard.id)}
                   onClick={() => markStatus('unseen')}>
-                  ○ Unseen (U)
+                  ○ Reset card (U)
                 </button>
                 <button
                   type="button"
                   className={styles.reviewBtn}
                   onClick={() => markStatus('review')}>
-                  ↻ Needs review (R)
+                  ✗ Didn&apos;t know it (R)
                 </button>
                 <button
                   type="button"
                   className={styles.masterBtn}
                   onClick={() => markStatus('mastered')}>
-                  ✓ Mastered (M)
+                  ✓ Knew it (M)
                 </button>
               </div>
               <button type="button" className={styles.secondaryBtn} onClick={goNext}>
@@ -523,7 +570,7 @@ export default function FlashcardsPage() {
             </div>
 
             <p className={styles.kbdHint}>
-              Shortcuts: <kbd>Space</kbd> flip · <kbd>←</kbd>/<kbd>→</kbd> prev/next · <kbd>U</kbd> unseen · <kbd>R</kbd> review · <kbd>M</kbd> mastered
+              Shortcuts: <kbd>Space</kbd> flip · <kbd>←</kbd>/<kbd>→</kbd> prev/next · <kbd>U</kbd> reset card · <kbd>R</kbd> didn&apos;t know it · <kbd>M</kbd> knew it
             </p>
           </>
         )}

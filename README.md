@@ -70,7 +70,7 @@ Found an error, have a suggestion or a question about a lesson? Use the links at
   - `remark-lesson-meta` — reading time and prerequisites under the title of each lesson. Prerequisites are listed in the front matter as permalinks (`prerequisites:`), and a wrong one fails the build.
   - `docusaurus-plugin-local-search` — builds `search-index.json` from the generated pages; the search box (`src/theme/SearchBar`) uses it in the browser, with no external service. Shortcut: Ctrl/Cmd + K or `/`.
   - `docusaurus-plugin-site-data` — site-wide metadata collected at build time.
-- **Matomo** (`stats.garcia.at`) and an optional privacy-preserving **telemetry API** (`api/`, served at `api.learnalgorithms.dev` using Python stdlib + SQLite) for anonymous learning analytics and CSV export.
+- **Matomo** (`stats.garcia.at`, cookieless: `disableCookies`) and an optional privacy-preserving **telemetry API** (`api/`, served at `api.learnalgorithms.dev` using Python stdlib + SQLite) for anonymous learning analytics and CSV export.
 - **GitHub Pages** hosting, deployed by **GitHub Actions** on every push to `main`.
 
 ---
@@ -142,6 +142,10 @@ Number prefixes in folder and file names set the order and are removed from the 
 Every push to `main` builds the site and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes about two minutes.
 
 ---
+
+## Roadmap
+
+Planned work is listed in [ROADMAP.md](ROADMAP.md).
 
 ## Author
 

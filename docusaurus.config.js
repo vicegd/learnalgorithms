@@ -227,6 +227,8 @@ const config = {
       attributes: {},
       innerHTML: `
         var _paq = window._paq = window._paq || [];
+        // Privacy by design: cookieless tracking (no consent banner needed, no persistent visitor id)
+        _paq.push(['disableCookies']);
         _paq.push(['enableLinkTracking']);
         (function() {
           var u="//stats.garcia.at/";
