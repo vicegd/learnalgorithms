@@ -3,7 +3,7 @@ title: "Proofs: Sorting"
 sidebar_label: Proofs
 sidebar_position: 98
 tags: [Proofs, Correctness, Sorting, Lower Bounds, Quicksort]
-description: "Formal proofs for Chapter 2: correctness of sorting algorithms, the n log n comparison lower bound, and linear-time heap construction."
+description: "Formal proofs for Chapter 2: correctness of sorting algorithms and the n log n comparison lower bound."
 ---
 
 # Proofs: Sorting
@@ -60,7 +60,7 @@ A sorted array has no inversions, so any algorithm that only swaps adjacent elem
 
 *Proof.* Each of the $\binom{n}{2} = \frac{n(n-1)}{2}$ pairs of positions is an inversion in exactly half of the permutations: reversing a permutation turns each inversion into a non-inversion and vice versa. So each pair contributes $\frac{1}{2}$ to the expected count. $\blacksquare$
 
-Combining both: bubble sort, insertion sort and any other algorithm based on adjacent swaps need $\Omega(n^2)$ swaps **on average**, not only in the worst case. Efficient algorithms must move elements over long distances, as Shellsort, Heapsort, Mergesort and Quicksort do.
+Combining both: bubble sort, insertion sort and any other algorithm based on adjacent swaps need $\Omega(n^2)$ swaps **on average**, not only in the worst case. Efficient algorithms must move elements over long distances, as Mergesort and Quicksort do.
 
 ***
 
@@ -76,7 +76,7 @@ $$
 
 using that the largest $n/2$ factors of $n!$ are each at least $n/2$. The height is the number of comparisons in the worst case. $\blacksquare$
 
-The same argument applied to the **average** depth of the leaves shows that the bound also holds on average. Mergesort and Heapsort, with $O(n \log n)$ in the worst case, are therefore **asymptotically optimal**. Algorithms such as counting sort and radix sort escape the bound because they do not only compare: they use the values as array indices.
+The same argument applied to the **average** depth of the leaves shows that the bound also holds on average. Mergesort, with $O(n \log n)$ in the worst case, is therefore **asymptotically optimal**. Algorithms that do not only compare (for example, those that use the values of integer keys as array indices) are not bound by this limit.
 
 ***
 
@@ -131,33 +131,3 @@ The median-of-three pivot of the lessons reduces the constant further (to about 
 *Merge.* The merge of two sorted halves repeatedly copies the smaller of their first remaining elements. Invariant: the output written so far contains the smallest elements of both halves, in order. Each step preserves it, because the smallest remaining element of the union is the first remaining element of one of the halves. When one half is exhausted, the rest of the other half is copied, and it is already sorted and not smaller than anything written. So the merge is correct. Taking the element of the **left** half when two are equal makes Mergesort stable.
 
 *Cost.* Merging $n$ elements takes at most $n - 1$ comparisons and exactly $n$ copies, so $T(n) = 2T(n/2) + \Theta(n)$, which is $\Theta(n \log n)$ by the [division formula](../04-divide-and-conquer/proofs.mdx#the-division-formula). The recursion tree has $\log_2 n$ levels and each level copies all $n$ elements once. $\blacksquare$
-
-***
-
-## Building a heap takes linear time
-
-
-**Claim.** The first phase of [Heapsort](./06-efficient-sorting.mdx#heapsort-selection-with-a-heap), which calls `downHeap` on positions $n/2 - 1$ down to 0, takes $O(n)$ time, not $O(n \log n)$.
-
-*Proof.* `downHeap` on a node at height $h$ (distance to the deepest leaf below it) performs at most $h$ swaps. A heap with $n$ nodes has at most $\lceil n / 2^{h+1} \rceil$ nodes at height $h$. So the total work is at most
-
-$$
-\sum_{h=0}^{\lfloor \log_2 n \rfloor} \left\lceil \frac{n}{2^{h+1}} \right\rceil h \;\le\; n \sum_{h=0}^{\infty} \frac{h}{2^{h+1}} + O(\log^2 n) = n + O(\log^2 n)
-$$
-
-using $\sum_{h \ge 0} h / 2^h = 2$. Most nodes are near the bottom, where `downHeap` is cheap. $\blacksquare$
-
-The second phase extracts the maximum $n - 1$ times, each with a `downHeap` from the root, at most $\log_2 n$ swaps each: $O(n \log n)$. So Heapsort is $O(n \log n)$ in every case.
-
-***
-
-## Radix sort is correct
-
-
-The least-significant-digit [radix sort](./06-efficient-sorting.mdx#radix-sort) sorts the numbers by their last digit, then by the next one, and so on, with a **stable** sort at each step (counting sort or buckets).
-
-*Invariant.* After $d$ passes, the numbers are sorted by their last $d$ digits (as numbers formed by those digits).
-
-*Proof.* By induction on $d$. Pass $d + 1$ sorts by digit $d + 1$ (counting from the right). Two numbers with different digits there end up in the right order by that digit, which decides the comparison of their last $d + 1$ digits. Two numbers with the **same** digit keep their previous relative order, because the pass is stable, and by the induction hypothesis that order was correct for the last $d$ digits. After as many passes as the numbers have digits, they are fully sorted. $\blacksquare$
-
-Stability is essential: with an unstable sort in each pass, the order established by the previous passes would be lost.

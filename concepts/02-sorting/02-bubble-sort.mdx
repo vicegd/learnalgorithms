@@ -124,7 +124,7 @@ The key observation is that **exchanging two adjacent elements that are out of o
 - bubble sort performs exactly as many swaps as there are inversions, which explains the table above;
 - **any** algorithm that only exchanges adjacent elements needs at least as many swaps as there are inversions, that is, $\frac{n(n-1)}{4}$ on average: it is **necessarily quadratic on average**.
 
-To sort faster, an algorithm must move elements over **long distances** in a single step, removing many inversions at once. This is exactly what Shellsort, Quicksort and the other efficient algorithms do.
+To sort faster, an algorithm must move elements over **long distances** in a single step, removing many inversions at once. This is exactly what Quicksort and Mergesort do.
 
 <details>
   <summary>🧠 <strong>Checkpoint: Counting inversions</strong></summary>

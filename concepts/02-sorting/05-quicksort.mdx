@@ -277,7 +277,7 @@ For parts of fewer than about 10 to 20 elements, the overhead of recursion outwe
 
 ### Guaranteeing $O(n \log n)$
 
-Even with a good pivot strategy, an adversary can construct inputs that make Quicksort quadratic. **Introsort** monitors the recursion depth and, if it exceeds a multiple of $\log n$, switches to Heapsort, which guarantees $O(n \log n)$. It is used in several standard libraries. Java's `Arrays.sort` for primitive types uses a highly tuned **dual-pivot Quicksort**, which partitions into three parts using two pivots.
+Even with a good pivot strategy, an adversary can construct inputs that make Quicksort quadratic. **Introsort** monitors the recursion depth and, if it exceeds a multiple of $\log n$, switches to another algorithm that guarantees $O(n \log n)$. It is used in several standard libraries. Java's `Arrays.sort` for primitive types uses a highly tuned **dual-pivot Quicksort**, which partitions into three parts using two pivots.
 
 ### Parallelism
 
@@ -323,7 +323,7 @@ For $n = 8{,}000$ random elements, Quicksort takes about **4 ms**, while inserti
 - Quicksort **partitions** the vector around a **pivot**, which ends in its final position, and sorts both parts recursively.
 - The pivot choice is crucial: the first or last element is cheap but disastrous on sorted data; **median-of-three** is a good compromise; a random pivot makes the expected cost $O(n \log n)$ for every input.
 - Best and average cases: $O(n \log n)$. Worst case: $O(n^2)$. It is in place (apart from the recursion stack) but **not stable**.
-- Practical improvements: recurse on the smaller part (stack depth $O(\log n)$), handle repeated keys (three-way partition), switch to insertion sort for small parts, and fall back to Heapsort to guarantee $O(n \log n)$ (Introsort).
+- Practical improvements: recurse on the smaller part (stack depth $O(\log n)$), handle repeated keys (three-way partition), switch to insertion sort for small parts, and fall back to another $O(n \log n)$ algorithm when the recursion gets too deep (Introsort).
 
 ---
 

@@ -5,7 +5,7 @@ tags: [Sorting, Simple Algorithms, Selection Sort]
 prerequisites:
   - /concepts/sorting/the-sorting-problem
   - /concepts/principles-of-algorithmics/complexity-of-loops
-description: "Direct selection sort, why it performs at most n - 1 swaps, why it is not stable, and how it leads to Heapsort."
+description: "Direct selection sort, why it performs at most n - 1 swaps, why it is not stable, and when its few swaps make it useful."
 ---
 
 import FigSelectionSteps from './img/selection-steps.svg';
@@ -19,7 +19,6 @@ Selection sort follows the most direct strategy imaginable: find the smallest el
 - Why it always performs the same number of comparisons, whatever the input.
 - Why it performs very few exchanges, and when that matters.
 - Why it is not stable, with a concrete example.
-- How Heapsort turns the idea of selection into an efficient algorithm.
 :::
 
 ---
@@ -138,12 +137,6 @@ The original order of the two 5s (5a before 5b) has been **reversed**: the algor
 
 ---
 
-## From Selection to Heapsort
-
-The weak point of selection sort is the search for the minimum: each step scans the rest of the vector, which is linear, and it does not reuse anything learnt in previous scans. **Heapsort** improves selection by organizing the remaining elements in a **heap**, a data structure that gives the maximum (or minimum) element at once and can be updated in $O(\log n)$ time. With that change, each selection costs $O(\log n)$ instead of $O(n)$, and the whole algorithm becomes $O(n \log n)$. We will study it in the lesson on efficient sorting algorithms.
-
----
-
 ## Measurements
 
 Times in milliseconds, **without optimization** (`-Xint`), with the course implementation:
@@ -171,7 +164,6 @@ The times are almost **identical in the three cases**, as predicted: the number 
 - It always performs $\frac{n(n-1)}{2}$ comparisons: **$O(n^2)$ in all cases**. It is predictable and not adaptive.
 - It performs at most $n - 1$ exchanges, the fewest among the simple algorithms. That makes it interesting when moving elements is very expensive.
 - It is **in place** but **not stable**.
-- **Heapsort** keeps the idea of selection but finds each maximum in $O(\log n)$ time using a heap.
 
 ---
 

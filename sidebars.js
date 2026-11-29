@@ -39,7 +39,7 @@ const sidebars = {
     ]),
     part('Part II. Problem Domains', [
       chapter('2. Sorting', '02-sorting', '/sorting',
-        'Sorting, one of the most studied problems in computing: the criteria to compare sorting algorithms, the simple algorithms (bubble, insertion, selection), Quicksort, the efficient alternatives (Shellsort, Heapsort, Mergesort, Radix sort), the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.'),
+        'Sorting, one of the most studied problems in computing: the criteria to compare sorting algorithms, the simple algorithms (bubble, insertion, selection), Quicksort, Mergesort, the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.'),
     ]),
     part('Part III. Design Techniques', [
       chapter('3. Brute Force', '03-brute-force', '/brute-force',

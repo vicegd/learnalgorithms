@@ -18,7 +18,7 @@ Sorting is also one of the problems with the **largest number of known algorithm
 - The criteria used to classify and compare sorting algorithms: complexity, comparisons, moves, stability, memory, adaptivity.
 - Three **simple** algorithms (bubble, insertion and selection), and how to analyze their best, worst and average cases exactly.
 - **Quicksort**, the most widely used general-purpose sorting algorithm, and the importance of choosing a good pivot.
-- Other efficient algorithms (Shellsort, Heapsort, Mergesort, Radix sort), the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.
+- Mergesort, the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.
 :::
 
 ---
@@ -214,11 +214,9 @@ Sorting algorithms are traditionally classified into two families:
   - sorting by **direct exchange**: bubble sort;
   - sorting by **insertion**: direct insertion;
   - sorting by **selection**: direct selection.
-- **Sophisticated algorithms**, with complexity $O(n \log n)$ in their average (and sometimes worst) case. They are more complex, but they are the only option for large arrays. Each of them improves one of the three basic ideas:
-  - **Quicksort** improves exchange;
-  - **Shellsort** improves insertion;
-  - **Heapsort** improves selection;
-  - and **Mergesort** follows a different idea, merging sorted sequences.
+- **Sophisticated algorithms**, with complexity $O(n \log n)$ in their average (and sometimes worst) case. They are more complex, but they are the only option for large arrays. In this chapter:
+  - **Quicksort**, which improves exchange;
+  - and **Mergesort**, which follows a different idea, merging sorted sequences.
 
 Throughout the chapter we will use the same example, so that the algorithms can be compared step by step:
 
@@ -228,7 +226,7 @@ $$
 
 :::warning Common mistakes
 
-- **Assuming every sorting algorithm is stable.** Selection sort, Shellsort, Heapsort and Quicksort are not.
+- **Assuming every sorting algorithm is stable.** Selection sort and Quicksort are not.
 - **Calling an algorithm in place because it does not create a second array.** In place means $O(1)$ extra memory (Quicksort uses its recursion stack; Mergesort needs $O(n)$).
 - **Forgetting that the cost depends on the initial order.** Measure and analyze sorted, random and reverse-sorted inputs.
 
