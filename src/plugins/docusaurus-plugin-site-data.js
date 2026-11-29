@@ -157,6 +157,7 @@ export default function pluginSiteData(context, options = {}) {
         const m = dirName.match(/^(\d+)-/);
         if (!m) return category;
         const n = Number(m[1]);
+        category = category.replace(/ (And|Of|In|The|For|With) /g, (w) => w.toLowerCase());
         if (n <= 9) return `${n}. ${category}`;
         if (n === 10) return `A. ${category}`;
         return category;
