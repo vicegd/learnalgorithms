@@ -449,6 +449,21 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": "x", "public": "yes"},
                                   headers=admin)[0], 400)
         self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": "x"})[0], 401)
+    def test_later_sections_in_stats(self):
+        sid = "11111111-2222-4333-8444-555555555555"
+        events = [
+            {"sessionId": sid, "eventType": "section_later", "page": "/concepts/sorting/quicksort",
+             "meta": {"anchor": "analysis", "title": "Analysis"}},
+            {"sessionId": sid, "eventType": "section_later", "page": "/concepts/sorting/quicksort",
+             "meta": {"anchor": "analysis", "title": "Analysis"}},
+            {"sessionId": sid, "eventType": "section_later_done", "page": "/concepts/sorting/quicksort",
+             "meta": {"anchor": "analysis", "title": "Analysis"}},
+        ]
+        status, _, _ = self.req("POST", "/events", {"events": events})
+        self.assertIn(status, (201, 202))
+        _, stats, _ = self.req("GET", "/admin/stats?days=0", headers={"Authorization": "Bearer admintoken"})
+        row = [r for r in stats["laterSections"] if r["anchor"] == "analysis"][0]
+        self.assertEqual((row["marked"], row["done"], row["title"]), (2, 1, "Analysis"))
 
 if __name__ == "__main__":
     unittest.main()

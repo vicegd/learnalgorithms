@@ -777,6 +777,44 @@ export default function AdminDashboardPage() {
 
                 <section className={styles.section}>
                   <h2 className={styles.sectionTitle}>
+                    Hardest sections: marked for later ({(stats.laterSections || []).length}) <code className={styles.endpointTag}>GET /admin/stats</code>
+                  </h2>
+                  <p className={styles.sectionHint}>
+                    Sections and subsections that students marked with 🔖 to come back to (anonymous counts). "Understood" counts
+                    the times they were cleared from the review; "Unmarked", the times they were removed without reviewing.
+                  </p>
+                  {(stats.laterSections || []).length === 0 ? (
+                    <p className={styles.empty}>No sections marked for later in this period.</p>
+                  ) : (
+                    <div className={styles.tableWrap}>
+                      <table className={styles.table}>
+                        <thead>
+                          <tr>
+                            <th>Section</th>
+                            <th>Lesson</th>
+                            <th>Marked</th>
+                            <th>Understood</th>
+                            <th>Unmarked</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(stats.laterSections || []).slice(0, isPrinting ? undefined : 30).map((r) => (
+                            <tr key={`${r.page}#${r.anchor}`}>
+                              <td><a href={`${r.page}#${r.anchor}`} target="_blank" rel="noreferrer">{r.title || r.anchor}</a></td>
+                              <td className={styles.mono}>{r.page}</td>
+                              <td>{r.marked}</td>
+                              <td>{r.done}</td>
+                              <td>{r.removed}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
                     Lesson completions ({sortedCompletions.length}) <code className={styles.endpointTag}>GET /admin/stats</code>
                   </h2>
                   {sortedCompletions.length === 0 ? (

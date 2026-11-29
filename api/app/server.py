@@ -118,6 +118,9 @@ ALLOWED_EVENT_TYPES = frozenset({
     "web_vitals",
     "ab_exposure",
     "ab_conversion",
+    "section_later",
+    "section_later_done",
+    "section_later_remove",
 })
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 CLIENT_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -576,6 +579,21 @@ class Store:
                     LIMIT 200""",
                 params,
             ).fetchall()
+            later = self.db.execute(
+                f"""SELECT page,
+                           json_extract(meta, '$.anchor') AS anchor,
+                           MAX(json_extract(meta, '$.title')) AS title,
+                           SUM(CASE WHEN event_type = 'section_later' THEN 1 ELSE 0 END) AS marked,
+                           SUM(CASE WHEN event_type = 'section_later_done' THEN 1 ELSE 0 END) AS done,
+                           SUM(CASE WHEN event_type = 'section_later_remove' THEN 1 ELSE 0 END) AS removed
+                    FROM telemetry_events
+                    WHERE event_type IN ('section_later', 'section_later_done', 'section_later_remove')
+                      AND json_extract(meta, '$.anchor') IS NOT NULL {and_where}
+                    GROUP BY page, anchor
+                    ORDER BY marked DESC
+                    LIMIT 200""",
+                params,
+            ).fetchall()
             daily = self.db.execute(
                 f"""SELECT day,
                            COUNT(DISTINCT session_id) AS sessions,
@@ -609,6 +627,10 @@ class Store:
             "lessonCompletions": [
                 {"page": p, "completed": c or 0, "uncompleted": u or 0}
                 for p, c, u in completions
+            ],
+            "laterSections": [
+                {"page": p, "anchor": a, "title": t, "marked": m or 0, "done": d or 0, "removed": r or 0}
+                for p, a, t, m, d, r in later
             ],
             "daily": [
                 {

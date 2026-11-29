@@ -1,0 +1,197 @@
+.laterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px dashed var(--ifm-color-emphasis-400);
+  background: transparent;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: middle;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+}
+
+/* Faint until the heading is hovered or focused; always clear on touch screens and when marked. */
+:global(h2:hover) .laterBtn,
+:global(h3:hover) .laterBtn,
+.laterBtn:focus-visible,
+.laterOn {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .laterBtn {
+    opacity: 0.85;
+  }
+}
+
+.laterBtn:hover {
+  border-color: #b45309;
+  color: #92400e;
+}
+
+.laterOn {
+  border-style: solid;
+  border-color: #b45309;
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+  color: #92400e;
+}
+
+[data-theme='dark'] .laterOn,
+[data-theme='dark'] .laterBtn:hover {
+  color: #fde68a;
+}
+
+.laterLabel {
+  letter-spacing: 0.02em;
+}
+
+/* Marked headings get an amber bar on the left. */
+:global(h2:has(.laterOn)),
+:global(h3:has(.laterOn)) {
+  box-shadow: inset 4px 0 0 #f59e0b;
+  padding-left: 0.6rem;
+}
+
+/* Review bar */
+.reviewBar {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 310;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  width: min(44rem, calc(100vw - 2rem));
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid #f59e0b;
+  background: var(--ifm-background-surface-color);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+  font-size: 0.9rem;
+}
+
+.reviewCount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reviewTitle {
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+
+.reviewActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reviewPrimary,
+.reviewSecondary {
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reviewPrimary {
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.reviewSecondary {
+  border: 1px solid var(--ifm-color-emphasis-400);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+}
+
+.reviewExit {
+  border: none;
+  background: none;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* /later page */
+.lesson {
+  margin-top: 1.5rem;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  margin-bottom: 0.5rem;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.itemSub {
+  margin-left: 1.25rem;
+}
+
+.itemTitle {
+  flex: 1;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.startBtn {
+  padding: 0.55rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.removeBtn {
+  border: none;
+  background: none;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notice {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, #16a34a 12%, transparent);
+}
+
+/* Lesson footer reminder */
+.footerLater {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: #92400e;
+}
+
+[data-theme='dark'] .footerLater {
+  color: #fde68a;
+}

@@ -9,6 +9,7 @@ import {trackEvent} from '@site/src/telemetry';
 import PageFeedback from '@site/src/components/PageFeedback';
 import SurveyPrompt from '@site/src/components/SurveyPrompt';
 import AskForm from '@site/src/components/Questions/AskForm';
+import LessonLaterNote from '@site/src/components/Later/LessonLaterNote';
 import styles from './styles.module.css';
 
 const REPO = 'https://github.com/vicegd/learnalgorithms';
@@ -71,6 +72,7 @@ export default function FooterWrapper(props) {
                 <span>{completed ? 'Lesson completed' : 'Mark lesson as completed'}</span>
               </button>
               <span className={styles.progressHint}>Saved only in your browser</span>
+              <LessonLaterNote page={currentNorm} />
             </div>
             <PageFeedback permalink={metadata.permalink} embedded />
           </div>
