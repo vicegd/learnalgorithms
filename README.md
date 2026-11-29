@@ -143,10 +143,6 @@ Every push to `main` builds the site and publishes it to the `gh-pages` branch, 
 
 ---
 
-## Roadmap
-
-Planned work is listed in [ROADMAP.md](ROADMAP.md).
-
 ## Author
 
 [Vicente García Díaz](https://www.vicentegarciadiaz.com)
