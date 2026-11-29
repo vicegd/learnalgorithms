@@ -82,7 +82,7 @@ And each step performs one comparison per shift, plus (usually) one more compari
 
 - **Best case** (already sorted): each element is compared once with the previous element, which is smaller, and the loop stops immediately. $C(n) = n - 1$ comparisons and **0 shifts**. In addition, each step saves and restores `key`: $2(n-1)$ assignments, which are not shifts of other elements.
 - **Worst case** (reverse order): the element at position $i$ is smaller than all the $i$ elements before it, so it is compared with all of them and all of them are shifted: $\sum_{i=1}^{n-1} i = \frac{n(n-1)}{2}$ comparisons and $\frac{n(n-1)}{2}$ shifts. With $n = 5$ and the input `5 4 3 2 1`, steps 1 to 4 make $1, 2, 3, 4$ comparisons and shifts, 10 in total: the same staircase as in bubble and selection sort, climbed upwards.
-- **Average case** (random order): on average, each element is greater than half of the previous ones, so the number of shifts is the expected number of inversions, $\frac{n(n-1)}{4}$, and the number of comparisons is about $\frac{n^2}{4}$.
+- **Average case** (random order): on average, each element is greater than half of the previous ones, so the number of shifts is the expected number of inversions, $\frac{n(n-1)}{4}$. The comparisons are the shifts **plus the one comparison that stops each step** (the one that finds an element that is not greater). That extra comparison is missing only when the element travels all the way to the front, because then the loop ends by reaching position 0. So $C(n)$ = shifts + $(n - 1)$ − (times an element goes to the front). On average an element goes to the front only $H_n - 1$ times, where $H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n} \approx \ln n$, which gives $C(n) = \frac{n(n-1)}{4} + n - H_n$. In our measurement with $n = 1{,}000$ the difference between comparisons and shifts was 997 = 999 − 2. For large $n$ the extra $n - H_n$ hardly matters: both counts are about $\frac{n^2}{4}$.
 
 </details>
 
@@ -90,7 +90,7 @@ And each step performs one comparison per shift, plus (usually) one more compari
 | :--- | :--- | :--- | :--- |
 | Best (sorted) | $n - 1$ | $0$ | $O(n)$ |
 | Worst (reverse order) | $\frac{n(n-1)}{2}$ | $\frac{n(n-1)}{2}$ | $O(n^2)$ |
-| Average (random) | $\approx \frac{n^2}{4}$ | $\frac{n(n-1)}{4}$ | $O(n^2)$ |
+| Average (random) | $\frac{n(n-1)}{4} + n - H_n \approx \frac{n^2}{4}$ | $\frac{n(n-1)}{4}$ | $O(n^2)$ |
 
 We verified these values by instrumenting the algorithm with $n = 1{,}000$: 999 comparisons for sorted data, 499,500 comparisons and shifts for reverse data, and 252,985 comparisons and 251,988 shifts for random data.
 

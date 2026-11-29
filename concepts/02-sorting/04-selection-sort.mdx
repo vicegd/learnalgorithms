@@ -71,11 +71,23 @@ Note how the exchanges send elements far away: in step 1, the 4 jumps from the f
 
 ### Comparisons: always the same
 
-To find the minimum of the elements from position $i$ to the end, `findPosMin` must inspect **all** of them, whatever their values: there is no shortcut, since the last element could always be the smallest. Step $i$ (counting from 0) compares $n - 1 - i$ pairs. With $n = 5$, steps 0 to 3 make $4, 3, 2, 1$ comparisons, 10 in total: the same staircase as in bubble sort.
+To find the minimum of the elements from position $i$ to the end, `findPosMin` must inspect **all** of them, whatever their values: there is no shortcut, since the last element could always be the smallest. With $n = 5$ (positions 0 to 4), `findPosMin` starts with the element at position $i$ as the provisional minimum and compares it with every element after it:
+
+| Step $i$ | Compared with positions | Comparisons |
+| :---: | :---: | :---: |
+| 0 | 1, 2, 3, 4 | 4 |
+| 1 | 2, 3, 4 | 3 |
+| 2 | 3, 4 | 2 |
+| 3 | 4 | 1 |
+| | **Total** | **10** |
+
+Each step has one element fewer to look at, because the previous step left one more element in its final place. In general, step $i$ compares the elements after position $i$, which are $n - 1 - i$, and the steps go from $i = 0$ to $i = n - 2$ (with one element left, there is nothing to do). Adding them up gives the same staircase as in bubble sort:
 
 $$
-C(n) = \sum_{i=0}^{n-2} (n - 1 - i) = (n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}
+C(n) = (n-1) + (n-2) + \cdots + 2 + 1 = \frac{n(n-1)}{2}
 $$
+
+For $n = 5$: $\frac{5 \cdot 4}{2} = 10$, the same as the table.
 
 in **every** case: sorted, reverse or random data. Selection sort is **$O(n^2)$ in the best, worst and average cases**, and it is **not adaptive** at all: sorting an already sorted vector costs exactly the same comparisons as sorting a random one.
 
