@@ -159,27 +159,27 @@
   pointer-events: none;
 }
 
-/* "Yes" in green: the positive answer reads at a glance. */
-.voteYes {
-  border-color: color-mix(in srgb, #16a34a 55%, transparent);
-  background: color-mix(in srgb, #16a34a 8%, transparent);
-  color: #166534;
-}
-
-.voteYes:hover {
-  border-color: #16a34a;
-  color: #14532d;
-}
-
+/* Before voting both buttons are neutral; the chosen one becomes solid, so the
+   selected state is unmistakable: green for Yes, grey for No. */
 .voteYesActive,
-.voteYesActive:disabled {
-  border-color: #16a34a;
-  background: color-mix(in srgb, #16a34a 22%, transparent);
-  color: #14532d;
+.voteYesActive:disabled,
+.voteYesActive:hover {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+  opacity: 1;
 }
 
-[data-theme='dark'] .voteYes,
-[data-theme='dark'] .voteYes:hover,
-[data-theme='dark'] .voteYesActive {
-  color: #bbf7d0;
+.voteNoActive,
+.voteNoActive:disabled,
+.voteNoActive:hover {
+  border-color: var(--ifm-color-emphasis-700);
+  background: var(--ifm-color-emphasis-700);
+  color: var(--ifm-background-surface-color);
+  opacity: 1;
+}
+
+.voteYesActive .countBadge {
+  background: rgb(255 255 255 / 25%);
+  color: #fff;
 }
