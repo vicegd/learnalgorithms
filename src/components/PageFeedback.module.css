@@ -158,3 +158,28 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* "Yes" in green: the positive answer reads at a glance. */
+.voteYes {
+  border-color: color-mix(in srgb, #16a34a 55%, transparent);
+  background: color-mix(in srgb, #16a34a 8%, transparent);
+  color: #166534;
+}
+
+.voteYes:hover {
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+.voteYesActive,
+.voteYesActive:disabled {
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 22%, transparent);
+  color: #14532d;
+}
+
+[data-theme='dark'] .voteYes,
+[data-theme='dark'] .voteYes:hover,
+[data-theme='dark'] .voteYesActive {
+  color: #bbf7d0;
+}

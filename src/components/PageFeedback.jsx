@@ -164,7 +164,7 @@ export default function PageFeedback({permalink, embedded = false}) {
             type="button"
             disabled={submitting || choice === true}
             onClick={() => handleVote(true)}
-            className={`${styles.voteBtn} ${choice === true ? styles.voteBtnActive : ''}`}
+            className={`${styles.voteBtn} ${styles.voteYes} ${choice === true ? styles.voteYesActive : ''}`}
             aria-pressed={choice === true}>
             <span aria-hidden="true">👍</span> Yes
             {typeof helpfulCount === 'number' && helpfulCount > 0 && (

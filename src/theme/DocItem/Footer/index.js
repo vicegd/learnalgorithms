@@ -127,12 +127,12 @@ export default function FooterWrapper(props) {
               🙋 Ask the teacher <span className={styles.helpBtnNote}>private &amp; anonymous</span>
             </button>
           )}
+          <a className={styles.helpBtn} href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
+             target="_blank" rel="noopener noreferrer">💬 Ask in public <span className={styles.helpBtnNote}>GitHub</span></a>
           <a className={styles.helpBtn} href={issueUrl('1-report-error.yml', '[Error]', title, pageUrl)}
              target="_blank" rel="noopener noreferrer">🐞 Report an error</a>
           <a className={styles.helpBtn} href={issueUrl('2-suggest-improvement.yml', '[Suggestion]', title, pageUrl)}
              target="_blank" rel="noopener noreferrer">💡 Suggest an improvement</a>
-          <a className={styles.helpBtn} href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
-             target="_blank" rel="noopener noreferrer">💬 Ask in public <span className={styles.helpBtnNote}>GitHub</span></a>
         </div>
         {trackable && askOpen && (
           <div className={styles.askPanel}>
