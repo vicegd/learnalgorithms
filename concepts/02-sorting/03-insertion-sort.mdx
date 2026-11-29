@@ -81,7 +81,7 @@ And each step performs one comparison per shift, plus (usually) one more compari
   <summary>🔍 <strong>Detailed count for each case</strong></summary>
 
 - **Best case** (already sorted): each element is compared once with the previous element, which is smaller, and the loop stops immediately. $C(n) = n - 1$ comparisons and **0 shifts**. In addition, each step saves and restores `key`: $2(n-1)$ assignments, which are not shifts of other elements.
-- **Worst case** (reverse order): the element at position $i$ is smaller than all the $i$ elements before it, so it is compared with all of them and all of them are shifted: $\sum_{i=1}^{n-1} i = \frac{n(n-1)}{2}$ comparisons and $\frac{n(n-1)}{2}$ shifts.
+- **Worst case** (reverse order): the element at position $i$ is smaller than all the $i$ elements before it, so it is compared with all of them and all of them are shifted: $\sum_{i=1}^{n-1} i = \frac{n(n-1)}{2}$ comparisons and $\frac{n(n-1)}{2}$ shifts. With $n = 5$ and the input `5 4 3 2 1`, steps 1 to 4 make $1, 2, 3, 4$ comparisons and shifts, 10 in total: the same staircase as in bubble and selection sort, climbed upwards.
 - **Average case** (random order): on average, each element is greater than half of the previous ones, so the number of shifts is the expected number of inversions, $\frac{n(n-1)}{4}$, and the number of comparisons is about $\frac{n^2}{4}$.
 
 </details>

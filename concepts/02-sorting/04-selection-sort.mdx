@@ -71,7 +71,7 @@ Note how the exchanges send elements far away: in step 1, the 4 jumps from the f
 
 ### Comparisons: always the same
 
-To find the minimum of the elements from position $i$ to the end, `findPosMin` must inspect **all** of them, whatever their values: there is no shortcut, since the last element could always be the smallest. Step $i$ (counting from 0) compares $n - 1 - i$ pairs:
+To find the minimum of the elements from position $i$ to the end, `findPosMin` must inspect **all** of them, whatever their values: there is no shortcut, since the last element could always be the smallest. Step $i$ (counting from 0) compares $n - 1 - i$ pairs. With $n = 5$, steps 0 to 3 make $4, 3, 2, 1$ comparisons, 10 in total: the same staircase as in bubble sort.
 
 $$
 C(n) = \sum_{i=0}^{n-2} (n - 1 - i) = (n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}

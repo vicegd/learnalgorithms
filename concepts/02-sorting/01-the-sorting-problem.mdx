@@ -71,6 +71,17 @@ How many times elements are moved or exchanged. An **interchange** (swap) of two
 
 Counting comparisons and moves separately is more informative than counting all operations together: two algorithms with the same complexity may be very different in practice if one performs many more swaps than the other.
 
+### How to count C(n) and M(n), step by step
+
+The formulas in the next lessons may look intimidating, but they all come from the same four steps:
+
+1. **Take a small example.** Pick $n = 5$ and count, pass by pass, how many comparisons (or moves) the algorithm makes. Write the counts in a table.
+2. **Find the pattern.** Look at how the count changes from one pass to the next: in the simple sorting algorithms it usually goes down (or up) by one, such as $4, 3, 2, 1$.
+3. **Add it up.** Write the total as a sum and close it. Almost always it is the [arithmetic series](../10-mathematical-background/01-sums-and-logarithms.mdx#arithmetic-series) $1 + 2 + \cdots + (n-1) = \frac{n(n-1)}{2}$. Check the formula against your small example: for $n = 5$ it gives $\frac{5 \cdot 4}{2} = 10$.
+4. **Keep the important part.** For large $n$, only the leading term matters: $\frac{n(n-1)}{2} \approx \frac{n^2}{2}$, which is $O(n^2)$. In practice, this means that doubling $n$ multiplies the work by about 4.
+
+The best and worst cases are counted this way with a specific input (sorted, reverse order). The average case needs one more idea, which the lessons explain when it appears.
+
 ### Stability
 
 A sorting algorithm is **stable** if it preserves the relative order of elements with **equal keys**.
