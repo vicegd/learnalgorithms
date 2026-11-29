@@ -204,6 +204,8 @@ Mergesort is a classic example of **divide and conquer**, and you will study it 
 
 ## The Limit of Comparison-Based Sorting
 
+<Extension />
+
 All the algorithms we have seen so far sort by **comparing pairs of elements**. Can such an algorithm be faster than $O(n \log n)$? The answer is **no**, and the argument is one of the most elegant results in computer science.
 
 Any comparison-based algorithm can be represented as a **decision tree**: each internal node is a comparison ("is $a_i \lt a_j$?"), and the two branches correspond to its two possible outcomes. Each leaf is a final arrangement of the input. Then:
@@ -234,6 +236,8 @@ This is a statement about the **problem**, not about a particular algorithm: no 
 
 ## Sorting Without Comparisons
 
+<Extension />
+
 The lower bound only applies to algorithms that obtain information exclusively by comparing elements. If we know something more about the keys (for example, that they are integers in a small range), we can do better.
 
 ### Counting sort and Binsort
@@ -241,8 +245,6 @@ The lower bound only applies to algorithms that obtain information exclusively b
 If the keys are integers between $0$ and $k - 1$, we can **count** how many times each value appears, using an array of $k$ counters, and then write each value as many times as it was counted (or, for records, compute the final position of each one from the counts). This takes $O(n + k)$ time and $O(k)$ extra memory: **linear** when $k$ is $O(n)$. The related **Binsort** (bucket sort) distributes the elements into "bins" according to their key and then concatenates the bins.
 
 ### Radix sort
-
-<Extension />
 
 **Radix sort** sorts integers **digit by digit**, from the least significant to the most significant. In each pass, it distributes the elements into 10 queues (one per digit value) according to the current digit, and then collects them in order. Because each pass is **stable**, the order established by the previous digits is preserved among elements with the same current digit.
 
