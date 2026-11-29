@@ -37,7 +37,9 @@ Security
   variables; tokens compared in constant time.
 * Restrictive security headers on every response.
 * Anonymous questions: no IP, account or contact data; only a SHA-256 hash of
-  each ticket is stored, and questions are never sent to the external LLM.
+  each ticket is stored, and questions are never sent to the external LLM. The
+  teacher gets an optional e-mail notice (SMTP settings in .env), grouped so
+  that there is at most one e-mail every few minutes.
 """
 import csv
 import datetime as dt
@@ -49,6 +51,7 @@ import logging
 import os
 import re
 import secrets
+import smtplib
 import sqlite3
 import sys
 import threading
@@ -57,6 +60,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from email.message import EmailMessage
 from pathlib import Path
 
 for _analytics_dir in (
@@ -81,6 +85,15 @@ LLM_API_KEY = os.environ.get("LLM_API_KEY", "").strip().strip('"').strip("'")
 LLM_API_URL = os.environ.get("LLM_API_URL", "https://api.openai.com/v1/chat/completions").strip().strip('"').strip("'")
 LLM_MODEL = os.environ.get("LLM_MODEL", "gpt-4o-mini").strip().strip('"').strip("'")
 TRUST_PROXY = os.environ.get("TRUST_PROXY", "1") == "1"
+# E-mail notice to the teacher when anonymous questions arrive (optional).
+NOTIFY_EMAIL_TO = os.environ.get("NOTIFY_EMAIL_TO", "").strip()
+SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "587") or "587")
+SMTP_USER = os.environ.get("SMTP_USER", "").strip()
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+SMTP_FROM = os.environ.get("SMTP_FROM", "").strip() or SMTP_USER
+NOTIFY_INCLUDE_TEXT = os.environ.get("NOTIFY_INCLUDE_TEXT", "1") == "1"
+NOTIFY_MIN_INTERVAL = int(os.environ.get("NOTIFY_MIN_INTERVAL", "600") or "600")  # seconds between e-mails
 PORT = int(os.environ.get("PORT", "8080"))
 
 MAX_BODY = 4 * 1024             # bytes, public endpoints
@@ -1098,8 +1111,73 @@ def render_prometheus_metrics(app):
 # --------------------------------------------------------------------------- HTTP
 
 
+def send_email_smtp(subject, body):
+    msg = EmailMessage()
+    msg["Subject"], msg["From"], msg["To"] = subject, SMTP_FROM, NOTIFY_EMAIL_TO
+    msg.set_content(body)
+    if SMTP_PORT == 465:
+        server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20)
+    else:
+        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20)
+        server.starttls()
+    with server:
+        if SMTP_USER:
+            server.login(SMTP_USER, SMTP_PASSWORD)
+        server.send_message(msg)
+
+
+class QuestionNotifier:
+    """E-mails the teacher when anonymous questions arrive. Several questions in a
+    short time go in a single e-mail (at most one every NOTIFY_MIN_INTERVAL seconds).
+    Sending happens in a background thread, so the student's request never waits."""
+
+    def __init__(self, send=None, min_interval=NOTIFY_MIN_INTERVAL, grace=60):
+        self.send = send or send_email_smtp
+        self.enabled = send is not None or bool(NOTIFY_EMAIL_TO and SMTP_HOST)
+        self.min_interval = min_interval
+        self.grace = grace  # short wait so that a burst of questions goes in one e-mail
+        self.lock = threading.Lock()
+        self.pending = []
+        self.timer = None
+        self.last_sent = 0.0
+
+    def notify(self, page, question):
+        if not self.enabled:
+            return
+        with self.lock:
+            self.pending.append((page, question))
+            if self.timer is not None:
+                return  # an e-mail is already scheduled; it will include this question
+            wait = max(self.grace, self.last_sent + self.min_interval - time.monotonic())
+            self.timer = threading.Timer(wait, self.flush)
+            self.timer.daemon = True
+            self.timer.start()
+
+    def flush(self):
+        with self.lock:
+            items, self.pending, self.timer = self.pending, [], None
+            self.last_sent = time.monotonic()
+        if not items:
+            return
+        n = len(items)
+        subject = f"learnalgorithms.dev: {n} new anonymous question{'s' if n > 1 else ''}"
+        lines = [f"{n} new anonymous question{'s' if n > 1 else ''} on learnalgorithms.dev.", ""]
+        for page, question in items:
+            where = f"https://learnalgorithms.dev{page}" if page else "General question (/ask)"
+            lines.append(f"- {where}")
+            if NOTIFY_INCLUDE_TEXT:
+                lines.append("  " + question.replace("\n", "\n  "))
+            lines.append("")
+        lines.append("Answer them in https://learnalgorithms.dev/admin (Anonymous questions).")
+        try:
+            self.send(subject, "\n".join(lines))
+        except Exception:
+            log.exception("question notification e-mail failed")
+
+
 class App:
-    def __init__(self, store, popular_fetch=fetch_popular_from_matomo, llm_interpret=interpret_report_with_llm):
+    def __init__(self, store, popular_fetch=fetch_popular_from_matomo, llm_interpret=interpret_report_with_llm,
+                 notifier=None):
         self.store = store
         self.started_at = time.monotonic()
         self.metrics_lock = threading.Lock()
@@ -1112,6 +1190,7 @@ class App:
         self.popular = PopularCache(POPULAR_TTL)
         self.popular_fetch = popular_fetch
         self.llm_interpret = llm_interpret
+        self.notifier = notifier or QuestionNotifier()
 
 
 def make_handler(app):
@@ -1425,6 +1504,7 @@ def make_handler(app):
                 return self.send_json(202, {"status": "accepted"})
             day = dt.datetime.now(dt.timezone.utc).date().isoformat()
             ticket = app.store.add_question(page.rstrip("/") if page else None, question, day)
+            app.notifier.notify(page.rstrip("/") if page else None, question)
             return self.send_json(201, {"status": "saved", "ticket": ticket}, {"Cache-Control": "no-store"})
 
         def post_question_status(self):

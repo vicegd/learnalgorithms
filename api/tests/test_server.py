@@ -454,6 +454,27 @@ class ApiTest(unittest.TestCase):
         _, stats, _ = self.req("GET", "/admin/stats?days=0", headers={"Authorization": "Bearer admintoken"})
         row = [r for r in stats["laterSections"] if r["anchor"] == "analysis"][0]
         self.assertEqual((row["marked"], row["done"], row["title"]), (2, 1, "Analysis"))
+    def test_question_notifier_groups_emails(self):
+        sent = []
+        n = server.QuestionNotifier(send=lambda subj, body: sent.append((subj, body)), min_interval=0.4, grace=0.1)
+        n.notify("/concepts/sorting/quicksort", "Why median of three?")
+        n.notify(None, "When is the exam?")
+        import time as _t
+        _t.sleep(0.25)
+        self.assertEqual(len(sent), 1)               # both questions in one e-mail
+        self.assertIn("2 new anonymous questions", sent[0][0])
+        self.assertIn("https://learnalgorithms.dev/concepts/sorting/quicksort", sent[0][1])
+        self.assertIn("Why median of three?", sent[0][1])
+        n.notify(None, "Another one")                # within the interval: waits
+        self.assertEqual(len(sent), 1)
+        _t.sleep(0.6)
+        self.assertEqual(len(sent), 2)
+        self.assertIn("1 new anonymous question", sent[1][0])
+
+    def test_question_notifier_disabled_without_config(self):
+        n = server.QuestionNotifier()
+        self.assertFalse(n.enabled)                  # no SMTP settings in the test environment
+        n.notify(None, "x")                          # does nothing, does not fail
 
 if __name__ == "__main__":
     unittest.main()
