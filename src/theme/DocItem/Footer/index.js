@@ -44,6 +44,7 @@ export default function FooterWrapper(props) {
   );
   const relatedLessons = conceptMeta?.relatedLessons || [];
   const [askOpen, setAskOpen] = useState(false);
+  const tags = metadata.tags || [];
 
   return (
     <>
@@ -73,6 +74,16 @@ export default function FooterWrapper(props) {
             </div>
             <PageFeedback permalink={metadata.permalink} embedded />
           </div>
+          {tags.length > 0 && (
+            <div className={styles.related}>
+              <span className={styles.relatedTitle}>Tags</span>
+              {tags.map((tag) => (
+                <Link key={tag.permalink} to={tag.permalink} className={styles.tagPill}>
+                  {tag.label}
+                </Link>
+              ))}
+            </div>
+          )}
           {relatedLessons.length > 0 && (
             <div className={styles.related}>
               <span
@@ -88,6 +99,18 @@ export default function FooterWrapper(props) {
               ))}
             </div>
           )}
+        </section>
+      )}
+      {!trackable && tags.length > 0 && (
+        <section className={styles.card} aria-label="Tags">
+          <div className={styles.relatedFirst}>
+            <span className={styles.relatedTitle}>Tags</span>
+            {tags.map((tag) => (
+              <Link key={tag.permalink} to={tag.permalink} className={styles.tagPill}>
+                {tag.label}
+              </Link>
+            ))}
+          </div>
         </section>
       )}
       <section className={styles.card} aria-label="Questions and feedback">

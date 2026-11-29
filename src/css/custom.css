@@ -310,24 +310,25 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.8rem;
+  height: 2.8rem;
   border-radius: 50%;
-  background: var(--ifm-color-primary);
-  color: #fff;
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1;
+  background-color: var(--ifm-color-primary);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 1.5rem;
   transition: transform 0.15s;
 }
 
 .pagination-nav__link--prev::before {
-  content: '←';
+  content: '';
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 5l-7 7 7 7'/%3E%3C/svg%3E");
   grid-column: 1;
 }
 
 .pagination-nav__link--next::after {
-  content: '→';
+  content: '';
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 5l7 7-7 7'/%3E%3C/svg%3E");
   grid-column: 2;
   grid-row: 1 / span 2;
 }
@@ -345,56 +346,7 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
   transform: translateX(3px);
 }
 
-/* Tags at the end of a lesson: same card and pill style as "Related lessons" */
-.theme-doc-footer {
-  margin-top: 1rem;
-}
-
+/* Tags are shown inside the lesson footer card (src/theme/DocItem/Footer) */
 .theme-doc-footer-tags-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.1rem;
-  border-radius: 12px;
-  border: 1px solid var(--ifm-color-emphasis-200);
-  background: var(--ifm-color-emphasis-100);
-}
-
-.theme-doc-footer-tags-row > b {
-  margin-right: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ifm-color-emphasis-700);
-}
-
-.theme-doc-footer-tags-row ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.theme-doc-footer-tags-row ul li {
-  margin: 0;
-}
-
-.theme-doc-footer-tags-row a[class*='tag_'] {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  background: var(--ifm-background-surface-color);
-  color: var(--ifm-font-color-base);
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: border-color 0.15s, color 0.15s;
-}
-
-.theme-doc-footer-tags-row a[class*='tag_']:hover {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
-  text-decoration: none;
+  display: none;
 }
