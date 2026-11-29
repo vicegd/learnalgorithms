@@ -131,6 +131,8 @@ export default function FooterWrapper(props) {
              target="_blank" rel="noopener noreferrer">🐞 Report an error</a>
           <a className={styles.helpBtn} href={issueUrl('2-suggest-improvement.yml', '[Suggestion]', title, pageUrl)}
              target="_blank" rel="noopener noreferrer">💡 Suggest an improvement</a>
+          <a className={styles.helpBtn} href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
+             target="_blank" rel="noopener noreferrer">💬 Ask in public <span className={styles.helpBtnNote}>GitHub</span></a>
         </div>
         {trackable && askOpen && (
           <div className={styles.askPanel}>
@@ -138,9 +140,7 @@ export default function FooterWrapper(props) {
           </div>
         )}
         <p className={styles.helpNote}>
-          Errors and suggestions open a public form on GitHub. You can also{' '}
-          <a href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
-             target="_blank" rel="noopener noreferrer">ask a question in public on GitHub</a>.
+          Errors, suggestions and public questions open a form on GitHub, visible to everyone.
         </p>
       </section>
       <Footer {...props} />
