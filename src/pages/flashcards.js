@@ -403,6 +403,36 @@ export default function FlashcardsPage() {
           </div>
         </header>
 
+        <details className={styles.why}>
+          <summary>Why study this way? The research behind these flashcards</summary>
+          <p>
+            <strong>Retrieval practice.</strong> Trying to recall the answer before you see it strengthens
+            long-term memory much more than re-reading it (Roediger &amp; Karpicke, 2006).
+          </p>
+          <p>
+            <strong>Spacing.</strong> Since Ebbinghaus (1885) we know that we remember more when the same total
+            study time is spread over several sessions than when it is concentrated in one. A synthesis of
+            hundreds of experiments confirmed it (Cepeda et al., 2006), and a review of learning techniques
+            ranks practice testing and distributed practice as the two with the strongest evidence
+            (Dunlosky et al., 2013).
+          </p>
+          <p>
+            <strong>Leitner boxes.</strong> Sebastian Leitner (1972) proposed a simple way to combine both ideas
+            with paper cards: cards you know move to a box that is reviewed less often, and cards you miss go back
+            to the first box. Here each box doubles the interval (1, 2, 4, 8 and 16 days). That doubling is a
+            common convention rather than a proven optimum: the best gap depends on how long you want to remember
+            (Cepeda et al., 2008), and intervals of days suit an exam a few weeks away.
+          </p>
+          <ul className={styles.whyRefs}>
+            <li>Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. <em>Psychological Bulletin, 132</em>(3), 354–380.</li>
+            <li>Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., &amp; Pashler, H. (2008). Spacing effects in learning: A temporal ridgeline of optimal retention. <em>Psychological Science, 19</em>(11), 1095–1102.</li>
+            <li>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013). Improving students’ learning with effective learning techniques. <em>Psychological Science in the Public Interest, 14</em>(1), 4–58.</li>
+            <li>Ebbinghaus, H. (1885). <em>Über das Gedächtnis</em>. Duncker &amp; Humblot.</li>
+            <li>Leitner, S. (1972). <em>So lernt man lernen</em>. Herder.</li>
+            <li>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <em>Psychological Science, 17</em>(3), 249–255.</li>
+          </ul>
+        </details>
+
         <section className={styles.controls} aria-label="Deck filters">
           <div className={styles.pills}>
             {paradigms.map((p) => (
