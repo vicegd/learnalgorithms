@@ -6,6 +6,14 @@
   background: var(--ifm-background-surface-color);
 }
 
+.embedded {
+  flex: 1 1 18rem;
+}
+
+.embedded .status {
+  margin: 0;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

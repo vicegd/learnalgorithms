@@ -28,7 +28,8 @@ function getClientId() {
   }
 }
 
-export default function PageFeedback({permalink}) {
+export default function PageFeedback({permalink, embedded = false}) {
+  const boxClass = embedded ? styles.embedded : styles.box;
   const page = normalizePermalink(permalink);
   const enteredAt = useRef(Date.now());
   const [choice, setChoice] = useState(null); // true | false | null
@@ -142,14 +143,14 @@ export default function PageFeedback({permalink}) {
 
   if (commentSent) {
     return (
-      <div className={styles.box} role="status" aria-live="polite">
+      <div className={boxClass} role="status" aria-live="polite">
         <p className={styles.status}>Thanks! Your vote and comment have been saved.</p>
       </div>
     );
   }
 
   return (
-    <section className={styles.box} aria-label="Lesson feedback">
+    <section className={boxClass} aria-label="Lesson feedback">
       <div className={styles.row}>
         <span className={styles.prompt}>
           {voteSaved
