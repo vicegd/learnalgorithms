@@ -112,9 +112,8 @@ export default function AskForm({page = null, pageTitle = null, autoFocus = fals
       />
       <div className={styles.formFooter}>
         <span className={styles.hint}>
-          Anonymous: no name, email or IP is stored, so please do not write personal information. The teacher
-          usually answers within 2 school days. Useful answers may be published, without any personal detail, in
-          the <Link to="/questions">public questions</Link>.
+          Private and anonymous: no name, email or IP is stored, and only the teacher reads your question. The
+          teacher usually answers within 2 school days, and useful questions help to improve the lessons.
         </span>
         <span className={styles.counter}>{question.length}/{MAX_QUESTION}</span>
       </div>

@@ -412,12 +412,6 @@ paths:
         '200': { description: Known tickets with status (pending | answered) and answer }
         '400': { description: Invalid tickets }
 
-  /questions/faq:
-    get:
-      summary: Answered questions published by the teacher (anonymous FAQ)
-      responses:
-        '200': { description: List of published questions and answers }
-
   /admin/questions:
     get:
       summary: Anonymous questions inbox
@@ -434,7 +428,7 @@ paths:
 
   /admin/questions/{id}/answer:
     post:
-      summary: Answer a question (privately, or also publish it in the FAQ)
+      summary: Answer a question privately (only the holder of the ticket sees it)
       security:
         - BearerAuth: []
       parameters:
@@ -448,8 +442,6 @@ paths:
               required: [answer]
               properties:
                 answer: { type: string, minLength: 1, maxLength: 2000 }
-                public: { type: boolean, default: false }
-                question: { type: string, maxLength: 2000, description: Optional reworded question, e.g. to remove identifying details before publishing }
       responses:
         '200': { description: Answered }
         '400': { description: Invalid answer }

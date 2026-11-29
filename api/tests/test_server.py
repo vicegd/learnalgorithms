@@ -391,7 +391,7 @@ class ApiTest(unittest.TestCase):
         # Only the hash of the ticket is stored.
         rows = self.app.store.db.execute("SELECT ticket_hash FROM questions").fetchall()
         self.assertNotIn(ticket, [r[0] for r in rows])
-        # Pending, and not public.
+        # Pending.
         status, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket.lower()]})
         self.assertEqual(status, 200)
         self.assertEqual(body["questions"][0]["status"], "pending")
@@ -401,23 +401,13 @@ class ApiTest(unittest.TestCase):
         status, body, _ = self.req("GET", "/admin/questions?status=pending", headers=admin)
         self.assertEqual(status, 200)
         qid = [q["id"] for q in body["questions"] if q["question"].startswith("Why is the pivot")][0]
-        # Private answer: visible with the ticket, absent from the FAQ.
+        # Private answer: visible only with the ticket.
         status, _, _ = self.req("POST", f"/admin/questions/{qid}/answer",
-                                {"answer": "To put it in its final position.", "public": False}, headers=admin)
+                                {"answer": "To put it in its final position."}, headers=admin)
         self.assertEqual(status, 200)
         _, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket]})
         self.assertEqual(body["questions"][0]["status"], "answered")
         self.assertEqual(body["questions"][0]["answer"], "To put it in its final position.")
-        _, faq, _ = self.req("GET", "/questions/faq")
-        self.assertNotIn(qid, [q["id"] for q in faq["questions"]])
-        # Publish it, rewording the question.
-        self.req("POST", f"/admin/questions/{qid}/answer",
-                 {"answer": "To put it in its final position.", "public": True,
-                  "question": "Why is the pivot moved at the end of the partition?"}, headers=admin)
-        _, faq, _ = self.req("GET", "/questions/faq")
-        published = [q for q in faq["questions"] if q["id"] == qid][0]
-        self.assertEqual(published["question"], "Why is the pivot moved at the end of the partition?")
-        self.assertNotIn("ticket", published)
         # Delete.
         self.assertEqual(self.req("DELETE", f"/admin/questions/{qid}", headers=admin)[0], 200)
         _, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket]})
@@ -446,7 +436,7 @@ class ApiTest(unittest.TestCase):
         # Admin answer validation.
         admin = {"Authorization": "Bearer admintoken"}
         self.assertEqual(self.req("POST", "/admin/questions/999999/answer", {"answer": "x"}, headers=admin)[0], 404)
-        self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": "x", "public": "yes"},
+        self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": ""},
                                   headers=admin)[0], 400)
         self.assertEqual(self.req("POST", "/admin/questions/1/answer", {"answer": "x"})[0], 401)
     def test_later_sections_in_stats(self):

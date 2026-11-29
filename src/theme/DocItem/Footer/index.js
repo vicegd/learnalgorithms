@@ -127,7 +127,6 @@ export default function FooterWrapper(props) {
               🙋 Ask the teacher <span className={styles.helpBtnNote}>private &amp; anonymous</span>
             </button>
           )}
-          <Link to="/questions" className={styles.helpBtn}>📚 Answered questions</Link>
           <a className={styles.helpBtn} href={issueUrl('1-report-error.yml', '[Error]', title, pageUrl)}
              target="_blank" rel="noopener noreferrer">🐞 Report an error</a>
           <a className={styles.helpBtn} href={issueUrl('2-suggest-improvement.yml', '[Suggestion]', title, pageUrl)}

@@ -22,9 +22,8 @@ GET  /admin/metrics             Prometheus-format observability metrics (Bearer 
 POST /admin/report/interpret    AI-assisted pedagogical interpretation of the ETL report (Bearer token).
 POST /questions                 Anonymous private question; returns a one-time ticket.
 POST /questions/status          Status and answers of up to 20 tickets (kept in the asker's browser).
-GET  /questions/faq             Answered questions the teacher chose to publish (anonymous FAQ).
 GET  /admin/questions           Anonymous questions inbox (Bearer token).
-POST /admin/questions/{id}/answer  Answer a question, optionally publishing it in the FAQ (Bearer token).
+POST /admin/questions/{id}/answer  Answer a question privately; only the holder of the ticket sees it (Bearer token).
 DELETE /admin/questions/{id}    Delete a question (Bearer token).
 
 Security
@@ -202,7 +201,7 @@ CREATE TABLE IF NOT EXISTS questions (
     status       TEXT    NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'answered')),
     answer       TEXT,
     answered_day TEXT,
-    public       INTEGER NOT NULL DEFAULT 0 CHECK (public IN (0, 1))
+    public       INTEGER NOT NULL DEFAULT 0  -- unused (the public FAQ was removed)
 );
 CREATE INDEX IF NOT EXISTS questions_status ON questions (status);
 """
@@ -329,23 +328,20 @@ class Store:
         where, params = ("", ()) if status is None else ("WHERE status = ?", (status,))
         with self.lock:
             rows = self.db.execute(
-                f"""SELECT id, page, question, day, status, answer, answered_day, public
+                f"""SELECT id, page, question, day, status, answer, answered_day
                     FROM questions {where} ORDER BY id DESC LIMIT ?""",
                 params + (limit,),
             ).fetchall()
         return [
-            {"id": i, "page": p, "question": q, "day": d, "status": st, "answer": a,
-             "answeredDay": ad, "public": bool(pub)}
-            for i, p, q, d, st, a, ad, pub in rows
+            {"id": i, "page": p, "question": q, "day": d, "status": st, "answer": a, "answeredDay": ad}
+            for i, p, q, d, st, a, ad in rows
         ]
 
-    def answer_question(self, qid, answer, public, day, question=None):
+    def answer_question(self, qid, answer, day):
         with self.lock:
             cur = self.db.execute(
-                """UPDATE questions SET answer = ?, public = ?, status = 'answered', answered_day = ?,
-                       question = COALESCE(?, question)
-                   WHERE id = ?""",
-                (answer, 1 if public else 0, day, question, qid),
+                "UPDATE questions SET answer = ?, status = 'answered', answered_day = ? WHERE id = ?",
+                (answer, day, qid),
             )
             self.db.commit()
             return cur.rowcount > 0
@@ -355,15 +351,6 @@ class Store:
             cur = self.db.execute("DELETE FROM questions WHERE id = ?", (qid,))
             self.db.commit()
             return cur.rowcount > 0
-
-    def public_questions(self, limit=500):
-        with self.lock:
-            rows = self.db.execute(
-                """SELECT id, page, question, answer, answered_day FROM questions
-                   WHERE status = 'answered' AND public = 1 ORDER BY id DESC LIMIT ?""",
-                (limit,),
-            ).fetchall()
-        return [{"id": i, "page": p, "question": q, "answer": a, "answeredDay": d} for i, p, q, a, d in rows]
 
     def add_survey(self, clarity, usefulness, tools, overall, comment, day, voter):
         """Record or update one anonymous satisfaction survey per (day, voter)."""
@@ -1222,11 +1209,6 @@ def make_handler(app):
                     log.exception("popular: Matomo request failed")
                     data = []
                 return self.send_json(200, {"pages": data}, {"Cache-Control": "public, max-age=300"})
-            if url.path == "/questions/faq":
-                if self.rate_limited(app.read_limiter):
-                    return
-                return self.send_json(200, {"questions": app.store.public_questions()},
-                                      {"Cache-Control": "public, max-age=300"})
             if url.path == "/admin/questions":
                 if not self.is_admin():
                     return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
@@ -1472,14 +1454,10 @@ def make_handler(app):
                 return self.send_json(400, {"error": "invalid request"})
             try:
                 answer = clean_long_text(data.get("answer"), "answer")
-                question = None if data.get("question") is None else clean_long_text(data.get("question"), "question")
             except ValueError as e:
                 return self.send_json(400, {"error": str(e)})
-            public = data.get("public", False)
-            if not isinstance(public, bool):
-                return self.send_json(400, {"error": "invalid public"})
             day = dt.datetime.now(dt.timezone.utc).date().isoformat()
-            if not app.store.answer_question(qid, answer, public, day, question):
+            if not app.store.answer_question(qid, answer, day):
                 return self.send_json(404, {"error": "not found"})
             return self.send_json(200, {"status": "answered", "id": qid}, {"Cache-Control": "no-store"})
 

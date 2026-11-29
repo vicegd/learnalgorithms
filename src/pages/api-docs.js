@@ -129,14 +129,6 @@ const GROUPS = [
         payload: `{ "tickets": ["K7Q4-MXP2-D9RT"] }`,
         responses: ['200 OK — {"questions":[...]}', '400 Bad Request'],
       },
-      {
-        method: 'GET',
-        path: '/questions/faq',
-        summary: 'Published questions and answers (anonymous FAQ)',
-        details: 'Answered questions that the teacher chose to publish, newest first. Cached for 5 minutes.',
-        tryUrl: `${API_BASE}/questions/faq`,
-        responses: ['200 OK — {"questions":[...]}'],
-      },
     ],
   },
   {
@@ -208,7 +200,7 @@ const GROUPS = [
         path: '/admin/questions',
         summary: 'Anonymous questions inbox',
         auth: 'Bearer Token',
-        details: 'Query parameter: status (all | pending | answered). POST /admin/questions/{id}/answer answers one (with "public": true to publish it in the FAQ, and an optional reworded "question"); DELETE /admin/questions/{id} removes it.',
+        details: 'Query parameter: status (all | pending | answered). POST /admin/questions/{id}/answer answers one privately (only the holder of the ticket sees it); DELETE /admin/questions/{id} removes it.',
         responses: ['200 OK — {"questions":[...]}', '401 Unauthorized'],
         example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/questions?status=pending"`,
       },

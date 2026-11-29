@@ -4,8 +4,6 @@ import styles from './styles.module.css';
 /** Admin inbox for anonymous questions (used in /admin). */
 function InboxItem({q, title, token, apiBase, onChange}) {
   const [answer, setAnswer] = useState(q.answer || '');
-  const [question, setQuestion] = useState(q.question);
-  const [isPublic, setIsPublic] = useState(q.public);
   const [open, setOpen] = useState(q.status === 'pending');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -18,11 +16,7 @@ function InboxItem({q, title, token, apiBase, onChange}) {
         method: 'POST',
         mode: 'cors',
         headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          answer: answer.trim(),
-          public: isPublic,
-          question: question.trim() !== q.question ? question.trim() : null,
-        }),
+        body: JSON.stringify({answer: answer.trim()}),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       onChange();
@@ -54,7 +48,7 @@ function InboxItem({q, title, token, apiBase, onChange}) {
     <li className={styles.myItem}>
       <div className={styles.myHeader}>
         <span className={q.status === 'answered' ? styles.badgeAnswered : styles.badgePending}>
-          {q.status === 'answered' ? (q.public ? 'Answered · public' : 'Answered · private') : 'Pending'}
+          {q.status === 'answered' ? 'Answered' : 'Pending'}
         </span>
         {q.page ? <a href={q.page} target="_blank" rel="noreferrer">{title || q.page}</a> : <span>General</span>}
         <span className={styles.meta}>#{q.id} · {q.day}</span>
@@ -62,20 +56,12 @@ function InboxItem({q, title, token, apiBase, onChange}) {
           {open ? 'Hide' : 'Edit'}
         </button>
       </div>
-      {!open && <p className={styles.myQuestion}>{q.question}</p>}
+      <p className={styles.myQuestion}>{q.question}</p>
       {open && (
         <div className={styles.form}>
           <label className={styles.inboxLabel}>
-            Question (edit it to remove personal details before publishing)
-            <textarea className={styles.textarea} rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} />
-          </label>
-          <label className={styles.inboxLabel}>
             Answer
             <textarea className={styles.textarea} rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} />
-          </label>
-          <label className={styles.checkbox}>
-            <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-            Also publish it, anonymously, in the public questions page
           </label>
           {error && <p className={styles.error} role="alert">{error}</p>}
           <div className={styles.inboxActions}>
@@ -120,8 +106,8 @@ export default function QuestionsInbox({token, apiBase, titles = {}}) {
   return (
     <>
       <p className={styles.hint}>
-        Anonymous questions sent from the lessons and from <a href="/ask">/ask</a>. Students see the answer with
-        their code; public answers also appear in <a href="/questions">/questions</a>. They are never sent to the
+        Anonymous questions sent from the lessons and from <a href="/ask">/ask</a>. Only the student who holds the
+        code sees the answer. If a question reveals a gap, improve the lesson. Questions are never sent to the
         external LLM. {items && `${pending} pending of ${items.length}.`}
       </p>
       {error && <p className={styles.error}>{error}</p>}
