@@ -40,6 +40,8 @@ Quicksort is not the only way to sort faster than $O(n^2)$. Each of the three ba
 
 ## Shellsort: Insertion over Long Distances
 
+<Extension />
+
 Insertion sort is slow on random data because it moves elements **one position at a time**, removing a single inversion per shift. Donald Shell proposed (in 1959) to apply insertion sort first to elements that are **far apart**, so that elements can travel long distances in a few moves, and then progressively reduce the distance.
 
 The algorithm uses a decreasing sequence of **gaps** (increments) $h_1 \gt h_2 \gt \cdots \gt h_t = 1$. For each gap $h$, it performs an insertion sort on each of the subsequences formed by elements $h$ positions apart (the vector becomes "$h$-sorted"). The last pass, with $h = 1$, is an ordinary insertion sort, which guarantees that the result is sorted; but by then the vector is almost sorted, and insertion sort is very fast on almost sorted data.
@@ -84,6 +86,8 @@ The analysis of Shellsort is notoriously difficult and depends on the gap sequen
 ---
 
 ## Heapsort: Selection with a Heap
+
+<Extension />
 
 Selection sort spends linear time finding each maximum (or minimum). **Heapsort** keeps the unsorted part organized as a **heap**, which provides the maximum immediately and can be repaired in logarithmic time.
 
@@ -237,6 +241,8 @@ The lower bound only applies to algorithms that obtain information exclusively b
 If the keys are integers between $0$ and $k - 1$, we can **count** how many times each value appears, using an array of $k$ counters, and then write each value as many times as it was counted (or, for records, compute the final position of each one from the counts). This takes $O(n + k)$ time and $O(k)$ extra memory: **linear** when $k$ is $O(n)$. The related **Binsort** (bucket sort) distributes the elements into "bins" according to their key and then concatenates the bins.
 
 ### Radix sort
+
+<Extension />
 
 **Radix sort** sorts integers **digit by digit**, from the least significant to the most significant. In each pass, it distributes the elements into 10 queues (one per digit value) according to the current digit, and then collects them in order. Because each pass is **stable**, the order established by the previous digits is preserved among elements with the same current digit.
 

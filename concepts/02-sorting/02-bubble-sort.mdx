@@ -133,6 +133,8 @@ To sort faster, an algorithm must move elements over **long distances** in a sin
 
 ## Bubble Sort with a Sentinel
 
+<Extension />
+
 Observing the trace, the last passes are repeated unnecessarily: the vector was sorted after pass 3, but the algorithm performed four more passes. We can add a **stop condition**: if a whole pass makes **no exchange**, the vector is already sorted and the algorithm can stop. A boolean variable (the "sentinel") records whether the current pass has exchanged anything.
 
 ```java
@@ -185,6 +187,8 @@ For the second input, the sentinel saves nothing: the algorithm performs all $n 
 ---
 
 ## Bidirectional Bubble Sort
+
+<Extension />
 
 The asymmetry between rabbits and turtles suggests an improvement: **alternate the direction** of the passes. A left-to-right pass carries the largest element to the end; then a right-to-left pass carries the smallest element to the beginning. Turtles become rabbits in every other pass. This variant is also known as **cocktail shaker sort**.
 

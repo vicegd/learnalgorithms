@@ -5,6 +5,7 @@ import { ToSolution, ToStatement } from '@site/src/components/ExerciseLinks';
 import Figure from '@site/src/components/Figure';
 import Origin from '@site/src/components/Origin';
 import LessonMeta from '@site/src/components/LessonMeta';
+import Extension from '@site/src/components/Extension';
 
 // Components available in every MDX page without importing them.
 export default {
@@ -16,4 +17,5 @@ export default {
   Figure,
   Origin,
   LessonMeta,
+  Extension,
 };
