@@ -370,6 +370,104 @@ paths:
         '400': { description: Invalid ratings or comment }
         '403': { description: Origin not allowed }
 
+  /questions:
+    post:
+      summary: Ask an anonymous private question
+      description: No account, contact data or IP is stored. Returns a one-time ticket; only its SHA-256 hash is kept.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 1, maxLength: 2000 }
+                page: { type: string, nullable: true, example: /concepts/sorting/quicksort }
+                elapsed: { type: number }
+                website: { type: string }
+      responses:
+        '201': { description: 'Saved; returns {"status":"saved","ticket":"K7Q4-MXP2-D9RT"}' }
+        '202': { description: Silently discarded by bot protection }
+        '400': { description: Invalid question or page }
+        '403': { description: Origin not allowed }
+
+  /questions/status:
+    post:
+      summary: Status and answers of up to 20 tickets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tickets]
+              properties:
+                tickets:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items: { type: string, pattern: '^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$' }
+      responses:
+        '200': { description: Known tickets with status (pending | answered) and answer }
+        '400': { description: Invalid tickets }
+
+  /questions/faq:
+    get:
+      summary: Answered questions published by the teacher (anonymous FAQ)
+      responses:
+        '200': { description: List of published questions and answers }
+
+  /admin/questions:
+    get:
+      summary: Anonymous questions inbox
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [all, pending, answered], default: all }
+      responses:
+        '200': { description: Questions, newest first }
+        '401': { description: Unauthorized }
+
+  /admin/questions/{id}/answer:
+    post:
+      summary: Answer a question (privately, or also publish it in the FAQ)
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answer]
+              properties:
+                answer: { type: string, minLength: 1, maxLength: 2000 }
+                public: { type: boolean, default: false }
+                question: { type: string, maxLength: 2000, description: Optional reworded question, e.g. to remove identifying details before publishing }
+      responses:
+        '200': { description: Answered }
+        '400': { description: Invalid answer }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+
+  /admin/questions/{id}:
+    delete:
+      summary: Delete a question
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Deleted }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+
   /admin/survey:
     get:
       summary: Aggregated course satisfaction survey results
