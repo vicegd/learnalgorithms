@@ -3,7 +3,7 @@ import styles from './styles.module.css';
 
 /**
  * Marks extension material: content kept for curious readers that is not
- * assessed in the Algoritmia course (GII, University of Oviedo).
+ * assessed in the Algoritmia course.
  *
  *   <Extension />              block note, right under a heading
  *   <Extension inline />       small tag inside a sentence or exercise
@@ -14,7 +14,7 @@ import styles from './styles.module.css';
 export default function Extension({ inline = false, children }) {
   if (inline) {
     return (
-      <span className={styles.tag} data-assessed="false" title="Not assessed in the Algoritmia course (University of Oviedo)">
+      <span className={styles.tag} data-assessed="false" title="Not assessed in the Algoritmia course">
         Extension
       </span>
     );
@@ -26,7 +26,7 @@ export default function Extension({ inline = false, children }) {
         {children ?? (
           <>
             Extra material for curious readers: it is <strong>not assessed</strong> in the Algoritmia
-            course (GII, University of Oviedo).
+            course.
           </>
         )}
       </span>

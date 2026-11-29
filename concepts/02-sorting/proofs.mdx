@@ -8,6 +8,8 @@ description: "Formal proofs for Chapter 2: correctness of sorting algorithms, th
 
 # Proofs: Sorting
 
+<Extension />
+
 This page proves the claims made in the sorting lessons: that each algorithm sorts correctly, the costs given in the lessons, and the limits that no comparison-based algorithm can break. The proofs use loop invariants and induction, explained in [Induction, Correctness and Recurrences](../10-mathematical-background/02-induction-and-recurrences.mdx). Arrays are indexed from 0 and have $n$ elements.
 
 ***
@@ -134,7 +136,6 @@ The median-of-three pivot of the lessons reduces the constant further (to about 
 
 ## Building a heap takes linear time
 
-<Extension />
 
 **Claim.** The first phase of [Heapsort](./06-efficient-sorting.mdx#heapsort-selection-with-a-heap), which calls `downHeap` on positions $n/2 - 1$ down to 0, takes $O(n)$ time, not $O(n \log n)$.
 
@@ -152,7 +153,6 @@ The second phase extracts the maximum $n - 1$ times, each with a `downHeap` from
 
 ## Radix sort is correct
 
-<Extension />
 
 The least-significant-digit [radix sort](./06-efficient-sorting.mdx#radix-sort) sorts the numbers by their last digit, then by the next one, and so on, with a **stable** sort at each step (counting sort or buckets).
 
