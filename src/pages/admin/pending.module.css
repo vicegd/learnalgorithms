@@ -32,3 +32,5 @@
 .link, .linkDanger { border: none; background: none; padding: 0; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
 .link { color: var(--ifm-link-color); }
 .linkDanger { color: var(--ifm-color-danger-darkest); }
+.overdue { color: var(--ifm-color-danger-darkest); font-weight: 700; }
+.hint { font-size: 0.82rem; color: var(--ifm-color-emphasis-700); }

@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import threading
+import datetime as dt
 import unittest
 import urllib.error
 import urllib.request
@@ -503,6 +504,20 @@ class ApiTest(unittest.TestCase):
                     {"title": "x", "due": "2026-02-30"}, {"title": "x" * 201}, {"title": "x", "done": "yes"}):
             self.assertEqual(self.req("POST", "/admin/tasks", bad, headers=admin)[0], 400, bad)
         self.assertEqual(self.req("POST", "/admin/tasks/999999", {"title": "y"}, headers=admin)[0], 404)
+    def test_done_tasks_vanish_after_ten_days(self):
+        admin = {"Authorization": "Bearer admintoken"}
+        _, body, _ = self.req("POST", "/admin/tasks", {"title": "Old done task"}, headers=admin)
+        tid = body["ids"][0]
+        self.req("POST", f"/admin/tasks/{tid}", {"done": True}, headers=admin)
+        _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
+        t = [x for x in body["tasks"] if x["id"] == tid][0]
+        self.assertTrue(t["done"] and t["doneAt"])
+        self.assertRegex(t["created"], r"^\d{4}-\d{2}-\d{2}T")      # creation date set automatically
+        done_day = dt.date.fromisoformat(t["doneAt"])
+        ids = [x["id"] for x in self.app.store.list_tasks(today=done_day + dt.timedelta(days=9))]
+        self.assertIn(tid, ids)
+        ids = [x["id"] for x in self.app.store.list_tasks(today=done_day + dt.timedelta(days=10))]
+        self.assertNotIn(tid, ids)
 
 if __name__ == "__main__":
     unittest.main()

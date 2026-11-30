@@ -10,6 +10,7 @@ const EMPTY = {title: '', description: '', due: '', priority: 2};
 
 function compare(a, b, key) {
   if (key === 'priority') return a.priority - b.priority;
+  if (key === 'created') return (a.created || '').localeCompare(b.created || '');
   if (key === 'due') {
     if (!a.due && !b.due) return 0;
     if (!a.due) return 1; // tasks without date at the end
@@ -32,7 +33,7 @@ function TaskForm({initial, onSave, onCancel, submitLabel}) {
       <input className={styles.input} placeholder="Title" value={t.title} onChange={set('title')} maxLength={200} required autoFocus />
       <textarea className={styles.input} placeholder="Description (optional)" rows={2} value={t.description || ''} onChange={set('description')} />
       <div className={styles.formRow}>
-        <label>Date <input type="date" className={styles.input} value={t.due || ''} onChange={set('due')} /></label>
+        <label>Deadline (optional) <input type="date" className={styles.input} value={t.due || ''} onChange={set('due')} /></label>
         <label>Priority{' '}
           <select className={styles.input} value={t.priority} onChange={set('priority')}>
             <option value={1}>High</option>
@@ -53,6 +54,7 @@ export default function PendingPage() {
   const [tasks, setTasks] = useState(null);
   const [error, setError] = useState('');
   const [sort, setSort] = useState({key: 'priority', dir: 1});
+  // Ties: earliest deadline first, then oldest entry.
   const [showDone, setShowDone] = useState(false);
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -122,7 +124,7 @@ export default function PendingPage() {
 
   const visible = useMemo(() => {
     const list = (tasks || []).filter((t) => showDone || !t.done);
-    return [...list].sort((a, b) => compare(a, b, sort.key) * sort.dir || compare(a, b, 'due') || a.id - b.id);
+    return [...list].sort((a, b) => compare(a, b, sort.key) * sort.dir || compare(a, b, 'due') || compare(a, b, 'created'));
   }, [tasks, showDone, sort]);
 
   function header(key, label) {
@@ -172,6 +174,7 @@ export default function PendingPage() {
   }
 
   const pending = (tasks || []).filter((t) => !t.done).length;
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <Layout title="Pending tasks">
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
@@ -185,8 +188,9 @@ export default function PendingPage() {
           <label className={styles.check}>
             <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show done
           </label>
+          <span className={styles.hint}>Done tasks are deleted for good 10 days after being ticked.</span>
           <button type="button" className={styles.secondary} onClick={() => fileRef.current?.click()}
-            title='JSON file: a list of tasks, or {"tasks": [...]}, each with title, description, due (YYYY-MM-DD) and priority (1 high, 2 medium, 3 low)'>
+            title='JSON file: a list of tasks, or {"tasks": [...]}, each with title, description, due (deadline, YYYY-MM-DD, optional) and priority (1 high, 2 medium, 3 low)'>
             Import JSON
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
@@ -204,18 +208,19 @@ export default function PendingPage() {
                   <th aria-label="Done" />
                   {header('title', 'Title')}
                   {header('description', 'Description')}
-                  {header('due', 'Date')}
+                  {header('created', 'Date')}
+                  {header('due', 'Deadline')}
                   {header('priority', 'Priority')}
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {visible.length === 0 && (
-                  <tr><td colSpan={6} className={styles.empty}>Nothing pending. 🎉</td></tr>
+                  <tr><td colSpan={7} className={styles.empty}>Nothing pending. 🎉</td></tr>
                 )}
                 {visible.map((t) => editing === t.id ? (
                   <tr key={t.id}>
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       <TaskForm initial={{...t, description: t.description || '', due: t.due || ''}} submitLabel="Save"
                         onCancel={() => setEditing(null)}
                         onSave={(nt) => run(async () => { await api('POST', `/admin/tasks/${t.id}`, clean(nt)); setEditing(null); })} />
@@ -229,7 +234,10 @@ export default function PendingPage() {
                     </td>
                     <td className={styles.title}>{t.title}</td>
                     <td className={styles.desc}>{t.description}</td>
-                    <td className={styles.nowrap}>{t.due || '—'}</td>
+                    <td className={styles.nowrap}>{(t.created || '').slice(0, 10)}</td>
+                    <td className={`${styles.nowrap} ${t.due && !t.done && t.due < today ? styles.overdue : ''}`}>
+                      {t.due || '—'}
+                    </td>
                     <td><span className={styles[`p${t.priority}`]}>{PRIORITY[t.priority]}</span></td>
                     <td className={styles.nowrap}>
                       <button type="button" className={styles.link} onClick={() => setEditing(t.id)}>Edit</button>{' '}

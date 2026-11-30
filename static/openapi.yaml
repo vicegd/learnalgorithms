@@ -418,7 +418,7 @@ paths:
       security:
         - BearerAuth: []
       responses:
-        '200': { description: 'Tasks: id, title, description, due (YYYY-MM-DD or null), priority (1 high, 2 medium, 3 low), done, created' }
+        '200': { description: 'Tasks: id, title, description, due (optional deadline), priority (1 high, 2 medium, 3 low), done, created (set automatically), doneAt. Tasks done more than 10 days ago are deleted.' }
         '401': { description: Unauthorized }
     post:
       summary: Create one task, or several with {"tasks": [...]} (up to 200)

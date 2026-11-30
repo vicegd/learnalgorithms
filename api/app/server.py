@@ -25,7 +25,7 @@ POST /questions/status          Status and answers of up to 20 tickets (kept in 
 GET  /admin/questions           Anonymous questions inbox (Bearer token).
 POST /admin/questions/{id}/answer  Answer a question privately; only the holder of the ticket sees it (Bearer token).
 DELETE /admin/questions/{id}    Delete a question (Bearer token).
-GET  /admin/tasks               Teacher's private to-do list (Bearer token).
+GET  /admin/tasks               Teacher's private to-do list; done tasks vanish after 10 days (Bearer token).
 POST /admin/tasks               Create a task, or several with {"tasks": [...]} (Bearer token).
 POST /admin/tasks/{id}          Update a task (Bearer token).
 DELETE /admin/tasks/{id}        Delete a task (Bearer token).
@@ -230,7 +230,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     due         TEXT,
     priority    INTEGER NOT NULL DEFAULT 2 CHECK (priority IN (1, 2, 3)),
     done        INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
-    created     TEXT    NOT NULL
+    created     TEXT    NOT NULL,
+    done_at     TEXT
 );
 """
 
@@ -265,6 +266,11 @@ class Store:
         self.lock = threading.Lock()
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript(SCHEMA)
+        # Light migration for databases created before a column existed.
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(tasks)")}
+        if "done_at" not in cols:
+            self.db.execute("ALTER TABLE tasks ADD COLUMN done_at TEXT")
+            self.db.commit()
         self.db.commit()
 
     def add_vote(self, page, helpful, comment, day, voter):
@@ -321,21 +327,31 @@ class Store:
 
     # -- teacher's to-do list -----------------------------------------------------
 
-    def list_tasks(self):
+    TASK_DONE_RETENTION_DAYS = 10
+
+    def list_tasks(self, today=None):
+        """Tasks done more than 10 days ago are deleted for good when the list is read."""
+        today = today or dt.datetime.now(dt.timezone.utc).date()
+        limit = (today - dt.timedelta(days=self.TASK_DONE_RETENTION_DAYS)).isoformat()
         with self.lock:
+            self.db.execute("DELETE FROM tasks WHERE done = 1 AND done_at IS NOT NULL AND done_at <= ?", (limit,))
+            self.db.commit()
             rows = self.db.execute(
-                "SELECT id, title, description, due, priority, done, created FROM tasks ORDER BY id"
+                "SELECT id, title, description, due, priority, done, created, done_at FROM tasks ORDER BY id"
             ).fetchall()
-        return [{"id": i, "title": t, "description": d, "due": du, "priority": p, "done": bool(dn), "created": c}
-                for i, t, d, du, p, dn, c in rows]
+        return [{"id": i, "title": t, "description": d, "due": du, "priority": p, "done": bool(dn), "created": c,
+                 "doneAt": da}
+                for i, t, d, du, p, dn, c, da in rows]
 
     def add_tasks(self, tasks, day):
         ids = []
         with self.lock:
             for t in tasks:
                 cur = self.db.execute(
-                    "INSERT INTO tasks (title, description, due, priority, done, created) VALUES (?, ?, ?, ?, ?, ?)",
-                    (t["title"], t.get("description"), t.get("due"), t.get("priority", 2), t.get("done", 0), day),
+                    """INSERT INTO tasks (title, description, due, priority, done, created, done_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    (t["title"], t.get("description"), t.get("due"), t.get("priority", 2), t.get("done", 0), day,
+                     day[:10] if t.get("done") else None),
                 )
                 ids.append(cur.lastrowid)
             self.db.commit()
@@ -344,6 +360,8 @@ class Store:
     def update_task(self, tid, fields):
         if not fields:
             return True
+        if "done" in fields:  # remember when it was done, for the 10-day clean-up
+            fields = {**fields, "done_at": dt.datetime.now(dt.timezone.utc).date().isoformat() if fields["done"] else None}
         cols = ", ".join(f"{k} = ?" for k in fields)  # keys come from clean_task only
         with self.lock:
             cur = self.db.execute(f"UPDATE tasks SET {cols} WHERE id = ?", (*fields.values(), tid))
@@ -1610,8 +1628,8 @@ def make_handler(app):
                 tasks = [clean_task(t) for t in raw]
             except ValueError as e:
                 return self.send_json(400, {"error": str(e)})
-            day = dt.datetime.now(dt.timezone.utc).date().isoformat()
-            ids = app.store.add_tasks(tasks, day)
+            now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            ids = app.store.add_tasks(tasks, now)
             return self.send_json(201, {"status": "created", "ids": ids}, {"Cache-Control": "no-store"})
 
         def post_task_update(self, tid):
