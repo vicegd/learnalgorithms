@@ -518,6 +518,23 @@ class ApiTest(unittest.TestCase):
         self.assertIn(tid, ids)
         ids = [x["id"] for x in self.app.store.list_tasks(today=done_day + dt.timedelta(days=10))]
         self.assertNotIn(tid, ids)
+    def test_private_docs_versions(self):
+        admin = {"Authorization": "Bearer admintoken"}
+        self.assertEqual(self.req("GET", "/admin/docs/roadmap")[0], 401)
+        _, body, _ = self.req("GET", "/admin/docs/roadmap", headers=admin)
+        self.assertEqual((body["content"], body["versions"]), ("", []))
+        s1, b1, _ = self.req("POST", "/admin/docs/roadmap", {"content": "# Roadmap\r\n\nv1"}, headers=admin)
+        s2, b2, _ = self.req("POST", "/admin/docs/roadmap", {"content": "# Roadmap\n\nv1"}, headers=admin)
+        self.assertEqual((s1, s2, b2["status"]), (201, 200, "unchanged"))   # CRLF normalised; no duplicate
+        self.req("POST", "/admin/docs/roadmap", {"content": "# Roadmap\n\nv2"}, headers=admin)
+        _, body, _ = self.req("GET", "/admin/docs/roadmap", headers=admin)
+        self.assertEqual(body["content"], "# Roadmap\n\nv2")
+        self.assertEqual(len(body["versions"]), 2)
+        old = body["versions"][-1]["id"]
+        _, v, _ = self.req("GET", f"/admin/docs/roadmap/versions/{old}", headers=admin)
+        self.assertEqual(v["content"], "# Roadmap\n\nv1")
+        self.assertEqual(self.req("POST", "/admin/docs/roadmap", {"content": 5}, headers=admin)[0], 400)
+        self.assertEqual(self.req("GET", "/admin/docs/roadmap/versions/999999", headers=admin)[0], 404)
 
 if __name__ == "__main__":
     unittest.main()

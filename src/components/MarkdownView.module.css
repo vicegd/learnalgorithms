@@ -118,3 +118,13 @@
     page-break-inside: avoid;
   }
 }
+
+.pre {
+  margin: 0.5rem 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+  font-size: 0.82rem;
+  overflow-x: auto;
+  white-space: pre;
+}

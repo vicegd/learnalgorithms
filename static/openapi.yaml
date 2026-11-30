@@ -412,6 +412,50 @@ paths:
         '200': { description: Known tickets with status (pending | answered) and answer }
         '400': { description: Invalid tickets }
 
+  /admin/docs/{name}:
+    get:
+      summary: Private Markdown document (current content and versions)
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,39}$' } }
+      responses:
+        '200': { description: 'Content, update time and the list of versions' }
+        '401': { description: Unauthorized }
+    post:
+      summary: Save a new version (identical content is not duplicated; the last 100 versions are kept)
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, maxLength: 1000000 }
+      responses:
+        '200': { description: Unchanged }
+        '201': { description: Saved }
+        '400': { description: Invalid content }
+        '401': { description: Unauthorized }
+
+  /admin/docs/{name}/versions/{id}:
+    get:
+      summary: One saved version of a private document
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Content of that version }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+
   /admin/tasks:
     get:
       summary: Teacher's private to-do list

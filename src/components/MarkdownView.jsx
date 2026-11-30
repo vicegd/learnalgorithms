@@ -1,8 +1,25 @@
 import React from 'react';
 import styles from './MarkdownView.module.css';
 
-function renderInline(text, keyPrefix = 'in') {
-  if (!text) return null;
+export function slugify(text) {
+  return String(text)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[`*_[\]()<>"'.,:;!?¿¡/\\|]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+}
+
+/** Simple inline HTML such as <span style="...">text</span> or <br> is shown as its text (never as HTML). */
+function stripInlineHtml(text) {
+  return text.replace(/<br\s*\/?>/gi, ' ').replace(/<\/?(span|b|i|em|strong|small|sup|sub)(\s[^>]*)?>/gi, '');
+}
+
+function renderInline(rawText, keyPrefix = 'in') {
+  if (!rawText) return null;
+  const text = stripInlineHtml(rawText);
   const parts = [];
   // Matches: `code`, **bold**, *italic*, [label](url)
   const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\))/g;
@@ -65,7 +82,7 @@ function isTableSeparator(line) {
  * Lightweight, XSS-safe Markdown renderer (pure React elements, no dangerouslySetInnerHTML).
  * Supports headings, tables, ordered/unordered lists, blockquotes, horizontal rules, and inline formatting.
  */
-export default function MarkdownView({content, className = ''}) {
+export default function MarkdownView({content, className = '', withIds = false}) {
   if (!content) return null;
 
   const lines = content.replace(/\r\n/g, '\n').split('\n');
@@ -79,6 +96,23 @@ export default function MarkdownView({content, className = ''}) {
 
     if (!trimmed) {
       i += 1;
+      continue;
+    }
+
+    // Fenced code block
+    if (trimmed.startsWith('```')) {
+      const code = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        code.push(lines[i]);
+        i += 1;
+      }
+      i += 1; // closing fence
+      blocks.push(
+        <pre key={`b-${keyIdx++}`} className={styles.pre}>
+          <code>{code.join('\n')}</code>
+        </pre>,
+      );
       continue;
     }
 
@@ -96,7 +130,7 @@ export default function MarkdownView({content, className = ''}) {
       const text = headingMatch[2];
       const Tag = `h${Math.min(level + 1, 5)}`;
       blocks.push(
-        <Tag key={`b-${keyIdx++}`} className={styles[`h${level}`]}>
+        <Tag key={`b-${keyIdx++}`} className={styles[`h${level}`]} id={withIds ? slugify(stripInlineHtml(text)) : undefined}>
           {renderInline(text, `h-${keyIdx}`)}
         </Tag>,
       );
@@ -192,7 +226,7 @@ export default function MarkdownView({content, className = ''}) {
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
-      !/^(#{1,4}\s+|[-*+]\s+|\d+\.\s+|>\s?|-{3,}|\*{3,}|_{3,})/.test(lines[i].trim()) &&
+      !/^(#{1,4}\s+|[-*+]\s+|\d+\.\s+|>\s?|-{3,}|\*{3,}|_{3,}|```)/.test(lines[i].trim()) &&
       !(lines[i].includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
     ) {
       paraLines.push(lines[i].trim());

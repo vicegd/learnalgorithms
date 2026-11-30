@@ -215,6 +215,15 @@ const GROUPS = [
       },
       {
         method: 'GET',
+        path: '/admin/docs/{name}',
+        summary: 'Private Markdown documents (e.g. the roadmap)',
+        auth: 'Bearer Token',
+        details: 'Returns the current content and the list of saved versions. POST /admin/docs/{name} with {"content": "..."} saves a new version (unchanged content is not duplicated; the last 100 versions are kept); GET /admin/docs/{name}/versions/{id} returns one version.',
+        responses: ['200 OK — {"content":"...","versions":[...]}', '401 Unauthorized'],
+        example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/docs/roadmap"`,
+      },
+      {
+        method: 'GET',
         path: '/admin/report',
         summary: 'Consolidated ETL teaching report (JSON or Markdown)',
         auth: 'Bearer Token',

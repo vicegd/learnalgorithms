@@ -29,6 +29,9 @@ GET  /admin/tasks               Teacher's private to-do list; done tasks vanish 
 POST /admin/tasks               Create a task, or several with {"tasks": [...]} (Bearer token).
 POST /admin/tasks/{id}          Update a task (Bearer token).
 DELETE /admin/tasks/{id}        Delete a task (Bearer token).
+GET  /admin/docs/{name}         Private Markdown document (e.g. the roadmap) and its versions (Bearer token).
+POST /admin/docs/{name}         Save a new version of a private document (Bearer token).
+GET  /admin/docs/{name}/versions/{id}  One saved version (Bearer token).
 
 Security
 --------
@@ -106,6 +109,9 @@ MAX_COMMENT = 500               # characters
 MAX_QUESTION = 2000             # characters, anonymous questions and answers
 MAX_TICKETS = 20                # tickets per status request
 MAX_TASKS_IMPORT = 200          # tasks per bulk import
+MAX_DOC = 1_000_000             # characters of a private document
+DOC_KEEP_VERSIONS = 100         # versions kept per document
+DOC_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 DATE_RE_STRICT = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_META = 512                  # bytes, serialized event metadata
 MAX_EVENT_BATCH = 20            # events per POST /events request
@@ -223,6 +229,13 @@ CREATE TABLE IF NOT EXISTS questions (
     public       INTEGER NOT NULL DEFAULT 0  -- unused (the public FAQ was removed)
 );
 CREATE INDEX IF NOT EXISTS questions_status ON questions (status);
+CREATE TABLE IF NOT EXISTS doc_versions (
+    id       INTEGER PRIMARY KEY,
+    name     TEXT    NOT NULL,
+    content  TEXT    NOT NULL,
+    saved_at TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS doc_versions_name ON doc_versions (name, id);
 CREATE TABLE IF NOT EXISTS tasks (
     id          INTEGER PRIMARY KEY,
     title       TEXT    NOT NULL,
@@ -324,6 +337,49 @@ class Store:
                     (param, limit),
                 ).fetchall()
         return [{"page": p, "helpful": bool(h), "comment": c, "day": d} for p, h, c, d in rows]
+
+    # -- private documents (latest version = current content) -------------------
+
+    def get_doc(self, name):
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT id, saved_at, length(content) FROM doc_versions WHERE name = ? ORDER BY id DESC", (name,)
+            ).fetchall()
+            latest = self.db.execute(
+                "SELECT content, saved_at FROM doc_versions WHERE name = ? ORDER BY id DESC LIMIT 1", (name,)
+            ).fetchone()
+        return {
+            "name": name,
+            "content": latest[0] if latest else "",
+            "updated": latest[1] if latest else None,
+            "versions": [{"id": i, "savedAt": t, "size": n} for i, t, n in rows],
+        }
+
+    def get_doc_version(self, name, vid):
+        with self.lock:
+            row = self.db.execute(
+                "SELECT content, saved_at FROM doc_versions WHERE name = ? AND id = ?", (name, vid)
+            ).fetchone()
+        return None if row is None else {"id": vid, "content": row[0], "savedAt": row[1]}
+
+    def save_doc(self, name, content, now):
+        """Stores a new version unless the content is unchanged; keeps the last versions only."""
+        with self.lock:
+            latest = self.db.execute(
+                "SELECT id, content FROM doc_versions WHERE name = ? ORDER BY id DESC LIMIT 1", (name,)
+            ).fetchone()
+            if latest and latest[1] == content:
+                return latest[0], False
+            cur = self.db.execute(
+                "INSERT INTO doc_versions (name, content, saved_at) VALUES (?, ?, ?)", (name, content, now)
+            )
+            self.db.execute(
+                """DELETE FROM doc_versions WHERE name = ? AND id NOT IN
+                   (SELECT id FROM doc_versions WHERE name = ? ORDER BY id DESC LIMIT ?)""",
+                (name, name, DOC_KEEP_VERSIONS),
+            )
+            self.db.commit()
+            return cur.lastrowid, True
 
     # -- teacher's to-do list -----------------------------------------------------
 
@@ -1403,6 +1459,16 @@ def make_handler(app):
                     log.exception("popular: Matomo request failed")
                     data = []
                 return self.send_json(200, {"pages": data}, {"Cache-Control": "public, max-age=300"})
+            md = re.match(r"^/admin/docs/([a-z0-9-]+)(?:/versions/(\d+))?$", url.path)
+            if md and DOC_NAME_RE.match(md.group(1)):
+                if not self.is_admin():
+                    return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+                if md.group(2):
+                    v = app.store.get_doc_version(md.group(1), int(md.group(2)))
+                    if v is None:
+                        return self.send_json(404, {"error": "not found"})
+                    return self.send_json(200, v, {"Cache-Control": "no-store"})
+                return self.send_json(200, app.store.get_doc(md.group(1)), {"Cache-Control": "no-store"})
             if url.path == "/admin/tasks":
                 if not self.is_admin():
                     return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
@@ -1603,6 +1669,9 @@ def make_handler(app):
                 return self.post_report_interpret()
             if path == "/admin/tasks":
                 return self.post_tasks()
+            mdoc = re.match(r"^/admin/docs/([a-z0-9-]+)$", path)
+            if mdoc and DOC_NAME_RE.match(mdoc.group(1)):
+                return self.post_doc(mdoc.group(1))
             mt = re.match(r"^/admin/tasks/(\d+)$", path)
             if mt:
                 return self.post_task_update(int(mt.group(1)))
@@ -1614,6 +1683,19 @@ def make_handler(app):
             if m:
                 return self.post_question_answer(int(m.group(1)))
             self.send_json(404, {"error": "not found"})
+
+        def post_doc(self, name):
+            if not self.is_admin():
+                return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+            data = self.read_json(limit=4 * MAX_DOC + 1024)
+            content = data.get("content") if data else None
+            if not isinstance(content, str) or len(content) > MAX_DOC:
+                return self.send_json(400, {"error": "invalid content"})
+            content = content.replace("\r\n", "\n")
+            now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            vid, changed = app.store.save_doc(name, content, now)
+            return self.send_json(201 if changed else 200, {"status": "saved" if changed else "unchanged", "version": vid},
+                                  {"Cache-Control": "no-store"})
 
         def post_tasks(self):
             if not self.is_admin():

@@ -653,6 +653,9 @@ export default function AdminDashboardPage() {
                 <a href="/admin/pending" className={styles.secondaryBtn} style={{textDecoration: 'none'}}>
                   📝 Pending tasks
                 </a>
+                <a href="/admin/roadmap" className={styles.secondaryBtn} style={{textDecoration: 'none'}}>
+                  🗺️ Roadmap
+                </a>
                 <button type="button" onClick={handleLogout} className={styles.secondaryBtn}>
                   Lock
                 </button>

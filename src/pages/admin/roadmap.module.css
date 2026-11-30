@@ -1,0 +1,162 @@
+.main {
+  max-width: 1300px;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.meta {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.toolbar,
+.editorBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.primary,
+.secondary {
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.secondary {
+  border: 1px solid var(--ifm-color-emphasis-400);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: var(--ifm-color-danger-darkest);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 1rem);
+  max-height: calc(100vh - var(--ifm-navbar-height) - 2rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+}
+
+.toc1 {
+  font-weight: 700;
+}
+
+.toc2 {
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.toc3 {
+  padding-left: 0.8rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+/* The roadmap is long: let it use the page height instead of the small scroll box of the dashboard. */
+.doc {
+  max-height: none !important;
+  font-size: 0.92rem;
+}
+
+.doc h2,
+.doc h3,
+.doc h4 {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.versions {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+.versionBtn {
+  display: block;
+  padding: 0.15rem 0;
+  border: none;
+  background: none;
+  color: var(--ifm-link-color);
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.versionBtn:disabled {
+  color: var(--ifm-color-emphasis-700);
+  cursor: default;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 70vh;
+  padding: 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.review {
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+}
