@@ -124,7 +124,7 @@ export default function FooterWrapper(props) {
               className={`${styles.helpBtn} ${styles.helpBtnPrimary}`}
               aria-expanded={askOpen}
               onClick={() => setAskOpen(!askOpen)}>
-              🙋 Ask the teacher <span className={styles.helpBtnNote}>private &amp; anonymous</span>
+              🙋 Ask a question <span className={styles.helpBtnNote}>private &amp; anonymous</span>
             </button>
           )}
           <a className={styles.helpBtn} href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
