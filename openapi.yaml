@@ -412,6 +412,59 @@ paths:
         '200': { description: Known tickets with status (pending | answered) and answer }
         '400': { description: Invalid tickets }
 
+  /admin/tasks:
+    get:
+      summary: Teacher's private to-do list
+      security:
+        - BearerAuth: []
+      responses:
+        '200': { description: 'Tasks: id, title, description, due (YYYY-MM-DD or null), priority (1 high, 2 medium, 3 low), done, created' }
+        '401': { description: Unauthorized }
+    post:
+      summary: Create one task, or several with {"tasks": [...]} (up to 200)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 200 }
+                description: { type: string, nullable: true }
+                due: { type: string, format: date, nullable: true }
+                priority: { type: integer, enum: [1, 2, 3], default: 2 }
+                done: { type: boolean, default: false }
+                tasks: { type: array, maxItems: 200, items: { type: object } }
+      responses:
+        '201': { description: 'Created; returns the new ids' }
+        '400': { description: Invalid task }
+        '401': { description: Unauthorized }
+
+  /admin/tasks/{id}:
+    post:
+      summary: Update some fields of a task
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Invalid task }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+    delete:
+      summary: Delete a task
+      security:
+        - BearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Deleted }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+
   /admin/questions:
     get:
       summary: Anonymous questions inbox
