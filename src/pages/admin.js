@@ -650,6 +650,9 @@ export default function AdminDashboardPage() {
                   title="Print or save the complete dashboard (all table rows, AI summary, and Survey results) as PDF">
                   🖨️ Print / PDF
                 </button>
+                <a href="/admin/pending" className={styles.secondaryBtn} style={{textDecoration: 'none'}}>
+                  📝 Pending tasks
+                </a>
                 <button type="button" onClick={handleLogout} className={styles.secondaryBtn}>
                   Lock
                 </button>

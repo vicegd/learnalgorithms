@@ -25,6 +25,10 @@ POST /questions/status          Status and answers of up to 20 tickets (kept in 
 GET  /admin/questions           Anonymous questions inbox (Bearer token).
 POST /admin/questions/{id}/answer  Answer a question privately; only the holder of the ticket sees it (Bearer token).
 DELETE /admin/questions/{id}    Delete a question (Bearer token).
+GET  /admin/tasks               Teacher's private to-do list (Bearer token).
+POST /admin/tasks               Create a task, or several with {"tasks": [...]} (Bearer token).
+POST /admin/tasks/{id}          Update a task (Bearer token).
+DELETE /admin/tasks/{id}        Delete a task (Bearer token).
 
 Security
 --------
@@ -101,6 +105,8 @@ MAX_WEBHOOK_BODY = 512 * 1024   # bytes, GitHub webhooks
 MAX_COMMENT = 500               # characters
 MAX_QUESTION = 2000             # characters, anonymous questions and answers
 MAX_TICKETS = 20                # tickets per status request
+MAX_TASKS_IMPORT = 200          # tasks per bulk import
+DATE_RE_STRICT = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_META = 512                  # bytes, serialized event metadata
 MAX_EVENT_BATCH = 20            # events per POST /events request
 MAX_DURATION_MS = 3_600_000     # 1 hour cap per page_leave event
@@ -217,6 +223,15 @@ CREATE TABLE IF NOT EXISTS questions (
     public       INTEGER NOT NULL DEFAULT 0  -- unused (the public FAQ was removed)
 );
 CREATE INDEX IF NOT EXISTS questions_status ON questions (status);
+CREATE TABLE IF NOT EXISTS tasks (
+    id          INTEGER PRIMARY KEY,
+    title       TEXT    NOT NULL,
+    description TEXT,
+    due         TEXT,
+    priority    INTEGER NOT NULL DEFAULT 2 CHECK (priority IN (1, 2, 3)),
+    done        INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
+    created     TEXT    NOT NULL
+);
 """
 
 
@@ -303,6 +318,43 @@ class Store:
                     (param, limit),
                 ).fetchall()
         return [{"page": p, "helpful": bool(h), "comment": c, "day": d} for p, h, c, d in rows]
+
+    # -- teacher's to-do list -----------------------------------------------------
+
+    def list_tasks(self):
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT id, title, description, due, priority, done, created FROM tasks ORDER BY id"
+            ).fetchall()
+        return [{"id": i, "title": t, "description": d, "due": du, "priority": p, "done": bool(dn), "created": c}
+                for i, t, d, du, p, dn, c in rows]
+
+    def add_tasks(self, tasks, day):
+        ids = []
+        with self.lock:
+            for t in tasks:
+                cur = self.db.execute(
+                    "INSERT INTO tasks (title, description, due, priority, done, created) VALUES (?, ?, ?, ?, ?, ?)",
+                    (t["title"], t.get("description"), t.get("due"), t.get("priority", 2), t.get("done", 0), day),
+                )
+                ids.append(cur.lastrowid)
+            self.db.commit()
+        return ids
+
+    def update_task(self, tid, fields):
+        if not fields:
+            return True
+        cols = ", ".join(f"{k} = ?" for k in fields)  # keys come from clean_task only
+        with self.lock:
+            cur = self.db.execute(f"UPDATE tasks SET {cols} WHERE id = ?", (*fields.values(), tid))
+            self.db.commit()
+            return cur.rowcount > 0
+
+    def delete_task(self, tid):
+        with self.lock:
+            cur = self.db.execute("DELETE FROM tasks WHERE id = ?", (tid,))
+            self.db.commit()
+            return cur.rowcount > 0
 
     # -- anonymous questions ----------------------------------------------------
 
@@ -738,6 +790,51 @@ def clean_long_text(value, field):
     if len(value) > MAX_QUESTION:
         raise ValueError(f"{field} too long")
     return value
+
+
+def clean_task(data, partial=False):
+    """Validate a task payload. Priority: 1 high, 2 medium, 3 low. Due: YYYY-MM-DD or null."""
+    if not isinstance(data, dict):
+        raise ValueError("invalid task")
+    out = {}
+    if "title" in data or not partial:
+        title = data.get("title")
+        if not isinstance(title, str) or not CONTROL_RE.sub("", title).strip():
+            raise ValueError("title is empty")
+        title = CONTROL_RE.sub("", title).strip()
+        if len(title) > 200:
+            raise ValueError("title too long")
+        out["title"] = title
+    if "description" in data:
+        d = data.get("description")
+        if d is None or (isinstance(d, str) and not d.strip()):
+            out["description"] = None
+        elif isinstance(d, str) and len(d) <= MAX_QUESTION:
+            out["description"] = d.replace("\r", "").strip()
+        else:
+            raise ValueError("invalid description")
+    if "due" in data:
+        due = data.get("due")
+        if due in (None, ""):
+            out["due"] = None
+        elif isinstance(due, str) and DATE_RE_STRICT.match(due):
+            try:
+                dt.date.fromisoformat(due)
+            except ValueError:
+                raise ValueError("invalid due date")
+            out["due"] = due
+        else:
+            raise ValueError("invalid due date")
+    if "priority" in data:
+        pr = data.get("priority")
+        if pr not in (1, 2, 3) or isinstance(pr, bool):
+            raise ValueError("invalid priority")
+        out["priority"] = pr
+    if "done" in data:
+        if not isinstance(data.get("done"), bool):
+            raise ValueError("invalid done")
+        out["done"] = 1 if data["done"] else 0
+    return out
 
 
 def new_ticket():
@@ -1288,6 +1385,10 @@ def make_handler(app):
                     log.exception("popular: Matomo request failed")
                     data = []
                 return self.send_json(200, {"pages": data}, {"Cache-Control": "public, max-age=300"})
+            if url.path == "/admin/tasks":
+                if not self.is_admin():
+                    return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+                return self.send_json(200, {"tasks": app.store.list_tasks()}, {"Cache-Control": "no-store"})
             if url.path == "/admin/questions":
                 if not self.is_admin():
                     return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
@@ -1445,6 +1546,13 @@ def make_handler(app):
 
         def do_DELETE(self):
             url = urllib.parse.urlparse(self.path)
+            mtk = re.match(r"^/admin/tasks/(\d+)$", url.path)
+            if mtk:
+                if not self.is_admin():
+                    return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+                if not app.store.delete_task(int(mtk.group(1))):
+                    return self.send_json(404, {"error": "not found"})
+                return self.send_json(200, {"status": "deleted", "id": int(mtk.group(1))}, {"Cache-Control": "no-store"})
             mq = re.match(r"^/admin/questions/(\d+)$", url.path)
             if mq:
                 if not self.is_admin():
@@ -1475,6 +1583,11 @@ def make_handler(app):
                 return self.post_github()
             if path == "/admin/report/interpret":
                 return self.post_report_interpret()
+            if path == "/admin/tasks":
+                return self.post_tasks()
+            mt = re.match(r"^/admin/tasks/(\d+)$", path)
+            if mt:
+                return self.post_task_update(int(mt.group(1)))
             if path == "/questions":
                 return self.post_question()
             if path == "/questions/status":
@@ -1483,6 +1596,37 @@ def make_handler(app):
             if m:
                 return self.post_question_answer(int(m.group(1)))
             self.send_json(404, {"error": "not found"})
+
+        def post_tasks(self):
+            if not self.is_admin():
+                return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+            data = self.read_json(limit=400_000)
+            if data is None:
+                return self.send_json(400, {"error": "invalid request"})
+            raw = data.get("tasks") if isinstance(data.get("tasks"), list) else [data]
+            if not (1 <= len(raw) <= MAX_TASKS_IMPORT):
+                return self.send_json(400, {"error": "invalid tasks"})
+            try:
+                tasks = [clean_task(t) for t in raw]
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            day = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            ids = app.store.add_tasks(tasks, day)
+            return self.send_json(201, {"status": "created", "ids": ids}, {"Cache-Control": "no-store"})
+
+        def post_task_update(self, tid):
+            if not self.is_admin():
+                return self.send_json(401, {"error": "unauthorized"}, {"WWW-Authenticate": "Bearer"})
+            data = self.read_json(limit=20_000)
+            if data is None:
+                return self.send_json(400, {"error": "invalid request"})
+            try:
+                fields = clean_task(data, partial=True)
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            if not app.store.update_task(tid, fields):
+                return self.send_json(404, {"error": "not found"})
+            return self.send_json(200, {"status": "updated", "id": tid}, {"Cache-Control": "no-store"})
 
         def post_question(self):
             if self.headers.get("Origin") != ALLOWED_ORIGIN:

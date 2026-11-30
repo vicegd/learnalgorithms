@@ -206,6 +206,15 @@ const GROUPS = [
       },
       {
         method: 'GET',
+        path: '/admin/tasks',
+        summary: "Teacher's private to-do list",
+        auth: 'Bearer Token',
+        details: 'POST /admin/tasks creates one task (or several with {"tasks": [...]}); POST /admin/tasks/{id} updates fields; DELETE /admin/tasks/{id} removes it. Fields: title, description, due (YYYY-MM-DD), priority (1 high, 2 medium, 3 low), done.',
+        responses: ['200 OK — {"tasks":[...]}', '401 Unauthorized'],
+        example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/tasks"`,
+      },
+      {
+        method: 'GET',
         path: '/admin/report',
         summary: 'Consolidated ETL teaching report (JSON or Markdown)',
         auth: 'Bearer Token',

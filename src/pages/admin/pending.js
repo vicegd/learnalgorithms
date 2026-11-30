@@ -1,0 +1,250 @@
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import Head from '@docusaurus/Head';
+import Layout from '@theme/Layout';
+import styles from './pending.module.css';
+
+const API_BASE = 'https://api.learnalgorithms.dev';
+const TOKEN_KEY = 'learnalgorithms:admin-token:v1'; // same as /admin
+const PRIORITY = {1: 'High', 2: 'Medium', 3: 'Low'};
+const EMPTY = {title: '', description: '', due: '', priority: 2};
+
+function compare(a, b, key) {
+  if (key === 'priority') return a.priority - b.priority;
+  if (key === 'due') {
+    if (!a.due && !b.due) return 0;
+    if (!a.due) return 1; // tasks without date at the end
+    if (!b.due) return -1;
+    return a.due.localeCompare(b.due);
+  }
+  return (a[key] || '').localeCompare(b[key] || '', 'es', {sensitivity: 'base'});
+}
+
+function TaskForm({initial, onSave, onCancel, submitLabel}) {
+  const [t, setT] = useState(initial);
+  const set = (k) => (e) => setT({...t, [k]: k === 'priority' ? Number(e.target.value) : e.target.value});
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (t.title.trim()) onSave(t);
+      }}>
+      <input className={styles.input} placeholder="Title" value={t.title} onChange={set('title')} maxLength={200} required autoFocus />
+      <textarea className={styles.input} placeholder="Description (optional)" rows={2} value={t.description || ''} onChange={set('description')} />
+      <div className={styles.formRow}>
+        <label>Date <input type="date" className={styles.input} value={t.due || ''} onChange={set('due')} /></label>
+        <label>Priority{' '}
+          <select className={styles.input} value={t.priority} onChange={set('priority')}>
+            <option value={1}>High</option>
+            <option value={2}>Medium</option>
+            <option value={3}>Low</option>
+          </select>
+        </label>
+        <button type="submit" className={styles.primary}>{submitLabel}</button>
+        {onCancel && <button type="button" className={styles.secondary} onClick={onCancel}>Cancel</button>}
+      </div>
+    </form>
+  );
+}
+
+export default function PendingPage() {
+  const [token, setToken] = useState('');
+  const [tokenInput, setTokenInput] = useState('');
+  const [tasks, setTasks] = useState(null);
+  const [error, setError] = useState('');
+  const [sort, setSort] = useState({key: 'priority', dir: 1});
+  const [showDone, setShowDone] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      setToken(window.sessionStorage.getItem(TOKEN_KEY) || '');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const api = useCallback(
+    async (method, path, body) => {
+      const res = await fetch(`${API_BASE}${path}`, {
+        method,
+        mode: 'cors',
+        headers: {Authorization: `Bearer ${token}`, ...(body ? {'Content-Type': 'application/json'} : {})},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (res.status === 401) {
+        setToken('');
+        try { window.sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+        throw new Error('Invalid token');
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+    [token],
+  );
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      const data = await api('GET', '/admin/tasks');
+      setTasks(data.tasks || []);
+    } catch (err) {
+      setError(`Could not load the tasks (${err.message}). Is the API updated?`);
+      setTasks([]);
+    }
+  }, [api]);
+
+  useEffect(() => {
+    if (token) load();
+  }, [token, load]);
+
+  async function run(fn) {
+    setError('');
+    try {
+      await fn();
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  const clean = (t) => ({
+    title: t.title.trim(),
+    description: (t.description || '').trim() || null,
+    due: t.due || null,
+    priority: t.priority,
+  });
+
+  const visible = useMemo(() => {
+    const list = (tasks || []).filter((t) => showDone || !t.done);
+    return [...list].sort((a, b) => compare(a, b, sort.key) * sort.dir || compare(a, b, 'due') || a.id - b.id);
+  }, [tasks, showDone, sort]);
+
+  function header(key, label) {
+    const active = sort.key === key;
+    return (
+      <th aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
+        <button type="button" className={styles.sortBtn}
+          onClick={() => setSort({key, dir: active ? -sort.dir : 1})}>
+          {label} {active ? (sort.dir === 1 ? '▲' : '▼') : '↕'}
+        </button>
+      </th>
+    );
+  }
+
+  async function onImport(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    run(async () => {
+      const data = JSON.parse(await file.text());
+      const list = Array.isArray(data) ? data : data.tasks;
+      if (!Array.isArray(list)) throw new Error('The file must contain a list of tasks');
+      await api('POST', '/admin/tasks', {tasks: list});
+    });
+  }
+
+  if (!token) {
+    return (
+      <Layout title="Pending tasks">
+        <Head><meta name="robots" content="noindex, nofollow" /></Head>
+        <main className="container margin-vert--lg" style={{maxWidth: 520}}>
+          <h1>📝 Pending tasks</h1>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const t = tokenInput.trim();
+            try { window.sessionStorage.setItem(TOKEN_KEY, t); } catch { /* ignore */ }
+            setToken(t);
+          }}>
+            <label htmlFor="tok">Admin token</label>
+            <input id="tok" type="password" className={styles.input} value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)} autoComplete="off" />
+            <button type="submit" className={styles.primary} style={{marginTop: '0.75rem'}}>Open</button>
+          </form>
+        </main>
+      </Layout>
+    );
+  }
+
+  const pending = (tasks || []).filter((t) => !t.done).length;
+  return (
+    <Layout title="Pending tasks">
+      <Head><meta name="robots" content="noindex, nofollow" /></Head>
+      <main className="container margin-vert--lg" style={{maxWidth: 1000}}>
+        <div className={styles.top}>
+          <h1>📝 Pending tasks {tasks && <span className={styles.count}>{pending} pending</span>}</h1>
+          <a href="/admin">← Back to admin</a>
+        </div>
+        <div className={styles.toolbar}>
+          <button type="button" className={styles.primary} onClick={() => setAdding(!adding)}>+ New task</button>
+          <label className={styles.check}>
+            <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show done
+          </label>
+          <button type="button" className={styles.secondary} onClick={() => fileRef.current?.click()}
+            title='JSON file: a list of tasks, or {"tasks": [...]}, each with title, description, due (YYYY-MM-DD) and priority (1 high, 2 medium, 3 low)'>
+            Import JSON
+          </button>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
+        </div>
+        {adding && (
+          <TaskForm initial={EMPTY} submitLabel="Add" onCancel={() => setAdding(false)}
+            onSave={(t) => run(async () => { await api('POST', '/admin/tasks', clean(t)); setAdding(false); })} />
+        )}
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {tasks === null ? <p>Loading…</p> : (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th aria-label="Done" />
+                  {header('title', 'Title')}
+                  {header('description', 'Description')}
+                  {header('due', 'Date')}
+                  {header('priority', 'Priority')}
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {visible.length === 0 && (
+                  <tr><td colSpan={6} className={styles.empty}>Nothing pending. 🎉</td></tr>
+                )}
+                {visible.map((t) => editing === t.id ? (
+                  <tr key={t.id}>
+                    <td colSpan={6}>
+                      <TaskForm initial={{...t, description: t.description || '', due: t.due || ''}} submitLabel="Save"
+                        onCancel={() => setEditing(null)}
+                        onSave={(nt) => run(async () => { await api('POST', `/admin/tasks/${t.id}`, clean(nt)); setEditing(null); })} />
+                    </td>
+                  </tr>
+                ) : (
+                  <tr key={t.id} className={t.done ? styles.doneRow : ''}>
+                    <td>
+                      <input type="checkbox" checked={t.done} aria-label={`Mark "${t.title}" as done`}
+                        onChange={() => run(() => api('POST', `/admin/tasks/${t.id}`, {done: !t.done}))} />
+                    </td>
+                    <td className={styles.title}>{t.title}</td>
+                    <td className={styles.desc}>{t.description}</td>
+                    <td className={styles.nowrap}>{t.due || '—'}</td>
+                    <td><span className={styles[`p${t.priority}`]}>{PRIORITY[t.priority]}</span></td>
+                    <td className={styles.nowrap}>
+                      <button type="button" className={styles.link} onClick={() => setEditing(t.id)}>Edit</button>{' '}
+                      <button type="button" className={styles.linkDanger}
+                        onClick={() => window.confirm(`Delete "${t.title}"?`) && run(() => api('DELETE', `/admin/tasks/${t.id}`))}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
+    </Layout>
+  );
+}

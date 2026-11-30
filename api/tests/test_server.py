@@ -475,6 +475,34 @@ class ApiTest(unittest.TestCase):
         n = server.QuestionNotifier()
         self.assertFalse(n.enabled)                  # no SMTP settings in the test environment
         n.notify(None, "x")                          # does nothing, does not fail
+    def test_tasks_crud(self):
+        admin = {"Authorization": "Bearer admintoken"}
+        self.assertEqual(self.req("GET", "/admin/tasks")[0], 401)
+        self.assertEqual(self.req("POST", "/admin/tasks", {"title": "x"})[0], 401)
+        status, body, _ = self.req("POST", "/admin/tasks", {"title": "Deploy the API", "priority": 1,
+                                                            "due": "2026-12-01", "description": "git pull"},
+                                   headers=admin)
+        self.assertEqual(status, 201)
+        tid = body["ids"][0]
+        status, body, _ = self.req("POST", "/admin/tasks", {"tasks": [{"title": "A"}, {"title": "B", "priority": 3}]},
+                                   headers=admin)
+        self.assertEqual((status, len(body["ids"])), (201, 2))
+        _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
+        t = [x for x in body["tasks"] if x["id"] == tid][0]
+        self.assertEqual((t["title"], t["priority"], t["due"], t["done"]), ("Deploy the API", 1, "2026-12-01", False))
+        self.assertEqual(self.req("POST", f"/admin/tasks/{tid}", {"done": True, "due": None}, headers=admin)[0], 200)
+        _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
+        t = [x for x in body["tasks"] if x["id"] == tid][0]
+        self.assertEqual((t["done"], t["due"], t["title"]), (True, None, "Deploy the API"))
+        self.assertEqual(self.req("DELETE", f"/admin/tasks/{tid}", headers=admin)[0], 200)
+        self.assertEqual(self.req("DELETE", f"/admin/tasks/{tid}", headers=admin)[0], 404)
+
+    def test_tasks_validation(self):
+        admin = {"Authorization": "Bearer admintoken"}
+        for bad in ({"title": ""}, {"title": "x", "priority": 5}, {"title": "x", "due": "30/11/2026"},
+                    {"title": "x", "due": "2026-02-30"}, {"title": "x" * 201}, {"title": "x", "done": "yes"}):
+            self.assertEqual(self.req("POST", "/admin/tasks", bad, headers=admin)[0], 400, bad)
+        self.assertEqual(self.req("POST", "/admin/tasks/999999", {"title": "y"}, headers=admin)[0], 404)
 
 if __name__ == "__main__":
     unittest.main()
