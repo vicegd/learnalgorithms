@@ -350,3 +350,49 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
 .theme-doc-footer-tags-row {
   display: none;
 }
+
+/* Site footer: credit, then study tools as pills, then the technical links */
+.footer__copyright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.la-footer-credit {
+  font-size: 0.9rem;
+}
+
+.la-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.la-footer-links a {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  color: var(--ifm-footer-link-color, #ebedf0);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.la-footer-links a:hover {
+  border-color: var(--ifm-color-primary-lighter);
+  background: rgb(255 255 255 / 8%);
+  text-decoration: none;
+}
+
+.la-footer-tech {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.la-footer-tech a {
+  color: inherit;
+}
