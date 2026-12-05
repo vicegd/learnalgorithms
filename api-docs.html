@@ -13,8 +13,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;unsafe-inline&#39; &#39;wasm-unsafe-eval&#39; https://stats.garcia.at; worker-src &#39;self&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39; https://cdn.jsdelivr.net; font-src &#39;self&#39; data: https://cdn.jsdelivr.net; img-src &#39;self&#39; data: https://stats.garcia.at; connect-src &#39;self&#39; https://stats.garcia.at https://api.learnalgorithms.dev; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;self&#39;; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>var _paq=window._paq=window._paq||[];_paq.push(["disableCookies"]),_paq.push(["enableLinkTracking"]),function(){var a="//stats.garcia.at/";_paq.push(["setTrackerUrl",a+"matomo.php"]),_paq.push(["setSiteId","7"]);var e=document,t=e.createElement("script"),s=e.getElementsByTagName("script")[0];t.async=!0,t.src=a+"matomo.js",s.parentNode.insertBefore(t,s)}()</script><link rel="stylesheet" href="/assets/css/styles.af3f6bf1.css">
-<script src="/assets/js/runtime~main.4640a67e.js" defer="defer"></script>
-<script src="/assets/js/main.c58b88fc.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.50709c58.js" defer="defer"></script>
+<script src="/assets/js/main.9e279fec.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -37,7 +37,8 @@
       &quot;scrollPct&quot;: 85
     }
   ]
-}</pre><div class="sectionLabel_YdzQ">Responses</div><div class="responses_C01n"><span class="statusPill_PdbA">201 Created — {&quot;status&quot;:&quot;stored&quot;,&quot;count&quot;:1}</span><span class="statusPill_PdbA">400 Bad Request</span><span class="statusPill_PdbA">403 Forbidden</span><span class="statusPill_PdbA">429 Too Many Requests</span></div></div></details><details class="card_Ynss"><summary class="summaryRow_OVwa"><span class="method_jS9g methodPost_r2pn">POST</span><span class="path_pf0J">/survey</span><span class="desc_Phag">Submit anonymous course satisfaction survey (1–5)</span><span class="authBadge_uqMi">Origin: learnalgorithms.dev</span></summary><div class="cardBody_To1p"><p>Records four 1–5 ratings (clarity, usefulness, tools, overall) plus an optional comment. One updatable row per client and day; no personal data or IPs stored.</p><div class="sectionLabel_YdzQ">Example JSON Body</div><pre class="codeBlock_TBVU">{
+}</pre><div class="sectionLabel_YdzQ">Responses</div><div class="responses_C01n"><span class="statusPill_PdbA">201 Created — {&quot;status&quot;:&quot;stored&quot;,&quot;count&quot;:1}</span><span class="statusPill_PdbA">400 Bad Request</span><span class="statusPill_PdbA">403 Forbidden</span><span class="statusPill_PdbA">429 Too Many Requests</span></div></div></details><details class="card_Ynss"><summary class="summaryRow_OVwa"><span class="method_jS9g methodPost_r2pn">POST</span><span class="path_pf0J">/survey</span><span class="desc_Phag">Submit anonymous course satisfaction survey (1–5)</span><span class="authBadge_uqMi">Origin: learnalgorithms.dev</span></summary><div class="cardBody_To1p"><p>Requires the shared course code given in class (403 if it is wrong or the survey is closed). Records four 1–5 ratings (clarity, usefulness, tools, overall) plus an optional comment. One updatable row per client and day; no personal data or IPs stored.</p><div class="sectionLabel_YdzQ">Example JSON Body</div><pre class="codeBlock_TBVU">{
+  &quot;code&quot;: &quot;COURSE-CODE&quot;,
   &quot;clarity&quot;: 5,
   &quot;usefulness&quot;: 5,
   &quot;tools&quot;: 4,
