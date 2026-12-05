@@ -21,6 +21,8 @@ learnalgorithms.dev is the free, open website that accompanies Algorithmics. Thi
 - If you choose to give them: your rating of a lesson ("Was this page helpful?"), comments, anonymous questions to the teacher and the end-of-course [survey](/survey) (4 ratings from 1 to 5 and an optional comment).
 - Sometimes the website shows, at random, one of two versions of the same feature (an A/B test) to see which works better. Both versions have exactly the same content.
 
+The end-of-course survey is only for students of Algorithmics: it asks for a code given in class, which is the same for everyone and does not identify you.
+
 ## What is NOT collected
 
 No account, name, email, student ID or identifying cookies. Your full IP address is never stored: it is only used, in memory, to compute a key that changes every day. Your progress is saved only in your own browser. The teacher cannot know whether you took part or what you answered. Please do not write personal data in comments or questions; if you do by mistake, it will be deleted.
