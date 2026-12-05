@@ -169,6 +169,7 @@ const config = {
           '<a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">🐞 Report an issue</a>',
           '</nav>',
           '<nav class="la-footer-tech" aria-label="Open resource">',
+          '<a href="/privacy">Privacy</a>',
           '<a href="/api-docs">API</a>',
           '<a href="/admin" title="Anonymous, aggregated statistics (requires a token)">Admin dashboard</a>',
           '</nav>',

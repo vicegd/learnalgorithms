@@ -115,6 +115,10 @@ export default function CourseSurveyPage() {
           response is stored per browser per day: if you submit again today, only your latest
           submission is kept.
         </p>
+        <p className={styles.intro}>
+          Taking part is voluntary and has no effect on your grade.{' '}
+          <Link to="/research">How your answers are used (research study)</Link>.
+        </p>
 
         {submitted ? (
           <div className={styles.thanksBox} role="status" aria-live="polite">
