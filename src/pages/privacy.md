@@ -22,7 +22,3 @@ Please do not write personal data in comments or questions.
 ## How it is used
 
 These anonymous data are used, only in aggregate, to improve the website and for educational research. Anonymous comments may be summarised with the help of an external AI language model, after any personal data have been removed automatically.
-
-## Research study
-
-Students of Algorithmics take part in a research study on this website. [More information about the study](/research).
