@@ -93,8 +93,9 @@ const GROUPS = [
         summary: 'Submit anonymous course satisfaction survey (1–5)',
         auth: 'Origin: learnalgorithms.dev',
         details:
-          'Records four 1–5 ratings (clarity, usefulness, tools, overall) plus an optional comment. One updatable row per client and day; no personal data or IPs stored.',
+          'Requires the shared course code given in class (403 if it is wrong or the survey is closed). Records four 1–5 ratings (clarity, usefulness, tools, overall) plus an optional comment. One updatable row per client and day; no personal data or IPs stored.',
         payload: `{
+  "code": "COURSE-CODE",
   "clarity": 5,
   "usefulness": 5,
   "tools": 4,

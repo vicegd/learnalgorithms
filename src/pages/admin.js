@@ -1223,7 +1223,7 @@ export default function AdminDashboardPage() {
                       className={styles.primaryBtn}
                       disabled={Boolean(aiLoadingMode)}
                       onClick={() => handleInterpretReport('detailed')}
-                      title="POST /admin/report/interpret?detail=detailed — full 7-section report for annual teaching memories">
+                      title="POST /admin/report/interpret?detail=detailed — full 7-section report for annual teaching reports">
                       {aiLoadingMode === 'detailed' ? 'Analyzing…' : '📄 Detailed AI Report'}
                     </button>
                     <button type="button" className={styles.secondaryBtn} onClick={handleCopyReport}>

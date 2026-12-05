@@ -5,7 +5,7 @@
  * concepts/, and its lessons are generated from the files of that folder.
  *
  * To add a chapter: create its folder (for example concepts/11-graph-algorithms)
- * with numbered lessons, exercises.mdx, proofs.mdx and references.mdx, and add
+ * with numbered lessons and exercises, summary.mdx, proofs.mdx and references.mdx, and add
  * one `chapter(...)` line to the right part below. Folder number prefixes do not
  * appear in the URLs, so renumbering chapters never breaks links.
  *

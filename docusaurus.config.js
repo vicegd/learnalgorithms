@@ -23,7 +23,7 @@ const SHOW_NAV_SECTIONS = false;
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Learn Algorithms',
-  tagline: 'Learn data structures and algorithms interactively',
+  tagline: 'The design and analysis of algorithms, from intuition to proof',
   favicon: 'img/favicon.ico',
 
   // Configuración de producción para tu dominio de Hostinger

@@ -243,7 +243,7 @@ export const ALGORITHMS = [
     worst: 'O(2^n)',
     space: 'O(n)',
     props: ['Optimal'],
-    notes: 'Actually Θ(φ^n); exponential due to overlapping subproblems.',
+    notes: 'The tight bound is Θ(φ^n) ⊂ O(1.62^n); exponential because the same subproblems are solved again and again.',
     lessonUrl: '/concepts/divide-and-conquer/numbers-and-searches#the-fibonacci-numbers',
     codeUrl: `${JAVA_REPO}/divideconquer`,
   },

@@ -234,7 +234,7 @@ const CHAPTERS = [
 const ALGORITHMS_SECTION = {
   accentClass: styles.accentGreen,
   icon: <Icon name="book" size={30} />,
-    eyebrow: 'Algorithm Collection',
+  eyebrow: 'Algorithm Collection',
   title: 'Algorithm Sheets',
   description:
     'Rigorous, interactive breakdowns of each algorithm: from the naive approach and why it fails, through the full derivation, to annotated multi-language code and step-by-step table visualizations.',

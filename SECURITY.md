@@ -5,7 +5,7 @@
 This policy covers:
 
 - the website [learnalgorithms.dev](https://learnalgorithms.dev) and the source code in this repository;
-- the API at `api.learnalgorithms.dev`, once it is published.
+- the API at `api.learnalgorithms.dev` (see [api/THREAT-MODEL.md](api/THREAT-MODEL.md)).
 
 ## Reporting a vulnerability
 
@@ -21,7 +21,7 @@ You will receive an acknowledgement within **7 days**. Confirmed vulnerabilities
 
 ## Security measures
 
-- **Static website:** no user accounts and no personal data. A Content Security Policy restricts the sources of scripts, styles, fonts, images and connections.
+- **Static website and API:** no user accounts and no personal data. A Content Security Policy restricts the sources of scripts, styles, fonts, images and connections.
 - **Dependencies:** Dependabot keeps npm packages and GitHub Actions up to date.
 - **Code analysis:** CodeQL scans the code on every push and every week.
 - **Secrets:** secret scanning with push protection is enabled; no credentials are stored in the repository.

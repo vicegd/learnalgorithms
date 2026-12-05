@@ -19,7 +19,9 @@ The API also calls Matomo over HTTPS, and GitHub calls the webhook endpoint.
 | STRIDE | Threat | Mitigation |
 | :--- | :--- | :--- |
 | **S**poofing | Forged GitHub webhooks | HMAC-SHA256 signature verified in constant time |
-| Spoofing | Access to the admin endpoints (`/admin/feedback`, `/admin/stats`, `/admin/events`) | Random 256-bit bearer token, compared in constant time; HTTPS only; `Cache-Control: no-store` |
+| Spoofing | Access to the admin endpoints (`/admin/*`) | Random 256-bit bearer token, compared in constant time; HTTPS only; `Cache-Control: no-store` |
+| Spoofing | Survey answers from people outside the course | Shared course code (`SURVEY_CODE`) compared in constant time; the survey is closed while it is empty; one code for the whole group, so answers stay anonymous |
+| Spoofing | Reading someone else's answer to a private question | Random ticket of about 59 bits shown once to the asker; only its SHA-256 hash is stored; at most 20 tickets per status request |
 | Spoofing | Client faking its IP to dodge limits | Only `X-Real-IP` set by the proxy is trusted; the proxy overwrites it |
 | **T**ampering | SQL injection | Bound parameters only; strict validation of every field |
 | Tampering | Votes or telemetry from other websites (CSRF) | `Origin` must be `https://learnalgorithms.dev`; JSON content type required |
@@ -47,6 +49,6 @@ The API also calls Matomo over HTTPS, and GitHub calls the webhook endpoint.
 The authenticated endpoint `POST /admin/report/interpret` forwards anonymized ETL teaching reports to an external OpenAI-compatible LLM provider. Specific controls:
 
 - **LLM01 — Indirect Prompt Injection:** Student-submitted feedback comments and search queries are sanitized by `sanitize_for_llm()` to strip directive patterns and wrapped inside explicit `<untrusted_data>…</untrusted_data>` delimiters, while the system prompt instructs the model to treat the block strictly as passive data.
-- **LLM02 — Sensitive Information Disclosure (PII):** `sanitize_for_llm()` redacts accidental emails, phone numbers, and Spanish IDs (`DNI`/`NIE`) before any text leaves the VPS. Only aggregated, anonymized telemetry is sent.
-- **LLM04 / LLM10 — Unbounded Consumption / Cost Abuse:** Access requires `ADMIN_TOKEN` (constant-time `hmac.compare_digest`), a dedicated `LLM_RATE_LIMIT` (`20` requests/hour), input truncation (`16 KB`), and explicit `max_tokens` caps (`900` brief / `2500` detailed).
+- **LLM02 — Sensitive Information Disclosure (PII):** `sanitize_for_llm()` redacts accidental emails, phone numbers, and Spanish IDs (`DNI`/`NIE`) before any text leaves the VPS. Only aggregated, anonymized telemetry is sent; the private questions are never sent to the LLM.
+- **LLM04 / LLM10 — Unbounded Consumption / Cost Abuse:** Access requires `ADMIN_TOKEN` (constant-time `hmac.compare_digest`), a dedicated `LLM_RATE_LIMIT` (`20` requests/hour), input truncation (`16 KB`), and explicit `max_tokens` caps (`900` brief / `4500` detailed).
 - **LLM09 — Misinformation / Overreliance:** Output is displayed only to the instructor inside `/admin` alongside the raw ETL report with an explicit *human-in-the-loop* disclaimer and official Core Web Vitals thresholds embedded in the system prompt.

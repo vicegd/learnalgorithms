@@ -174,7 +174,7 @@ export default function RoadmapPage() {
                 ✏️ Edit
               </button>
               <button type="button" className={styles.secondary} onClick={() => fileRef.current?.click()}
-                title="Load a .md file (for example, the ROADMAP-INNOVACION.md updated by Claude) and review it before saving">
+                title="Load a .md file and review it before saving">
                 Import file
               </button>
               <input ref={fileRef} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={onImport} />

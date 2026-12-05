@@ -74,7 +74,7 @@ const THEORY_CARDS = [
   {
     id: 'theory-knapsack-01-vs-frac',
     paradigm: 'Core Theory',
-    front: 'Why does Greedy solve Fractional Knapsack optimally but fails on 0/1 Knapsack?',
+    front: 'Why does Greedy solve Fractional Knapsack optimally but fail on 0/1 Knapsack?',
     answer:
       'In Fractional Knapsack you can take any fraction of the highest value/weight item without wasting capacity. In 0/1 Knapsack indivisible items can leave unused capacity where a different combination yields higher total value.',
     lessonUrl: '/concepts/greedy-algorithms/classic-problems',

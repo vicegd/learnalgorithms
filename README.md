@@ -40,6 +40,7 @@ Part III. Design Techniques
     6. Dynamic Programming
     7. Backtracking
     8. Branch and Bound
+    Choosing a Technique
 Part IV. Execution Models
     9. Parallel Algorithms
 Appendices
@@ -63,7 +64,7 @@ Found an error, have a suggestion or a question about a lesson? Use the links at
 - **[KaTeX](https://katex.org/)** for mathematics (`remark-math` + `rehype-katex`).
 - **SVG diagrams** imported as React components, with light and dark themes driven by CSS variables (`--dg-*`).
 - **Custom components** available in every MDX file (`src/theme/MDXComponents.js`):
-  `Figure`, `Origin`, `ProofLink`, `RepoCode`, `ToSolution`, `ToStatement`.
+  `Figure`, `LessonMeta`, `Origin`, `ProofLink`, `RepoCode`, `ToSolution`, `ToStatement`.
 - **Custom plugins** (`src/plugins/`):
   - `remark-autolink-concepts` — links concept terms to their lessons.
   - `remark-code-line-numbers` — line numbers in code blocks.
@@ -112,17 +113,18 @@ python -m unittest discover -s api/tests -v
 ├── src/
 │   ├── components/              # React components (Figure, Origin, ProofLink, RepoCode…)
 │   ├── css/custom.css           # Global styles, diagram colours, practice boxes
-│   ├── pages/                   # Home page, Big-O Cheat Sheet (/cheat-sheet), Site Stats (/stats)
+│   ├── pages/                   # Home page and tools: cheat sheet, flashcards, knowledge graph, benchmark,
+│   │                            # ask a question, read later, survey, stats, API docs, privacy, research
 │   ├── plugins/                 # Custom remark and Docusaurus plugins
 │   ├── theme/                   # Swizzled/wrapped theme components (progress, feedback, sidebar, TOC)
-│   ├── utils/                   # Shared client utilities (studyProgress.js)
+│   ├── utils/                   # Shared client utilities (study progress, review, recommender, NLP…)
 │   ├── matomo.js                # Matomo SPA pageview tracking
 │   └── telemetry.js             # Anonymous telemetry client (page views, reading time, scroll, events)
 ├── tests/                       # JavaScript unit tests (node --test)
-├── static/                      # Static files (images, CNAME)
+├── static/                      # Static files (images, CNAME, OpenAPI spec, service worker)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/          # Issue forms: error, suggestion, question
-│   └── workflows/               # Build and deploy to GitHub Pages
+│   └── workflows/               # Deploy to GitHub Pages, API tests, CodeQL
 ├── docusaurus.config.js
 └── sidebars.js                  # Parts and chapters of the sidebar
 ```

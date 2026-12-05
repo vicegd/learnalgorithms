@@ -14,7 +14,7 @@ export default function GithubCode({ user, repo, branch = 'main', path, language
         const response = await fetch(rawUrl);
         
         if (!response.ok) {
-          throw new Error('Código no encontrado en la ruta especificada.');
+          throw new Error('Code not found at the given path.');
         }
         
         const text = await response.text();

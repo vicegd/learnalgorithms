@@ -3,3 +3,6 @@ contact_links:
   - name: learnalgorithms.dev
     url: https://learnalgorithms.dev
     about: Browse the lessons.
+  - name: Ask a private question
+    url: https://learnalgorithms.dev/ask
+    about: Ask the teacher anonymously, without a GitHub account.
