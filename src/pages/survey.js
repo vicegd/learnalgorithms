@@ -54,6 +54,7 @@ function getClientId() {
 export default function CourseSurveyPage() {
   const enteredAt = useRef(Date.now());
   const [scores, setScores] = useState({clarity: 0, usefulness: 0, tools: 0, overall: 0});
+  const [code, setCode] = useState('');
   const [comment, setComment] = useState('');
   const [website, setWebsite] = useState(''); // honeypot
   const [submitting, setSubmitting] = useState(false);
@@ -70,6 +71,7 @@ export default function CourseSurveyPage() {
     setError('');
 
     const payload = {
+      code: code.trim(),
       ...scores,
       comment: comment.trim() || null,
       elapsed: Math.max(0, Date.now() - enteredAt.current),
@@ -91,6 +93,20 @@ export default function CourseSurveyPage() {
           window.localStorage.setItem('la.surveySubmitted', '1');
         } catch {
           // ignore storage errors
+        }
+      } else if (resp.status === 403) {
+        let reason = '';
+        try {
+          reason = (await resp.json()).error || '';
+        } catch {
+          // ignore
+        }
+        if (reason === 'invalid code') {
+          setError('The course code is not correct. Use the code given in class.');
+        } else if (reason === 'survey closed') {
+          setError('The survey is not open at the moment.');
+        } else {
+          setError('Could not save your response right now. Please try again later.');
         }
       } else {
         setError('Could not save your response right now. Please try again later.');
@@ -116,7 +132,8 @@ export default function CourseSurveyPage() {
           submission is kept.
         </p>
         <p className={styles.intro}>
-          Taking part is voluntary and has no effect on your grade.{' '}
+          For students of Algorithmics at the University of Oviedo: you need the course code given
+          in class. Taking part is voluntary and has no effect on your grade.{' '}
           <Link to="/research">How your answers are used (research study)</Link>.
         </p>
 
@@ -143,6 +160,24 @@ export default function CourseSurveyPage() {
               aria-hidden="true"
               className={styles.honeypot}
             />
+
+            <div className={styles.question}>
+              <label htmlFor="survey-code" className={styles.qLabel}>
+                Course code
+              </label>
+              <p className={styles.qHint}>The code given in class. It is the same for everyone.</p>
+              <input
+                id="survey-code"
+                type="text"
+                className={styles.codeInput}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={40}
+                required
+              />
+            </div>
 
             {QUESTIONS.map((q) => (
               <fieldset key={q.key} className={styles.question}>
@@ -194,7 +229,7 @@ export default function CourseSurveyPage() {
             <button
               type="submit"
               className={styles.submitBtn}
-              disabled={!allRated || submitting}>
+              disabled={!allRated || !code.trim() || submitting}>
               {submitting ? 'Submitting…' : 'Submit anonymous survey'}
             </button>
           </form>

@@ -55,7 +55,7 @@ export default function SurveyPrompt() {
           You have completed {count} lessons!
         </strong>
         <span className={styles.subtitle}>
-          Have 60 seconds to rate <strong>learnalgorithms.dev</strong>? Your anonymous feedback helps improve the course.
+          Algorithmics student? Have 60 seconds to rate <strong>learnalgorithms.dev</strong>? You will need the course code given in class.
         </span>
       </div>
       <div className={styles.actions}>

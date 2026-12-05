@@ -9,7 +9,8 @@ Endpoints
 GET  /health                    Liveness check.
 POST /feedback                  "Was this page helpful?" vote, with an optional comment.
 GET  /feedback/summary?page=... Aggregated votes of one page.
-POST /survey                    Anonymous course satisfaction survey (1-5 ratings + optional comment).
+POST /survey                    Anonymous course satisfaction survey (1-5 ratings + optional comment);
+                                requires the shared course code (SURVEY_CODE).
 GET  /popular                   Most read lessons of the last 7 days (from Matomo).
 POST /events                    Anonymous student/usage telemetry events.
 POST /webhooks/github           GitHub "issues" events, verified with HMAC-SHA256.
@@ -88,6 +89,9 @@ MATOMO_SITE_ID = os.environ.get("MATOMO_SITE_ID", "7")
 MATOMO_TOKEN = os.environ.get("MATOMO_TOKEN", "")
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+# Shared access code of the course survey, given to the students in class. One code for the
+# whole group (never one per student, so answers stay anonymous). Empty = survey closed.
+SURVEY_CODE = os.environ.get("SURVEY_CODE", "").strip()
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "").strip().strip('"').strip("'")
 LLM_API_URL = os.environ.get("LLM_API_URL", "https://api.openai.com/v1/chat/completions").strip().strip('"').strip("'")
 LLM_MODEL = os.environ.get("LLM_MODEL", "gpt-4o-mini").strip().strip('"').strip("'")
@@ -1793,6 +1797,12 @@ def make_handler(app):
             data = self.read_json()
             if data is None:
                 return self.send_json(400, {"error": "invalid request"})
+            if not SURVEY_CODE:
+                return self.send_json(403, {"error": "survey closed"})
+            code = data.get("code")
+            if not isinstance(code, str) or not hmac.compare_digest(
+                    code.strip().upper().encode(), SURVEY_CODE.upper().encode()):
+                return self.send_json(403, {"error": "invalid code"})
             ratings = {}
             for field in ("clarity", "usefulness", "tools", "overall"):
                 v = data.get(field)

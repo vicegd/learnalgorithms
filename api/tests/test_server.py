@@ -12,8 +12,9 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
-os.environ.update(GITHUB_WEBHOOK_SECRET="whsecret", ADMIN_TOKEN="admintoken")
+os.environ.update(GITHUB_WEBHOOK_SECRET="whsecret", ADMIN_TOKEN="admintoken", SURVEY_CODE="ALG-2027")
 import server  # noqa: E402
+server.SURVEY_CODE = "ALG-2027"  # the module may already be imported by another test file
 
 ORIGIN = server.ALLOWED_ORIGIN
 
@@ -366,12 +367,14 @@ class ApiTest(unittest.TestCase):
         # Course satisfaction survey endpoint (POST /survey + GET /admin/survey)
         s, _, _ = self.req("GET", "/admin/survey")
         self.assertEqual(s, 401)
-        s, _, _ = self.req(
-            "POST",
-            "/survey",
-            {"clarity": 5, "usefulness": 4, "tools": 5, "overall": 5, "comment": "Super helpful course!", "elapsed": 2500},
-            headers={"X-Real-IP": "6.6.6.6"},
-        )
+        answer = {"clarity": 5, "usefulness": 4, "tools": 5, "overall": 5, "comment": "Super helpful course!", "elapsed": 2500}
+        # Without the shared course code, or with a wrong one, nothing is stored
+        s, _, _ = self.req("POST", "/survey", answer, headers={"X-Real-IP": "6.6.6.6"})
+        self.assertEqual(s, 403)
+        s, _, _ = self.req("POST", "/survey", dict(answer, code="WRONG"), headers={"X-Real-IP": "6.6.6.6"})
+        self.assertEqual(s, 403)
+        # The code is not case sensitive and surrounding spaces are ignored
+        s, _, _ = self.req("POST", "/survey", dict(answer, code=" alg-2027 "), headers={"X-Real-IP": "6.6.6.6"})
         self.assertEqual(s, 201)
         s, sv_json, _ = self.req("GET", "/admin/survey?days=0", headers={"Authorization": "Bearer admintoken"})
         self.assertEqual(s, 200)

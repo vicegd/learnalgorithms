@@ -348,14 +348,16 @@ paths:
   /survey:
     post:
       summary: Submit anonymous course satisfaction survey (1-5 scale)
+      description: Requires the shared course code given to the students in class (one code for the whole group, so answers stay anonymous). The survey is closed while no code is configured.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [clarity, usefulness, tools, overall]
+              required: [code, clarity, usefulness, tools, overall]
               properties:
+                code: { type: string, description: Shared course code (not case sensitive) }
                 clarity: { type: integer, minimum: 1, maximum: 5 }
                 usefulness: { type: integer, minimum: 1, maximum: 5 }
                 tools: { type: integer, minimum: 1, maximum: 5 }
@@ -368,7 +370,7 @@ paths:
         '201': { description: Survey response saved or updated }
         '202': { description: Silently discarded by bot protection }
         '400': { description: Invalid ratings or comment }
-        '403': { description: Origin not allowed }
+        '403': { description: Origin not allowed, survey closed, or invalid course code }
 
   /admin/survey:
     get:

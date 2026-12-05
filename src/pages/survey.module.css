@@ -155,3 +155,16 @@
 .backLink {
   font-weight: 700;
 }
+
+.codeInput {
+  width: 100%;
+  max-width: 16rem;
+  margin-top: 0.4rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
