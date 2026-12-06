@@ -414,13 +414,26 @@ html[data-new-answers] .navbar-my-study::after {
   box-shadow: 0 0 0 2px var(--ifm-navbar-background-color);
 }
 
-/* Keep "My study" visible in the navbar on phones and tablets (Docusaurus moves
-   every other item into the menu); it is the student's personal area. */
+/* Keep "Tools" and "My study" visible in the navbar on phones and tablets
+   (Docusaurus moves every other item into the ☰ menu). */
 @media (max-width: 996px) {
-  .navbar__items--right .navbar-my-study {
+  .navbar__items--right .navbar-my-study,
+  .navbar__items .dropdown:has(> .navbar-tools) {
+    display: inline-flex;
+  }
+
+  .navbar__items--right .navbar-my-study,
+  .navbar__items .navbar-tools {
     display: inline-flex;
     padding: 0.25rem 0.5rem;
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+}
+
+/* On narrow phones, the logo alone identifies the site, leaving room for them. */
+@media (max-width: 600px) {
+  .navbar__title {
+    display: none;
   }
 }

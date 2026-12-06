@@ -140,6 +140,7 @@ const config = {
             type: 'dropdown',
             label: 'Tools',
             position: 'left',
+            className: 'navbar-tools',
             items: TOOLS.map(({label, href}) => ({label, to: href})),
           },
           {
