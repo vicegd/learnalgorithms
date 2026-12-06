@@ -11,6 +11,8 @@ import {usePluginData} from '@docusaurus/useGlobalData';
 import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
 import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
 import {CHANGED_EVENT, refreshQuestions} from '@site/src/utils/questions';
+import {recommendNextLessons} from '@site/src/utils/recommender';
+import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/src/utils/progressBadge';
 import {
   buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
@@ -229,6 +231,131 @@ function QuestionsSection({data}) {
   );
 }
 
+/** Groups the lessons by chapter, in course order. */
+function groupChapters(concepts) {
+  const map = new Map();
+  for (const c of concepts) {
+    if (!c.chapter) continue;
+    if (!map.has(c.chapter)) map.set(c.chapter, []);
+    map.get(c.chapter).push(c);
+  }
+  return [...map.entries()].sort((a, b) => chapterRank(a[0]) - chapterRank(b[0]));
+}
+
+function NextSection({data, concepts}) {
+  const done = useMemo(() => new Set(data.completedLessons.map(normalizePermalink)), [data]);
+  const recs = useMemo(() => recommendNextLessons(concepts, done, 3), [concepts, done]);
+  return (
+    <Section title="Next for you">
+      {recs.length === 0 ? (
+        <p className={styles.muted}>
+          {done.size === 0
+            ? <>Start with the <Link to="/concepts">course overview</Link>; suggestions appear as you complete lessons.</>
+            : 'You have completed every lesson. Well done!'}
+        </p>
+      ) : (
+        <ul className={styles.recs}>
+          {recs.map((r) => (
+            <li key={r.url}>
+              <Link to={r.url}>{r.title}</Link>
+              <span className={styles.muted}> — {r.reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function download(content, filename, mime) {
+  const blob = new Blob([content], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function BadgeSection({data, concepts}) {
+  const [badge, setBadge] = useState(null);
+  const [verify, setVerify] = useState(null);
+  const fileRef = useRef(null);
+  const done = useMemo(() => new Set(data.completedLessons.map(normalizePermalink)), [data]);
+  const lessons = concepts.filter((c) => c.chapter);
+  const completed = lessons.filter((c) => done.has(normalizePermalink(c.url)));
+  const mastered = groupChapters(concepts)
+    .filter(([, ls]) => ls.every((l) => done.has(normalizePermalink(l.url)))).length;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (completed.length === 0) {
+      setBadge(null);
+      return undefined;
+    }
+    createProgressBadge({
+      completedLessons: completed.map((c) => normalizePermalink(c.url)),
+      totalLessons: lessons.length,
+      masteredChapters: mastered,
+      streakDays: computeStreak(data.studyDays),
+    })
+      .then((b) => !cancelled && setBadge({badge: b, svg: renderBadgeSvg(b)}))
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, concepts]);
+
+  const verifyFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const ok = await verifyProgressBadge(parsed);
+      setVerify(ok
+        ? {ok: true, text: `Valid badge: ${parsed.payload.completedCount}/${parsed.payload.totalLessons} lessons, issued ${(parsed.payload.issuedAt || '').slice(0, 10)}.`}
+        : {ok: false, text: 'Not valid: the file was modified or is not a badge.'});
+    } catch {
+      setVerify({ok: false, text: 'The file could not be read.'});
+    }
+  };
+
+  return (
+    <Section title="Progress badge" action={mastered > 0 ? <span className={styles.headStat}>🏆 {plural(mastered, 'chapter')} mastered</span> : null}>
+      {badge ? (
+        <>
+          <img className={styles.badgeImg} alt="Your learnalgorithms.dev progress badge"
+            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(badge.svg)}`} />
+          <div className={styles.actions}>
+            <button type="button" className="button button--sm button--primary"
+              onClick={() => download(badge.svg, 'learnalgorithms-progress-badge.svg', 'image/svg+xml;charset=utf-8')}>
+              Download badge
+            </button>
+            <button type="button" className="button button--sm button--secondary"
+              onClick={() => download(JSON.stringify(badge.badge, null, 2), 'learnalgorithms-progress-badge.json', 'application/json')}>
+              Download proof
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className={styles.muted}>Complete a lesson to get a badge with your progress.</p>
+      )}
+      <p className={styles.muted}>
+        The badge is generated in your browser. The proof (JSON) carries a SHA-256 hash, so anyone can{' '}
+        <button type="button" className={styles.inlineButton} onClick={() => fileRef.current && fileRef.current.click()}>
+          verify a badge
+        </button>.
+      </p>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={verifyFile} />
+      {verify ? <p className={verify.ok ? styles.ok : styles.error} role="status">{verify.text}</p> : null}
+    </Section>
+  );
+}
+
 function DataSection({data, onChange}) {
   const fileRef = useRef(null);
   const [mode, setMode] = useState('merge');
@@ -365,6 +492,10 @@ export default function MyStudy() {
           <FlashcardsSection data={data} />
           <LaterSection data={data} />
           <QuestionsSection data={data} />
+        </div>
+        <div className={styles.pair}>
+          <NextSection data={data} concepts={concepts} />
+          <BadgeSection data={data} concepts={concepts} />
         </div>
         <ProgressSection data={data} concepts={concepts} />
         <div id="your-data">

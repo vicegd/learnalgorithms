@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -7,8 +7,6 @@ import Layout from '@theme/Layout';
 import styles from './index.module.css';
 import Icon from '@site/src/components/Icon';
 import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
-import {recommendNextLessons} from '@site/src/utils/recommender';
-import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/src/utils/progressBadge';
 
 const CHAPTERS = [
   {
@@ -243,15 +241,7 @@ const ALGORITHMS_SECTION = {
   to: '/algorithms/',
 };
 
-function Intro({
-  totalCompleted,
-  totalLessons,
-  streak,
-  masteredChapters,
-  recommendations,
-  onResetProgress,
-  onExportBadge,
-}) {
+function Intro({totalCompleted, totalLessons}) {
   const pct = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
   return (
     <header className={styles.intro}>
@@ -283,58 +273,10 @@ function Intro({
         </Link>
       </div>
       {totalCompleted > 0 && (
-        <div className={styles.overallProgress}>
-          <div className={styles.overallProgressHeader}>
-            <span>
-              Study progress: <strong>{totalCompleted}</strong> / {totalLessons} lessons ({pct}%)
-            </span>
-            <div className={styles.progressActions}>
-              <button
-                type="button"
-                onClick={onExportBadge}
-                className={styles.exportBadgeBtn}
-                title="View and download your visual progress badge and verifiable JSON proof">
-                Export progress
-              </button>
-              <button
-                type="button"
-                onClick={onResetProgress}
-                className={styles.resetProgressBtn}>
-                Reset
-              </button>
-            </div>
-          </div>
-          <div className={styles.progressTrack} aria-hidden="true">
-            <div className={styles.progressFill} style={{ width: `${pct}%` }} />
-          </div>
-          {(streak > 0 || masteredChapters > 0) && (
-            <div className={styles.gamificationRow}>
-              {streak > 0 && (
-                <span className={styles.streakBadge}>
-                  🔥 {streak}-day study streak
-                </span>
-              )}
-              {masteredChapters > 0 && (
-                <span className={styles.masteryBadge}>
-                  🏆 {masteredChapters} {masteredChapters === 1 ? 'chapter' : 'chapters'} mastered
-                </span>
-              )}
-            </div>
-          )}
-          {recommendations.length > 0 && (
-            <div className={styles.recBox}>
-              <div className={styles.recTitle}>Recommended next for you:</div>
-              <ul className={styles.recList}>
-                {recommendations.map((rec) => (
-                  <li key={rec.url}>
-                    <Link to={rec.url} className={styles.recLink}>{rec.title}</Link>
-                    <span className={styles.recReason}> — {rec.reason}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+        <p className={styles.myStudyLink}>
+          📊 You have completed <strong>{totalCompleted}</strong> of {totalLessons} lessons ({pct}%).{' '}
+          <Link to="/my-study">See your progress and what to study next →</Link>
+        </p>
       )}
     </header>
   );
@@ -411,7 +353,7 @@ export default function Home() {
   const { siteConfig } = useDocusaurusContext();
   const siteData = usePluginData('docusaurus-plugin-site-data');
   const concepts = siteData?.concepts || [];
-  const { completed, streak, isCompleted, resetProgress } = useStudyProgress();
+  const { isCompleted } = useStudyProgress();
   const showAlgorithms = siteConfig.customFields?.showAlgorithms !== false;
 
   const totalLessons = concepts.length;
@@ -421,178 +363,11 @@ export default function Home() {
     const completedCount = lessons.filter((c) => isCompleted(c.url)).length;
     return { chapter: s, completed: completedCount, total: lessons.length };
   });
-  const masteredChapters = chapterProgressList.filter(
-    (item) => item.total > 0 && item.completed >= item.total,
-  ).length;
-  const recommendations = recommendNextLessons(concepts, completed, 3);
-
-  const [badgeModal, setBadgeModal] = useState(null);
-  const [verifyResult, setVerifyResult] = useState(null);
-  const fileInputRef = useRef(null);
-
-  useEffect(() => {
-    if (!badgeModal) return undefined;
-    function onKeyDown(e) {
-      if (e.key === 'Escape') {
-        setBadgeModal(null);
-        setVerifyResult(null);
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [badgeModal]);
-
-  function triggerDownload(content, filename, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  async function handleExportBadge() {
-    try {
-      const badge = await createProgressBadge({
-        completedLessons: [...completed],
-        totalLessons,
-        masteredChapters,
-        streakDays: streak,
-      });
-      const svg = renderBadgeSvg(badge);
-      setVerifyResult(null);
-      setBadgeModal({ badge, svg });
-    } catch {
-      // Ignore Web Crypto errors in unsupported environments
-    }
-  }
-
-  async function handleVerifyFile(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const ok = await verifyProgressBadge(parsed);
-      setVerifyResult(
-        ok
-          ? {
-              ok: true,
-              message: `Valid badge (${parsed.payload.completedCount}/${parsed.payload.totalLessons} lessons, issued ${(parsed.payload.issuedAt || '').slice(0, 10)}) — SHA-256 integrity verified.`,
-            }
-          : {
-              ok: false,
-              message: 'Invalid badge — SHA-256 digest does not match (file was modified or malformed).',
-            },
-      );
-    } catch {
-      setVerifyResult({ ok: false, message: 'Could not read JSON badge file.' });
-    }
-  }
 
   return (
     <Layout title="Algorithms, from intuition to proof" description={siteConfig.tagline}>
       <main className={styles.main}>
-        <Intro
-          totalCompleted={totalCompleted}
-          totalLessons={totalLessons}
-          streak={streak}
-          masteredChapters={masteredChapters}
-          recommendations={recommendations}
-          onResetProgress={resetProgress}
-          onExportBadge={handleExportBadge}
-        />
-        {badgeModal && (
-          <div
-            className={styles.modalBackdrop}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Study Progress Badge"
-            onClick={() => {
-              setBadgeModal(null);
-              setVerifyResult(null);
-            }}>
-            <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-              <div className={styles.modalHeader}>
-                <h2 className={styles.modalTitle}>Study Progress Badge</h2>
-                <button
-                  type="button"
-                  className={styles.modalClose}
-                  aria-label="Close"
-                  onClick={() => {
-                    setBadgeModal(null);
-                    setVerifyResult(null);
-                  }}>
-                  ×
-                </button>
-              </div>
-              <div className={styles.badgePreview}>
-                <img
-                  src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(badgeModal.svg)}`}
-                  alt="learnalgorithms.dev study progress badge"
-                  className={styles.badgeImg}
-                />
-              </div>
-              <p className={styles.modalHint}>
-                Anonymous snapshot generated locally in your browser with a <code>SHA-256</code> integrity hash. Download the visual SVG badge or the verifiable JSON proof.
-              </p>
-              <div className={styles.modalActions}>
-                <button
-                  type="button"
-                  className={clsx('button', styles.btnPrimary)}
-                  onClick={() =>
-                    triggerDownload(
-                      badgeModal.svg,
-                      'learnalgorithms-progress-badge.svg',
-                      'image/svg+xml;charset=utf-8',
-                    )
-                  }>
-                  Download SVG badge
-                </button>
-                <button
-                  type="button"
-                  className={clsx('button', styles.btnGhost)}
-                  onClick={() =>
-                    triggerDownload(
-                      JSON.stringify(badgeModal.badge, null, 2),
-                      'learnalgorithms-progress-badge.json',
-                      'application/json;charset=utf-8',
-                    )
-                  }>
-                  Download JSON proof
-                </button>
-                <button
-                  type="button"
-                  className={clsx('button', styles.btnGhost)}
-                  onClick={() => fileInputRef.current?.click()}>
-                  Verify JSON file
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleVerifyFile}
-                  style={{ display: 'none' }}
-                />
-              </div>
-              {verifyResult && (
-                <div
-                  className={clsx(
-                    styles.verifyBox,
-                    verifyResult.ok ? styles.verifyOk : styles.verifyFail,
-                  )}
-                  role="status">
-                  {verifyResult.ok ? '✅ ' : '❌ '}
-                  {verifyResult.message}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        <Intro totalCompleted={totalCompleted} totalLessons={totalLessons} />
         <div className={styles.grid}>
           {chapterProgressList.map(({ chapter, completed, total }) => (
             <SectionCard

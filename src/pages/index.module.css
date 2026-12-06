@@ -533,3 +533,10 @@
   color: #991b1b;
   border: 1px solid rgba(220, 38, 38, 0.35);
 }
+
+/* One line with the overall progress; the details are on /my-study. */
+.myStudyLink {
+  margin: 1.25rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ifm-color-emphasis-800);
+}

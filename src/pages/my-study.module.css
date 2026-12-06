@@ -242,3 +242,48 @@
   background: var(--ifm-color-success-contrast-background);
   font-weight: 600;
 }
+
+/* Two cards of the same height side by side. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 800px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pair > section {
+  margin-bottom: 0;
+}
+
+.recs {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.recs li {
+  margin: 0.3rem 0;
+}
+
+.badgeImg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 90px;
+  margin-bottom: 0.25rem;
+}
+
+.inlineButton {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ifm-link-color);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
