@@ -24,7 +24,7 @@ const SHOW_NAV_SECTIONS = false;
 const config = {
   title: 'Learn Algorithms',
   tagline: 'The design and analysis of algorithms, from intuition to proof',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/brand/favicon.ico',
 
   // Configuración de producción para tu dominio de Hostinger
   url: 'https://learnalgorithms.dev',
@@ -80,7 +80,7 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       // Replace with your project's social card
-      image: 'img/social-card.jpg',
+      image: 'img/brand/social-card.jpg',
       colorMode: {
         defaultMode: 'light',
         disableSwitch: true,
@@ -94,7 +94,7 @@ const config = {
         title: 'learnalgorithms.dev',
         logo: {
           alt: 'learnalgorithms.dev logo',
-          src: 'img/logo.svg',
+          src: 'img/brand/logo.svg',
         },
         items: [
           // The "Concepts" and "Stats" menu entries are hidden for now: the
@@ -199,7 +199,7 @@ const config = {
     },
     {
       tagName: 'link',
-      attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png'},
+      attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: '/img/brand/apple-touch-icon.png'},
     },
     {
       tagName: 'meta',

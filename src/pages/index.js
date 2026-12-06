@@ -495,7 +495,7 @@ export default function Home() {
   }
 
   return (
-    <Layout title="Home" description={siteConfig.tagline}>
+    <Layout title="Algorithms, from intuition to proof" description={siteConfig.tagline}>
       <main className={styles.main}>
         <Intro
           totalCompleted={totalCompleted}
