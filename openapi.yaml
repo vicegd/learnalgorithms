@@ -397,7 +397,7 @@ paths:
   /badges/sign:
     post:
       summary: Sign a progress badge (HMAC-SHA256 with a server-side secret)
-      description: The payload is the anonymous progress summary built in the browser. Returns 503 while BADGE_SECRET is not configured.
+      description: The payload is the anonymous progress summary built in the browser, optionally with dataDigest (SHA-256 of an exported My study file, so the signature covers the whole file). Returns 503 while BADGE_SECRET is not configured.
       requestBody:
         required: true
         content:
