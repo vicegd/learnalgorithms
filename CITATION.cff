@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use learnalgorithms.dev in your work, please cite it as below."
+type: software
+title: "learnalgorithms.dev: The Design and Analysis of Algorithms, from Intuition to Proof"
+authors:
+  - family-names: "García Díaz"
+    given-names: "Vicente"
+    affiliation: "University of Oviedo"
+url: "https://learnalgorithms.dev"
+repository-code: "https://github.com/vicegd/learnalgorithms"
+keywords:
+  - algorithms
+  - algorithmics
+  - algorithm design
+  - education

@@ -1,0 +1,45 @@
+---
+title: About
+description: What learnalgorithms.dev is, who makes it, and how to cite it.
+---
+
+# About
+
+learnalgorithms.dev teaches the design and analysis of algorithms, from intuition to proof. It follows the Algorithmics course of the Bachelor's Degree in Software Engineering at the University of Oviedo (Spain), and it is free for anyone to read.
+
+The lessons go from the principles of algorithm analysis and sorting to the main design techniques (brute force, divide and conquer, greedy algorithms, dynamic programming, backtracking and branch and bound) and parallel algorithms. Several problems appear with more than one technique, so that the techniques can be compared on problems you already know.
+
+## Author
+
+The site is written and maintained by [Vicente García Díaz](https://www.vicentegarciadiaz.com), Full Professor at the University of Oviedo, who has taught Algorithmics for more than a decade.
+
+## How the site works
+
+- **Free and without accounts.** Nothing to sign up for; your study progress stays in your browser.
+- **Privacy first.** Only anonymous, aggregated usage data is collected. See the [privacy notice](/privacy).
+- **A living text.** Lessons are corrected and improved continuously; each one shows the date of its last update.
+- **Code you can run.** The algorithms are implemented in Java, with tests, in a [separate repository](https://vicegd.github.io/algorithms/).
+
+## Contact
+
+- Questions about the content: [ask a question](/ask) (private and anonymous).
+- Errors and suggestions: [report an issue](https://github.com/vicegd/learnalgorithms/issues/new/choose) on GitHub.
+- Anything else, including permission to reuse material (see the [license](/license)): through [the author's website](https://www.vicentegarciadiaz.com).
+
+## How to cite
+
+If you use learnalgorithms.dev in your work, please cite it as:
+
+> García Díaz, V. (2026). *learnalgorithms.dev: The design and analysis of algorithms, from intuition to proof* [Website]. https://learnalgorithms.dev
+
+```bibtex
+@misc{garciadiaz2026learnalgorithms,
+  author       = {Garc{\'i}a D{\'i}az, Vicente},
+  title        = {learnalgorithms.dev: The Design and Analysis of Algorithms, from Intuition to Proof},
+  year         = {2026},
+  howpublished = {\url{https://learnalgorithms.dev}},
+  note         = {Website}
+}
+```
+
+To cite a single lesson, use its title and its address instead, and add the date you consulted it, since lessons are updated over time.

@@ -43,6 +43,7 @@ const PARTICIPATE = [
 ];
 
 const ABOUT = [
+  {to: '/about', label: 'About', text: 'What the site is, who makes it and how to cite it.'},
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
   {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
   {to: '/license', label: 'License', text: 'Terms of use of the content (all rights reserved).'},
