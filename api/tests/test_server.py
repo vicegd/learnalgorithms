@@ -437,6 +437,13 @@ class ApiTest(unittest.TestCase):
             self.assertFalse(self.req("POST", "/badges/verify", {"payload": forged, "signature": sig})[1]["valid"])
             digest = hashlib.sha256(json.dumps(forged, sort_keys=True).encode()).hexdigest()
             self.assertFalse(self.req("POST", "/badges/verify", {"payload": forged, "signature": digest})[1]["valid"])
+            # The optional digest of the exported data is covered by the signature too.
+            with_digest = dict(payload, dataDigest="a" * 64)
+            sig2 = self.req("POST", "/badges/sign", {"payload": with_digest})[1]["signature"]
+            self.assertTrue(self.req("POST", "/badges/verify", {"payload": with_digest, "signature": sig2})[1]["valid"])
+            self.assertFalse(self.req("POST", "/badges/verify",
+                                      {"payload": dict(with_digest, dataDigest="b" * 64), "signature": sig2})[1]["valid"])
+            self.assertEqual(self.req("POST", "/badges/sign", {"payload": dict(payload, dataDigest="xyz")})[0], 400)
             # Malformed payloads and other origins are rejected.
             bad = dict(payload, completedCount=3)
             self.assertEqual(self.req("POST", "/badges/sign", {"payload": bad})[0], 400)

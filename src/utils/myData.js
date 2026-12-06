@@ -52,6 +52,34 @@ export function buildExport(data, now = new Date()) {
   return {format: FORMAT, version: FORMAT_VERSION, exportedAt: now.toISOString(), data: sanitizeData(data)};
 }
 
+/** SHA-256 (hex) of the data in canonical form: what the signature of an export covers. */
+export async function digestData(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(sanitizeData(data)));
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Checks that an export has not been edited: the digest of its data must match
+ * the one inside its signed progress, and the API must accept the signature.
+ * `verify` is the API check (verifyProgressBadge). Throws a readable error.
+ */
+export async function checkExportSignature(text, verify) {
+  const data = parseExport(text);
+  const json = JSON.parse(text);
+  const proof = json.progress;
+  const invalid = 'The file was modified or is not signed by learnalgorithms.dev, so it cannot be imported.';
+  if (!proof || !proof.payload || proof.payload.dataDigest !== (await digestData(data))) throw new Error(invalid);
+  let ok;
+  try {
+    ok = await verify(proof);
+  } catch {
+    throw new Error('The file could not be checked right now. Please try again later.');
+  }
+  if (!ok) throw new Error(invalid);
+  return data;
+}
+
 /** Reads an exported file; throws a readable error if it is not one. */
 export function parseExport(text) {
   let json;

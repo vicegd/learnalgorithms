@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import {buildExport, mergeData, parseExport, sanitizeData, summarize} from '../src/utils/myData.js';
+import {buildExport, checkExportSignature, digestData, mergeData, parseExport, sanitizeData, summarize} from '../src/utils/myData.js';
 
 const A = {
   completedLessons: ['/concepts/sorting/quicksort', '/concepts/sorting/mergesort'],
@@ -67,4 +67,27 @@ test('damaged entries are dropped instead of breaking the site', () => {
     questions: [{ticket: 'bad'}],
   });
   assert.deepEqual(summarize(d), {lessons: 1, days: 1, later: 1, flashcards: 1, questions: 0});
+});
+
+test('an export can be imported only if its data match the signed digest', async () => {
+  const signed = async (data) => JSON.stringify({
+    ...buildExport(data),
+    progress: {payload: {dataDigest: await digestData(data)}, proof: {algorithm: 'HMAC-SHA256', signature: 'x'}},
+  });
+  const apiSays = (ok) => async () => ok;
+
+  const file = await signed(A);
+  assert.deepEqual(await checkExportSignature(file, apiSays(true)), sanitizeData(A));
+
+  // Edited by hand after the export: the digest no longer matches.
+  const edited = JSON.parse(file);
+  edited.data.completedLessons.push('/concepts/backtracking/n-queens');
+  await assert.rejects(checkExportSignature(JSON.stringify(edited), apiSays(true)), /modified or is not signed/);
+
+  // Without a signature, or with one the API rejects.
+  await assert.rejects(checkExportSignature(JSON.stringify(buildExport(A)), apiSays(true)), /modified or is not signed/);
+  await assert.rejects(checkExportSignature(file, apiSays(false)), /modified or is not signed/);
+
+  // API unreachable: a clear message instead of a false "modified".
+  await assert.rejects(checkExportSignature(file, async () => { throw new Error('offline'); }), /try again later/);
 });

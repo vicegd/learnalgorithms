@@ -954,7 +954,14 @@ def clean_badge_payload(p):
     issued = p.get("issuedAt")
     if not isinstance(issued, str) or len(issued) > 40:
         raise ValueError("invalid badge")
-    return {"platform": "learnalgorithms.dev", "issuedAt": issued, "completedLessons": sorted(lessons), **ints}
+    clean = {"platform": "learnalgorithms.dev", "issuedAt": issued, "completedLessons": sorted(lessons), **ints}
+    # Optional SHA-256 of the whole exported data ("My study"), so the signature covers all of it.
+    digest = p.get("dataDigest")
+    if digest is not None:
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid badge")
+        clean["dataDigest"] = digest
+    return clean
 
 
 def badge_signature(payload):

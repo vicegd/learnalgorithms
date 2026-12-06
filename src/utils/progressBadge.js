@@ -22,7 +22,7 @@ async function postJson(path, body, fetchImpl) {
 
 /** Builds the badge and asks the API to sign it; without the API, the badge has no proof. */
 export async function createProgressBadge(
-  {completedLessons, totalLessons, masteredChapters, streakDays},
+  {completedLessons, totalLessons, masteredChapters, streakDays, dataDigest},
   {fetchImpl = globalThis.fetch} = {},
 ) {
   const payload = {
@@ -33,6 +33,7 @@ export async function createProgressBadge(
     masteredChapters,
     streakDays,
     completedLessons: [...completedLessons].sort(),
+    ...(dataDigest ? {dataDigest} : {}),
   };
   let proof = null;
   try {

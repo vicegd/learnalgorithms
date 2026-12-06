@@ -12,9 +12,9 @@ import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
 import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
 import {CHANGED_EVENT, refreshQuestions} from '@site/src/utils/questions';
 import {recommendNextLessons} from '@site/src/utils/recommender';
-import {createProgressBadge, renderBadgeSvg} from '@site/src/utils/progressBadge';
+import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/src/utils/progressBadge';
 import {
-  buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
+  buildExport, checkExportSignature, deleteAll, digestData, emptyData, mergeData, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
 import styles from './my-study.module.css';
 
@@ -284,27 +284,33 @@ function download(content, filename, mime) {
   URL.revokeObjectURL(url);
 }
 
+/** The progress summary that a badge (and the signature of an export) carries. */
+function progressSummary(data, concepts) {
+  const done = new Set(data.completedLessons.map(normalizePermalink));
+  const lessons = concepts.filter((c) => c.chapter);
+  const completed = lessons.filter((c) => done.has(normalizePermalink(c.url)));
+  const mastered = groupChapters(concepts)
+    .filter(([, ls]) => ls.every((l) => done.has(normalizePermalink(l.url)))).length;
+  return {
+    completedLessons: completed.map((c) => normalizePermalink(c.url)),
+    totalLessons: lessons.length,
+    masteredChapters: mastered,
+    streakDays: computeStreak(data.studyDays),
+  };
+}
+
 /** Builds the progress badge (and asks the API to sign it) whenever the data change. */
 function useProgressBadge(data, concepts) {
   const [badge, setBadge] = useState(null);
   useEffect(() => {
     let cancelled = false;
-    const done = new Set(data.completedLessons.map(normalizePermalink));
-    const lessons = concepts.filter((c) => c.chapter);
-    const completed = lessons.filter((c) => done.has(normalizePermalink(c.url)));
-    if (completed.length === 0) {
+    const summary = progressSummary(data, concepts);
+    if (summary.completedLessons.length === 0) {
       setBadge(null);
       return undefined;
     }
-    const mastered = groupChapters(concepts)
-      .filter(([, ls]) => ls.every((l) => done.has(normalizePermalink(l.url)))).length;
-    createProgressBadge({
-      completedLessons: completed.map((c) => normalizePermalink(c.url)),
-      totalLessons: lessons.length,
-      masteredChapters: mastered,
-      streakDays: computeStreak(data.studyDays),
-    })
-      .then((b) => !cancelled && setBadge({badge: b, svg: renderBadgeSvg(b), mastered}))
+    createProgressBadge(summary)
+      .then((b) => !cancelled && setBadge({badge: b, svg: renderBadgeSvg(b), mastered: summary.masteredChapters}))
       .catch(() => null);
     return () => {
       cancelled = true;
@@ -336,15 +342,21 @@ function BadgeSection({badge}) {
   );
 }
 
-function DataSection({data, badge, onChange}) {
+function DataSection({data, concepts, onChange}) {
   const fileRef = useRef(null);
   const [mode, setMode] = useState('merge');
   const [pending, setPending] = useState(null); // data read from a file, waiting for confirmation
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState(null);
 
-  const exportFile = () => {
-    const file = {...buildExport(data), progress: badge && badge.badge.proof ? badge.badge : null};
+  const exportFile = async () => {
+    // The site signs the progress and a digest of all the data, so an edited file cannot be imported.
+    const progress = await createProgressBadge({...progressSummary(data, concepts), dataDigest: await digestData(data)});
+    if (!progress.proof) {
+      setMessage({ok: false, text: 'The copy could not be signed right now, so it was not downloaded. Please try again later.'});
+      return;
+    }
+    const file = {...buildExport(data), progress};
     const blob = new Blob([JSON.stringify(file, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -362,7 +374,7 @@ function DataSection({data, badge, onChange}) {
     event.target.value = '';
     if (!file) return;
     try {
-      setPending(parseExport(await file.text()));
+      setPending(await checkExportSignature(await file.text(), verifyProgressBadge));
       setMessage(null);
     } catch (e) {
       setPending(null);
@@ -392,7 +404,7 @@ function DataSection({data, badge, onChange}) {
     <Section title="Your data">
       <p>
         You have: {describe(summarize(data))}. Export it to keep a copy or to continue on another
-        computer or browser.
+        computer or browser. The file is signed by the site, so a file edited by hand cannot be imported.
       </p>
       <div className={styles.actions}>
         <button type="button" className="button button--primary" onClick={exportFile}>⬇ Export</button>
@@ -483,7 +495,7 @@ export default function MyStudy() {
           </div>
         </div>
         <div id="your-data">
-          <DataSection data={data} badge={badge} onChange={refresh} />
+          <DataSection data={data} concepts={concepts} onChange={refresh} />
         </div>
       </main>
     </Layout>
