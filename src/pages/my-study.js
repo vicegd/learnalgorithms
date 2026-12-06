@@ -12,9 +12,9 @@ import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
 import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
 import {CHANGED_EVENT, refreshQuestions} from '@site/src/utils/questions';
 import {recommendNextLessons} from '@site/src/utils/recommender';
-import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/src/utils/progressBadge';
+import {createProgressBadge, renderBadgeSvg} from '@site/src/utils/progressBadge';
 import {
-  FORMAT, buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
+  buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
 import styles from './my-study.module.css';
 
@@ -314,28 +314,7 @@ function useProgressBadge(data, concepts) {
 }
 
 function BadgeSection({badge}) {
-  const [verify, setVerify] = useState(null);
-  const fileRef = useRef(null);
   const mastered = badge ? badge.mastered : 0;
-
-  const verifyFile = async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const json = JSON.parse(await file.text());
-      // An export of "Your data" carries the signed progress; an old badge file is the progress itself.
-      const parsed = json && json.format === FORMAT ? json.progress : json;
-      const ok = await verifyProgressBadge(parsed);
-      setVerify(ok
-        ? {ok: true, text: `Valid badge: ${parsed.payload.completedCount}/${parsed.payload.totalLessons} lessons, issued ${(parsed.payload.issuedAt || '').slice(0, 10)}.`}
-        : {ok: false, text: 'Not valid: the file was modified, is not signed, or is not a badge.'});
-    } catch (err) {
-      setVerify({ok: false, text: err instanceof SyntaxError
-        ? 'The file could not be read.'
-        : 'The check could not be done right now. Please try again later.'});
-    }
-  };
 
   return (
     <Section title="Progress badge" action={mastered > 0 ? <span className={styles.headStat}>🏆 {plural(mastered, 'chapter')} mastered</span> : null}>
@@ -353,21 +332,6 @@ function BadgeSection({badge}) {
       ) : (
         <p className={styles.muted}>Complete a lesson to get a badge with your progress.</p>
       )}
-      <p className={styles.muted}>
-        The badge is made in your browser from your progress. The file you download in{' '}
-        <a href="#your-data">Your data</a> also carries your progress signed by the site with a
-        secret key, so a file edited by hand fails the check. Lessons are marked as completed by you,
-        so the badge is not a certificate.
-      </p>
-      <div className={styles.actions}>
-        <button type="button" className="button button--sm button--outline button--secondary"
-          onClick={() => fileRef.current && fileRef.current.click()}>
-          Check an exported file…
-        </button>
-        <span className={styles.muted}>Select a <code>learnalgorithms-my-study-….json</code> file.</span>
-      </div>
-      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={verifyFile} />
-      {verify ? <p className={verify.ok ? styles.ok : styles.error} role="status">{verify.text}</p> : null}
     </Section>
   );
 }
