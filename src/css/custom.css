@@ -429,11 +429,31 @@ html[data-new-answers] .navbar-my-study::after {
     font-size: 0.9rem;
     white-space: nowrap;
   }
+
+  .navbar__items .navbar-tools {
+    display: inline-block; /* keeps the dropdown arrow beside the label */
+  }
+
+  /* The ☰ button was dark on the dark navbar */
+  .navbar__toggle {
+    color: var(--ifm-navbar-link-color);
+  }
+
+  /* Docusaurus places the search box on top of the right-hand items on these widths */
+  .navbar__items--right [class*='navbarSearchContainer'] {
+    position: static;
+    margin-left: 0.5rem;
+  }
 }
 
 /* On narrow phones, the logo alone identifies the site, leaving room for them. */
 @media (max-width: 600px) {
   .navbar__title {
+    display: none;
+  }
+
+  /* No room for the search box on phones; it is still available on wider screens */
+  .navbar__items--right [class*='navbarSearchContainer'] {
     display: none;
   }
 }
