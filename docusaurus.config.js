@@ -181,7 +181,6 @@ const config = {
           '</nav>',
           '<nav class="la-footer-tech" aria-label="About the site">',
           '<a href="/about">About</a>',
-          '<a href="/admin" title="Anonymous, aggregated statistics (requires a token)">Admin dashboard</a>',
           '<a href="/api-docs">API</a>',
           '<a href="/license">License</a>',
           '<a href="/privacy">Privacy</a>',

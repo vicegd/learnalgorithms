@@ -245,7 +245,7 @@ function Intro({totalCompleted, totalLessons}) {
   const pct = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
   return (
     <header className={styles.intro}>
-      <p className={styles.heroEyebrow}>Learn Algorithms</p>
+      <p className={styles.heroEyebrow}>learnalgorithms.dev</p>
       <h1 className={styles.introTitle}>Algorithmics, from intuition to proof</h1>
       <p className={styles.introText}>
         A complete course on the design and analysis of algorithms: how to measure their cost,
@@ -255,21 +255,6 @@ function Intro({totalCompleted, totalLessons}) {
       <div className={styles.heroButtons}>
         <Link className={clsx('button button--lg', styles.btnPrimary)} to="/concepts/">
           Start the course →
-        </Link>
-        <Link className={clsx('button button--lg', styles.btnGhost)} to="/cheat-sheet">
-          Big-O Cheat Sheet
-        </Link>
-        <Link className={clsx('button button--lg', styles.btnGhost)} to="/knowledge-graph">
-          Knowledge Graph
-        </Link>
-        <Link className={clsx('button button--lg', styles.btnGhost)} to="/flashcards">
-          Flashcards
-        </Link>
-        <Link className={clsx('button button--lg', styles.btnGhost)} to="/benchmark">
-          WASM / HPC Lab
-        </Link>
-        <Link className={clsx('button button--lg', styles.btnGhost)} to="/concepts/glossary">
-          Glossary
         </Link>
       </div>
       {totalCompleted > 0 && (
