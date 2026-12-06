@@ -45,6 +45,7 @@ const PARTICIPATE = [
 const ABOUT = [
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
   {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
+  {to: '/license', label: 'License', text: 'Terms of use of the content (all rights reserved).'},
   {to: '/privacy', label: 'Privacy', text: 'What the site collects and what it does not.'},
   {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
   {to: '/stats', label: 'Site statistics', text: 'Figures about the content of the site.'},
