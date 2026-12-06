@@ -42,7 +42,7 @@ function describe(s) {
   return [
     plural(s.lessons, 'completed lesson'),
     plural(s.days, 'study day'),
-    plural(s.later, 'section to review', 'sections to review'),
+    plural(s.later, 'section in Review later', 'sections in Review later'),
     plural(s.flashcards, 'flashcard'),
     plural(s.questions, 'question'),
   ].join(', ');
@@ -160,7 +160,7 @@ function LaterSection({data}) {
   const pages = new Set(data.later.map((x) => x.page)).size;
   const oldest = data.later.map((x) => x.addedAt).filter(Boolean).sort()[0];
   return (
-    <Section title="To review" action={<Link to="/later">{n > 0 ? 'Review them →' : 'Open →'}</Link>}>
+    <Section title="Review later" action={<Link to="/later">{n > 0 ? 'Review them →' : 'Open →'}</Link>}>
       {n === 0 ? (
         <p className={styles.muted}>
           Nothing yet. Use the 🔖 button next to any section of a lesson to come back to it later.
@@ -456,7 +456,7 @@ function DataSection({data, onChange}) {
       {confirmDelete ? (
         <div className={styles.confirm}>
           <p>
-            This deletes your progress, study days, sections to review, flashcards and question codes
+            This deletes your progress, study days, Review later list, flashcards and question codes
             from this browser. It cannot be undone: export a copy first if you may need it.
           </p>
           <div className={styles.actions}>
