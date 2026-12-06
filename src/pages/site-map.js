@@ -48,7 +48,6 @@ const ABOUT = [
   {to: '/license', label: 'License', text: 'Terms of use of the content (all rights reserved).'},
   {to: '/privacy', label: 'Privacy', text: 'What the site collects and what it does not.'},
   {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
-  {to: '/stats', label: 'Site statistics', text: 'Figures about the content of the site.'},
 ];
 
 function LinkList({items}) {

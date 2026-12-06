@@ -69,6 +69,8 @@ const config = {
           rehypePlugins: [rehypeKatex],
         },
         blog: false, // hidden — content preserved in blog/ folder
+        // The stats page is kept but not listed until it has more to show
+        sitemap: {ignorePatterns: ['/stats']},
         theme: {
           customCss: './src/css/custom.css',
         },
