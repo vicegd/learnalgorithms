@@ -6,19 +6,13 @@ import {usePluginData} from '@docusaurus/useGlobalData';
 import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
 import styles from './knowledge-graph.module.css';
 
-const CHAPTER_ORDER = [
-  'Principles Of Algorithmics',
-  'Sorting',
-  'Brute Force',
-  'Divide And Conquer',
-  'Greedy Algorithms',
-  'Dynamic Programming',
-  'Backtracking',
-  'Branch And Bound',
-  'Synthesis',
-  'Parallel Algorithms',
-  'Mathematical Background',
-];
+/** Chapters in course order: numbered chapters, then the appendices (labels from the site data). */
+function chapterRank(chapter) {
+  const m = String(chapter).match(/^(\d+)\./);
+  if (m) return Number(m[1]);
+  if (/^[A-Z]\./.test(chapter)) return 100 + chapter.charCodeAt(0);
+  return 1000;
+}
 
 function isLessonUrl(url) {
   return !/\/(exercises|proofs|references|summary)$/.test(url);
@@ -57,12 +51,12 @@ export default function KnowledgeGraphPage() {
 
   const grouped = useMemo(() => {
     const groups = new Map();
-    for (const cat of CHAPTER_ORDER) groups.set(cat, []);
     for (const l of lessons) {
-      if (!groups.has(l.category)) groups.set(l.category, []);
-      groups.get(l.category).push(l);
+      const key = l.chapter || l.category;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(l);
     }
-    return [...groups.entries()].filter(([, list]) => list.length > 0);
+    return [...groups.entries()].sort((a, b) => chapterRank(a[0]) - chapterRank(b[0]));
   }, [lessons]);
 
   const selected = selectedUrl ? byUrl.get(selectedUrl) : null;
