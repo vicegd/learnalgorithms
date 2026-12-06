@@ -86,6 +86,10 @@ export default function SiteMap() {
           Every page of the site. The lessons are also in the sidebar of the{' '}
           <Link to="/concepts">course overview</Link>.
         </p>
+        <p>
+          To see how the lessons depend on each other, open the{' '}
+          <Link to="/knowledge-graph">Knowledge Graph</Link>.
+        </p>
 
         <h2>Lessons</h2>
         <div className={styles.grid}>
