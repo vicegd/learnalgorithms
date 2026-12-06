@@ -145,7 +145,7 @@ const config = {
             position: 'left',
           },
           {
-            to: '/benchmark',
+            to: '/benchmarks',
             label: 'Benchmarks',
             position: 'left',
           },

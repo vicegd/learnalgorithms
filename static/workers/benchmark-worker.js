@@ -1,4 +1,4 @@
-/* Isolated same-origin Web Worker for /benchmark (WASM sandbox + parallel prime counting). */
+/* Isolated same-origin Web Worker for /benchmarks (WASM sandbox + parallel prime counting). */
 
 function fibJs(k) {
   if (k < 2) return k;

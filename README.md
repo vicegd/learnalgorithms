@@ -115,7 +115,7 @@ python -m unittest discover -s api/tests -v
 ├── src/
 │   ├── components/              # React components (Figure, Origin, ProofLink, RepoCode…)
 │   ├── css/custom.css           # Global styles, diagram colours, practice boxes
-│   ├── pages/                   # Home page and tools: cheat sheet, flashcards, knowledge graph, benchmark,
+│   ├── pages/                   # Home page and tools: cheat sheet, flashcards, knowledge graph, benchmarks,
 │   │                            # about, ask a question, my study, read later, survey, stats, API docs, license, privacy, research, site map
 │   ├── plugins/                 # Custom remark and Docusaurus plugins
 │   ├── theme/                   # Swizzled/wrapped theme components (progress, feedback, sidebar, TOC)

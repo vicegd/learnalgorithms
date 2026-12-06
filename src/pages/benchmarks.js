@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
-import styles from './benchmark.module.css';
+import styles from './benchmarks.module.css';
 
 // Hand-encoded 60-byte WebAssembly binary exporting: fib(n: i32) -> i32
 const FIB_WASM_BYTES = [
