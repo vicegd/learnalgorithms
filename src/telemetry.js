@@ -257,25 +257,22 @@ export function onRouteDidUpdate({location, previousLocation}) {
   updateScrollDepth();
 
   const meta = {viewport: viewportBucket()};
+  const event = {sessionId: getSessionId(), eventType: 'page_view', page: currentPage, meta};
+  // Only the domain of an external referring site, and the primary browser language.
+  const lang = (navigator.language || '').split('-')[0].toLowerCase();
+  if (/^[a-z]{2,3}$/.test(lang)) event.lang = lang;
   if (previousLocation) {
     meta.from = normalizePath(previousLocation.pathname);
   } else if (document.referrer) {
     try {
-      const refHost = new URL(document.referrer).hostname;
+      const refHost = new URL(document.referrer).hostname.replace(/^www\./, '');
       if (refHost && refHost !== window.location.hostname) {
-        meta.referrerHost = refHost;
+        event.referrer = refHost;
       }
     } catch {
       // Ignore invalid referrer
     }
   }
 
-  sendEvents([
-    {
-      sessionId: getSessionId(),
-      eventType: 'page_view',
-      page: currentPage,
-      meta,
-    },
-  ]);
+  sendEvents([event]);
 }

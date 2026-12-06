@@ -6,6 +6,7 @@
  */
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Layout from '@theme/Layout';
+import {trackEvent} from '@site/src/telemetry';
 import Link from '@docusaurus/Link';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
@@ -360,6 +361,7 @@ function DataSection({data, concepts, onChange}) {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    trackEvent('data_export');
     setMessage({ok: true, text: 'File downloaded. Keep it, or open this page on the other computer and import it.'});
   };
 
@@ -379,6 +381,7 @@ function DataSection({data, concepts, onChange}) {
   const applyImport = () => {
     try {
       writeAll(mode === 'merge' ? mergeData(data, pending) : pending);
+      trackEvent('data_import', {mode});
       setMessage({ok: true, text: mode === 'merge' ? 'Imported and added to your data.' : 'Imported: your data was replaced.'});
     } catch {
       setMessage({ok: false, text: 'Your browser did not allow saving the data (private mode or storage full).'});
@@ -389,6 +392,7 @@ function DataSection({data, concepts, onChange}) {
 
   const applyDelete = () => {
     deleteAll();
+    trackEvent('data_delete');
     setConfirmDelete(false);
     setMessage({ok: true, text: 'All your data was deleted from this browser.'});
     onChange();

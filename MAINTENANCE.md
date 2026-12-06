@@ -45,6 +45,11 @@ The site map, the Knowledge Graph, My study and the Course structured data take 
 3. If it goes in the footer: `footer` in `docusaurus.config.js`, in alphabetical order within its group.
 4. The page list of the README (`src/pages/` line of the content tree).
 5. If it should not be found by search engines: `sitemap.ignorePatterns` in `docusaurus.config.js` (and `robots.txt` for private areas).
+6. To count its visits: add its path to `TELEMETRY_PAGE_RE` in `api/app/server.py` (otherwise the API rejects its events).
+
+### Record a new kind of event
+
+Call `trackEvent('<type>', {...})` from `src/telemetry.js` in the page, add the type to `ALLOWED_EVENT_TYPES` in `api/app/server.py` and to the `eventType` list of `api/openapi.yaml` (then copy it to `static/openapi.yaml`), and add it to the teaching report in `api/analytics/etl_report.py` if it should appear there. Metadata must stay anonymous: no free text written by students.
 
 ### Rename or move a page
 

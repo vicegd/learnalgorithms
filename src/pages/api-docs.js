@@ -25,7 +25,7 @@ const GROUPS = [
         path: '/popular',
         summary: 'Most read lessons of the last 7 days',
         details:
-          'Fetched server-to-server from Matomo and cached in memory for 15 minutes. Degrades gracefully to an empty list if Matomo is unreachable.',
+          'Computed from the site\'s own visit statistics (distinct daily visitors per lesson) and cached in memory for 15 minutes.',
         tryUrl: `${API_BASE}/popular`,
         responses: ['200 OK — {"pages":[{"page":"...","visits":42}]}'],
         example: `curl -i ${API_BASE}/popular`,
@@ -228,7 +228,7 @@ const GROUPS = [
         path: '/admin/report',
         summary: 'Consolidated ETL teaching report (JSON or Markdown)',
         auth: 'Bearer Token',
-        details: 'Query parameters: days (0–3650, default 30), format (json | md). Consolidates telemetry, daily activity, devices, Matomo, NLP, feedback, survey, Core Web Vitals, and Green Software (SWDM).',
+        details: 'Query parameters: days (0–3650, default 30), format (json | md). Consolidates telemetry, daily activity, devices, visitors (countries, referring sites, languages), review-later hotspots, study tools, private questions, NLP, feedback, survey, Core Web Vitals, and Green Software (SWDM).',
         responses: ['200 OK — JSON or text/markdown', '401 Unauthorized'],
         example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/report?days=30&format=md"`,
       },

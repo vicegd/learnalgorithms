@@ -862,10 +862,10 @@ export default function AdminDashboardPage() {
 
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>
-                Popular lessons — Matomo last 7 days <code className={styles.endpointTag}>GET /popular</code>
+                Popular lessons — last 7 days <code className={styles.endpointTag}>GET /popular</code>
               </h2>
               {popular.length === 0 ? (
-                <p className={styles.empty}>No popular pages returned by Matomo (or MATOMO_TOKEN is not configured).</p>
+                <p className={styles.empty}>No lesson visits recorded in the last 7 days.</p>
               ) : (
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
@@ -1305,7 +1305,7 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
                   <p className={styles.sectionHint}>
-                    <strong>How to read the ETL report:</strong> <code>p50</code> is the median (typical visit) and <code>p95</code> is the 95th percentile (slowest 5% of visits). <strong>Top Pages</strong> shows views, median active reading time (s), average scroll depth (%), and completions. <strong>Zero-Result Searches</strong> lists queries with 0 matches (missing topics). <strong>Most Opened Checkpoints</strong> counts which <code>&lt;details&gt;</code> solutions students expand most. The report also aggregates Matomo popular lessons, resource clicks, Cheat Sheet usage, student feedback, and GitHub issues.
+                    <strong>How to read the ETL report:</strong> <code>p50</code> is the median (typical visit) and <code>p95</code> is the 95th percentile (slowest 5% of visits). <strong>Top Pages</strong> shows views, median active reading time (s), average scroll depth (%), and completions. <strong>Zero-Result Searches</strong> lists queries with 0 matches (missing topics). <strong>Most Opened Checkpoints</strong> counts which <code>&lt;details&gt;</code> solutions students expand most. The report also includes visitors (daily, countries, referring sites, languages), sections marked to review later, study tools usage, private questions, popular lessons, resource clicks, Cheat Sheet usage, student feedback, and GitHub issues.
                   </p>
                   {aiError && (
                     <div className={styles.error} role="alert">

@@ -5,6 +5,7 @@ import Layout from '@theme/Layout';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
 import styles from './knowledge-graph.module.css';
+import {trackEvent} from '@site/src/telemetry';
 
 /** Chapters in course order: numbered chapters, then the appendices (labels from the site data). */
 function chapterRank(chapter) {
@@ -21,7 +22,11 @@ function isLessonUrl(url) {
 export default function KnowledgeGraphPage() {
   const siteData = usePluginData('docusaurus-plugin-site-data');
   const {isCompleted} = useStudyProgress();
-  const [selectedUrl, setSelectedUrl] = useState(null);
+  const [selectedUrl, setSelectedUrlState] = useState(null);
+  const setSelectedUrl = (u) => {
+    if (u) trackEvent('graph_select', {lesson: u});
+    setSelectedUrlState(u);
+  };
 
   const lessons = useMemo(() => {
     const raw = (siteData?.concepts || []).filter((c) => isLessonUrl(normalizePermalink(c.url)));

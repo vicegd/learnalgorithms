@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import {ALGORITHMS} from './cheat-sheet';
 import styles from './flashcards.module.css';
+import {trackEvent} from '@site/src/telemetry';
 import {
   BOX_INTERVALS,
   MAX_BOX,
@@ -288,6 +289,9 @@ export default function FlashcardsPage() {
       else next = forget(leitner, currentCard.id);
       persistLeitner(next);
       setFlipped(false);
+      if (status === 'mastered' || status === 'review') {
+        trackEvent('flashcard_review', {result: status === 'mastered' ? 'known' : 'unknown', box: next[currentCard.id]?.box ?? null});
+      }
       if (next[currentCard.id]) {
         const {box, due} = next[currentCard.id];
         const days = daysBetween(today, due);

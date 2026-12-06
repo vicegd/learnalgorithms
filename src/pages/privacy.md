@@ -12,7 +12,7 @@ This website does not collect personal data. There are no accounts and no identi
 ## What is collected
 
 - Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches and solutions opened.
-- Visit statistics without cookies.
+- Visit statistics without cookies: number of visitors per day, the country (worked out from the IP address, which is then discarded), the domain of the website you came from and the language of your browser. Visits on different days cannot be linked to each other.
 - Anything you choose to send: lesson ratings, comments, [anonymous questions](/ask) and the [course survey](/survey).
 
 Sometimes the website shows, at random, one of two versions of the same feature (an A/B test). Both versions have exactly the same content.
@@ -21,4 +21,4 @@ Please do not write personal data in comments or questions.
 
 ## How it is used
 
-These anonymous data are used, only in aggregate, to improve the website and for educational research. Anonymous comments may be summarised with the help of an external AI language model, after any personal data have been removed automatically.
+These anonymous data are used, only in aggregate, to improve the website and for educational research. Countries are worked out with [IP Geolocation by DB-IP](https://db-ip.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Anonymous comments may be summarised with the help of an external AI language model, after any personal data have been removed automatically.

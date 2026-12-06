@@ -12,6 +12,7 @@ Standard library only (no third-party packages).
 """
 import argparse
 import csv
+import datetime
 import json
 import math
 import re
@@ -208,7 +209,118 @@ def percentile(values, p):
     return s[idx]
 
 
-def transform(events, feedback=None, issues=None, popular=None, survey=None):
+def analyze_visits(events):
+    """Visit statistics without cookies: distinct daily visitors (or sessions when
+    the visitor key is missing), countries, referring domains and languages."""
+    daily = defaultdict(set)
+    weekly = defaultdict(set)
+    countries, referrers, langs = Counter(), Counter(), Counter()
+    seen_country, seen_lang = set(), set()
+    for e in events:
+        key = e.get("visitor") or e.get("sessionId")
+        day = e.get("day")
+        if not key or not day:
+            continue
+        daily[day].add(key)
+        try:
+            y, w, _ = datetime.date.fromisoformat(day).isocalendar()
+            weekly[f"{y}-W{w:02d}"].add(day + key)
+        except ValueError:
+            pass
+        visit = (day, key)
+        if e.get("country") and visit not in seen_country:
+            seen_country.add(visit)
+            countries[e["country"]] += 1
+        if e.get("lang") and visit not in seen_lang:
+            seen_lang.add(visit)
+            langs[e["lang"]] += 1
+        if e.get("eventType") == "page_view" and e.get("referrer"):
+            referrers[e["referrer"]] += 1
+    per_day = [len(v) for v in daily.values()]
+    return {
+        "visitorDays": sum(per_day),
+        "avgVisitorsPerDay": round(statistics.mean(per_day), 1) if per_day else 0,
+        "maxVisitorsPerDay": max(per_day) if per_day else 0,
+        "daily": [{"day": d, "visitors": len(daily[d])} for d in sorted(daily)[-30:]],
+        "weekly": [{"week": w, "visitors": len(weekly[w])} for w in sorted(weekly)],
+        "countries": [{"country": c, "visits": n} for c, n in countries.most_common(15)],
+        "referrers": [{"domain": r, "visits": n} for r, n in referrers.most_common(15)],
+        "languages": [{"lang": l, "visits": n} for l, n in langs.most_common(10)],
+    }
+
+
+def analyze_later(events):
+    """Sections marked to review later: where students get stuck."""
+    marked, done, removed = Counter(), Counter(), Counter()
+    titles = {}
+    for e in events:
+        et = e.get("eventType")
+        if et not in ("section_later", "section_later_done", "section_later_remove"):
+            continue
+        meta = e.get("meta") or {}
+        key = (e["page"], str(meta.get("anchor") or ""))
+        if meta.get("title"):
+            titles[key] = str(meta["title"])
+        {"section_later": marked, "section_later_done": done, "section_later_remove": removed}[et][key] += 1
+    rows = [
+        {"page": p, "anchor": a, "title": titles.get((p, a), a), "marked": n,
+         "understood": done.get((p, a), 0), "unmarked": removed.get((p, a), 0)}
+        for (p, a), n in marked.most_common(20)
+    ]
+    return {"total": sum(marked.values()), "understood": sum(done.values()), "sections": rows}
+
+
+def analyze_tools(events):
+    """Use of the study tools beyond opening their pages."""
+    reviews, known = 0, 0
+    counts = Counter()
+    imports = Counter()
+    tool_pages = ("/flashcards", "/cheat-sheet", "/knowledge-graph", "/benchmarks", "/my-study", "/later", "/ask")
+    visits = Counter()
+    for e in events:
+        et, meta = e.get("eventType"), e.get("meta") or {}
+        if et == "page_view" and e.get("page") in tool_pages:
+            visits[e["page"]] += 1
+        elif et == "flashcard_review":
+            reviews += 1
+            known += 1 if meta.get("result") == "known" else 0
+        elif et in ("data_export", "data_delete", "graph_select", "benchmark_run"):
+            counts[et] += 1
+        elif et == "data_import":
+            imports[str(meta.get("mode") or "unknown")] += 1
+    return {
+        "pageViews": dict(visits.most_common()),
+        "flashcardReviews": reviews,
+        "flashcardKnownPct": round(100 * known / reviews, 1) if reviews else None,
+        "exports": counts["data_export"],
+        "imports": dict(imports),
+        "deletes": counts["data_delete"],
+        "graphSelections": counts["graph_select"],
+        "benchmarkRuns": counts["benchmark_run"],
+    }
+
+
+def analyze_questions(questions):
+    """Private questions per lesson and answer times (their text is not used)."""
+    questions = questions or []
+    by_page = Counter((q.get("page") or "(no page)") for q in questions)
+    waits = []
+    for q in questions:
+        if q.get("status") == "answered" and q.get("answeredDay") and q.get("day"):
+            try:
+                waits.append((datetime.date.fromisoformat(q["answeredDay"])
+                              - datetime.date.fromisoformat(q["day"])).days)
+            except ValueError:
+                pass
+    return {
+        "total": len(questions),
+        "answered": sum(1 for q in questions if q.get("status") == "answered"),
+        "medianDaysToAnswer": statistics.median(waits) if waits else None,
+        "byPage": [{"page": p, "questions": n} for p, n in by_page.most_common(15)],
+    }
+
+
+def transform(events, feedback=None, issues=None, popular=None, survey=None, questions=None):
     sessions = set()
     days = set()
     by_type = Counter()
@@ -245,7 +357,9 @@ def transform(events, feedback=None, issues=None, popular=None, survey=None):
         if et == "page_view":
             page_views[page] += 1
             vp = str(meta.get("viewport") or "")
-            if "x" in vp:
+            if vp in ("mobile", "tablet", "desktop"):
+                device_counts[vp] += 1
+            elif "x" in vp:
                 try:
                     w = int(vp.split("x", 1)[0])
                     if w < 768:
@@ -346,6 +460,10 @@ def transform(events, feedback=None, issues=None, popular=None, survey=None):
     }
 
     return {
+        "visits": analyze_visits(events),
+        "reviewLater": analyze_later(events),
+        "tools": analyze_tools(events),
+        "questions": analyze_questions(questions),
         "totals": {
             "events": len(events),
             "sessions": len(sessions),
@@ -415,6 +533,60 @@ def render_markdown(report):
         f"- **Feedback votes:** {t.get('feedback', 0)}",
         f"- **GitHub issue events:** {t.get('issues', 0)}",
     ]
+
+    v = report.get("visits") or {}
+    if v.get("visitorDays"):
+        lines.extend([
+            "", "## Visitors (no cookies)", "",
+            "_Distinct visitors per day, identified by a key that changes every day and cannot be linked across days._",
+            "",
+            f"- **Visitor-days:** {v['visitorDays']}",
+            f"- **Average visitors per day:** {v['avgVisitorsPerDay']} (max {v['maxVisitorsPerDay']})",
+        ])
+        if v.get("weekly"):
+            lines.extend(["", "| Week | Visitors |", "| :--- | ---: |"])
+            lines.extend(f"| {w['week']} | {w['visitors']} |" for w in v["weekly"])
+        for title, key, col, label in (("Countries", "countries", "country", "Country"),
+                                       ("Referring sites", "referrers", "domain", "Site"),
+                                       ("Browser languages", "languages", "lang", "Language")):
+            if v.get(key):
+                lines.extend(["", f"### {title}", "", f"| {label} | Visits |", "| :--- | ---: |"])
+                lines.extend(f"| {r[col]} | {r['visits']} |" for r in v[key])
+
+    rl = report.get("reviewLater") or {}
+    if rl.get("total"):
+        lines.extend([
+            "", "## Sections Marked to Review Later (Difficulty Hotspots)", "",
+            f"- **Marks:** {rl['total']} · **marked as understood:** {rl['understood']}",
+            "", "| Page | Section | Marked | Understood | Unmarked |", "| :--- | :--- | ---: | ---: | ---: |",
+        ])
+        lines.extend(f"| `{s['page']}` | {s['title']} | {s['marked']} | {s['understood']} | {s['unmarked']} |"
+                     for s in rl["sections"])
+
+    tl = report.get("tools") or {}
+    if tl.get("pageViews") or tl.get("flashcardReviews") or tl.get("exports"):
+        lines.extend(["", "## Study Tools Usage", ""])
+        if tl.get("pageViews"):
+            lines.extend(["| Page | Views |", "| :--- | ---: |"])
+            lines.extend(f"| `{p}` | {n} |" for p, n in tl["pageViews"].items())
+            lines.append("")
+        lines.extend([
+            f"- **Flashcard reviews:** {tl['flashcardReviews']}"
+            + (f" ({tl['flashcardKnownPct']}% known)" if tl.get("flashcardKnownPct") is not None else ""),
+            f"- **My study:** {tl['exports']} exports, {sum(tl['imports'].values())} imports, {tl['deletes']} deletions",
+            f"- **Knowledge graph selections:** {tl['graphSelections']} · **benchmark runs:** {tl['benchmarkRuns']}",
+        ])
+
+    qs = report.get("questions") or {}
+    if qs.get("total"):
+        median = qs.get("medianDaysToAnswer")
+        lines.extend([
+            "", "## Private Questions", "",
+            f"- **Questions:** {qs['total']} · **answered:** {qs['answered']}"
+            + (f" · **median days to answer:** {median}" if median is not None else ""),
+            "", "| Page | Questions |", "| :--- | ---: |",
+        ])
+        lines.extend(f"| `{r['page']}` | {r['questions']} |" for r in qs["byPage"])
 
     if report.get("eventsByType"):
         lines.extend(["", "## Events by Type", ""])

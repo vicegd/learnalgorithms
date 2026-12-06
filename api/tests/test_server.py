@@ -45,7 +45,7 @@ class ApiTest(unittest.TestCase):
 
     def req(self, method, path, body=None, headers=None, raw=None):
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
-        h = {"Origin": ORIGIN}
+        h = {"Origin": ORIGIN, "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) test"}
         if body is not None:
             h["Content-Type"] = "application/json"
         h.update(headers or {})
@@ -578,3 +578,71 @@ class ApiTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VisitStatsTest(unittest.TestCase):
+    """Own visit statistics: daily visitor key, country, referrer, language, bots."""
+
+    @classmethod
+    def setUpClass(cls):
+        server.ADMIN_TOKEN = "admintoken"
+        cls.tmp = tempfile.TemporaryDirectory()
+        geoip = server.GeoIP([int(__import__("ipaddress").ip_address("8.8.0.0"))],
+                             [int(__import__("ipaddress").ip_address("8.8.255.255"))], ["US"])
+        cls.app = server.App(server.Store(os.path.join(cls.tmp.name, "v.db")), geoip=geoip,
+                             llm_interpret=lambda md, lang="en", detail="brief": {"analysis": "", "model": "m"})
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(cls.app))
+        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.app.store.db.close()
+        cls.tmp.cleanup()
+
+    def post(self, events, ip="8.8.8.8", ua="Mozilla/5.0 (Macintosh) Safari"):
+        r = urllib.request.Request(self.base + "/events", data=json.dumps({"events": events}).encode(), method="POST",
+                                   headers={"Origin": ORIGIN, "Content-Type": "application/json",
+                                            "User-Agent": ua, "X-Real-IP": ip})
+        try:
+            with urllib.request.urlopen(r) as resp:
+                return resp.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def test_visits(self):
+        sid = "22222222-2222-4222-8222-222222222222"
+        pv = {"sessionId": sid, "eventType": "page_view", "page": "/concepts/sorting/quicksort",
+              "referrer": "google.com", "lang": "es", "meta": {"viewport": "mobile"}}
+        self.assertEqual(self.post([pv]), 201)
+        self.assertEqual(self.post([dict(pv, page="/my-study", referrer="not a domain!")]), 201)
+        self.assertEqual(self.post([dict(pv, eventType="flashcard_review", page="/flashcards",
+                                         meta={"result": "known", "box": 2})], ip="9.9.9.9"), 201)
+        self.assertEqual(self.post([dict(pv, eventType="section_later", meta={"anchor": "partition", "title": "Partition"})]), 201)
+        self.assertEqual(self.post([pv], ua="Googlebot/2.1"), 202)
+        self.assertEqual(self.post([pv], ua=""), 202)
+        events, total = self.app.store.latest_events(days=1, limit=50)
+        self.assertEqual(total, 4)
+        visitors = {e["visitor"] for e in events}
+        self.assertEqual(len(visitors), 2)  # two IPs; same IP and browser → same key
+        self.assertTrue(all(v and len(v) == 16 for v in visitors))
+        by_page = {(e["eventType"], e["page"]): e for e in events}
+        first = by_page[("page_view", "/concepts/sorting/quicksort")]
+        self.assertEqual((first["country"], first["referrer"], first["lang"]), ("US", "google.com", "es"))
+        self.assertIsNone(by_page[("page_view", "/my-study")]["referrer"])
+        self.assertIsNone(by_page[("flashcard_review", "/flashcards")]["country"])
+        # No IP address is stored anywhere
+        dump = "\n".join(self.app.store.db.iterdump())
+        self.assertNotIn("8.8.8.8", dump)
+        self.assertNotIn("9.9.9.9", dump)
+        # Popular lessons come from the site's own data
+        self.assertEqual(self.app.popular_fetch(), [{"page": "/concepts/sorting/quicksort", "visits": 1}])
+        report, md = server.build_full_report(self.app, 1)
+        self.assertEqual(report["visits"]["visitorDays"], 2)
+        self.assertEqual(report["visits"]["countries"], [{"country": "US", "visits": 1}])
+        self.assertEqual(report["tools"]["flashcardReviews"], 1)
+        self.assertEqual(report["reviewLater"]["sections"][0]["title"], "Partition")
+        for heading in ("## Visitors", "### Countries", "## Sections Marked to Review Later", "## Study Tools Usage"):
+            self.assertIn(heading, md)

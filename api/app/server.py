@@ -51,11 +51,14 @@ Security
   teacher gets an optional e-mail notice (SMTP settings in .env), grouped so
   that there is at most one e-mail every few minutes.
 """
+import bisect
 import csv
 import datetime as dt
+import gzip
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import logging
 import os
@@ -86,9 +89,9 @@ import etl_report  # noqa: E402
 
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://learnalgorithms.dev")
 DB_PATH = os.environ.get("DB_PATH", "/data/api.sqlite3")
-MATOMO_URL = os.environ.get("MATOMO_URL", "https://stats.garcia.at/")
-MATOMO_SITE_ID = os.environ.get("MATOMO_SITE_ID", "7")
-MATOMO_TOKEN = os.environ.get("MATOMO_TOKEN", "")
+# Optional IP-to-country table (CSV "first_ip,last_ip,country"), e.g. the free DB-IP
+# "IP to Country Lite" (CC BY 4.0). Without it, visits are recorded without a country.
+GEOIP_CSV = os.environ.get("GEOIP_CSV", "/data/geoip-country.csv.gz")
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 # Shared access code of the course survey, given to the students in class. One code for the
@@ -134,7 +137,8 @@ POPULAR_TTL = 900               # seconds the Matomo answer is cached
 
 PAGE_RE = re.compile(r"^/concepts(/[a-z0-9][a-z0-9-]{0,80}){1,3}/?$")
 TELEMETRY_PAGE_RE = re.compile(
-    r"^/(?:(?:concepts|algorithms)(?:/[a-z0-9][a-z0-9-]{0,80}){0,3}|cheat-sheet|knowledge-graph|flashcards|benchmarks?|survey|stats)?/?$"
+    r"^/(?:(?:concepts|algorithms)(?:/[a-z0-9][a-z0-9-]{0,80}){0,3}|cheat-sheet|knowledge-graph|flashcards|benchmarks?"
+    r"|survey|stats|my-study|later|ask|site-map|about|license|privacy|research|api-docs)?/?$"
 )
 ALLOWED_EVENT_TYPES = frozenset({
     "page_view",
@@ -153,7 +157,17 @@ ALLOWED_EVENT_TYPES = frozenset({
     "section_later",
     "section_later_done",
     "section_later_remove",
+    "flashcard_review",
+    "data_export",
+    "data_import",
+    "data_delete",
+    "graph_select",
+    "benchmark_run",
 })
+# Automated clients (crawlers, monitors, headless browsers): their events are not stored.
+BOT_UA_RE = re.compile(r"(?i)bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|curl|wget|python-|httpclient|java/|scrapy")
+REFERRER_RE = re.compile(r"^(?=.{1,100}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
+LANG_RE = re.compile(r"^[a-z]{2,3}$")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 CLIENT_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 TICKET_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0/O, 1/I/L
@@ -292,6 +306,13 @@ class Store:
         if "done_at" not in cols:
             self.db.execute("ALTER TABLE tasks ADD COLUMN done_at TEXT")
             self.db.commit()
+        # Visit statistics (no cookies): a key that changes every day, the country
+        # (never the IP), the referring domain and the browser language.
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(telemetry_events)")}
+        for col in ("visitor", "country", "referrer", "lang"):
+            if col not in cols:
+                self.db.execute(f"ALTER TABLE telemetry_events ADD COLUMN {col} TEXT")
+        self.db.commit()
         self.db.commit()
 
     def add_vote(self, page, helpful, comment, day, voter):
@@ -659,14 +680,19 @@ class Store:
                 e["duration_ms"],
                 e["scroll_pct"],
                 e["meta"],
+                e.get("visitor"),
+                e.get("country"),
+                e.get("referrer"),
+                e.get("lang"),
             )
             for e in events
         ]
         with self.lock:
             self.db.executemany(
                 """INSERT INTO telemetry_events
-                   (ts, day, session_id, event_type, page, duration_ms, scroll_pct, meta)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (ts, day, session_id, event_type, page, duration_ms, scroll_pct, meta,
+                    visitor, country, referrer, lang)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 rows,
             )
             self.db.commit()
@@ -787,7 +813,8 @@ class Store:
                 params,
             ).fetchone()[0]
             rows = self.db.execute(
-                f"""SELECT ts, day, session_id, event_type, page, duration_ms, scroll_pct, meta
+                f"""SELECT ts, day, session_id, event_type, page, duration_ms, scroll_pct, meta,
+                           visitor, country, referrer, lang
                     FROM telemetry_events
                     {where}
                     ORDER BY id DESC
@@ -804,10 +831,38 @@ class Store:
                 "durationMs": dur,
                 "scrollPct": sc,
                 "meta": json.loads(m) if m else None,
+                "visitor": vis,
+                "country": cc,
+                "referrer": ref,
+                "lang": lang,
             }
-            for ts, day, sid, et, pg, dur, sc, m in rows
+            for ts, day, sid, et, pg, dur, sc, m, vis, cc, ref, lang in rows
         ]
         return events, total
+
+    def popular_lessons(self, days=7, limit=5):
+        """Most visited lessons, counted as distinct daily visitors (or sessions)."""
+        cond, cutoff = cutoff_for_days(days)
+        with self.lock:
+            rows = self.db.execute(
+                f"""SELECT page, COUNT(DISTINCT day || COALESCE(visitor, session_id)) AS visits
+                    FROM telemetry_events
+                    WHERE event_type = 'page_view' AND page LIKE '/concepts/%' AND {cond}
+                    GROUP BY page ORDER BY visits DESC, page LIMIT ?""",
+                (cutoff, limit),
+            ).fetchall()
+        return [{"page": p, "visits": v} for p, v in rows]
+
+    def question_stats(self, days=30):
+        """Private questions per lesson and answer times, without their text."""
+        cond, cutoff = cutoff_for_days(days)
+        where = "" if cond is None else f"WHERE {cond}"
+        params = () if cond is None else (cutoff,)
+        with self.lock:
+            rows = self.db.execute(
+                f"SELECT page, day, status, answered_day FROM questions {where}", params
+            ).fetchall()
+        return [{"page": p, "day": d, "status": s, "answeredDay": a} for p, d, s, a in rows]
 
 
 # --------------------------------------------------------------------------- helpers
@@ -829,6 +884,49 @@ class DailyHasher:
             if today != self.day:
                 self.day, self.salt = today, secrets.token_bytes(32)
             return hmac.new(self.salt, ip.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+class GeoIP:
+    """Country of an IP address from a CSV of ranges ("first_ip,last_ip,country",
+    optionally gzipped), looked up in memory with a binary search. The IP is never
+    stored; only the two-letter country code is kept."""
+
+    def __init__(self, starts4=(), ends4=(), cc4=(), starts6=(), ends6=(), cc6=()):
+        self.v4 = (list(starts4), list(ends4), list(cc4))
+        self.v6 = (list(starts6), list(ends6), list(cc6))
+
+    @classmethod
+    def load(cls, path):
+        if not path or not os.path.exists(path):
+            return cls()
+        opener = gzip.open if path.endswith(".gz") else open
+        rows4, rows6 = [], []
+        with opener(path, "rt", encoding="utf-8", newline="") as f:
+            for row in csv.reader(f):
+                if len(row) < 3 or not re.fullmatch(r"[A-Z]{2}", row[2].strip()):
+                    continue
+                try:
+                    a, b = ipaddress.ip_address(row[0].strip()), ipaddress.ip_address(row[1].strip())
+                except ValueError:
+                    continue
+                (rows4 if a.version == 4 else rows6).append((int(a), int(b), sys.intern(row[2].strip())))
+        rows4.sort()
+        rows6.sort()
+        return cls(*(zip(*rows4) if rows4 else ((), (), ())), *(zip(*rows6) if rows6 else ((), (), ())))
+
+    def country(self, ip):
+        try:
+            addr = ipaddress.ip_address(ip)
+        except ValueError:
+            return None
+        if addr.version == 6 and addr.ipv4_mapped:
+            addr = addr.ipv4_mapped
+        starts, ends, codes = self.v4 if addr.version == 4 else self.v6
+        n = int(addr)
+        i = bisect.bisect_right(starts, n) - 1
+        if i >= 0 and n <= ends[i]:
+            return codes[i]
+        return None
 
 
 class RateLimiter:
@@ -1028,7 +1126,19 @@ def parse_event(raw):
             raise ValueError("invalid scrollPct")
         scroll_pct = max(0, min(scroll_pct, 100))
     meta = clean_meta(raw.get("meta"))
+    referrer = raw.get("referrer")
+    if referrer is not None:
+        referrer = str(referrer).lower()[:100]
+        if not REFERRER_RE.match(referrer):
+            referrer = None
+    lang = raw.get("lang")
+    if lang is not None:
+        lang = str(lang).lower()[:3]
+        if not LANG_RE.match(lang):
+            lang = None
     return {
+        "referrer": referrer,
+        "lang": lang,
         "session_id": session_id,
         "event_type": event_type,
         "page": normalized_page,
@@ -1088,32 +1198,6 @@ class PopularCache:
         with self.lock:
             self.value, self.when = value, time.monotonic()
         return value
-
-
-def fetch_popular_from_matomo(limit=5):
-    """Most visited /concepts pages of the last 7 days. The token is sent in the
-    POST body, never in the URL, so it does not appear in any access log."""
-    if not MATOMO_TOKEN:
-        return []
-    query = urllib.parse.urlencode({
-        "module": "API", "method": "Actions.getPageUrls", "idSite": MATOMO_SITE_ID,
-        "period": "range", "date": "last7", "flat": 1, "format": "JSON", "filter_limit": 200,
-    })
-    req = urllib.request.Request(
-        MATOMO_URL.rstrip("/") + "/index.php?" + query,
-        data=urllib.parse.urlencode({"token_auth": MATOMO_TOKEN}).encode(),
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        rows = json.loads(resp.read(2_000_000))
-    pages = {}
-    for row in rows if isinstance(rows, list) else []:
-        url = row.get("url") or ""
-        path = urllib.parse.urlparse(url).path.rstrip("/")
-        if valid_page(path) and "/tags" not in path:
-            pages[path] = pages.get(path, 0) + int(row.get("nb_visits", 0))
-    top = sorted(pages.items(), key=lambda kv: kv[1], reverse=True)[:limit]
-    return [{"page": p, "visits": v} for p, v in top]
 
 
 PII_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -1266,11 +1350,13 @@ def build_full_report(app, days):
     feedback = app.store.latest(limit=500, days=days)
     issues = app.store.latest_issues(limit=200, days=days)
     survey = app.store.survey_summary(days=days, limit=200)
+    questions = app.store.question_stats(days=days)
     try:
         popular = app.popular.get(app.popular_fetch)
     except Exception:
         popular = []
-    report = etl_report.transform(events, feedback=feedback, issues=issues, popular=popular, survey=survey)
+    report = etl_report.transform(events, feedback=feedback, issues=issues, popular=popular, survey=survey,
+                                  questions=questions)
     markdown = etl_report.render_markdown(report)
     return report, markdown
 
@@ -1394,9 +1480,11 @@ class QuestionNotifier:
 
 
 class App:
-    def __init__(self, store, popular_fetch=fetch_popular_from_matomo, llm_interpret=interpret_report_with_llm,
-                 notifier=None):
+    def __init__(self, store, popular_fetch=None, llm_interpret=interpret_report_with_llm,
+                 notifier=None, geoip=None):
         self.store = store
+        # Popular lessons come from the site's own visit statistics.
+        self.geoip = geoip if geoip is not None else GeoIP.load(GEOIP_CSV)
         self.started_at = time.monotonic()
         self.metrics_lock = threading.Lock()
         self.requests_total = 0
@@ -1406,7 +1494,7 @@ class App:
         self.read_limiter = RateLimiter(READ_RATE_LIMIT, RATE_WINDOW)
         self.llm_limiter = RateLimiter(LLM_RATE_LIMIT, RATE_WINDOW)
         self.popular = PopularCache(POPULAR_TTL)
-        self.popular_fetch = popular_fetch
+        self.popular_fetch = popular_fetch or (lambda: store.popular_lessons(days=7, limit=5))
         self.llm_interpret = llm_interpret
         self.notifier = notifier or QuestionNotifier()
 
@@ -1974,6 +2062,15 @@ def make_handler(app):
                 parsed = [parse_event(item) for item in raw_events]
             except ValueError as e:
                 return self.send_json(400, {"error": str(e)})
+            ua = self.headers.get("User-Agent") or ""
+            if not ua or BOT_UA_RE.search(ua):
+                return self.send_json(202, {"status": "ignored"}, {"Cache-Control": "no-store"})
+            # Daily visitor key and country: the IP is used in memory only, never stored.
+            ip = self.client_ip()
+            visitor = app.hasher.key("visit|" + ip + "|" + ua)[:16]
+            country = app.geoip.country(ip)
+            for e in parsed:
+                e["visitor"], e["country"] = visitor, country
             stored = app.store.add_events(parsed)
             self.send_json(201, {"status": "stored", "count": stored}, {"Cache-Control": "no-store"})
 

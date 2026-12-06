@@ -72,6 +72,17 @@ components:
             - details_open
             - resource_click
             - web_vitals
+            - ab_exposure
+            - ab_conversion
+            - section_later
+            - section_later_done
+            - section_later_remove
+            - flashcard_review
+            - data_export
+            - data_import
+            - data_delete
+            - graph_select
+            - benchmark_run
         page:
           type: string
           example: /concepts/sorting/quicksort
@@ -88,6 +99,14 @@ components:
           additionalProperties:
             type: [string, number, boolean, 'null']
           description: Optional sanitized key-value metadata (max 512 bytes serialized).
+        referrer:
+          type: [string, 'null']
+          description: Domain (only) of the external site the visitor came from; invalid values are dropped.
+          example: google.com
+        lang:
+          type: [string, 'null']
+          pattern: '^[a-z]{2,3}$'
+          description: Primary subtag of the browser language; invalid values are dropped.
 
 paths:
   /health:
@@ -165,7 +184,7 @@ paths:
   /popular:
     get:
       summary: Most read lessons of the last 7 days
-      description: Fetched from Matomo over HTTPS and cached for 15 minutes; degrades gracefully to an empty list on error.
+      description: Computed from the site's own visit statistics (distinct daily visitors per lesson) and cached for 15 minutes.
       responses:
         '200':
           description: Top pages
@@ -206,7 +225,7 @@ paths:
                         $ref: '#/components/schemas/TelemetryEvent'
       responses:
         '201':
-          description: Events stored
+          description: Events stored. The server adds a visitor key that changes every day (from the IP and browser, never stored) and the country of the IP (only the two-letter code).
           content:
             application/json:
               schema:
@@ -217,6 +236,8 @@ paths:
                     example: stored
                   count:
                     type: integer
+        '202':
+          description: Ignored (automated client such as a crawler)
         '400':
           description: Validation error
         '403':

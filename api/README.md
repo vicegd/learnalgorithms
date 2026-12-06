@@ -9,8 +9,8 @@ Public endpoints (only accepted from the website's origin, except the webhook):
 | `GET /health` | Liveness check |
 | `POST /feedback` | "Was this page helpful?" vote, with an optional comment |
 | `GET /feedback/summary?page=/concepts/...` | Votes of one page |
-| `GET /popular` | Most read lessons of the last 7 days, from Matomo |
-| `POST /events` | Anonymous usage events (page views, time on page, scroll depth, completions, cheat-sheet filters) |
+| `GET /popular` | Most read lessons of the last 7 days, from the site's own visit statistics |
+| `POST /events` | Anonymous usage events (page views, time on page, scroll depth, completions, study tools) and visit statistics without cookies (daily visitors, country, referring site, language) |
 | `POST /survey` | Anonymous end-of-course survey; requires the shared course code (`SURVEY_CODE`) |
 | `POST /questions` | Anonymous private question; returns a one-time ticket |
 | `POST /questions/status` | Status and answers of up to 20 tickets |
@@ -45,3 +45,15 @@ docker compose --profile caddy up -d --build
 ```
 
 Use the `caddy` profile only if ports 80 and 443 are free; otherwise proxy `127.0.0.1:8080` from the existing web server (`deploy/nginx-api.conf`).
+
+### Visit statistics
+
+The API counts visitors without cookies. For each request it computes, in memory, an HMAC of the IP address and the browser with a salt that changes every day, and keeps only the first 16 characters: the same visitor counts once per day, and visits cannot be linked across days. The country comes from a local IP-to-country table, and only its two-letter code is kept; the IP address is never stored or logged. Requests from crawlers and monitors are discarded.
+
+Load the free [DB-IP](https://db-ip.com) "IP to Country Lite" table (CC BY 4.0) once a month, from `api/`:
+
+```bash
+sh deploy/update-geoip.sh
+```
+
+Without it, visits are recorded without a country.

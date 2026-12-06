@@ -5,14 +5,14 @@ STRIDE analysis of `api.learnalgorithms.dev`. Reviewed whenever an endpoint is a
 ## Assets
 
 - Integrity of the feedback votes, comments, and anonymous telemetry events.
-- Secrets: Matomo token, GitHub webhook secret, admin token.
+- Secrets: GitHub webhook secret, admin token, badge secret, survey code.
 - Availability of the API, and of the other services hosted on the same server.
 - Privacy of the visitors: no personal data may be collected.
 
 ## Trust boundaries
 
 Browser → HTTPS → reverse proxy (Caddy or nginx) → API container (127.0.0.1:8080) → SQLite volume.
-The API also calls Matomo over HTTPS, and GitHub calls the webhook endpoint.
+GitHub calls the webhook endpoint. The IP-to-country table is a local file in the data volume, so no visitor data leaves the server.
 
 ## Threats and mitigations
 
@@ -27,14 +27,15 @@ The API also calls Matomo over HTTPS, and GitHub calls the webhook endpoint.
 | **T**ampering | SQL injection | Bound parameters only; strict validation of every field |
 | Tampering | Votes or telemetry from other websites (CSRF) | `Origin` must be `https://learnalgorithms.dev`; JSON content type required |
 | Tampering | Ballot stuffing by bots | Honeypot field, minimum time on page, one vote per page and day, rate limit |
+| Tampering | Crawlers and monitors inflating visit statistics | Events from clients without a browser `User-Agent` or with a bot-like one are acknowledged and discarded |
 | Tampering | Arbitrary or oversized telemetry payloads (`POST /events`) | Strict allowlist for `eventType`, path regex for `page`, UUID check for `sessionId`, max 20 events/batch, 512 B metadata cap, clamped `durationMs`/`scrollPct` |
 | Tampering | CSV formula injection in `/admin/events?format=csv` (CWE-1236) | Leading `=`, `+`, `-`, `@`, `\t`, `\r` neutralized with a leading apostrophe in `csv_safe` |
 | **R**epudiation | Unknown changes to the deployment | Code, configuration and this document versioned in Git |
 | **I**nformation disclosure | Leaking secrets | Secrets only in `.env` (mode 600) on the server; never in Git (push protection on) |
-| Information disclosure | Personal data of visitors | No IPs stored or logged; daily-rotating salted hashes for rate limits; telemetry uses only random per-session UUIDs in `sessionStorage`; proxy keeps no access log |
+| Information disclosure | Personal data of visitors | No IPs stored or logged; daily-rotating salted hashes for rate limits; telemetry uses random per-session UUIDs in `sessionStorage` and a visitor key (HMAC of IP and browser with a salt kept in memory that changes every day, so visits cannot be linked across days); country from a local table, only the two-letter code kept; only the domain of the referring site; proxy keeps no access log |
 | Information disclosure | Stored XSS through comments | API returns JSON only with `nosniff` and `default-src 'none'`; comments are shown only as text |
 | Information disclosure | Version fingerprinting | `Server` header removed by the proxy |
-| **D**enial of service | Floods of requests | Per-IP rate limits, 4 KB body limit (1 MB at the proxy), 10 s Matomo timeout and 15 min cache |
+| **D**enial of service | Floods of requests | Per-IP rate limits, 4 KB body limit (1 MB at the proxy), 15 min cache of popular lessons |
 | Denial of service | Starving the other services of the server | Container limited to 0.5 CPU, 256 MB and 100 processes |
 | **E**levation of privilege | Container escape or abuse | Non-root user, read-only file system, all capabilities dropped, `no-new-privileges` |
 | Elevation of privilege | Vulnerable dependencies | No third-party packages; base image updated by Dependabot; CodeQL analysis |

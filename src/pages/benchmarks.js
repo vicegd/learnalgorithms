@@ -2,6 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import styles from './benchmarks.module.css';
+import {trackEvent} from '@site/src/telemetry';
 
 // Hand-encoded 60-byte WebAssembly binary exporting: fib(n: i32) -> i32
 const FIB_WASM_BYTES = [
@@ -151,6 +152,7 @@ export default function BenchmarkPage() {
   }, [cores]);
 
   async function handleRunWasm() {
+    trackEvent('benchmark_run', {kind: 'wasm', n: fibN});
     setWasmRunning(true);
     setWasmError('');
     try {
@@ -164,6 +166,7 @@ export default function BenchmarkPage() {
   }
 
   async function handleRunHpc() {
+    trackEvent('benchmark_run', {kind: 'parallel'});
     setHpcRunning(true);
     setHpcError('');
     setHpcRows([]);
