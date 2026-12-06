@@ -29,10 +29,10 @@ function lessonRank(url) {
 }
 
 const TOOLS = [
+  {to: '/benchmark', label: 'Benchmark', text: 'Run sorting algorithms in your browser and compare their times.'},
   {to: '/cheat-sheet', label: 'Big-O cheat sheet', text: 'Complexities of every algorithm in the course, with filters.'},
   {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
   {to: '/knowledge-graph', label: 'Knowledge graph', text: 'How the lessons depend on each other.'},
-  {to: '/benchmark', label: 'Benchmark', text: 'Run sorting algorithms in your browser and compare their times.'},
   {to: '/later', label: 'Review later', text: 'The sections you marked to come back to.'},
 ];
 
@@ -43,11 +43,11 @@ const PARTICIPATE = [
 ];
 
 const ABOUT = [
-  {to: '/stats', label: 'Site statistics', text: 'Figures about the content of the site.'},
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
+  {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
   {to: '/privacy', label: 'Privacy', text: 'What the site collects and what it does not.'},
   {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
-  {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
+  {to: '/stats', label: 'Site statistics', text: 'Figures about the content of the site.'},
 ];
 
 function LinkList({items}) {
