@@ -30,11 +30,11 @@ The site is written and maintained by [Vicente García Díaz](https://www.vicent
 
 If you use learnalgorithms.dev in your work, please cite it as:
 
-> García Díaz, V. (2026). *learnalgorithms.dev: The design and analysis of algorithms, from intuition to proof* [Website]. https://learnalgorithms.dev
+> García-Díaz, V. (2026). *learnalgorithms.dev: The design and analysis of algorithms, from intuition to proof* [Website]. https://learnalgorithms.dev
 
 ```bibtex
 @misc{garciadiaz2026learnalgorithms,
-  author       = {Garc{\'i}a D{\'i}az, Vicente},
+  author       = {Garc{\'i}a-D{\'i}az, Vicente},
   title        = {learnalgorithms.dev: The Design and Analysis of Algorithms, from Intuition to Proof},
   year         = {2026},
   howpublished = {\url{https://learnalgorithms.dev}},
