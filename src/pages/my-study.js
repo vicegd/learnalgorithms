@@ -14,7 +14,7 @@ import {CHANGED_EVENT, refreshQuestions} from '@site/src/utils/questions';
 import {recommendNextLessons} from '@site/src/utils/recommender';
 import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/src/utils/progressBadge';
 import {
-  buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
+  FORMAT, buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
 import styles from './my-study.module.css';
 
@@ -284,42 +284,48 @@ function download(content, filename, mime) {
   URL.revokeObjectURL(url);
 }
 
-function BadgeSection({data, concepts}) {
+/** Builds the progress badge (and asks the API to sign it) whenever the data change. */
+function useProgressBadge(data, concepts) {
   const [badge, setBadge] = useState(null);
-  const [verify, setVerify] = useState(null);
-  const fileRef = useRef(null);
-  const done = useMemo(() => new Set(data.completedLessons.map(normalizePermalink)), [data]);
-  const lessons = concepts.filter((c) => c.chapter);
-  const completed = lessons.filter((c) => done.has(normalizePermalink(c.url)));
-  const mastered = groupChapters(concepts)
-    .filter(([, ls]) => ls.every((l) => done.has(normalizePermalink(l.url)))).length;
-
   useEffect(() => {
     let cancelled = false;
+    const done = new Set(data.completedLessons.map(normalizePermalink));
+    const lessons = concepts.filter((c) => c.chapter);
+    const completed = lessons.filter((c) => done.has(normalizePermalink(c.url)));
     if (completed.length === 0) {
       setBadge(null);
       return undefined;
     }
+    const mastered = groupChapters(concepts)
+      .filter(([, ls]) => ls.every((l) => done.has(normalizePermalink(l.url)))).length;
     createProgressBadge({
       completedLessons: completed.map((c) => normalizePermalink(c.url)),
       totalLessons: lessons.length,
       masteredChapters: mastered,
       streakDays: computeStreak(data.studyDays),
     })
-      .then((b) => !cancelled && setBadge({badge: b, svg: renderBadgeSvg(b)}))
+      .then((b) => !cancelled && setBadge({badge: b, svg: renderBadgeSvg(b), mastered}))
       .catch(() => null);
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, concepts]);
+  return badge;
+}
+
+function BadgeSection({badge}) {
+  const [verify, setVerify] = useState(null);
+  const fileRef = useRef(null);
+  const mastered = badge ? badge.mastered : 0;
 
   const verifyFile = async (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text());
+      const json = JSON.parse(await file.text());
+      // An export of "Your data" carries the signed progress; an old badge file is the progress itself.
+      const parsed = json && json.format === FORMAT ? json.progress : json;
       const ok = await verifyProgressBadge(parsed);
       setVerify(ok
         ? {ok: true, text: `Valid badge: ${parsed.payload.completedCount}/${parsed.payload.totalLessons} lessons, issued ${(parsed.payload.issuedAt || '').slice(0, 10)}.`}
@@ -342,27 +348,23 @@ function BadgeSection({data, concepts}) {
               onClick={() => download(badge.svg, 'learnalgorithms-progress-badge.svg', 'image/svg+xml;charset=utf-8')}>
               Download badge
             </button>
-            <button type="button" className="button button--sm button--secondary" disabled={!badge.badge.proof}
-              title={badge.badge.proof ? undefined : 'The signing service is not available right now'}
-              onClick={() => download(JSON.stringify(badge.badge, null, 2), 'learnalgorithms-progress-badge.json', 'application/json')}>
-              Download proof
-            </button>
           </div>
         </>
       ) : (
         <p className={styles.muted}>Complete a lesson to get a badge with your progress.</p>
       )}
       <p className={styles.muted}>
-        The badge (an image) is made in your browser from your progress. The proof (a JSON file) is
-        signed by the site with a secret key, so a file edited by hand fails the check. Lessons are
-        marked as completed by you, so the badge is not a certificate.
+        The badge is made in your browser from your progress. The file you download in{' '}
+        <a href="#your-data">Your data</a> also carries your progress signed by the site with a
+        secret key, so a file edited by hand fails the check. Lessons are marked as completed by you,
+        so the badge is not a certificate.
       </p>
       <div className={styles.actions}>
         <button type="button" className="button button--sm button--outline button--secondary"
           onClick={() => fileRef.current && fileRef.current.click()}>
-          Check a proof file…
+          Check an exported file…
         </button>
-        <span className={styles.muted}>Select a <code>learnalgorithms-progress-badge.json</code> file.</span>
+        <span className={styles.muted}>Select a <code>learnalgorithms-my-study-….json</code> file.</span>
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={verifyFile} />
       {verify ? <p className={verify.ok ? styles.ok : styles.error} role="status">{verify.text}</p> : null}
@@ -370,7 +372,7 @@ function BadgeSection({data, concepts}) {
   );
 }
 
-function DataSection({data, onChange}) {
+function DataSection({data, badge, onChange}) {
   const fileRef = useRef(null);
   const [mode, setMode] = useState('merge');
   const [pending, setPending] = useState(null); // data read from a file, waiting for confirmation
@@ -378,7 +380,8 @@ function DataSection({data, onChange}) {
   const [message, setMessage] = useState(null);
 
   const exportFile = () => {
-    const blob = new Blob([JSON.stringify(buildExport(data), null, 2)], {type: 'application/json'});
+    const file = {...buildExport(data), progress: badge && badge.badge.proof ? badge.badge : null};
+    const blob = new Blob([JSON.stringify(file, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -478,6 +481,7 @@ export default function MyStudy() {
   const {concepts = []} = usePluginData('docusaurus-plugin-site-data') || {};
   const [data, setData] = useState(emptyData);
   const refresh = useCallback(() => setData(readAll()), []);
+  const badge = useProgressBadge(data, concepts);
 
   useEffect(() => {
     refresh();
@@ -511,11 +515,11 @@ export default function MyStudy() {
           <ProgressSection data={data} concepts={concepts} />
           <div className={styles.stack}>
             <NextSection data={data} concepts={concepts} />
-            <BadgeSection data={data} concepts={concepts} />
+            <BadgeSection badge={badge} />
           </div>
         </div>
         <div id="your-data">
-          <DataSection data={data} onChange={refresh} />
+          <DataSection data={data} badge={badge} onChange={refresh} />
         </div>
       </main>
     </Layout>
