@@ -350,11 +350,17 @@ function BadgeSection({data, concepts}) {
         <p className={styles.muted}>Complete a lesson to get a badge with your progress.</p>
       )}
       <p className={styles.muted}>
-        The badge is generated in your browser. The proof (JSON) carries a SHA-256 hash, so anyone can{' '}
-        <button type="button" className={styles.inlineButton} onClick={() => fileRef.current && fileRef.current.click()}>
-          verify a badge
-        </button>.
+        The badge (an image) is made in your browser from your progress. The proof (a JSON file)
+        contains the same data and a SHA-256 checksum: if the file is altered by accident, the check
+        fails. It shows that the file is intact, not who earned it, so it is not a certificate.
       </p>
+      <div className={styles.actions}>
+        <button type="button" className="button button--sm button--outline button--secondary"
+          onClick={() => fileRef.current && fileRef.current.click()}>
+          Check a proof file…
+        </button>
+        <span className={styles.muted}>Select a <code>learnalgorithms-progress-badge.json</code> file.</span>
+      </div>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={verifyFile} />
       {verify ? <p className={verify.ok ? styles.ok : styles.error} role="status">{verify.text}</p> : null}
     </Section>
