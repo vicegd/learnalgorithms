@@ -131,11 +131,9 @@ python -m unittest discover -s api/tests -v
 └── sidebars.js                  # Parts and chapters of the sidebar
 ```
 
-### Adding a chapter
+### Maintenance
 
-1. Create `concepts/NN-chapter-name/` with its lessons, summary, exercises, proofs and references.
-2. Add one `chapter(...)` line to the right part in `sidebars.js`.
-3. Add its card to `CHAPTERS` in `src/pages/index.js`, and its icon and accent in `src/components/Icon.jsx`.
+[MAINTENANCE.md](MAINTENANCE.md) lists every place to update for common changes (lessons, chapters, pages, tools, browser data, API, brand). `npm run check` verifies that those places are in sync; it runs on every deploy.
 
 Number prefixes in folder and file names set the order and are removed from the URLs.
 
@@ -143,7 +141,7 @@ Number prefixes in folder and file names set the order and are removed from the 
 
 ## Deployment
 
-Every push to `main` builds the site and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes about two minutes.
+Every push to `main` runs the consistency check and the tests, builds the site and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes about two minutes.
 
 ---
 

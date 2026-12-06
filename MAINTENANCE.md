@@ -1,0 +1,86 @@
+# Maintenance guide
+
+Several parts of the site repeat the same names or depend on each other. This guide lists, for the changes that happen most often, every place that has to be updated. `npm run check` (also run on every deploy) fails if some of these places get out of sync; the build fails if an internal link is broken.
+
+After any change: search the repository for the old name or path (it must not appear anywhere), run `npm run check` and `npm test`, and look at the result on the published site.
+
+## Lessons and chapters
+
+### Rename a lesson
+
+1. In the lesson file (`concepts/NN-chapter/NN-lesson.mdx`): `title`, `sidebar_label` (if any) and the `#` heading.
+2. Links that use the old title as their text, in other lessons and in `concepts/00-index.mdx` (the course overview).
+3. The URL comes from the file name without its number, so it does not change. If you rename the file, search for the old path and update every link to it.
+
+### Add a lesson
+
+1. Create the file in the chapter folder with the next number. Front matter: `title`, `description`, `tags` and `prerequisites` (the Knowledge Graph and the recommendations use them).
+2. Add it to the chapter list in `concepts/00-index.mdx`.
+3. If it is a key lesson, add it to the topics of its chapter card in `src/pages/index.js`.
+
+### Add, rename or renumber a chapter
+
+1. The folder `concepts/NN-name/` (the number gives the order; it does not appear in the URLs).
+2. One `chapter(...)` line in `sidebars.js`: label with its number, folder and slug.
+3. Its card in `CHAPTERS` of `src/pages/index.js` (eyebrow "Part … · Chapter N", title, topics and `to: '/concepts/<slug>'`), and its icon and accent in `src/components/Icon.jsx`.
+4. Its section in `concepts/00-index.mdx`.
+5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 1 to 10 and calls folder 11 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `09-synthesis`, "Choosing a Technique").
+6. Text that mentions the chapter number ("Chapter 10 summary…") in the descriptions of its pages.
+7. The README (content tree).
+
+The site map, the Knowledge Graph, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
+
+## Pages and navigation
+
+### Add a tool (an interactive page without lessons)
+
+1. The page in `src/pages/`.
+2. One line in `TOOLS` (`sidebars.js`), in alphabetical order. The "Tools" part of the sidebar and the "Tools" menu of the navbar use that list.
+3. One line in `TOOLS` of `src/pages/site-map.js`, in alphabetical order.
+
+### Add any other page
+
+1. The page in `src/pages/` (`.md` for text, `.js` for interactive pages).
+2. The site map (`src/pages/site-map.js`), in its section and in alphabetical order.
+3. If it goes in the footer: `footer` in `docusaurus.config.js`, in alphabetical order within its group.
+4. The page list of the README (`src/pages/` line of the content tree).
+5. If it should not be found by search engines: `sitemap.ignorePatterns` in `docusaurus.config.js` (and `robots.txt` for private areas).
+
+### Rename or move a page
+
+Pages have no redirects: search for the old path in `src/`, `concepts/`, `docusaurus.config.js`, `sidebars.js` and the README, and update every link. If the API records visits to it, update `TELEMETRY_PAGE_RE` in `api/app/server.py` (keep the old path too, so old data stay valid).
+
+## Data kept in the browser ("My study")
+
+Everything personal lives in the browser (localStorage). `src/utils/myData.js` lists the keys (`KEYS`) that "My study" shows, exports, imports and deletes.
+
+- **New kind of personal data:** add its key to `KEYS`, its validation to `sanitizeData()`, its merge rule to `mergeData()`, a card in `src/pages/my-study.js` if it should be shown, and a test in `tests/my-data.test.mjs`. Mention it in `src/pages/privacy.md`.
+- **Change a key** (for example, a new version `:v2`): change it in the module that uses it and in `KEYS`, and read the old key once to migrate. Otherwise students lose their data and exports miss it.
+
+## API (`api/`)
+
+### Add or change an endpoint
+
+1. `api/app/server.py`: the route in `do_GET`/`do_POST`, the handler and the list at the top of the file.
+2. A test in `api/tests/test_server.py`.
+3. `static/openapi.yaml`, then copy it over `api/openapi.yaml` (the two must be identical).
+4. The endpoint table in `api/README.md`.
+5. `api/THREAT-MODEL.md` if it receives data from visitors.
+6. `src/pages/api-docs.js` if it is public.
+
+### New setting or secret
+
+Add it to `api/.env.example` with a comment (never the real value), and read it with a safe default in `server.py`. Secrets never go in the repository or in the website code: the browser only talks to the API.
+
+Current secrets: `ADMIN_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `SURVEY_CODE` (empty = survey closed) and `BADGE_SECRET` (signs progress badges and exports; changing it invalidates the files already exported).
+
+## Brand and names
+
+- The name of the site is **learnalgorithms.dev** everywhere (title, manifest, structured data, footer).
+- Logo and icons: sources in `branding/`, bitmaps in `static/img/brand/`; `branding/README.md` has the commands to regenerate them.
+- When a name is retired, add it to `RETIRED` in `scripts/check-consistency.mjs`, so it cannot come back by mistake.
+
+## Citation and license
+
+- Citation: `CITATION.cff` and "How to cite" in `src/pages/about.md` must say the same (year of the first commit, no version).
+- License: `LICENSE` and `src/pages/license.md` must say the same.
