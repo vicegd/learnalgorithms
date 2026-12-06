@@ -1,4 +1,4 @@
-const CACHE_NAME = 'learnalgorithms-pwa-v3';
+const CACHE_NAME = 'learnalgorithms-pwa-v4';
 const PRECACHE_URLS = ['/', '/cheat-sheet', '/knowledge-graph', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
