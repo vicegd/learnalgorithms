@@ -12,6 +12,7 @@ import pluginSiteData from './src/plugins/docusaurus-plugin-site-data.js';
 import remarkCodeLineNumbers from './src/plugins/remark-code-line-numbers.js';
 import remarkLessonMeta from './src/plugins/remark-lesson-meta.js';
 import pluginLocalSearch from './src/plugins/docusaurus-plugin-local-search.js';
+import {TOOLS} from './sidebars.js';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -134,20 +135,12 @@ const config = {
                 },
               ]
             : []),
+          // All the tools in one menu (the same list as the "Tools" part of the course sidebar)
           {
-            to: '/knowledge-graph',
-            label: 'Knowledge Graph',
+            type: 'dropdown',
+            label: 'Tools',
             position: 'left',
-          },
-          {
-            to: '/flashcards',
-            label: 'Flashcards',
-            position: 'left',
-          },
-          {
-            to: '/benchmarks',
-            label: 'Benchmarks',
-            position: 'left',
+            items: TOOLS.map(({label, href}) => ({label, to: href})),
           },
           {
             to: '/my-study',
