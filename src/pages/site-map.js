@@ -94,7 +94,7 @@ export default function SiteMap() {
             const sorted = [...lessons].sort((a, b) => lessonRank(a.url) - lessonRank(b.url) || a.i - b.i);
             return (
               <section key={chapter} className={styles.chapter}>
-                <h3>{overview ? <Link to={overview}>{chapter}</Link> : chapter}</h3>
+                <h3>{overview ? <Link to={overview}>{chapter}</Link> : 'Choosing a Technique'}</h3>
                 <ul className={styles.list}>
                   {sorted.map((l) => (
                     <li key={l.url}>

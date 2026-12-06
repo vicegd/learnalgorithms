@@ -29,6 +29,11 @@ function chapterRank(chapter) {
   return 1000;
 }
 
+/** The synthesis "chapter" is a single lesson: show it by its title, as in the sidebar. */
+function chapterTitle(chapter) {
+  return chapter === 'Synthesis' ? 'Choosing a Technique' : chapter;
+}
+
 function plural(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
@@ -95,7 +100,7 @@ function ProgressSection({data, concepts}) {
             <li key={chapter}>
               <details>
                 <summary>
-                  <span className={styles.chapterName}>{chapter}</span>
+                  <span className={styles.chapterName}>{chapterTitle(chapter)}</span>
                   <span className={styles.bar} aria-hidden="true"><span style={{width: `${pct}%`}} /></span>
                   <span className={styles.chapterCount}>{n}/{lessons.length}</span>
                 </summary>
@@ -494,10 +499,12 @@ export default function MyStudy() {
           <QuestionsSection data={data} />
         </div>
         <div className={styles.pair}>
-          <NextSection data={data} concepts={concepts} />
-          <BadgeSection data={data} concepts={concepts} />
+          <ProgressSection data={data} concepts={concepts} />
+          <div className={styles.stack}>
+            <NextSection data={data} concepts={concepts} />
+            <BadgeSection data={data} concepts={concepts} />
+          </div>
         </div>
-        <ProgressSection data={data} concepts={concepts} />
         <div id="your-data">
           <DataSection data={data} onChange={refresh} />
         </div>
