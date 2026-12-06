@@ -413,3 +413,14 @@ html[data-new-answers] .navbar-my-study::after {
   background: var(--ifm-color-danger);
   box-shadow: 0 0 0 2px var(--ifm-navbar-background-color);
 }
+
+/* Keep "My study" visible in the navbar on phones and tablets (Docusaurus moves
+   every other item into the menu); it is the student's personal area. */
+@media (max-width: 996px) {
+  .navbar__items--right .navbar-my-study {
+    display: inline-flex;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
