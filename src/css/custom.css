@@ -414,46 +414,48 @@ html[data-new-answers] .navbar-my-study::after {
   box-shadow: 0 0 0 2px var(--ifm-navbar-background-color);
 }
 
-/* Keep "Tools" and "My study" visible in the navbar on phones and tablets
-   (Docusaurus moves every other item into the ☰ menu). */
+/* Phones and tablets: Tools and My study are in the ☰ menu; its button must be
+   light on the dark navbar, and it shows the "new answer" dot of My study. */
 @media (max-width: 996px) {
-  .navbar__items--right .navbar-my-study,
-  .navbar__items .dropdown:has(> .navbar-tools) {
-    display: inline-flex;
-  }
-
-  .navbar__items--right .navbar-my-study,
-  .navbar__items .navbar-tools {
-    display: inline-flex;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.9rem;
-    white-space: nowrap;
-  }
-
-  .navbar__items .navbar-tools {
-    display: inline-block; /* keeps the dropdown arrow beside the label */
-  }
-
-  /* The ☰ button was dark on the dark navbar */
   .navbar__toggle {
     color: var(--ifm-navbar-link-color);
   }
 
-  /* Docusaurus places the search box on top of the right-hand items on these widths */
-  .navbar__items--right [class*='navbarSearchContainer'] {
-    position: static;
-    margin-left: 0.5rem;
+  html[data-new-answers] .navbar__toggle {
+    position: relative;
+  }
+
+  html[data-new-answers] .navbar__toggle::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -0.15rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--ifm-color-danger);
+    box-shadow: 0 0 0 2px var(--ifm-navbar-background-color);
   }
 }
 
-/* On narrow phones, the logo alone identifies the site, leaving room for them. */
+/* On narrow phones, the logo alone identifies the site, leaving room for the search box. */
 @media (max-width: 600px) {
   .navbar__title {
     display: none;
   }
+}
 
-  /* No room for the search box on phones; it is still available on wider screens */
-  .navbar__items--right [class*='navbarSearchContainer'] {
-    display: none;
-  }
+/* The ☰ menu has the dark navbar background: light links and arrows. */
+.navbar-sidebar .menu__link {
+  color: var(--ifm-navbar-link-color);
+}
+
+.navbar-sidebar .menu__link:hover,
+.navbar-sidebar .menu__link--active {
+  color: var(--ifm-navbar-link-hover-color);
+}
+
+.navbar-sidebar .menu__caret::before,
+.navbar-sidebar .menu__link--sublist-caret::after {
+  filter: invert(1) brightness(0.85);
 }
