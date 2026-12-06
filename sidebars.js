@@ -63,6 +63,7 @@ const sidebars = {
     part('Appendices', [
       chapter('A. Mathematical Background', '10-mathematical-background', '/mathematical-background',
         'The mathematics used throughout the course, with explanations of where each fact comes from: sums, logarithms and factorials; mathematical induction, proofs of correctness and loop invariants; and the methods to solve recurrences.'),
+      {type: 'link', label: 'B. Big-O Cheat Sheet', href: '/cheat-sheet'},
       'glossary',
     ]),
   ],

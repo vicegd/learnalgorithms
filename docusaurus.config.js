@@ -135,11 +135,6 @@ const config = {
               ]
             : []),
           {
-            to: '/cheat-sheet',
-            label: 'Cheat Sheet',
-            position: 'left',
-          },
-          {
             to: '/knowledge-graph',
             label: 'Knowledge Graph',
             position: 'left',
@@ -151,7 +146,7 @@ const config = {
           },
           {
             to: '/benchmark',
-            label: 'Benchmark',
+            label: 'Benchmarks',
             position: 'left',
           },
           {

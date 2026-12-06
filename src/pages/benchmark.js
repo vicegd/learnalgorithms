@@ -201,11 +201,11 @@ export default function BenchmarkPage() {
 
   return (
     <Layout
-      title="Sandbox & Parallel Benchmark (WASM · HPC)"
+      title="Benchmarks"
       description="Run isolated WebAssembly vs. JavaScript benchmarks and multi-core parallel speedup tests directly in your browser.">
       <main className={styles.main}>
         <p className={styles.eyebrow}>Browser Sandbox · WebAssembly · Multi-Core HPC</p>
-        <h1 className={styles.title}>Algorithm Benchmark Lab</h1>
+        <h1 className={styles.title}>Benchmarks</h1>
         <p className={styles.intro}>
           Measure real execution times right inside your browser using isolated{' '}
           <strong>Web Workers</strong> (no server load, 30-second watchdog timeout) and compare{' '}
