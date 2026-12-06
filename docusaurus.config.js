@@ -158,6 +158,8 @@ const config = {
             to: '/my-study',
             label: 'My study',
             position: 'right',
+            // Shows a dot when a question has a new answer (see NewAnswersFlag)
+            className: 'navbar-my-study',
           },
           {
             href: 'https://github.com/vicegd/learnalgorithms',

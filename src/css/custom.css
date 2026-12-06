@@ -396,3 +396,20 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
 .la-footer-tech a {
   color: inherit;
 }
+
+/* Dot on the "My study" navbar link while a question has an unread answer (NewAnswersFlag). */
+html[data-new-answers] .navbar-my-study {
+  position: relative;
+}
+
+html[data-new-answers] .navbar-my-study::after {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  right: 0.2rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ifm-color-danger);
+  box-shadow: 0 0 0 2px var(--ifm-navbar-background-color);
+}

@@ -292,7 +292,7 @@ function DataSection({data, onChange}) {
           ⬆ Import…
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={readFile} />
-        <button type="button" className="button button--link" onClick={() => setConfirmDelete(true)}>Delete everything…</button>
+        <button type="button" className="button button--outline button--danger" onClick={() => setConfirmDelete(true)}>Delete everything…</button>
       </div>
 
       {pending ? (
@@ -360,15 +360,13 @@ export default function MyStudy() {
           computer: use <a href="#your-data">Export and Import</a> for that. See the{' '}
           <Link to="/privacy">privacy notice</Link>.
         </p>
-        <div className={styles.grid}>
-          <ProgressSection data={data} concepts={concepts} />
-          <div className={styles.column}>
-            <DaysSection data={data} />
-            <FlashcardsSection data={data} />
-          </div>
+        <div className={styles.summary}>
+          <DaysSection data={data} />
+          <FlashcardsSection data={data} />
           <LaterSection data={data} />
           <QuestionsSection data={data} />
         </div>
+        <ProgressSection data={data} concepts={concepts} />
         <div id="your-data">
           <DataSection data={data} onChange={refresh} />
         </div>

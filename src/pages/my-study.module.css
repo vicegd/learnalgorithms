@@ -10,17 +10,42 @@
   margin-bottom: 1.5rem;
 }
 
-.grid {
+/* Four summary cards of the same size in a row (two per row on tablets, one on phones). */
+.summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
-  align-items: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
-.column {
-  display: grid;
-  gap: 1.25rem;
+@media (max-width: 1100px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary > section {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+/* The chapters of the progress card in two columns on wide screens. */
+@media (min-width: 900px) {
+  .chapters {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .chapters > li {
+    break-inside: avoid;
+  }
 }
 
 .card {
@@ -28,6 +53,7 @@
   border-radius: 10px;
   padding: 1rem 1.25rem;
   background: var(--ifm-background-surface-color);
+  margin-bottom: 1rem;
 }
 
 .cardHead {
@@ -112,8 +138,8 @@
 .calendar {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(7, 12px);
-  grid-auto-columns: 12px;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
   gap: 3px;
 }
 
@@ -132,18 +158,18 @@
 
 .boxes {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
   text-align: center;
 }
 
 .box {
   border-radius: 8px;
   background: var(--ifm-color-emphasis-100);
-  padding: 0.5rem 0.25rem;
+  padding: 0.4rem 0.1rem;
   display: flex;
   flex-direction: column;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
 }
 
 .box strong {
