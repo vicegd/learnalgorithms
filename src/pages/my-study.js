@@ -1,0 +1,359 @@
+/**
+ * /my-study — everything the site keeps about the student, in one place:
+ * progress per chapter, study days, sections to review, flashcards and private
+ * questions. All of it lives only in this browser; the page lets the student
+ * export it, import it on another computer, or delete it.
+ */
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import Layout from '@theme/Layout';
+import Link from '@docusaurus/Link';
+import {usePluginData} from '@docusaurus/useGlobalData';
+import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
+import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
+import {
+  buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
+} from '@site/src/utils/myData';
+import styles from './my-study.module.css';
+
+const WEEKS = 12;
+
+/** Same chapter order as the site map: numbered chapters, synthesis after 8, appendices last. */
+function chapterRank(chapter) {
+  const m = chapter.match(/^(\d+)\./);
+  if (m) return Number(m[1]);
+  if (chapter === 'Synthesis') return 8.5;
+  if (/^[A-Z]\./.test(chapter)) return 100 + chapter.charCodeAt(0);
+  return 1000;
+}
+
+function plural(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function describe(s) {
+  return [
+    plural(s.lessons, 'completed lesson'),
+    plural(s.days, 'study day'),
+    plural(s.later, 'section to review', 'sections to review'),
+    plural(s.flashcards, 'flashcard'),
+    plural(s.questions, 'question'),
+  ].join(', ');
+}
+
+/** Last WEEKS weeks, Monday to Sunday, ending this week. */
+function calendarDays(today) {
+  const [y, m, d] = today.split('-').map(Number);
+  const end = new Date(y, m - 1, d);
+  const sunday = new Date(end);
+  sunday.setDate(end.getDate() + ((7 - end.getDay()) % 7));
+  const days = [];
+  for (let i = WEEKS * 7 - 1; i >= 0; i -= 1) {
+    const dt = new Date(sunday);
+    dt.setDate(sunday.getDate() - i);
+    days.push({iso: todayIso(dt), future: dt > end});
+  }
+  return days;
+}
+
+function Section({title, children, action}) {
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHead}>
+        <h2>{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function ProgressSection({data, concepts}) {
+  const done = useMemo(() => new Set(data.completedLessons.map(normalizePermalink)), [data]);
+  const chapters = useMemo(() => {
+    const map = new Map();
+    for (const c of concepts) {
+      if (!c.chapter) continue;
+      if (!map.has(c.chapter)) map.set(c.chapter, []);
+      map.get(c.chapter).push(c);
+    }
+    return [...map.entries()].sort((a, b) => chapterRank(a[0]) - chapterRank(b[0]));
+  }, [concepts]);
+  const total = concepts.filter((c) => c.chapter).length;
+  const completed = concepts.filter((c) => c.chapter && done.has(normalizePermalink(c.url))).length;
+
+  return (
+    <Section title="Progress" action={<span className={styles.headStat}>{completed} / {total} lessons</span>}>
+      <ul className={styles.chapters}>
+        {chapters.map(([chapter, lessons]) => {
+          const n = lessons.filter((l) => done.has(normalizePermalink(l.url))).length;
+          const pending = lessons.filter((l) => !done.has(normalizePermalink(l.url)));
+          const pct = Math.round((n / lessons.length) * 100);
+          return (
+            <li key={chapter}>
+              <details>
+                <summary>
+                  <span className={styles.chapterName}>{chapter}</span>
+                  <span className={styles.bar} aria-hidden="true"><span style={{width: `${pct}%`}} /></span>
+                  <span className={styles.chapterCount}>{n}/{lessons.length}</span>
+                </summary>
+                {pending.length === 0 ? (
+                  <p className={styles.muted}>All lessons completed. ✓</p>
+                ) : (
+                  <ul className={styles.pending}>
+                    {pending.map((l) => (
+                      <li key={l.url}><Link to={l.url}>{l.title}</Link></li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={styles.muted}>Open a chapter to see the lessons you have not completed yet.</p>
+    </Section>
+  );
+}
+
+function DaysSection({data}) {
+  const today = todayIso();
+  const studied = useMemo(() => new Set(data.studyDays), [data]);
+  const days = useMemo(() => calendarDays(today), [today]);
+  const streak = computeStreak(data.studyDays, today);
+  const recent = days.filter((d) => studied.has(d.iso)).length;
+  return (
+    <Section title="Study days" action={<span className={styles.headStat}>🔥 {plural(streak, 'day')} in a row</span>}>
+      <div className={styles.calendar} role="img"
+        aria-label={`Days with a completed lesson in the last ${WEEKS} weeks: ${recent}`}>
+        {days.map((d) => (
+          <span key={d.iso} title={d.iso}
+            className={`${styles.day} ${studied.has(d.iso) ? styles.dayOn : ''} ${d.future ? styles.dayFuture : ''}`} />
+        ))}
+      </div>
+      <p className={styles.muted}>
+        Each square is a day of the last {WEEKS} weeks (one column per week); green days are those
+        on which you completed a lesson. In total: {plural(data.studyDays.length, 'day')}.
+      </p>
+    </Section>
+  );
+}
+
+function LaterSection({data}) {
+  return (
+    <Section title="To review" action={<Link to="/later">Review them →</Link>}>
+      {data.later.length === 0 ? (
+        <p className={styles.muted}>
+          Nothing yet. Use the 🔖 button next to any section of a lesson to come back to it later.
+        </p>
+      ) : (
+        <ul className={styles.list}>
+          {data.later.map((x) => (
+            <li key={`${x.page}#${x.anchor}`}>
+              <Link to={`${x.page}#${x.anchor}`}>{x.title || x.anchor}</Link>
+              {x.addedAt ? <span className={styles.muted}> · marked {x.addedAt}</span> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function FlashcardsSection({data}) {
+  const today = todayIso();
+  const ids = Object.keys(data.flashcards);
+  const perBox = Array.from({length: MAX_BOX}, (_, i) => ids.filter((id) => data.flashcards[id].box === i + 1).length);
+  const due = ids.filter((id) => isDue(data.flashcards, id, today)).length;
+  return (
+    <Section title="Flashcards" action={<Link to="/flashcards">Study →</Link>}>
+      {ids.length === 0 ? (
+        <p className={styles.muted}>You have not reviewed any flashcard yet.</p>
+      ) : (
+        <>
+          <div className={styles.boxes}>
+            {perBox.map((n, i) => (
+              <div key={i} className={styles.box}>
+                <strong>{n}</strong>
+                <span>{i + 1 === MAX_BOX ? 'Mastered' : `Box ${i + 1}`}</span>
+              </div>
+            ))}
+          </div>
+          <p className={styles.muted}>
+            {due > 0 ? `${plural(due, 'card')} to review today.` : 'No cards to review today.'}
+          </p>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function QuestionsSection({data}) {
+  return (
+    <Section title="My questions" action={<Link to="/ask">Ask →</Link>}>
+      {data.questions.length === 0 ? (
+        <p className={styles.muted}>You have not asked any private question from this browser.</p>
+      ) : (
+        <ul className={styles.list}>
+          {data.questions.map((q) => (
+            <li key={q.ticket}>
+              <span className={q.status === 'answered' ? styles.answered : styles.waiting}>
+                {q.status === 'answered' ? 'Answered' : 'Waiting'}
+              </span>{' '}
+              {String(q.question || '').slice(0, 90)}
+              {String(q.question || '').length > 90 ? '…' : ''}{' '}
+              <code className={styles.ticket}>{q.ticket}</code>
+            </li>
+          ))}
+        </ul>
+      )}
+      {data.questions.length > 0 ? (
+        <p className={styles.muted}>
+          The answers are on the <Link to="/ask">Ask a question</Link> page. Keep the codes: without
+          them nobody, not even you, can see the answers.
+        </p>
+      ) : null}
+    </Section>
+  );
+}
+
+function DataSection({data, onChange}) {
+  const fileRef = useRef(null);
+  const [mode, setMode] = useState('merge');
+  const [pending, setPending] = useState(null); // data read from a file, waiting for confirmation
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [message, setMessage] = useState(null);
+
+  const exportFile = () => {
+    const blob = new Blob([JSON.stringify(buildExport(data), null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `learnalgorithms-my-study-${todayIso()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setMessage({ok: true, text: 'File downloaded. Keep it, or open this page on the other computer and import it.'});
+  };
+
+  const readFile = async (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      setPending(parseExport(await file.text()));
+      setMessage(null);
+    } catch (e) {
+      setPending(null);
+      setMessage({ok: false, text: e.message});
+    }
+  };
+
+  const applyImport = () => {
+    try {
+      writeAll(mode === 'merge' ? mergeData(data, pending) : pending);
+      setMessage({ok: true, text: mode === 'merge' ? 'Imported and added to your data.' : 'Imported: your data was replaced.'});
+    } catch {
+      setMessage({ok: false, text: 'Your browser did not allow saving the data (private mode or storage full).'});
+    }
+    setPending(null);
+    onChange();
+  };
+
+  const applyDelete = () => {
+    deleteAll();
+    setConfirmDelete(false);
+    setMessage({ok: true, text: 'All your data was deleted from this browser.'});
+    onChange();
+  };
+
+  return (
+    <Section title="Your data">
+      <p>
+        You have: {describe(summarize(data))}. Export it to keep a copy or to continue on another
+        computer or browser.
+      </p>
+      <div className={styles.actions}>
+        <button type="button" className="button button--primary" onClick={exportFile}>⬇ Export</button>
+        <button type="button" className="button button--secondary" onClick={() => fileRef.current && fileRef.current.click()}>
+          ⬆ Import…
+        </button>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={readFile} />
+        <button type="button" className="button button--link" onClick={() => setConfirmDelete(true)}>Delete everything…</button>
+      </div>
+
+      {pending ? (
+        <div className={styles.confirm}>
+          <p>The file contains: {describe(summarize(pending))}.</p>
+          <fieldset className={styles.modes}>
+            <label>
+              <input type="radio" name="mode" value="merge" checked={mode === 'merge'} onChange={() => setMode('merge')} />{' '}
+              <strong>Add to what is here</strong>: nothing is lost; for each flashcard, the most advanced box is kept.
+            </label>
+            <label>
+              <input type="radio" name="mode" value="replace" checked={mode === 'replace'} onChange={() => setMode('replace')} />{' '}
+              <strong>Replace everything</strong>: this browser keeps only what is in the file.
+            </label>
+          </fieldset>
+          <div className={styles.actions}>
+            <button type="button" className="button button--primary" onClick={applyImport}>Import</button>
+            <button type="button" className="button button--secondary" onClick={() => setPending(null)}>Cancel</button>
+          </div>
+        </div>
+      ) : null}
+
+      {confirmDelete ? (
+        <div className={styles.confirm}>
+          <p>
+            This deletes your progress, study days, sections to review, flashcards and question codes
+            from this browser. It cannot be undone: export a copy first if you may need it.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className="button button--danger" onClick={applyDelete}>Delete everything</button>
+            <button type="button" className="button button--secondary" onClick={() => setConfirmDelete(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : null}
+
+      {message ? <p className={message.ok ? styles.ok : styles.error} role="status">{message.text}</p> : null}
+    </Section>
+  );
+}
+
+export default function MyStudy() {
+  const {concepts = []} = usePluginData('docusaurus-plugin-site-data') || {};
+  const [data, setData] = useState(emptyData);
+  const refresh = useCallback(() => setData(readAll()), []);
+
+  useEffect(() => {
+    refresh();
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [refresh]);
+
+  return (
+    <Layout title="My study" description="Your progress, sections to review, flashcards and questions, stored only in your browser.">
+      <main className={`container margin-vert--lg ${styles.page}`}>
+        <h1>My study</h1>
+        <p className={styles.notice}>
+          🔒 Everything on this page is stored <strong>only in this browser</strong>. There are no
+          accounts and nothing here is sent to the server, so it does not follow you to another
+          computer: use <a href="#your-data">Export and Import</a> for that. See the{' '}
+          <Link to="/privacy">privacy notice</Link>.
+        </p>
+        <div className={styles.grid}>
+          <ProgressSection data={data} concepts={concepts} />
+          <div className={styles.column}>
+            <DaysSection data={data} />
+            <FlashcardsSection data={data} />
+          </div>
+          <LaterSection data={data} />
+          <QuestionsSection data={data} />
+        </div>
+        <div id="your-data">
+          <DataSection data={data} onChange={refresh} />
+        </div>
+      </main>
+    </Layout>
+  );
+}

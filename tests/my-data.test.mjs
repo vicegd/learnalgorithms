@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {buildExport, mergeData, parseExport, sanitizeData, summarize} from '../src/utils/myData.js';
+
+const A = {
+  completedLessons: ['/concepts/sorting/quicksort', '/concepts/sorting/mergesort'],
+  studyDays: ['2026-12-01', '2026-12-02'],
+  later: [{page: '/concepts/sorting/quicksort', anchor: 'pivot', title: 'Pivot'}],
+  flashcards: {a: {box: 2, due: '2026-12-08'}, b: {box: 5, due: '2026-12-20'}},
+  questions: [{ticket: 'ABCD-EFGH-JKMN', question: 'Q1', status: 'pending', askedAt: '2026-12-01'}],
+};
+
+const B = {
+  completedLessons: ['/concepts/sorting/quicksort', '/concepts/greedy-algorithms/introduction'],
+  studyDays: ['2026-12-02', '2026-12-05'],
+  later: [
+    {page: '/concepts/sorting/quicksort', anchor: 'pivot', title: 'Pivot'},
+    {page: '/concepts/backtracking/n-queens', anchor: 'pruning', title: 'Pruning'},
+  ],
+  flashcards: {a: {box: 4, due: '2026-12-10'}, b: {box: 1, due: '2026-12-07'}, c: {box: 1, due: '2026-12-07'}},
+  questions: [
+    {ticket: 'ABCD-EFGH-JKMN', question: 'Q1', status: 'answered', answer: 'A1', askedAt: '2026-12-01'},
+    {ticket: 'PQRS-TUVW-XYZ2', question: 'Q2', status: 'pending', askedAt: '2026-12-04'},
+  ],
+};
+
+test('export and import give back the same data', () => {
+  const file = JSON.stringify(buildExport(A));
+  assert.deepEqual(parseExport(file), sanitizeData(A));
+});
+
+test('a file that is not an export is rejected with a readable message', () => {
+  assert.throws(() => parseExport('not json'), /not a valid export/);
+  assert.throws(() => parseExport(JSON.stringify({format: 'other', data: {}})), /not a valid export/);
+  assert.throws(() => parseExport(JSON.stringify({format: 'learnalgorithms.dev/my-study', version: 99, data: {}})), /newer version/);
+});
+
+test('merging keeps everything from both sides without duplicates', () => {
+  const m = mergeData(A, B);
+  assert.deepEqual(m.completedLessons.sort(), [
+    '/concepts/greedy-algorithms/introduction', '/concepts/sorting/mergesort', '/concepts/sorting/quicksort',
+  ]);
+  assert.deepEqual(m.studyDays, ['2026-12-01', '2026-12-02', '2026-12-05']);
+  assert.equal(m.later.length, 2);
+});
+
+test('merging flashcards keeps the more advanced box of each card', () => {
+  const m = mergeData(A, B);
+  assert.deepEqual(m.flashcards.a, {box: 4, due: '2026-12-10'});
+  assert.deepEqual(m.flashcards.b, {box: 5, due: '2026-12-20'});
+  assert.deepEqual(m.flashcards.c, {box: 1, due: '2026-12-07'});
+});
+
+test('merging questions keeps one entry per ticket, preferring the answered one', () => {
+  const m = mergeData(A, B);
+  assert.equal(m.questions.length, 2);
+  assert.equal(m.questions.find((q) => q.ticket === 'ABCD-EFGH-JKMN').status, 'answered');
+});
+
+test('damaged entries are dropped instead of breaking the site', () => {
+  const d = sanitizeData({
+    completedLessons: ['/ok', 42, null],
+    studyDays: ['2026-12-01', 'yesterday'],
+    later: [{page: '/x'}, {page: '/x', anchor: 'y'}],
+    flashcards: {a: {box: 9, due: '2026-12-01'}, b: {box: 1, due: '2026-12-01'}},
+    questions: [{ticket: 'bad'}],
+  });
+  assert.deepEqual(summarize(d), {lessons: 1, days: 1, later: 1, flashcards: 1, questions: 0});
+});
