@@ -394,6 +394,44 @@ paths:
         '400': { description: Invalid question or page }
         '403': { description: Origin not allowed }
 
+  /badges/sign:
+    post:
+      summary: Sign a progress badge (HMAC-SHA256 with a server-side secret)
+      description: The payload is the anonymous progress summary built in the browser. Returns 503 while BADGE_SECRET is not configured.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payload]
+              properties:
+                payload: { type: object }
+      responses:
+        '200': { description: 'Signature: {algorithm, signature}' }
+        '400': { description: Invalid payload }
+        '403': { description: Origin not allowed }
+        '429': { description: Rate limited }
+        '503': { description: Badge signing disabled }
+  /badges/verify:
+    post:
+      summary: Check the signature of a progress badge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payload, signature]
+              properties:
+                payload: { type: object }
+                signature: { type: string }
+      responses:
+        '200': { description: 'Result: {valid}' }
+        '400': { description: Invalid payload }
+        '403': { description: Origin not allowed }
+        '429': { description: Rate limited }
+        '503': { description: Badge signing disabled }
   /questions/status:
     post:
       summary: Status and answers of up to 20 tickets

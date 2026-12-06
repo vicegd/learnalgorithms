@@ -1,34 +1,30 @@
 /**
- * Privacy-preserving verifiable progress badge using native Web Crypto API (SHA-256).
- * Contains no personal data; integrity can be verified offline via canonical JSON hash.
+ * Progress badge: an image made in the browser from the student's progress,
+ * and a proof (JSON) signed by the API with a secret key (HMAC-SHA256), so a
+ * file edited by hand does not pass the check. The badge has no personal data.
+ *
+ * Note: the progress itself is self-reported (students mark lessons as
+ * completed), so the signature shows that the site issued the badge, not that
+ * the lessons were studied. It is ready for a future, assessed progress.
  */
+export const API_BASE = 'https://api.learnalgorithms.dev';
 
-export function canonicalPayload(payload) {
-  return JSON.stringify({
-    platform: payload.platform,
-    issuedAt: payload.issuedAt,
-    completedCount: payload.completedCount,
-    totalLessons: payload.totalLessons,
-    masteredChapters: payload.masteredChapters,
-    streakDays: payload.streakDays,
-    completedLessons: [...payload.completedLessons].sort(),
+async function postJson(path, body, fetchImpl) {
+  const res = await fetchImpl(`${API_BASE}${path}`, {
+    method: 'POST',
+    mode: 'cors',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
   });
+  if (!res.ok) throw new Error(`badge service unavailable (${res.status})`);
+  return res.json();
 }
 
-async function sha256Hex(text) {
-  const bytes = new TextEncoder().encode(text);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-export async function createProgressBadge({
-  completedLessons,
-  totalLessons,
-  masteredChapters,
-  streakDays,
-}) {
+/** Builds the badge and asks the API to sign it; without the API, the badge has no proof. */
+export async function createProgressBadge(
+  {completedLessons, totalLessons, masteredChapters, streakDays},
+  {fetchImpl = globalThis.fetch} = {},
+) {
   const payload = {
     platform: 'learnalgorithms.dev',
     issuedAt: new Date().toISOString(),
@@ -38,23 +34,21 @@ export async function createProgressBadge({
     streakDays,
     completedLessons: [...completedLessons].sort(),
   };
-  const digest = await sha256Hex(canonicalPayload(payload));
-  return {
-    schema: 'learnalgorithms-progress-badge/v1',
-    payload,
-    proof: {
-      algorithm: 'SHA-256',
-      digest,
-    },
-  };
+  let proof = null;
+  try {
+    const {algorithm, signature} = await postJson('/badges/sign', {payload}, fetchImpl);
+    proof = {algorithm, signature, issuer: 'api.learnalgorithms.dev'};
+  } catch {
+    // The image is still shown; only the downloadable proof is missing.
+  }
+  return {schema: 'learnalgorithms-progress-badge/v2', payload, proof};
 }
 
-export async function verifyProgressBadge(badge) {
-  if (!badge || !badge.payload || !badge.proof || badge.proof.algorithm !== 'SHA-256') {
-    return false;
-  }
-  const expected = await sha256Hex(canonicalPayload(badge.payload));
-  return expected === badge.proof.digest;
+/** Asks the API whether the signature matches the payload. Throws if the API cannot be reached. */
+export async function verifyProgressBadge(badge, {fetchImpl = globalThis.fetch} = {}) {
+  if (!badge || !badge.payload || !badge.proof || badge.proof.algorithm !== 'HMAC-SHA256') return false;
+  const {valid} = await postJson('/badges/verify', {payload: badge.payload, signature: badge.proof.signature}, fetchImpl);
+  return valid === true;
 }
 
 function escapeXml(str) {
@@ -70,7 +64,8 @@ export function renderBadgeSvg(badge) {
   const pct = p.totalLessons > 0 ? Math.round((p.completedCount / p.totalLessons) * 100) : 0;
   const barWidth = Math.round((560 * pct) / 100);
   const dateStr = (p.issuedAt || '').slice(0, 10);
-  const shortHash = `${badge.proof.digest.slice(0, 16)}…${badge.proof.digest.slice(-8)}`;
+  const sig = badge.proof && badge.proof.signature;
+  const proofLine = sig ? `Signed: ${sig.slice(0, 16)}…${sig.slice(-8)}` : 'Unsigned';
   const chaptersLabel = `${p.masteredChapters} ${p.masteredChapters === 1 ? 'chapter' : 'chapters'} mastered`;
   const streakLabel = `${p.streakDays}-day streak`;
 
@@ -98,7 +93,7 @@ export function renderBadgeSvg(badge) {
     '  <rect x="325" y="170" width="275" height="46" rx="10" fill="#ffffff" fill-opacity="0.08"/>',
     '  <text x="343" y="199" fill="#fed7aa" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">' + escapeXml(`🔥  ${streakLabel}`) + '</text>',
     '  <line x1="40" y1="246" x2="600" y2="246" stroke="#ffffff" stroke-opacity="0.14"/>',
-    '  <text x="40" y="276" fill="#9bd8b0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">' + escapeXml(`SHA-256: ${shortHash}`) + '</text>',
+    '  <text x="40" y="276" fill="#9bd8b0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">' + escapeXml(proofLine) + '</text>',
     '  <text x="600" y="276" text-anchor="end" fill="#9bd8b0" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">' + escapeXml(`learnalgorithms.dev · ${dateStr}`) + '</text>',
     '</svg>',
   ].join('\n');

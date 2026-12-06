@@ -20,6 +20,7 @@ The API also calls Matomo over HTTPS, and GitHub calls the webhook endpoint.
 | :--- | :--- | :--- |
 | **S**poofing | Forged GitHub webhooks | HMAC-SHA256 signature verified in constant time |
 | Spoofing | Access to the admin endpoints (`/admin/*`) | Random 256-bit bearer token, compared in constant time; HTTPS only; `Cache-Control: no-store` |
+| Tampering | Progress badges edited by hand | Signed by the API with HMAC-SHA256 and a secret that never leaves the server (`BADGE_SECRET`); checked in constant time; the payload is validated and contains no personal data. The progress itself is self-reported, so a badge is not a certificate |
 | Spoofing | Survey answers from people outside the course | Shared course code (`SURVEY_CODE`) compared in constant time; the survey is closed while it is empty; one code for the whole group, so answers stay anonymous |
 | Spoofing | Reading someone else's answer to a private question | Random ticket of about 59 bits shown once to the asker; only its SHA-256 hash is stored; at most 20 tickets per status request |
 | Spoofing | Client faking its IP to dodge limits | Only `X-Real-IP` set by the proxy is trusted; the proxy overwrites it |

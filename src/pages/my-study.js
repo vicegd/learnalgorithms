@@ -323,9 +323,11 @@ function BadgeSection({data, concepts}) {
       const ok = await verifyProgressBadge(parsed);
       setVerify(ok
         ? {ok: true, text: `Valid badge: ${parsed.payload.completedCount}/${parsed.payload.totalLessons} lessons, issued ${(parsed.payload.issuedAt || '').slice(0, 10)}.`}
-        : {ok: false, text: 'Not valid: the file was modified or is not a badge.'});
-    } catch {
-      setVerify({ok: false, text: 'The file could not be read.'});
+        : {ok: false, text: 'Not valid: the file was modified, is not signed, or is not a badge.'});
+    } catch (err) {
+      setVerify({ok: false, text: err instanceof SyntaxError
+        ? 'The file could not be read.'
+        : 'The check could not be done right now. Please try again later.'});
     }
   };
 
@@ -340,7 +342,8 @@ function BadgeSection({data, concepts}) {
               onClick={() => download(badge.svg, 'learnalgorithms-progress-badge.svg', 'image/svg+xml;charset=utf-8')}>
               Download badge
             </button>
-            <button type="button" className="button button--sm button--secondary"
+            <button type="button" className="button button--sm button--secondary" disabled={!badge.badge.proof}
+              title={badge.badge.proof ? undefined : 'The signing service is not available right now'}
               onClick={() => download(JSON.stringify(badge.badge, null, 2), 'learnalgorithms-progress-badge.json', 'application/json')}>
               Download proof
             </button>
@@ -350,9 +353,9 @@ function BadgeSection({data, concepts}) {
         <p className={styles.muted}>Complete a lesson to get a badge with your progress.</p>
       )}
       <p className={styles.muted}>
-        The badge (an image) is made in your browser from your progress. The proof (a JSON file)
-        contains the same data and a SHA-256 checksum: if the file is altered by accident, the check
-        fails. It shows that the file is intact, not who earned it, so it is not a certificate.
+        The badge (an image) is made in your browser from your progress. The proof (a JSON file) is
+        signed by the site with a secret key, so a file edited by hand fails the check. Lessons are
+        marked as completed by you, so the badge is not a certificate.
       </p>
       <div className={styles.actions}>
         <button type="button" className="button button--sm button--outline button--secondary"

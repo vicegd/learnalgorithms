@@ -417,6 +417,36 @@ class ApiTest(unittest.TestCase):
         _, body, _ = self.req("POST", "/questions/status", {"tickets": [ticket]})
         self.assertEqual(body["questions"], [])
 
+    def test_badges_are_signed_and_forgeries_rejected(self):
+        payload = {"platform": "learnalgorithms.dev", "issuedAt": "2026-12-06T20:00:00Z",
+                   "completedCount": 2, "totalLessons": 76, "masteredChapters": 0, "streakDays": 1,
+                   "completedLessons": ["/concepts/sorting/quicksort", "/concepts/sorting/mergesort"]}
+        old = server.BADGE_SECRET
+        try:
+            server.BADGE_SECRET = ""
+            self.assertEqual(self.req("POST", "/badges/sign", {"payload": payload})[0], 503)
+            server.BADGE_SECRET = "badgesecret"
+            status, body, _ = self.req("POST", "/badges/sign", {"payload": payload})
+            self.assertEqual((status, body["algorithm"]), (200, "HMAC-SHA256"))
+            sig = body["signature"]
+            # The same badge verifies; the order of the lessons does not matter.
+            same = dict(payload, completedLessons=list(reversed(payload["completedLessons"])))
+            self.assertTrue(self.req("POST", "/badges/verify", {"payload": same, "signature": sig})[1]["valid"])
+            # A badge edited by hand, with a SHA-256 or any other signature, does not.
+            forged = dict(payload, totalLessons=2, masteredChapters=5)
+            self.assertFalse(self.req("POST", "/badges/verify", {"payload": forged, "signature": sig})[1]["valid"])
+            digest = hashlib.sha256(json.dumps(forged, sort_keys=True).encode()).hexdigest()
+            self.assertFalse(self.req("POST", "/badges/verify", {"payload": forged, "signature": digest})[1]["valid"])
+            # Malformed payloads and other origins are rejected.
+            bad = dict(payload, completedCount=3)
+            self.assertEqual(self.req("POST", "/badges/sign", {"payload": bad})[0], 400)
+            bad = dict(payload, completedLessons=["/etc/passwd", "/concepts/x"])
+            self.assertEqual(self.req("POST", "/badges/sign", {"payload": bad})[0], 400)
+            self.assertEqual(self.req("POST", "/badges/sign", {"payload": payload},
+                                      headers={"Origin": "https://evil.example"})[0], 403)
+        finally:
+            server.BADGE_SECRET = old
+
     def test_questions_validation(self):
         self.assertEqual(self.req("POST", "/questions", {"question": "", "elapsed": 5000})[0], 400)
         self.assertEqual(self.req("POST", "/questions", {"question": "x" * 2001, "elapsed": 5000})[0], 400)

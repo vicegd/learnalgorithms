@@ -23,6 +23,8 @@ GET  /admin/metrics             Prometheus-format observability metrics (Bearer 
 POST /admin/report/interpret    AI-assisted pedagogical interpretation of the ETL report (Bearer token).
 POST /questions                 Anonymous private question; returns a one-time ticket.
 POST /questions/status          Status and answers of up to 20 tickets (kept in the asker's browser).
+POST /badges/sign               Signs a progress badge with HMAC-SHA256 (secret BADGE_SECRET, never sent).
+POST /badges/verify             Checks the signature of a progress badge.
 GET  /admin/questions           Anonymous questions inbox (Bearer token).
 POST /admin/questions/{id}/answer  Answer a question privately; only the holder of the ticket sees it (Bearer token).
 DELETE /admin/questions/{id}    Delete a question (Bearer token).
@@ -92,6 +94,8 @@ ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 # Shared access code of the course survey, given to the students in class. One code for the
 # whole group (never one per student, so answers stay anonymous). Empty = survey closed.
 SURVEY_CODE = os.environ.get("SURVEY_CODE", "").strip()
+# Secret for signing progress badges (HMAC-SHA256). Empty: signing is disabled.
+BADGE_SECRET = os.environ.get("BADGE_SECRET", "").strip()
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "").strip().strip('"').strip("'")
 LLM_API_URL = os.environ.get("LLM_API_URL", "https://api.openai.com/v1/chat/completions").strip().strip('"').strip("'")
 LLM_MODEL = os.environ.get("LLM_MODEL", "gpt-4o-mini").strip().strip('"').strip("'")
@@ -927,6 +931,38 @@ def ticket_hash(ticket):
     return hashlib.sha256(ticket.encode()).hexdigest()
 
 
+MAX_BADGE_LESSONS = 500
+
+
+def clean_badge_payload(p):
+    """Checks a progress badge payload and returns it in canonical form, or raises ValueError."""
+    if not isinstance(p, dict) or p.get("platform") != "learnalgorithms.dev":
+        raise ValueError("invalid badge")
+    lessons = p.get("completedLessons")
+    if (not isinstance(lessons, list) or len(lessons) > MAX_BADGE_LESSONS
+            or not all(valid_page(x) for x in lessons) or len(set(lessons)) != len(lessons)):
+        raise ValueError("invalid badge")
+    ints = {}
+    for key, top in (("completedCount", MAX_BADGE_LESSONS), ("totalLessons", MAX_BADGE_LESSONS),
+                     ("masteredChapters", 100), ("streakDays", 100_000)):
+        v = p.get(key)
+        if not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= top:
+            raise ValueError("invalid badge")
+        ints[key] = v
+    if ints["completedCount"] != len(lessons) or ints["totalLessons"] < len(lessons):
+        raise ValueError("invalid badge")
+    issued = p.get("issuedAt")
+    if not isinstance(issued, str) or len(issued) > 40:
+        raise ValueError("invalid badge")
+    return {"platform": "learnalgorithms.dev", "issuedAt": issued, "completedLessons": sorted(lessons), **ints}
+
+
+def badge_signature(payload):
+    """HMAC-SHA256 of the canonical JSON of a cleaned payload, with the server secret."""
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hmac.new(BADGE_SECRET.encode(), canonical.encode(), hashlib.sha256).hexdigest()
+
+
 def valid_page(value):
     return isinstance(value, str) and len(value) <= 200 and bool(PAGE_RE.match(value))
 
@@ -1683,6 +1719,8 @@ def make_handler(app):
                 return self.post_question()
             if path == "/questions/status":
                 return self.post_question_status()
+            if path in ("/badges/sign", "/badges/verify"):
+                return self.post_badge(path.rsplit("/", 1)[1])
             m = re.match(r"^/admin/questions/(\d+)/answer$", path)
             if m:
                 return self.post_question_answer(int(m.group(1)))
@@ -1754,6 +1792,28 @@ def make_handler(app):
             ticket = app.store.add_question(page.rstrip("/") if page else None, question, day)
             app.notifier.notify(page.rstrip("/") if page else None, question)
             return self.send_json(201, {"status": "saved", "ticket": ticket}, {"Cache-Control": "no-store"})
+
+        def post_badge(self, action):
+            """Signs a progress badge, or checks the signature of one (the secret never leaves the server)."""
+            if self.headers.get("Origin") != ALLOWED_ORIGIN:
+                return self.send_json(403, {"error": "origin not allowed"})
+            if self.rate_limited(app.read_limiter):
+                return
+            if not BADGE_SECRET:
+                return self.send_json(503, {"error": "badge signing disabled"})
+            data = self.read_json(limit=40_000)
+            if data is None:
+                return self.send_json(400, {"error": "invalid request"})
+            try:
+                payload = clean_badge_payload(data.get("payload"))
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            expected = badge_signature(payload)
+            if action == "sign":
+                return self.send_json(200, {"algorithm": "HMAC-SHA256", "signature": expected}, {"Cache-Control": "no-store"})
+            given = data.get("signature")
+            valid = isinstance(given, str) and hmac.compare_digest(given.lower(), expected)
+            return self.send_json(200, {"valid": valid}, {"Cache-Control": "no-store"})
 
         def post_question_status(self):
             if self.headers.get("Origin") != ALLOWED_ORIGIN:

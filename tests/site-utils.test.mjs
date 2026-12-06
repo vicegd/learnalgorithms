@@ -56,20 +56,40 @@ test('recommendNextLessons suggests unlocked lessons ranked by downstream impact
   assert.match(recs[0].reason, /unlocks 1 topic/);
 });
 
-test('createProgressBadge, verifyProgressBadge, and renderBadgeSvg work end-to-end', async () => {
+test('progress badges are signed by the API and hand-edited ones fail the check', async () => {
+  // Fake API: signs with a secret the browser never sees (as the real server does).
+  const secret = 'test-secret';
+  const {createHmac} = await import('node:crypto');
+  const sign = (p) => createHmac('sha256', secret).update(JSON.stringify(p, Object.keys(p).sort())).digest('hex');
+  const fetchImpl = async (url, opts) => {
+    const body = JSON.parse(opts.body);
+    const payload = {...body.payload, completedLessons: [...body.payload.completedLessons].sort()};
+    const json = url.endsWith('/badges/sign')
+      ? {algorithm: 'HMAC-SHA256', signature: sign(payload)}
+      : {valid: body.signature === sign(payload)};
+    return {ok: true, json: async () => json};
+  };
   const badge = await createProgressBadge({
     completedLessons: ['/concepts/sorting/quicksort'],
     totalLessons: 36,
     masteredChapters: 0,
     streakDays: 2,
-  });
-  assert.equal(await verifyProgressBadge(badge), true);
+  }, {fetchImpl});
+  assert.equal(badge.proof.algorithm, 'HMAC-SHA256');
+  assert.equal(await verifyProgressBadge(badge, {fetchImpl}), true);
   const svg = renderBadgeSvg(badge);
   assert.match(svg, /^<svg /);
   assert.match(svg, /1 \/ 36 lessons/);
-  assert.match(svg, /SHA-256:/);
+  assert.match(svg, /Signed:/);
   const tampered = {...badge, payload: {...badge.payload, completedCount: 36}};
-  assert.equal(await verifyProgressBadge(tampered), false);
+  assert.equal(await verifyProgressBadge(tampered, {fetchImpl}), false);
+
+  // Without the API the badge is still drawn, but it has no proof.
+  const offline = await createProgressBadge({
+    completedLessons: [], totalLessons: 36, masteredChapters: 0, streakDays: 0,
+  }, {fetchImpl: async () => ({ok: false, status: 503})});
+  assert.equal(offline.proof, null);
+  assert.match(renderBadgeSvg(offline), /Unsigned/);
 });
 
 test('NLP utilities compute Levenshtein distance, readability, and TF-IDF cosine similarity', () => {
