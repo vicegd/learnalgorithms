@@ -1,5 +1,7 @@
 # learnalgorithms.dev
 
+[![Deploy](https://github.com/vicegd/learnalgorithms/actions/workflows/deploy.yml/badge.svg)](https://github.com/vicegd/learnalgorithms/actions/workflows/deploy.yml) [![API Tests](https://github.com/vicegd/learnalgorithms/actions/workflows/api-tests.yml/badge.svg)](https://github.com/vicegd/learnalgorithms/actions/workflows/api-tests.yml) [![CodeQL](https://github.com/vicegd/learnalgorithms/actions/workflows/codeql.yml/badge.svg)](https://github.com/vicegd/learnalgorithms/actions/workflows/codeql.yml) ![Docusaurus 3](https://img.shields.io/badge/Docusaurus-3-3ECC5F) ![Node 20+](https://img.shields.io/badge/Node-20%2B-339933)
+
 > **From intuition to proof.** Lessons on the design and analysis of algorithms, with diagrams, step-by-step traces, proofs and exercises.
 
 Live site: [https://learnalgorithms.dev](https://learnalgorithms.dev)
