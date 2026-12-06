@@ -208,3 +208,11 @@
 .statHighlight strong {
   color: var(--ifm-color-primary-darker);
 }
+
+.newAnswer {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--ifm-color-success-contrast-background);
+  font-weight: 600;
+}

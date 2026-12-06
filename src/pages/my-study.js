@@ -10,6 +10,7 @@ import Link from '@docusaurus/Link';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
 import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
+import {CHANGED_EVENT, refreshQuestions} from '@site/src/utils/questions';
 import {
   buildExport, deleteAll, emptyData, mergeData, parseExport, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
@@ -213,6 +214,11 @@ function QuestionsSection({data}) {
             <Stat value={waiting} label="waiting" />
             <Stat value={answered.length} label="answered" />
           </div>
+          {unread > 0 ? (
+            <p className={styles.newAnswer}>
+              💬 <Link to="/ask">{unread === 1 ? 'The teacher has answered one of your questions.' : `The teacher has answered ${unread} of your questions.`} Read {unread === 1 ? 'it' : 'them'} →</Link>
+            </p>
+          ) : null}
           <p className={styles.muted}>
             The questions and their answers are on the <Link to="/ask">Ask a question</Link> page.
             Their codes are part of your data: export them so they are not lost.
@@ -335,7 +341,13 @@ export default function MyStudy() {
   useEffect(() => {
     refresh();
     window.addEventListener('storage', refresh);
-    return () => window.removeEventListener('storage', refresh);
+    window.addEventListener(CHANGED_EVENT, refresh);
+    // Ask the API right away whether any question has been answered (no 15-minute wait on this page).
+    refreshQuestions({force: true}).catch(() => null);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener(CHANGED_EVENT, refresh);
+    };
   }, [refresh]);
 
   return (

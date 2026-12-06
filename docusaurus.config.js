@@ -174,7 +174,6 @@ const config = {
           // Both lists in alphabetical order
           '<a href="/ask">🙋 Ask a question</a>',
           '<a href="/survey">📋 Course survey</a>',
-          '<a href="/my-study">📊 My study</a>',
           '<a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">🐞 Report an issue</a>',
           '<a href="/later">🔖 Review later</a>',
           '</nav>',
