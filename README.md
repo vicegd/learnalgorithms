@@ -42,9 +42,9 @@ Part III. Design Techniques
     6. Dynamic Programming
     7. Backtracking
     8. Branch and Bound
-    Choosing a Technique
+    9. Choosing a Technique
 Part IV. Execution Models
-    9. Parallel Algorithms
+    10. Parallel Algorithms
 Appendices
     A. Mathematical Background
 Glossary

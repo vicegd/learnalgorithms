@@ -64,14 +64,15 @@ const sidebars = {
         'Systematic search over an implicit tree of states: building solutions step by step, abandoning partial solutions that cannot succeed, and classic problems such as N-queens, subset sum, graph coloring, magic squares and Sudoku.'),
       chapter('8. Branch and Bound', '08-branch-and-bound', '/branch-and-bound',
         'Exploring the most promising states first and discarding those whose bound shows they cannot beat the best solution: live nodes, priority queues, bounds and heuristics, A*, and classic problems such as task assignment, knapsack, sliding puzzles and the traveling salesman.'),
-      {type: 'doc', id: 'synthesis/choosing-a-technique', label: 'Choosing a Technique'},
+      chapter('9. Choosing a Technique', '09-synthesis', '/synthesis',
+        'How to choose a design technique for a new problem: the 0/1 knapsack solved with the six techniques of Part III, the change problem, Fibonacci from exponential to logarithmic time, and a guide for choosing.'),
     ]),
     part('Part IV. Execution Models', [
-      chapter('9. Parallel Algorithms', '09-parallel-algorithms', '/parallel-algorithms',
+      chapter('10. Parallel Algorithms', '10-parallel-algorithms', '/parallel-algorithms',
         "Using several processors at once: concurrency and parallelism, processes, threads and tasks, the Java Fork/Join framework for parallel divide and conquer, sequential thresholds, and how to measure and predict performance with speedup, efficiency and Amdahl's law."),
     ]),
     part('Appendices', [
-      chapter('A. Mathematical Background', '10-mathematical-background', '/mathematical-background',
+      chapter('A. Mathematical Background', '11-mathematical-background', '/mathematical-background',
         'The mathematics used throughout the course, with explanations of where each fact comes from: sums, logarithms and factorials; mathematical induction, proofs of correctness and loop invariants; and the methods to solve recurrences.'),
       'glossary',
     ]),

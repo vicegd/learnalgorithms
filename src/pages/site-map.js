@@ -11,11 +11,10 @@ import Link from '@docusaurus/Link';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import styles from './site-map.module.css';
 
-/** Chapters in reading order: numbered chapters, the synthesis after chapter 8, appendices last. */
+/** Chapters in reading order: numbered chapters, then the appendices. */
 function chapterRank(chapter) {
   const m = chapter.match(/^(\d+)\./);
   if (m) return Number(m[1]);
-  if (chapter === 'Synthesis') return 8.5;
   if (/^[A-Z]\./.test(chapter)) return 100 + chapter.charCodeAt(0);
   return 1000;
 }
@@ -124,11 +123,11 @@ export default function SiteMap() {
         <h2 id="lessons">Lessons</h2>
         <div className={styles.grid}>
           {ordered.map(([chapter, lessons]) => {
-            const overview = chapter === 'Synthesis' ? null : lessons[0].url.split('/').slice(0, 3).join('/');
+            const overview = lessons[0].url.split('/').slice(0, 3).join('/');
             const sorted = [...lessons].sort((a, b) => lessonRank(a.url) - lessonRank(b.url) || a.i - b.i);
             return (
               <section key={chapter} className={styles.chapter}>
-                <h3>{overview ? <Link to={overview}>{chapter}</Link> : 'Choosing a Technique'}</h3>
+                <h3><Link to={overview}>{chapter}</Link></h3>
                 <ul className={styles.list}>
                   {sorted.map((l) => (
                     <li key={l.url}>

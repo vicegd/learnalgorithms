@@ -178,7 +178,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="split" size={30} />,
-    eyebrow: 'Part III · Synthesis',
+    eyebrow: 'Part III · Chapter 9',
     title: 'Choosing a Technique',
     topics: [
       { label: "One problem, six techniques", to: '/concepts/synthesis/choosing-a-technique#one-problem-six-techniques-the-01-knapsack' },
@@ -192,7 +192,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentTeal,
     icon: <Icon name="cpu" size={30} />,
-    eyebrow: 'Part IV · Chapter 9',
+    eyebrow: 'Part IV · Chapter 10',
     title: 'Parallel Algorithms',
     topics: [
       { label: "Concurrency and parallelism", to: '/concepts/parallel-algorithms/parallel-algorithms' },

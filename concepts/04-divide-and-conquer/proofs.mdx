@@ -8,7 +8,7 @@ description: "Formal proofs for Chapter 4: division and subtraction recurrence f
 
 # Proofs: Divide and Conquer
 
-This page proves the formulas used to analyze divide and conquer algorithms and the correctness and cost of several of them. The general techniques (induction, recursion trees, geometric series) are in the [Mathematical Background](../10-mathematical-background/01-sums-and-logarithms.mdx) appendix.
+This page proves the formulas used to analyze divide and conquer algorithms and the correctness and cost of several of them. The general techniques (induction, recursion trees, geometric series) are in the [Mathematical Background](../11-mathematical-background/01-sums-and-logarithms.mdx) appendix.
 
 ***
 
@@ -26,7 +26,7 @@ $$
 a^i \cdot c \left( \frac{n}{b^i} \right)^k = c \, n^k \left( \frac{a}{b^k} \right)^i
 $$
 
-The tree has $\log_b n + 1$ levels, so $T(n) = c \, n^k \sum_{i=0}^{\log_b n} r^i$ with ratio $r = a / b^k$. This is a [geometric series](../10-mathematical-background/01-sums-and-logarithms.mdx#geometric-series):
+The tree has $\log_b n + 1$ levels, so $T(n) = c \, n^k \sum_{i=0}^{\log_b n} r^i$ with ratio $r = a / b^k$. This is a [geometric series](../11-mathematical-background/01-sums-and-logarithms.mdx#geometric-series):
 
 - If $r \lt 1$ ($a \lt b^k$), the sum is at most $\frac{1}{1 - r}$, a constant: $T(n) \in O(n^k)$. The root dominates.
 - If $r = 1$ ($a = b^k$), all $\log_b n + 1$ terms equal 1: $T(n) = c \, n^k (\log_b n + 1) \in O(n^k \log n)$. Every level costs the same.

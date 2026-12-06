@@ -81,7 +81,7 @@ The comparison `elements[j - 1] > elements[j]` is executed in **every** iteratio
 | 4 | 4 | 1 |
 | | **Total** | **10** |
 
-Each pass makes one comparison fewer than the previous one, because the element placed by the previous pass is already in its final position and is not compared again. In general, pass $i$ makes $n - i$ comparisons, and the counts form a staircase, $(n-1) + (n-2) + \cdots + 1$, which adds up to half of an $n \times (n-1)$ rectangle (the [arithmetic series](../10-mathematical-background/01-sums-and-logarithms.mdx#arithmetic-series)):
+Each pass makes one comparison fewer than the previous one, because the element placed by the previous pass is already in its final position and is not compared again. In general, pass $i$ makes $n - i$ comparisons, and the counts form a staircase, $(n-1) + (n-2) + \cdots + 1$, which adds up to half of an $n \times (n-1)$ rectangle (the [arithmetic series](../11-mathematical-background/01-sums-and-logarithms.mdx#arithmetic-series)):
 
 $$
 C(n) = \sum_{i=1}^{n-1} (n - i) = (n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}

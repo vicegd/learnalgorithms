@@ -20,18 +20,12 @@ import styles from './my-study.module.css';
 
 const WEEKS = 12;
 
-/** Same chapter order as the site map: numbered chapters, synthesis after 8, appendices last. */
+/** Same chapter order as the site map: numbered chapters, then the appendices. */
 function chapterRank(chapter) {
   const m = chapter.match(/^(\d+)\./);
   if (m) return Number(m[1]);
-  if (chapter === 'Synthesis') return 8.5;
   if (/^[A-Z]\./.test(chapter)) return 100 + chapter.charCodeAt(0);
   return 1000;
-}
-
-/** The synthesis "chapter" is a single lesson: show it by its title, as in the sidebar. */
-function chapterTitle(chapter) {
-  return chapter === 'Synthesis' ? 'Choosing a Technique' : chapter;
 }
 
 function plural(n, one, many = `${one}s`) {
@@ -100,7 +94,7 @@ function ProgressSection({data, concepts}) {
             <li key={chapter}>
               <details>
                 <summary>
-                  <span className={styles.chapterName}>{chapterTitle(chapter)}</span>
+                  <span className={styles.chapterName}>{chapter}</span>
                   <span className={styles.bar} aria-hidden="true"><span style={{width: `${pct}%`}} /></span>
                   <span className={styles.chapterCount}>{n}/{lessons.length}</span>
                 </summary>
