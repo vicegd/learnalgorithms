@@ -53,10 +53,10 @@ const ABOUT = [
 
 /** Overview of the site: home and its four groups. Each box jumps to its part of the list. */
 const GROUPS = [
-  {label: 'Lessons', sub: 'Chapters, appendix', href: '#lessons', cls: 'course'},
-  {label: 'Study tools', sub: 'Tools, My study', href: '#tools', cls: 'tools'},
-  {label: 'Ask and take part', sub: 'Questions, survey', href: '#participate', cls: 'study'},
-  {label: 'About the site', sub: 'About, legal', href: '#about', cls: 'about'},
+  {label: 'Lessons', sub: 'Chapters, appendix…', href: '#lessons', cls: 'course'},
+  {label: 'Study tools', sub: 'Tools, My study…', href: '#tools', cls: 'tools'},
+  {label: 'Ask and take part', sub: 'Questions, survey…', href: '#participate', cls: 'study'},
+  {label: 'About the site', sub: 'About, legal…', href: '#about', cls: 'about'},
 ];
 
 function Overview() {
