@@ -254,7 +254,7 @@ function Intro({totalCompleted, totalLessons}) {
       </p>
       <div className={styles.heroButtons}>
         <Link className={clsx('button button--lg', styles.btnPrimary)} to="/concepts/">
-          Start the course →
+          Go to the course →
         </Link>
       </div>
       {totalCompleted > 0 && (
