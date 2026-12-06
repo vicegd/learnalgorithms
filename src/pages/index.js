@@ -187,7 +187,7 @@ const CHAPTERS = [
       { label: "A guide for choosing", to: '/concepts/synthesis/choosing-a-technique#a-guide-for-choosing' },
     ],
     cta: '1 lesson',
-    to: '/concepts/synthesis/choosing-a-technique',
+    to: '/concepts/synthesis',
   },
   {
     accentClass: styles.accentTeal,
@@ -328,9 +328,6 @@ function SectionCard({ accentClass, icon, eyebrow, title, description, topics, c
 
 function getChapterLessons(chapterTo, concepts) {
   const base = normalizePermalink(chapterTo);
-  if (base === '/concepts/synthesis/choosing-a-technique') {
-    return concepts.filter((c) => normalizePermalink(c.url) === base);
-  }
   return concepts.filter((c) => normalizePermalink(c.url).startsWith(`${base}/`));
 }
 
