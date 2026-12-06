@@ -157,4 +157,4 @@ School of Computer Science, University of Oviedo
 ## License
 
 Copyright (c) 2026 Vicente García Díaz — All Rights Reserved.
-See the [LICENSE](LICENSE) file for details.
+Free to read on the website; no copying, adaptation, redistribution or use for AI training without written permission. See the [LICENSE](LICENSE) file and [learnalgorithms.dev/license](https://learnalgorithms.dev/license).

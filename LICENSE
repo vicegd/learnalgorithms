@@ -1,11 +1,54 @@
-Copyright (c) 2026 Vicente García Díaz. All Rights Reserved.
+learnalgorithms.dev — Copyright and terms of use
 
-No part of this repository — including source code, written content, diagrams,
-or any other material — may be copied, reproduced, distributed, modified,
-adapted, translated, or used to create derivative works, in whole or in part,
-without the prior written permission of the copyright holder.
+Copyright (c) 2026 Vicente García Díaz. All rights reserved.
 
-Unauthorized use, reproduction, or distribution of this material, via any
-medium, is strictly prohibited.
+1. Scope
 
-For permission requests, contact the copyright holder directly.
+These terms cover everything published at https://learnalgorithms.dev and in
+this repository: the written lessons, exercises and their solutions, proofs,
+summaries, diagrams, images, animations, the site's source code (including the
+API in api/), its design and its brand (the name "learnalgorithms.dev" and its
+logo). Together, "the Material".
+
+2. What you may do
+
+- Read, study and use the Material through the website, free of charge.
+- Link to any page of the website or file of this repository.
+- Quote short fragments of the Material, with a clear reference to the author
+  and to learnalgorithms.dev, within the limits that copyright law allows
+  (for example, quotation for teaching, criticism or research).
+
+3. What you may not do without prior written permission
+
+- Copy, reproduce, download in bulk, mirror or republish the Material, in
+  whole or in part, in any medium.
+- Modify, adapt, translate or create derivative works from it.
+- Distribute it, sell it or use it for commercial purposes.
+- Use the Material for text and data mining, including the training,
+  fine-tuning or evaluation of artificial intelligence models. The author
+  expressly reserves these rights under Article 4(3) of Directive (EU)
+  2019/790 and the national laws that implement it.
+- Use the name or the logo of learnalgorithms.dev in a way that suggests
+  that the author endorses you, your product or your service.
+
+4. Other licenses
+
+- The Java implementations of the algorithms of the course are a separate
+  repository, https://github.com/vicegd/algorithms, published under the
+  MIT License.
+- Third-party software that the site depends on (listed in package.json)
+  keeps its own license.
+
+5. No warranty
+
+The Material is provided "as is", without warranty of any kind. The author is
+not liable for any damage arising from its use.
+
+6. Permissions
+
+To ask for permission to use the Material in any way not allowed above,
+contact the author through https://www.vicentegarciadiaz.com.
+
+7. Governing law
+
+These terms are governed by Spanish law.
