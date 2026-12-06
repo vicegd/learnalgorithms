@@ -1,0 +1,126 @@
+/**
+ * /site-map — a human-readable map of the whole site.
+ *
+ * The lessons come from the build-time site data plugin, so the page stays up
+ * to date when lessons are added, renamed or moved. (The XML sitemap for search
+ * engines is generated separately by Docusaurus at /sitemap.xml.)
+ */
+import React from 'react';
+import Layout from '@theme/Layout';
+import Link from '@docusaurus/Link';
+import {usePluginData} from '@docusaurus/useGlobalData';
+import styles from './site-map.module.css';
+
+/** Chapters in reading order: numbered chapters, the synthesis after chapter 8, appendices last. */
+function chapterRank(chapter) {
+  const m = chapter.match(/^(\d+)\./);
+  if (m) return Number(m[1]);
+  if (chapter === 'Synthesis') return 8.5;
+  if (/^[A-Z]\./.test(chapter)) return 100 + chapter.charCodeAt(0);
+  return 1000;
+}
+
+/** Within a chapter: numbered lessons first, then the summary, proofs and references. */
+const TAIL = ['summary', 'proofs', 'references'];
+function lessonRank(url) {
+  const slug = url.split('/').pop();
+  const i = TAIL.indexOf(slug);
+  return i === -1 ? 0 : i + 1;
+}
+
+const TOOLS = [
+  {to: '/cheat-sheet', label: 'Big-O cheat sheet', text: 'Complexities of every algorithm in the course, with filters.'},
+  {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
+  {to: '/knowledge-graph', label: 'Knowledge graph', text: 'How the lessons depend on each other.'},
+  {to: '/benchmark', label: 'Benchmark', text: 'Run sorting algorithms in your browser and compare their times.'},
+  {to: '/later', label: 'Review later', text: 'The sections you marked to come back to.'},
+];
+
+const PARTICIPATE = [
+  {to: '/ask', label: 'Ask a question', text: 'Ask the teacher privately and anonymously.'},
+  {to: '/survey', label: 'Course survey', text: 'End-of-course survey for students of Algorithmics.'},
+  {href: 'https://github.com/vicegd/learnalgorithms/issues/new/choose', label: 'Report an issue', text: 'Report an error or suggest an improvement on GitHub.'},
+];
+
+const ABOUT = [
+  {to: '/stats', label: 'Site statistics', text: 'Figures about the content of the site.'},
+  {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
+  {to: '/privacy', label: 'Privacy', text: 'What the site collects and what it does not.'},
+  {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
+  {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
+];
+
+function LinkList({items}) {
+  return (
+    <ul className={styles.list}>
+      {items.map((item) => (
+        <li key={item.label}>
+          <Link to={item.to} href={item.href}>{item.label}</Link>
+          {item.text ? <span className={styles.note}> — {item.text}</span> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function SiteMap() {
+  const {concepts = []} = usePluginData('docusaurus-plugin-site-data') || {};
+
+  // Group the lessons by chapter, keeping the order of the files.
+  const chapters = new Map();
+  concepts
+    .filter((c) => c.chapter)
+    .forEach((c, i) => {
+      if (!chapters.has(c.chapter)) chapters.set(c.chapter, []);
+      chapters.get(c.chapter).push({...c, i});
+    });
+  const ordered = [...chapters.entries()].sort((a, b) => chapterRank(a[0]) - chapterRank(b[0]));
+
+  return (
+    <Layout title="Site map" description="Every lesson, tool and page of learnalgorithms.dev.">
+      <main className={`container margin-vert--lg ${styles.page}`}>
+        <h1>Site map</h1>
+        <p>
+          Every page of the site. The lessons are also in the sidebar of the{' '}
+          <Link to="/concepts">course overview</Link>.
+        </p>
+
+        <h2>Lessons</h2>
+        <div className={styles.grid}>
+          {ordered.map(([chapter, lessons]) => {
+            const overview = chapter === 'Synthesis' ? null : lessons[0].url.split('/').slice(0, 3).join('/');
+            const sorted = [...lessons].sort((a, b) => lessonRank(a.url) - lessonRank(b.url) || a.i - b.i);
+            return (
+              <section key={chapter} className={styles.chapter}>
+                <h3>{overview ? <Link to={overview}>{chapter}</Link> : chapter}</h3>
+                <ul className={styles.list}>
+                  {sorted.map((l) => (
+                    <li key={l.url}>
+                      <Link to={l.url}>{l.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          <section className={styles.chapter}>
+            <h3>Reference</h3>
+            <ul className={styles.list}>
+              <li><Link to="/concepts">Course overview</Link></li>
+              <li><Link to="/concepts/glossary">Glossary</Link></li>
+            </ul>
+          </section>
+        </div>
+
+        <h2>Study tools</h2>
+        <LinkList items={TOOLS} />
+
+        <h2>Ask and take part</h2>
+        <LinkList items={PARTICIPATE} />
+
+        <h2>About the site</h2>
+        <LinkList items={ABOUT} />
+      </main>
+    </Layout>
+  );
+}
