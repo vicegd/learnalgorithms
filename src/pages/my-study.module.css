@@ -100,13 +100,11 @@
   background: var(--ifm-color-primary);
 }
 
-.pending,
-.list {
+.pending {
   margin: 0.5rem 0 0;
   padding-left: 1.2rem;
 }
 
-.list li,
 .pending li {
   margin: 0.2rem 0;
 }
@@ -152,26 +150,6 @@
   font-size: 1.3rem;
 }
 
-.answered,
-.waiting {
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 999px;
-  padding: 0.05rem 0.5rem;
-}
-
-.answered {
-  background: var(--ifm-color-success-contrast-background);
-  color: var(--ifm-color-success-contrast-foreground);
-}
-
-.waiting {
-  background: var(--ifm-color-emphasis-200);
-}
-
-.ticket {
-  font-size: 0.75rem;
-}
 
 .actions {
   display: flex;
@@ -204,4 +182,29 @@
 .error {
   color: var(--ifm-color-danger);
   margin: 0.75rem 0 0;
+}
+
+.stats {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.stat {
+  flex: 1;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+  padding: 0.6rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.stat strong {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.statHighlight strong {
+  color: var(--ifm-color-primary-darker);
 }

@@ -138,22 +138,33 @@ function DaysSection({data}) {
   );
 }
 
-function LaterSection({data}) {
+function Stat({value, label, highlight}) {
   return (
-    <Section title="To review" action={<Link to="/later">Review them →</Link>}>
-      {data.later.length === 0 ? (
+    <div className={`${styles.stat} ${highlight ? styles.statHighlight : ''}`}>
+      <strong>{value}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function LaterSection({data}) {
+  const n = data.later.length;
+  const pages = new Set(data.later.map((x) => x.page)).size;
+  const oldest = data.later.map((x) => x.addedAt).filter(Boolean).sort()[0];
+  return (
+    <Section title="To review" action={<Link to="/later">{n > 0 ? 'Review them →' : 'Open →'}</Link>}>
+      {n === 0 ? (
         <p className={styles.muted}>
           Nothing yet. Use the 🔖 button next to any section of a lesson to come back to it later.
         </p>
       ) : (
-        <ul className={styles.list}>
-          {data.later.map((x) => (
-            <li key={`${x.page}#${x.anchor}`}>
-              <Link to={`${x.page}#${x.anchor}`}>{x.title || x.anchor}</Link>
-              {x.addedAt ? <span className={styles.muted}> · marked {x.addedAt}</span> : null}
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className={styles.stats}>
+            <Stat value={n} label={n === 1 ? 'section' : 'sections'} highlight />
+            <Stat value={pages} label={pages === 1 ? 'lesson' : 'lessons'} />
+          </div>
+          {oldest ? <p className={styles.muted}>The oldest one was marked on {oldest}.</p> : null}
+        </>
       )}
     </Section>
   );
@@ -188,30 +199,26 @@ function FlashcardsSection({data}) {
 }
 
 function QuestionsSection({data}) {
+  const answered = data.questions.filter((q) => q.status === 'answered');
+  const unread = answered.filter((q) => !q.seen).length;
+  const waiting = data.questions.length - answered.length;
   return (
-    <Section title="My questions" action={<Link to="/ask">Ask →</Link>}>
+    <Section title="My questions" action={<Link to="/ask">{data.questions.length > 0 ? 'See them →' : 'Ask →'}</Link>}>
       {data.questions.length === 0 ? (
         <p className={styles.muted}>You have not asked any private question from this browser.</p>
       ) : (
-        <ul className={styles.list}>
-          {data.questions.map((q) => (
-            <li key={q.ticket}>
-              <span className={q.status === 'answered' ? styles.answered : styles.waiting}>
-                {q.status === 'answered' ? 'Answered' : 'Waiting'}
-              </span>{' '}
-              {String(q.question || '').slice(0, 90)}
-              {String(q.question || '').length > 90 ? '…' : ''}{' '}
-              <code className={styles.ticket}>{q.ticket}</code>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className={styles.stats}>
+            <Stat value={unread} label={unread === 1 ? 'new answer' : 'new answers'} highlight={unread > 0} />
+            <Stat value={waiting} label="waiting" />
+            <Stat value={answered.length} label="answered" />
+          </div>
+          <p className={styles.muted}>
+            The questions and their answers are on the <Link to="/ask">Ask a question</Link> page.
+            Their codes are part of your data: export them so they are not lost.
+          </p>
+        </>
       )}
-      {data.questions.length > 0 ? (
-        <p className={styles.muted}>
-          The answers are on the <Link to="/ask">Ask a question</Link> page. Keep the codes: without
-          them nobody, not even you, can see the answers.
-        </p>
-      ) : null}
     </Section>
   );
 }
