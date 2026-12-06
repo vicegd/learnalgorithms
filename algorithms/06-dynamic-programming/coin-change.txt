@@ -32,7 +32,7 @@ Imagine you are a cashier and need to give a customer **\$6 in change** using co
 
 This question—trivial in familiar monetary systems—turns out to be surprisingly hard to solve *correctly* for arbitrary sets of coin denominations. A quick guess might give you the wrong answer.
 
-![Introduction to the Coin Change Problem](/algorithms/dp-coin-change-problem.png)
+![Introduction to the Coin Change Problem](./img/dp-coin-change-problem.png)
 
 ### The Mental Trap
 Most people's brains are wired to be **Greedy**. In a split second, you might think:

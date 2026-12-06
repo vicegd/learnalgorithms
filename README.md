@@ -141,7 +141,7 @@ Number prefixes in folder and file names set the order and are removed from the 
 
 ## Deployment
 
-Every push to `main` runs the consistency check and the tests, builds the site and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes about two minutes.
+Every push to `main` runs the consistency check and the tests, builds the site, checks its accessibility and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes about two minutes.
 
 ---
 

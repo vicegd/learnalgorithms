@@ -1,6 +1,6 @@
 # Maintenance guide
 
-Several parts of the site repeat the same names or depend on each other. This guide lists, for the changes that happen most often, every place that has to be updated. `npm run check` (also run on every deploy) fails if some of these places get out of sync; the build fails if an internal link is broken.
+Several parts of the site repeat the same names or depend on each other. This guide lists, for the changes that happen most often, every place that has to be updated. `npm run check` (also run on every deploy) fails if some of these places get out of sync; the build fails if an internal link is broken; and `npm run check:a11y`, run on the built site, fails on basic accessibility problems (images without alt text, links without text, more than one `h1`, skipped heading levels, duplicated ids).
 
 After any change: search the repository for the old name or path (it must not appear anywhere), run `npm run check` and `npm test`, and look at the result on the published site.
 
