@@ -3,7 +3,7 @@ import {LATER_EVENT, addLater, isLater, normalizePage, removeLater} from '@site/
 import styles from './styles.module.css';
 
 function lessonTitle() {
-  return (document.title || '').replace(/\s*\|\s*Learn Algorithms\s*$/, '');
+  return (document.title || '').replace(/\s*\|\s*(learnalgorithms\.dev|Learn Algorithms)\s*$/, '');
 }
 
 function headingPosition(id) {

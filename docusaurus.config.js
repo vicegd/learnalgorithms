@@ -22,7 +22,7 @@ const SHOW_NAV_SECTIONS = false;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Learn Algorithms',
+  title: 'learnalgorithms.dev',
   tagline: 'The design and analysis of algorithms, from intuition to proof',
   favicon: 'img/brand/favicon.ico',
 
@@ -193,6 +193,17 @@ const config = {
   clientModules: ['./src/matomo.js', './src/telemetry.js', './src/pwa.js'],
 
   headTags: [
+    // Site name for search engines (shown above the result instead of the bare domain)
+    {
+      tagName: 'script',
+      attributes: {type: 'application/ld+json'},
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'learnalgorithms.dev',
+        url: 'https://learnalgorithms.dev/',
+      }),
+    },
     {
       tagName: 'link',
       attributes: {rel: 'manifest', href: '/manifest.json'},

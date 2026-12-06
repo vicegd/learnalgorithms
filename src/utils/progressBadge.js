@@ -75,7 +75,7 @@ export function renderBadgeSvg(badge) {
   const streakLabel = `${p.streakDays}-day streak`;
 
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-label="Learn Algorithms Study Progress Badge">',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img" aria-label="learnalgorithms.dev study progress badge">',
     '  <defs>',
     '    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">',
     '      <stop offset="0%" stop-color="#0f291e"/>',

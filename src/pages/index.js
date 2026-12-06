@@ -533,7 +533,7 @@ export default function Home() {
               <div className={styles.badgePreview}>
                 <img
                   src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(badgeModal.svg)}`}
-                  alt="Learn Algorithms Study Progress Badge"
+                  alt="learnalgorithms.dev study progress badge"
                   className={styles.badgeImg}
                 />
               </div>
