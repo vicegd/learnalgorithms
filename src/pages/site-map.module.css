@@ -27,3 +27,63 @@
   color: var(--ifm-color-emphasis-700);
   font-size: 0.92em;
 }
+
+/* Overview diagram (light: 50 fill, 600 stroke, 800 text; dark: 800 fill, 200 stroke, 100 text). */
+.overview {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  margin: 0.5rem 0 1rem;
+}
+
+.overview rect {
+  stroke-width: 0.75;
+}
+
+.overview a:hover rect {
+  opacity: 0.85;
+}
+
+.home {
+  fill: #2e8555;
+  stroke: #1f5c3b;
+}
+
+.homeText {
+  fill: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--ifm-color-emphasis-500);
+  stroke-width: 1.25;
+}
+
+.nodeTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.nodeSub {
+  font-size: 12.5px;
+}
+
+.course rect { fill: #EEEDFE; stroke: #534AB7; }
+.course text { fill: #3C3489; }
+.tools rect { fill: #E1F5EE; stroke: #0F6E56; }
+.tools text { fill: #085041; }
+.study rect { fill: #FAECE7; stroke: #993C1D; }
+.study text { fill: #712B13; }
+.about rect { fill: #F1EFE8; stroke: #5F5E5A; }
+.about text { fill: #444441; }
+
+[data-theme='dark'] .course rect { fill: #3C3489; stroke: #AFA9EC; }
+[data-theme='dark'] .course text { fill: #EEEDFE; }
+[data-theme='dark'] .tools rect { fill: #085041; stroke: #5DCAA5; }
+[data-theme='dark'] .tools text { fill: #E1F5EE; }
+[data-theme='dark'] .study rect { fill: #712B13; stroke: #F0997B; }
+[data-theme='dark'] .study text { fill: #FAECE7; }
+[data-theme='dark'] .about rect { fill: #444441; stroke: #B4B2A9; }
+[data-theme='dark'] .about text { fill: #F1EFE8; }

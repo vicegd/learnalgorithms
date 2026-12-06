@@ -52,6 +52,35 @@ const ABOUT = [
   {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
 ];
 
+/** Overview of the site: home and its four groups. Each box jumps to its part of the list. */
+const GROUPS = [
+  {label: 'Course', sub: 'Chapters, appendix', href: '#lessons', cls: 'course'},
+  {label: 'Tools', sub: 'Four tools', href: '#tools', cls: 'tools'},
+  {label: 'My study', sub: 'Your progress', href: '/my-study', cls: 'study'},
+  {label: 'About the site', sub: 'About, legal', href: '#about', cls: 'about'},
+];
+
+function Overview() {
+  const xs = [40, 195, 350, 505];
+  return (
+    <svg className={styles.overview} viewBox="0 0 680 216" role="img" aria-labelledby="overview-title">
+      <title id="overview-title">Overview: the home page leads to the course, the tools, My study and the pages about the site.</title>
+      <a href="/">
+        <rect className={styles.home} x="250" y="10" width="180" height="44" rx="8" />
+        <text className={styles.homeText} x="340" y="32" textAnchor="middle" dominantBaseline="central">learnalgorithms.dev</text>
+      </a>
+      <path className={styles.edge} d="M340 54 V80 M107 80 H572 M107 80 V120 M262 80 V120 M417 80 V120 M572 80 V120" />
+      {GROUPS.map((g, i) => (
+        <a key={g.label} href={g.href} className={styles[g.cls]}>
+          <rect x={xs[i]} y="120" width="135" height="56" rx="8" />
+          <text className={styles.nodeTitle} x={xs[i] + 67.5} y="140" textAnchor="middle" dominantBaseline="central">{g.label}</text>
+          <text className={styles.nodeSub} x={xs[i] + 67.5} y="160" textAnchor="middle" dominantBaseline="central">{g.sub}</text>
+        </a>
+      ))}
+    </svg>
+  );
+}
+
 function LinkList({items}) {
   return (
     <ul className={styles.list}>
@@ -86,12 +115,13 @@ export default function SiteMap() {
           Every page of the site. The lessons are also in the sidebar of the{' '}
           <Link to="/concepts">course overview</Link>.
         </p>
+        <Overview />
         <p>
           To see how the lessons depend on each other, open the{' '}
           <Link to="/knowledge-graph">Knowledge Graph</Link>.
         </p>
 
-        <h2>Lessons</h2>
+        <h2 id="lessons">Lessons</h2>
         <div className={styles.grid}>
           {ordered.map(([chapter, lessons]) => {
             const overview = chapter === 'Synthesis' ? null : lessons[0].url.split('/').slice(0, 3).join('/');
@@ -118,13 +148,13 @@ export default function SiteMap() {
           </section>
         </div>
 
-        <h2>Study tools</h2>
+        <h2 id="tools">Study tools</h2>
         <LinkList items={TOOLS} />
 
         <h2>Ask and take part</h2>
         <LinkList items={PARTICIPATE} />
 
-        <h2>About the site</h2>
+        <h2 id="about">About the site</h2>
         <LinkList items={ABOUT} />
       </main>
     </Layout>
