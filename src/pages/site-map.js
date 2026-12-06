@@ -53,9 +53,9 @@ const ABOUT = [
 
 /** Overview of the site: home and its four groups. Each box jumps to its part of the list. */
 const GROUPS = [
-  {label: 'Course', sub: 'Chapters, appendix', href: '#lessons', cls: 'course'},
-  {label: 'Tools', sub: 'Four tools', href: '#tools', cls: 'tools'},
-  {label: 'My study', sub: 'Your progress', href: '/my-study', cls: 'study'},
+  {label: 'Lessons', sub: 'Chapters, appendix', href: '#lessons', cls: 'course'},
+  {label: 'Study tools', sub: 'Tools, My study', href: '#tools', cls: 'tools'},
+  {label: 'Ask and take part', sub: 'Questions, survey', href: '#participate', cls: 'study'},
   {label: 'About the site', sub: 'About, legal', href: '#about', cls: 'about'},
 ];
 
@@ -63,7 +63,7 @@ function Overview() {
   const xs = [40, 195, 350, 505];
   return (
     <svg className={styles.overview} viewBox="0 0 680 216" role="img" aria-labelledby="overview-title">
-      <title id="overview-title">Overview: the home page leads to the course, the tools, My study and the pages about the site.</title>
+      <title id="overview-title">Overview of the site map: lessons, study tools, ask and take part, and about the site.</title>
       <a href="/">
         <rect className={styles.home} x="250" y="10" width="180" height="44" rx="8" />
         <text className={styles.homeText} x="340" y="32" textAnchor="middle" dominantBaseline="central">learnalgorithms.dev</text>
@@ -150,7 +150,7 @@ export default function SiteMap() {
         <h2 id="tools">Study tools</h2>
         <LinkList items={TOOLS} />
 
-        <h2>Ask and take part</h2>
+        <h2 id="participate">Ask and take part</h2>
         <LinkList items={PARTICIPATE} />
 
         <h2 id="about">About the site</h2>
