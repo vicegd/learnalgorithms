@@ -613,9 +613,6 @@ def render_markdown(report):
             f"- **Robots:** {v.get('robots', {}).get('probable', 0)} probable (one page and no exit, not counted as "
             f"visitors) and {v.get('robots', {}).get('declaredHits', 0)} page views of robots that declare themselves",
         ])
-        if v.get("robots", {}).get("declared"):
-            lines.extend(["", "### Robots that declare themselves", "", "| Robot | Page views |", "| :--- | ---: |"])
-            lines.extend(f"| {r['bot']} | {r['hits']} |" for r in v["robots"]["declared"])
         if v.get("weekly"):
             lines.extend(["", "| Week | Visitors |", "| :--- | ---: |"])
             lines.extend(f"| {w['week']} | {w['visitors']} |" for w in v["weekly"])
@@ -623,9 +620,16 @@ def render_markdown(report):
                                              ("Sources (first site the visitor came from, or Direct)", "referrers", "domain", "Source", None),
                                              ("Browser languages", "languages", "lang", "Language", language_name)):
             if v.get(key):
-                lines.extend(["", f"### {title}", "", f"| {label} | Visits |", "| :--- | ---: |"])
+                lines.extend(["", f"### {title}", "", f"| {label} | {'Visitors' if key == 'referrers' else 'Visits'} |",
+                              "| :--- | ---: |"])
                 lines.extend(f"| {name(r[col]) + ' (' + r[col] + ')' if name else r[col]} | {r['visits']} |"
                              for r in v[key])
+                if key == "referrers":
+                    robots = v.get("robots", {})
+                    lines.extend(f"| 🤖 {r['bot']} (robot that declares itself; page views) | {r['hits']} |"
+                                 for r in robots.get("declared", []))
+                    if robots.get("probable"):
+                        lines.append(f"| 🤖 Unidentified robots (one page and no exit) | {robots['probable']} |")
 
     rl = report.get("reviewLater") or {}
     if rl.get("total"):

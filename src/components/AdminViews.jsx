@@ -162,6 +162,18 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
   );
 }
 
+/** People by source, then robots (marked 🤖) so that everything is in one list. */
+function sourceRows(visits) {
+  const rows = (visits.referrers || []).map((r) => ({label: r.domain, count: `${r.visits} visitors`}));
+  for (const b of visits.robots?.declared || []) {
+    rows.push({label: `🤖 ${b.bot} (robot that declares itself)`, count: `${b.hits} page views`});
+  }
+  if (visits.robots?.probable) {
+    rows.push({label: '🤖 Unidentified robots (one page and no exit)', count: `${visits.robots.probable} visitors`});
+  }
+  return rows;
+}
+
 export function VisitorsSection({styles, stats}) {
   const visits = stats?.visits || {};
   const daily = visits.daily || [];
@@ -260,23 +272,17 @@ export function VisitorsSection({styles, stats}) {
           <h3 className={styles.subTitle}>Sources</h3>
           <SmallTable
             styles={styles}
-            rows={visits.referrers}
+            rows={sourceRows(visits)}
             empty="No visitors yet."
             columns={[
-              {label: 'Source', render: (r) => r.domain, mono: true},
-              {label: 'Visitors', render: (r) => r.visits},
+              {label: 'Source', render: (r) => r.label},
+              {label: 'Count', render: (r) => r.count},
             ]}
           />
-          <h3 className={styles.subTitle}>Robots that declare themselves</h3>
-          <SmallTable
-            styles={styles}
-            rows={visits.robots?.declared}
-            empty="None yet (they are counted since 7 December 2026)."
-            columns={[
-              {label: 'Robot', render: (r) => r.bot},
-              {label: 'Page views', render: (r) => r.hits},
-            ]}
-          />
+          <p className={styles.sectionHint}>
+            People count as visitors. 🤖 rows are robots, left out of every other figure: declared robots count page
+            views (only their name and page are kept); unidentified robots count like visitors.
+          </p>
         </div>
         <div>
           <h3 className={styles.subTitle}>Browser languages</h3>
