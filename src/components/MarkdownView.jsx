@@ -21,8 +21,9 @@ function renderInline(rawText, keyPrefix = 'in') {
   if (!rawText) return null;
   const text = stripInlineHtml(rawText);
   const parts = [];
-  // Matches: `code`, **bold**, *italic*, [label](url)
-  const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\))/g;
+  // Matches: `code`, **bold** (which may contain *italic* or `code`), *italic*, [label](url)
+  const tokenRe =
+    /(`[^`]+`|\*\*(?:`[^`]+`|[^*\n`]|\*(?!\*)[^*\n]+\*)+\*\*|\*(?!\*)(?:`[^`]+`|[^*\n`])+\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\))/g;
   let lastIndex = 0;
   let match;
   let idx = 0;
@@ -38,7 +39,7 @@ function renderInline(rawText, keyPrefix = 'in') {
     } else if (tok.startsWith('**') && tok.endsWith('**')) {
       parts.push(<strong key={key}>{renderInline(tok.slice(2, -2), `${key}-b`)}</strong>);
     } else if (tok.startsWith('*') && tok.endsWith('*')) {
-      parts.push(<em key={key}>{tok.slice(1, -1)}</em>);
+      parts.push(<em key={key}>{renderInline(tok.slice(1, -1), `${key}-i`)}</em>);
     } else if (tok.startsWith('[')) {
       const m = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (m) {
