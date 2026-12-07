@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import MarkdownView, {slugify} from '@site/src/components/MarkdownView';
@@ -52,7 +52,6 @@ export default function RoadmapPage() {
   const [draft, setDraft] = useState('');
   const [preview, setPreview] = useState(null); // {content, label, diff}
   const [saving, setSaving] = useState(false);
-  const fileRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -112,15 +111,6 @@ export default function RoadmapPage() {
     }
   }
 
-  async function onImport(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    const content = (await file.text()).replace(/\r\n/g, '\n');
-    setPreview({content, label: `File "${file.name}"`, diff: lineDiff(doc?.content || '', content)});
-    setMode('import');
-  }
-
   async function openVersion(v) {
     try {
       const data = await api('GET', `/admin/docs/${DOC}/versions/${v.id}`);
@@ -173,11 +163,6 @@ export default function RoadmapPage() {
               <button type="button" className={styles.primary} onClick={() => { setDraft(doc?.content || ''); setMode('edit'); }}>
                 ✏️ Edit
               </button>
-              <button type="button" className={styles.secondary} onClick={() => fileRef.current?.click()}
-                title="Load a .md file and review it before saving">
-                Import file
-              </button>
-              <input ref={fileRef} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={onImport} />
               <button type="button" className={styles.secondary}
                 onClick={() => {
                   const blob = new Blob([doc?.content || ''], {type: 'text/markdown'});
@@ -210,7 +195,7 @@ export default function RoadmapPage() {
           </div>
         )}
 
-        {(mode === 'import' || mode === 'version') && preview && (
+        {mode === 'version' && preview && (
           <div className={styles.review}>
             <p>
               <strong>{preview.label}</strong>: +{preview.diff.added} / −{preview.diff.removed} lines compared with the
@@ -250,7 +235,7 @@ export default function RoadmapPage() {
               <MarkdownView content={doc.content} className={styles.doc} withIds />
             </div>
           ) : (
-            <p>The roadmap is empty. Use <strong>Import file</strong> to load <code>ROADMAP-INNOVACION.md</code>.</p>
+            <p>The roadmap is empty. Use <strong>Edit</strong> to write it.</p>
           )
         )}
       </main>
