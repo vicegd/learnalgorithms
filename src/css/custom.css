@@ -511,3 +511,15 @@ article {
   overflow-y: hidden;
   padding: 0.25rem 0;
 }
+
+/* Keep the light/dark theme toggle icon crisp on the dark navbar and mobile menu. */
+.navbar [class*='colorModeToggle'] button,
+.navbar-sidebar [class*='colorModeToggle'] button {
+  color: var(--ifm-navbar-link-color);
+}
+
+.navbar [class*='colorModeToggle'] button:hover,
+.navbar-sidebar [class*='colorModeToggle'] button:hover {
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
+}

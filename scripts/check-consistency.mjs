@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -23,7 +23,7 @@ function pageExists(route) {
   return ['.js', '.jsx', '.md', '.mdx', '/index.js'].some((ext) => exists(`src/pages${clean}${ext}`));
 }
 
-const {default: sidebars, TOOLS} = await import(path.join(ROOT, 'sidebars.js'));
+const {default: sidebars, TOOLS} = await import(pathToFileURL(path.join(ROOT, 'sidebars.js')).href);
 
 // 1. Every chapter of the sidebar has its folder, and the home page has one card per chapter.
 const chapters = [];
@@ -114,7 +114,7 @@ function files(p) {
 const scanned = SCAN.flatMap(files).filter((f) => /\.(js|jsx|mjs|md|mdx|json|css)$/.test(f));
 for (const {text, allow} of RETIRED) {
   for (const f of scanned) {
-    if (!allow.includes(f) && read(f).includes(text)) fail(`Retired name "${text}" found in ${f}.`);
+    if (!allow.includes(f.replaceAll('\\', '/')) && read(f).includes(text)) fail(`Retired name "${text}" found in ${f}.`);
   }
 }
 
