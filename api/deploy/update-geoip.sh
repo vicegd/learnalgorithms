@@ -17,6 +17,8 @@ if ! curl -fsSL "$url" -o "$tmp"; then
   curl -fsSL "https://download.db-ip.com/free/dbip-country-lite-${month}.csv.gz" -o "$tmp"
 fi
 gzip -t "$tmp"
+# The API runs as a non-root user: the file must be readable by it.
+chmod 644 "$tmp"
 docker compose cp "$tmp" api:/data/geoip-country.csv.gz
 docker compose restart api
 echo "Loaded dbip-country-lite-${month} into the API."

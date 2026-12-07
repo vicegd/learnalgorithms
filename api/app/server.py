@@ -901,15 +901,20 @@ class GeoIP:
             return cls()
         opener = gzip.open if path.endswith(".gz") else open
         rows4, rows6 = [], []
-        with opener(path, "rt", encoding="utf-8", newline="") as f:
-            for row in csv.reader(f):
-                if len(row) < 3 or not re.fullmatch(r"[A-Z]{2}", row[2].strip()):
-                    continue
-                try:
-                    a, b = ipaddress.ip_address(row[0].strip()), ipaddress.ip_address(row[1].strip())
-                except ValueError:
-                    continue
-                (rows4 if a.version == 4 else rows6).append((int(a), int(b), sys.intern(row[2].strip())))
+        try:
+            with opener(path, "rt", encoding="utf-8", newline="") as f:
+                for row in csv.reader(f):
+                    if len(row) < 3 or not re.fullmatch(r"[A-Z]{2}", row[2].strip()):
+                        continue
+                    try:
+                        a, b = ipaddress.ip_address(row[0].strip()), ipaddress.ip_address(row[1].strip())
+                    except ValueError:
+                        continue
+                    (rows4 if a.version == 4 else rows6).append((int(a), int(b), sys.intern(row[2].strip())))
+        except (OSError, EOFError, UnicodeDecodeError, csv.Error) as e:
+            # A missing or unreadable table must never stop the API: visits are kept without a country.
+            logging.getLogger(__name__).warning("GeoIP table not loaded (%s): visits without country", e)
+            return cls()
         rows4.sort()
         rows6.sort()
         return cls(*(zip(*rows4) if rows4 else ((), (), ())), *(zip(*rows6) if rows6 else ((), (), ())))
