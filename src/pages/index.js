@@ -177,7 +177,7 @@ const CHAPTERS = [
   },
   {
     accentClass: styles.accentGreen,
-    icon: <Icon name="split" size={30} />,
+    icon: <Icon name="signpost" size={30} />,
     eyebrow: 'Part III · Chapter 9',
     title: 'Choosing a Technique',
     topics: [

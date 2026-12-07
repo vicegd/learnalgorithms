@@ -146,6 +146,13 @@ const PATHS = {
       <path d="M12 15v6M9 21h6" />
     </>
   ),
+  signpost: (
+    <>
+      <path d="M12 2v20M9 22h6" />
+      <path d="M12 4h7l2.5 2.5L19 9h-7z" />
+      <path d="M12 11H5l-2.5 2.5L5 16h7z" />
+    </>
+  ),
   gauge: (
     <>
       <path d="M3.5 17a9 9 0 1 1 17 0" />
@@ -214,7 +221,8 @@ export default function Icon({ name, size = 28, className, title }) {
 const RULES = [
   ['exercises', 'pencil'],
   ['summary', 'grid'],
-  ['choosing-a-technique', 'split'],
+  ['choosing-a-technique', 'signpost'],
+  ['comparing-the-design', 'signpost'],
   ['glossary', 'glossary'],
   ['references', 'book'],
   ['proofs', 'stairs'],
@@ -249,6 +257,7 @@ const RULES = [
   ['principles-of-algorithmics', 'bulb'],
   ['sorting', 'bars'],
   ['mathematical-background', 'sigma'],
+  ['synthesis', 'signpost'],
 ];
 
 export function iconForUrl(url = '', fallback = 'book') {
