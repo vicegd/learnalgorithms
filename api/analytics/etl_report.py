@@ -214,58 +214,105 @@ def percentile(values, p):
     return s[idx]
 
 
-def analyze_visits(events, visit_timeout=30):
-    """Visit statistics without cookies: distinct daily visitors (or sessions when
-    the visitor key is missing), countries, referring domains and languages."""
-    daily = defaultdict(set)
-    weekly = defaultdict(set)
-    countries, referrers, langs = Counter(), Counter(), Counter()
-    seen_country, seen_lang = set(), set()
+def analyze_visits(events, visit_timeout=30, bot_hits=None):
+    """Visit statistics without cookies.
+
+    A visitor is a daily key (or, for events recorded before the key existed, a tab
+    session). A visitor that opened a single page and never left it (no page_leave)
+    is counted as a probable robot: crawlers that run JavaScript behave like that.
+    Robots that declare themselves are not stored as events; they arrive here as
+    `bot_hits` (rows with day, bot, page, hits). Every other figure (visits,
+    countries, languages, referring sites, devices) counts people only.
+    """
+    groups = {}
     for e in events:
         key = e.get("visitor") or e.get("sessionId")
         day = e.get("day")
         if not key or not day:
             continue
-        daily[day].add(key)
+        g = groups.setdefault((day, key), {"leaves": 0, "pages": set(), "ts": [], "keyed": bool(e.get("visitor")),
+                                           "country": None, "lang": None, "refs": [], "devices": []})
+        et = e.get("eventType")
+        if et == "page_leave":
+            g["leaves"] += 1
+        elif et == "page_view":
+            g["pages"].add(e.get("page"))
+            # Older events kept the referring domain in meta.referrerHost.
+            ref = e.get("referrer") or (e.get("meta") or {}).get("referrerHost")
+            if ref:
+                g["refs"].append(str(ref).lower().removeprefix("www."))
+            vp = (e.get("meta") or {}).get("viewport")
+            if vp in ("mobile", "tablet", "desktop"):
+                g["devices"].append(vp)
+        g["country"] = g["country"] or e.get("country")
+        g["lang"] = g["lang"] or e.get("lang")
+        if e.get("ts"):
+            g["ts"].append(str(e["ts"]))
+
+    people, robots, visits = Counter(), Counter(), Counter()
+    countries, langs, refs, devices = Counter(), Counter(), Counter(), Counter()
+    for (day, _key), g in groups.items():
+        if g["leaves"] == 0 and len(g["pages"]) <= 1:
+            robots[day] += 1
+            continue
+        people[day] += 1
+        n = 1
+        if g["keyed"]:
+            times = []
+            for t in g["ts"]:
+                try:
+                    times.append(datetime.datetime.fromisoformat(t))
+                except ValueError:
+                    pass
+            times.sort()
+            n += sum(1 for x, y in zip(times, times[1:]) if (y - x).total_seconds() > visit_timeout * 60)
+        visits[day] += n
+        if g["country"]:
+            countries[g["country"]] += 1
+        if g["lang"]:
+            langs[g["lang"]] += 1
+        # Source of the visitor: the first external site it came from, or "Direct" (typed
+        # address, bookmark, link in an app or e-mail, or a browser that hides the referrer).
+        refs[g["refs"][0] if g["refs"] else "Direct"] += 1
+        devices.update(g["devices"])
+
+    declared, declared_by_day, declared_pages = Counter(), Counter(), Counter()
+    for r in bot_hits or []:
+        declared[r["bot"]] += r["hits"]
+        declared_by_day[r["day"]] += r["hits"]
+        declared_pages[r["page"]] += r["hits"]
+
+    days = sorted(set(people) | set(robots) | set(declared_by_day))
+    weekly = Counter()
+    for d in days:
         try:
-            y, w, _ = datetime.date.fromisoformat(day).isocalendar()
-            weekly[f"{y}-W{w:02d}"].add(day + key)
+            y, w, _ = datetime.date.fromisoformat(d).isocalendar()
+            weekly[f"{y}-W{w:02d}"] += people[d]
         except ValueError:
             pass
-        visit = (day, key)
-        if e.get("country") and visit not in seen_country:
-            seen_country.add(visit)
-            countries[e["country"]] += 1
-        if e.get("lang") and visit not in seen_lang:
-            seen_lang.add(visit)
-            langs[e["lang"]] += 1
-        if e.get("eventType") == "page_view" and e.get("referrer"):
-            referrers[e["referrer"]] += 1
-    per_day = [len(v) for v in daily.values()]
-    # Visits: a new one after more than `visit_timeout` minutes without activity of the same visitor.
-    times = defaultdict(list)
-    for e in events:
-        if e.get("visitor") and e.get("ts"):
-            try:
-                times[e["visitor"]].append(datetime.datetime.fromisoformat(e["ts"]))
-            except ValueError:
-                pass
-    n_visits = 0
-    for ts_list in times.values():
-        ts_list.sort()
-        n_visits += 1 + sum(1 for a, b in zip(ts_list, ts_list[1:]) if (b - a).total_seconds() > visit_timeout * 60)
-    n_visits += len({e.get("sessionId") for e in events if not e.get("visitor") and e.get("sessionId")})
+    active = [people[d] for d in days if people[d]]
     return {
-        "visits": n_visits,
+        "visitorDays": sum(people.values()),
+        "visits": sum(visits.values()),
         "visitTimeoutMinutes": visit_timeout,
-        "visitorDays": sum(per_day),
-        "avgVisitorsPerDay": round(statistics.mean(per_day), 1) if per_day else 0,
-        "maxVisitorsPerDay": max(per_day) if per_day else 0,
-        "daily": [{"day": d, "visitors": len(daily[d])} for d in sorted(daily)[-30:]],
-        "weekly": [{"week": w, "visitors": len(weekly[w])} for w in sorted(weekly)],
-        "countries": [{"country": c, "visits": n} for c, n in countries.most_common(15)],
-        "referrers": [{"domain": r, "visits": n} for r, n in referrers.most_common(15)],
-        "languages": [{"lang": l, "visits": n} for l, n in langs.most_common(10)],
+        "avgVisitorsPerDay": round(statistics.mean(active), 1) if active else 0,
+        "maxVisitorsPerDay": max(active) if active else 0,
+        "robots": {
+            "probable": sum(robots.values()),
+            "declaredHits": sum(declared.values()),
+            "declared": [{"bot": b, "hits": n} for b, n in declared.most_common(15)],
+            "declaredPages": [{"page": p, "hits": n} for p, n in declared_pages.most_common(10)],
+        },
+        "daily": [
+            {"day": d, "visitors": people[d], "visits": visits[d], "probableRobots": robots[d],
+             "declaredRobotHits": declared_by_day[d]}
+            for d in reversed(days)
+        ],
+        "weekly": [{"week": w, "visitors": n} for w, n in sorted(weekly.items())],
+        "countries": [{"country": c, "visits": n} for c, n in countries.most_common(30)],
+        "referrers": [{"domain": r, "visits": n} for r, n in refs.most_common(30)],
+        "languages": [{"lang": l, "visits": n} for l, n in langs.most_common(30)],
+        "devices": dict(devices.most_common()),
     }
 
 
@@ -340,7 +387,7 @@ def analyze_questions(questions):
     }
 
 
-def transform(events, feedback=None, issues=None, popular=None, survey=None, questions=None):
+def transform(events, feedback=None, issues=None, popular=None, survey=None, questions=None, bot_hits=None):
     sessions = set()
     days = set()
     by_type = Counter()
@@ -480,7 +527,7 @@ def transform(events, feedback=None, issues=None, popular=None, survey=None, que
     }
 
     return {
-        "visits": analyze_visits(events),
+        "visits": analyze_visits(events, bot_hits=bot_hits),
         "reviewLater": analyze_later(events),
         "tools": analyze_tools(events),
         "questions": analyze_questions(questions),
@@ -563,12 +610,17 @@ def render_markdown(report):
             f"- **Visitor-days:** {v['visitorDays']}",
             f"- **Visits:** {v.get('visits', 0)} (a new visit starts after {v.get('visitTimeoutMinutes', 30)} minutes without activity)",
             f"- **Average visitors per day:** {v['avgVisitorsPerDay']} (max {v['maxVisitorsPerDay']})",
+            f"- **Robots:** {v.get('robots', {}).get('probable', 0)} probable (one page and no exit, not counted as "
+            f"visitors) and {v.get('robots', {}).get('declaredHits', 0)} page views of robots that declare themselves",
         ])
+        if v.get("robots", {}).get("declared"):
+            lines.extend(["", "### Robots that declare themselves", "", "| Robot | Page views |", "| :--- | ---: |"])
+            lines.extend(f"| {r['bot']} | {r['hits']} |" for r in v["robots"]["declared"])
         if v.get("weekly"):
             lines.extend(["", "| Week | Visitors |", "| :--- | ---: |"])
             lines.extend(f"| {w['week']} | {w['visitors']} |" for w in v["weekly"])
         for title, key, col, label, name in (("Countries", "countries", "country", "Country", country_name),
-                                             ("Referring sites", "referrers", "domain", "Site", None),
+                                             ("Sources (first site the visitor came from, or Direct)", "referrers", "domain", "Source", None),
                                              ("Browser languages", "languages", "lang", "Language", language_name)):
             if v.get(key):
                 lines.extend(["", f"### {title}", "", f"| {label} | Visits |", "| :--- | ---: |"])

@@ -81,7 +81,7 @@ export function ViewNav({styles, view}) {
 
 export function SummaryView({styles, stats, feedback, survey, issues, pendingQuestions}) {
   const visits = stats?.visits || {};
-  const daily = visits.dailyVisitors || [];
+  const daily = visits.daily || [];
   const today = daily.find((d) => d.day === todayUtc());
   const completions = stats?.eventsByType?.lesson_complete ?? 0;
   return (
@@ -94,6 +94,7 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
         <Kpi styles={styles} value={pendingQuestions} label="Questions to answer" href="#opinion" />
         <Kpi styles={styles} value={feedback.length} label="Lesson ratings" href="#opinion" />
         <Kpi styles={styles} value={survey?.total ?? 0} label="Survey responses" href="#opinion" />
+        <Kpi styles={styles} value={visits.robots ? visits.robots.probable + visits.robots.declaredHits : undefined} label="Robots (probable visitors + declared page views)" href="#visits" />
         <Kpi styles={styles} value={issues.length} label="GitHub issue events" href="#opinion" />
         <Kpi styles={styles} value={stats?.totals?.events ?? 0} label="Telemetry events" href="#system" />
       </div>
@@ -112,14 +113,14 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
           />
         </section>
         <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Top referring sites</h2>
+          <h2 className={styles.sectionTitle}>Top sources</h2>
           <SmallTable
             styles={styles}
             rows={(visits.referrers || []).slice(0, 5)}
-            empty="No visits from other sites yet."
+            empty="No visitors yet."
             columns={[
-              {label: 'Site', render: (r) => r.domain, mono: true},
-              {label: 'Visits', render: (r) => r.visits},
+              {label: 'Source', render: (r) => r.domain, mono: true},
+              {label: 'Visitors', render: (r) => r.visits},
             ]}
           />
         </section>
@@ -163,7 +164,7 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
 
 export function VisitorsSection({styles, stats}) {
   const visits = stats?.visits || {};
-  const daily = visits.dailyVisitors || [];
+  const daily = visits.daily || [];
   const max = Math.max(1, ...daily.map((d) => d.visitors));
   const devices = visits.devices || {};
   const deviceTotal = Object.values(devices).reduce((a, b) => a + b, 0);
@@ -186,6 +187,16 @@ export function VisitorsSection({styles, stats}) {
             two hours later makes two visits.
           </li>
           <li>
+            <strong>Robots</strong> are counted apart and left out of every other figure. <em>Declared</em> robots
+            (Google, Bing, AI crawlers…) say so in their browser name: only their name and the pages they open are
+            counted. <em>Probable</em> robots do not say so, but open a single page and never leave it, which is how
+            crawlers that run the page behave (a person who closes the tab still sends the exit).
+          </li>
+          <li>
+            <strong>Source:</strong> the first external site a visitor came from, or <em>Direct</em> (typed address,
+            bookmark, link in an app or e-mail, or a browser that hides where it came from).
+          </li>
+          <li>
             <strong>Country</strong> comes from a local IP-to-country table (only the code is kept); of the referring
             site only its domain is kept. Crawlers are discarded.
           </li>
@@ -198,8 +209,9 @@ export function VisitorsSection({styles, stats}) {
       <div className={styles.kpiGrid}>
         <Kpi styles={styles} value={visits.visits} label="Visits" />
         <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (added up day by day)" />
-        <Kpi styles={styles} value={daily.length ? Math.round((visits.visitorDays || 0) / daily.length) : 0} label="Visitors per active day" />
-        <Kpi styles={styles} value={(visits.countries || []).length} label="Countries" />
+        <Kpi styles={styles} value={visits.avgVisitorsPerDay} label="Visitors per active day (average)" />
+        <Kpi styles={styles} value={visits.robots?.probable} label="Probable robots (not counted)" />
+        <Kpi styles={styles} value={visits.robots?.declaredHits} label="Page views of declared robots" />
       </div>
       {daily.length > 0 && (
         <h3 className={styles.subTitle}>
@@ -226,6 +238,8 @@ export function VisitorsSection({styles, stats}) {
             {label: 'Day (UTC)', render: (r) => r.day, mono: true},
             {label: 'Visitors', render: (r) => r.visitors},
             {label: 'Visits', render: (r) => r.visits ?? '—'},
+            {label: 'Probable robots', render: (r) => r.probableRobots ?? '—'},
+            {label: 'Declared robot page views', render: (r) => r.declaredRobotHits ?? '—'},
           ]}
         />
       </details>
@@ -243,14 +257,24 @@ export function VisitorsSection({styles, stats}) {
           />
         </div>
         <div>
-          <h3 className={styles.subTitle}>Referring sites</h3>
+          <h3 className={styles.subTitle}>Sources</h3>
           <SmallTable
             styles={styles}
             rows={visits.referrers}
-            empty="No visits from other sites yet."
+            empty="No visitors yet."
             columns={[
-              {label: 'Site', render: (r) => r.domain, mono: true},
-              {label: 'Page views', render: (r) => r.visits},
+              {label: 'Source', render: (r) => r.domain, mono: true},
+              {label: 'Visitors', render: (r) => r.visits},
+            ]}
+          />
+          <h3 className={styles.subTitle}>Robots that declare themselves</h3>
+          <SmallTable
+            styles={styles}
+            rows={visits.robots?.declared}
+            empty="None yet (they are counted since 7 December 2026)."
+            columns={[
+              {label: 'Robot', render: (r) => r.bot},
+              {label: 'Page views', render: (r) => r.hits},
             ]}
           />
         </div>

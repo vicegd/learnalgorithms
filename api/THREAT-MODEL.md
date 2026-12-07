@@ -27,7 +27,7 @@ GitHub calls the webhook endpoint. The IP-to-country table is a local file in th
 | **T**ampering | SQL injection | Bound parameters only; strict validation of every field |
 | Tampering | Votes or telemetry from other websites (CSRF) | `Origin` must be `https://learnalgorithms.dev`; JSON content type required |
 | Tampering | Ballot stuffing by bots | Honeypot field, minimum time on page, one vote per page and day, rate limit |
-| Tampering | Crawlers and monitors inflating visit statistics | Events from clients without a browser `User-Agent` or with a bot-like one are acknowledged and discarded |
+| Tampering | Crawlers and monitors inflating visit statistics | Clients without a browser `User-Agent` or with a bot-like one: only the robot name and page are counted (`bot_hits`), their events are discarded; visitors that open one page and never leave it are reported as probable robots |
 | Tampering | Arbitrary or oversized telemetry payloads (`POST /events`) | Strict allowlist for `eventType`, path regex for `page`, UUID check for `sessionId`, max 20 events/batch, 512 B metadata cap, clamped `durationMs`/`scrollPct` |
 | Tampering | CSV formula injection in `/admin/events?format=csv` (CWE-1236) | Leading `=`, `+`, `-`, `@`, `\t`, `\r` neutralized with a leading apostrophe in `csv_safe` |
 | **R**epudiation | Unknown changes to the deployment | Code, configuration and this document versioned in Git |

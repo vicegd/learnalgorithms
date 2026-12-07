@@ -167,6 +167,23 @@ ALLOWED_EVENT_TYPES = frozenset({
     "benchmark_run",
 })
 # Automated clients (crawlers, monitors, headless browsers): their events are not stored.
+# Names of well-known robots, to count them (nothing else about them is kept).
+BOT_NAMES = ("Googlebot", "Google-InspectionTool", "GoogleOther", "Storebot-Google", "bingbot", "BingPreview",
+             "Applebot", "DuckDuckBot", "YandexBot", "Baiduspider", "PetalBot", "SeznamBot", "Qwantbot",
+             "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "PerplexityBot", "Bytespider",
+             "CCBot", "Amazonbot", "meta-externalagent", "facebookexternalhit", "AhrefsBot", "SemrushBot",
+             "MJ12bot", "DotBot", "Chrome-Lighthouse", "Lighthouse", "HeadlessChrome", "curl", "Wget", "python")
+
+
+def bot_name(ua):
+    """Short name of an automated client from its User-Agent ('Other robot' if unknown)."""
+    low = ua.lower()
+    for name in BOT_NAMES:
+        if name.lower() in low:
+            return name
+    return "Other robot" if ua else "No user agent"
+
+
 BOT_UA_RE = re.compile(r"(?i)bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|curl|wget|python-|httpclient|java/|scrapy")
 REFERRER_RE = re.compile(r"^(?=.{1,100}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
 LANG_RE = re.compile(r"^[a-z]{2,3}$")
@@ -253,6 +270,13 @@ CREATE TABLE IF NOT EXISTS questions (
     public       INTEGER NOT NULL DEFAULT 0  -- unused (the public FAQ was removed)
 );
 CREATE INDEX IF NOT EXISTS questions_status ON questions (status);
+CREATE TABLE IF NOT EXISTS bot_hits (
+    day  TEXT    NOT NULL,
+    bot  TEXT    NOT NULL,
+    page TEXT    NOT NULL,
+    hits INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, bot, page)
+);
 CREATE TABLE IF NOT EXISTS doc_versions (
     id       INTEGER PRIMARY KEY,
     name     TEXT    NOT NULL,
@@ -756,27 +780,14 @@ class Store:
                     LIMIT 200""",
                 params,
             ).fetchall()
-            visit_rows = {}
-            for key, col in (("countries", "country"), ("languages", "lang")):
-                visit_rows[key] = self.db.execute(
-                    f"""SELECT {col}, COUNT(DISTINCT day || COALESCE(visitor, session_id)) AS n
-                        FROM telemetry_events
-                        WHERE {col} IS NOT NULL {and_where}
-                        GROUP BY {col} ORDER BY n DESC LIMIT 30""",
-                    params,
-                ).fetchall()
-            visit_rows["referrers"] = self.db.execute(
-                f"""SELECT referrer, COUNT(*) AS n FROM telemetry_events
-                    WHERE event_type = 'page_view' AND referrer IS NOT NULL {and_where}
-                    GROUP BY referrer ORDER BY n DESC LIMIT 30""",
-                params,
-            ).fetchall()
-            visit_rows["devices"] = self.db.execute(
-                f"""SELECT json_extract(meta, '$.viewport') AS vp, COUNT(*) AS n FROM telemetry_events
-                    WHERE event_type = 'page_view' AND json_extract(meta, '$.viewport') IN ('mobile', 'tablet', 'desktop')
-                      {and_where}
-                    GROUP BY vp ORDER BY n DESC""",
-                params,
+            visit_events = self.db.execute(
+                f"""SELECT day, ts, session_id, visitor, event_type, page, country, lang, referrer,
+                           json_extract(meta, '$.viewport'), json_extract(meta, '$.referrerHost')
+                    FROM telemetry_events WHERE event_type IN ('page_view', 'page_leave') {and_where}
+                    UNION ALL
+                    SELECT day, ts, session_id, visitor, event_type, page, country, lang, referrer, NULL, NULL
+                    FROM telemetry_events WHERE event_type NOT IN ('page_view', 'page_leave') {and_where}""",
+                params + params,
             ).fetchall()
             tools = self.db.execute(
                 f"""SELECT event_type, COUNT(*),
@@ -797,22 +808,6 @@ class Store:
                     GROUP BY ex, va ORDER BY ex, va""",
                 params,
             ).fetchall()
-            # Visits: a new one starts when the same visitor comes back after a pause longer than
-            # VISIT_TIMEOUT_MINUTES. Older events without a visitor key count one visit per tab session.
-            visits_by_day = dict(self.db.execute(
-                f"""SELECT day, COUNT(*) FROM (
-                        SELECT day, ts, LAG(ts) OVER (PARTITION BY visitor ORDER BY ts) AS prev
-                        FROM telemetry_events WHERE visitor IS NOT NULL {and_where})
-                    WHERE prev IS NULL OR (julianday(ts) - julianday(prev)) * 1440 > ?
-                    GROUP BY day""",
-                (*params, VISIT_TIMEOUT_MINUTES),
-            ).fetchall())
-            for d, n in self.db.execute(
-                f"""SELECT day, COUNT(DISTINCT session_id) FROM telemetry_events
-                    WHERE visitor IS NULL {and_where} GROUP BY day""",
-                params,
-            ).fetchall():
-                visits_by_day[d] = visits_by_day.get(d, 0) + n
             daily = self.db.execute(
                 f"""SELECT day,
                            COUNT(DISTINCT COALESCE(visitor, session_id)) AS visitors,
@@ -862,18 +857,15 @@ class Store:
                 }
                 for d, vis, s, pv, comp in daily
             ],
-            "visits": {
-                "visitorDays": sum(vis or 0 for _, vis, _, _, _ in daily),
-                "visits": sum(visits_by_day.values()),
-                "visitTimeoutMinutes": VISIT_TIMEOUT_MINUTES,
-                "dailyVisitors": [
-                    {"day": d, "visitors": vis or 0, "visits": visits_by_day.get(d, 0)} for d, vis, _, _, _ in daily
+            "visits": etl_report.analyze_visits(
+                [
+                    {"day": d, "ts": ts, "sessionId": sid, "visitor": vis, "eventType": et, "page": pg,
+                     "country": cc, "lang": lg, "referrer": ref, "meta": {"viewport": vp, "referrerHost": rh}}
+                    for d, ts, sid, vis, et, pg, cc, lg, ref, vp, rh in visit_events
                 ],
-                "countries": [{"country": c, "visits": n} for c, n in visit_rows["countries"]],
-                "languages": [{"lang": c, "visits": n} for c, n in visit_rows["languages"]],
-                "referrers": [{"domain": c, "visits": n} for c, n in visit_rows["referrers"]],
-                "devices": {c: n for c, n in visit_rows["devices"]},
-            },
+                visit_timeout=VISIT_TIMEOUT_MINUTES,
+                bot_hits=self.bot_hits(days if days != -24 else 1),
+            ),
             "tools": {t: {"count": c, "known": k or 0} for t, c, k in tools},
             "abTests": [
                 {"experiment": ex, "variant": va, "exposures": e or 0, "conversions": c or 0}
@@ -917,6 +909,25 @@ class Store:
             for ts, day, sid, et, pg, dur, sc, m, vis, cc, ref, lang in rows
         ]
         return events, total
+
+    def add_bot_hits(self, bot, pages):
+        """Count page views of a robot that declares itself (only day, name and page)."""
+        day = dt.datetime.now(dt.timezone.utc).date().isoformat()
+        with self.lock:
+            self.db.executemany(
+                """INSERT INTO bot_hits (day, bot, page, hits) VALUES (?, ?, ?, 1)
+                   ON CONFLICT (day, bot, page) DO UPDATE SET hits = hits + 1""",
+                [(day, bot, page) for page in pages],
+            )
+            self.db.commit()
+
+    def bot_hits(self, days=30):
+        cond, cutoff = cutoff_for_days(days)
+        where = "" if cond is None else f"WHERE {cond}"
+        params = () if cond is None else (cutoff,)
+        with self.lock:
+            rows = self.db.execute(f"SELECT day, bot, page, hits FROM bot_hits {where}", params).fetchall()
+        return [{"day": d, "bot": b, "page": p, "hits": h} for d, b, p, h in rows]
 
     def popular_lessons(self, days=7, limit=5):
         """Most visited lessons, counted as distinct daily visitors (or sessions)."""
@@ -1439,7 +1450,7 @@ def build_full_report(app, days):
     except Exception:
         popular = []
     report = etl_report.transform(events, feedback=feedback, issues=issues, popular=popular, survey=survey,
-                                  questions=questions)
+                                  questions=questions, bot_hits=app.store.bot_hits(days if days != -24 else 1))
     markdown = etl_report.render_markdown(report)
     return report, markdown
 
@@ -2147,7 +2158,11 @@ def make_handler(app):
                 return self.send_json(400, {"error": str(e)})
             ua = self.headers.get("User-Agent") or ""
             if not ua or BOT_UA_RE.search(ua):
-                return self.send_json(202, {"status": "ignored"}, {"Cache-Control": "no-store"})
+                # Robots are counted (name and page only), but their events are not stored.
+                pages = [e["page"] for e in parsed if e["event_type"] == "page_view"]
+                if pages:
+                    app.store.add_bot_hits(bot_name(ua), pages)
+                return self.send_json(202, {"status": "robot"}, {"Cache-Control": "no-store"})
             # Daily visitor key and country: the IP is used in memory only, never stored.
             ip = self.client_ip()
             visitor = app.hasher.key("visit|" + ip + "|" + ua)[:16]

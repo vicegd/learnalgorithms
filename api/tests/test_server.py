@@ -640,7 +640,13 @@ class VisitStatsTest(unittest.TestCase):
         # Popular lessons come from the site's own data
         self.assertEqual(self.app.popular_fetch(), [{"page": "/concepts/sorting/quicksort", "visits": 1}])
         report, md = server.build_full_report(self.app, 1)
-        self.assertEqual(report["visits"]["visitorDays"], 2)
+        # 8.8.8.8 opened two pages (a person); 9.9.9.9 never opened a page (a probable robot);
+        # Googlebot and the empty user agent are declared robots, counted but not stored.
+        self.assertEqual(report["visits"]["visitorDays"], 1)
+        self.assertEqual(report["visits"]["robots"]["probable"], 1)
+        self.assertEqual(report["visits"]["robots"]["declared"],
+                         [{"bot": "Googlebot", "hits": 1}, {"bot": "No user agent", "hits": 1}])
+        self.assertEqual(report["visits"]["referrers"], [{"domain": "google.com", "visits": 1}])
         self.assertEqual(report["visits"]["countries"], [{"country": "US", "visits": 1}])
         self.assertEqual(report["tools"]["flashcardReviews"], 1)
         self.assertEqual(report["reviewLater"]["sections"][0]["title"], "Partition")
@@ -653,7 +659,8 @@ class StatsVisitsTest(VisitStatsTest):
         sid = "33333333-3333-4333-8333-333333333333"
         pv = {"sessionId": sid, "eventType": "page_view", "page": "/concepts/sorting/quicksort",
               "referrer": "google.com", "lang": "es", "meta": {"viewport": "mobile"}}
-        self.assertEqual(self.post([pv, dict(pv, eventType="ab_exposure", meta={"experiment": "x", "variant": "A"})]), 201)
+        leave = {"sessionId": sid, "eventType": "page_leave", "page": "/concepts/sorting/quicksort", "durationMs": 5000}
+        self.assertEqual(self.post([pv, leave, dict(pv, eventType="ab_exposure", meta={"experiment": "x", "variant": "A"})]), 201)
         stats = self.app.store.stats_summary(days=1)
         v = stats["visits"]
         self.assertEqual(v["visitorDays"], 1)
@@ -673,10 +680,15 @@ class VisitCountTest(unittest.TestCase):
         d = dt.datetime.now(dt.timezone.utc).date().isoformat()
         for ts, vis, sid in ((f"{d}T08:00:00+00:00", "a", "s1"), (f"{d}T08:20:00+00:00", "a", "s1"),
                              (f"{d}T09:30:00+00:00", "a", "s1"), (f"{d}T08:00:00+00:00", "b", "s1"),
-                             (f"{d}T07:00:00+00:00", None, "s2")):
-            st.db.execute("INSERT INTO telemetry_events (ts, day, session_id, event_type, page, visitor) "
-                          "VALUES (?, ?, ?, 'page_view', '/', ?)", (ts, d, sid, vis))
+                             (f"{d}T07:00:00+00:00", None, "s2"), (f"{d}T07:05:00+00:00", None, "s3")):
+            for et in ("page_view", "page_leave"):
+                st.db.execute("INSERT INTO telemetry_events (ts, day, session_id, event_type, page, visitor) "
+                              "VALUES (?, ?, ?, ?, '/', ?)", (ts, d, sid, et, vis))
+        # s4: one page and no exit, like a crawler: a probable robot
+        st.db.execute("INSERT INTO telemetry_events (ts, day, session_id, event_type, page) "
+                      "VALUES (?, ?, 's4', 'page_view', '/x')", (f"{d}T06:00:00+00:00", d))
         st.db.commit()
         v = st.stats_summary(days=1)["visits"]
-        # a: 08:00-08:20 and 09:30 (pause > 30 min) = 2 visits; b = 1; old event without key = 1
-        self.assertEqual((v["visits"], v["visitorDays"]), (4, 3))
+        # a: 08:00-08:20 and 09:30 (pause > 30 min) = 2 visits; b = 1; s2 and s3 (no key) = 1 each
+        self.assertEqual((v["visits"], v["visitorDays"], v["robots"]["probable"]), (5, 4, 1))
+        self.assertEqual(v["referrers"], [{"domain": "Direct", "visits": 4}])
