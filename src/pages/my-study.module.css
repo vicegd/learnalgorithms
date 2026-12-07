@@ -285,3 +285,11 @@
   margin: 0 auto 0.5rem;
 }
 
+/* Dark mode highlights */
+[data-theme='dark'] .headStat,
+[data-theme='dark'] .statHighlight strong {
+  color: #8ee6b3;
+}
+[data-theme='dark'] .ok {
+  color: #86efac;
+}

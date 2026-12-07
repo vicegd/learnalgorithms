@@ -752,3 +752,21 @@
 .sectionHint ul {
   margin: 0.2rem 0;
 }
+
+/* Dark mode status badges */
+[data-theme='dark'] .error,
+[data-theme='dark'] .summaryError,
+[data-theme='dark'] .badgeDanger {
+  color: #fca5a5;
+}
+[data-theme='dark'] .badgeWarn {
+  color: #fcd34d;
+}
+[data-theme='dark'] .healthOk {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+[data-theme='dark'] .healthFail {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}

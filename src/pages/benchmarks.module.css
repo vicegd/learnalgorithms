@@ -184,3 +184,8 @@
   line-height: 1.5;
   color: var(--ifm-color-emphasis-800);
 }
+
+/* Dark mode error color */
+[data-theme='dark'] .error {
+  color: #fca5a5;
+}
