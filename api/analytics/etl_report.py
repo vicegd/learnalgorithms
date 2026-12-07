@@ -626,10 +626,12 @@ def render_markdown(report):
                              for r in v[key])
                 if key == "referrers":
                     robots = v.get("robots", {})
-                    lines.extend(f"| 🤖 {r['bot']} (robot that declares itself; page views) | {r['hits']} |"
-                                 for r in robots.get("declared", []))
+                    lines.extend(f"| 🤖 {r['bot']} | {r['hits']} |" for r in robots.get("declared", []))
                     if robots.get("probable"):
-                        lines.append(f"| 🤖 Unidentified robots (one page and no exit) | {robots['probable']} |")
+                        lines.append(f"| 🤖 Unidentified robots | {robots['probable']} |")
+                    lines.extend(["", "_🤖 rows are robots, left out of every other figure. Named robots declare "
+                                  "themselves (for them the figure is pages opened); unidentified robots open a single "
+                                  "page and never leave it._"])
 
     rl = report.get("reviewLater") or {}
     if rl.get("total"):

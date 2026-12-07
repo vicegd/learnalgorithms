@@ -164,12 +164,12 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
 
 /** People by source, then robots (marked 🤖) so that everything is in one list. */
 function sourceRows(visits) {
-  const rows = (visits.referrers || []).map((r) => ({label: r.domain, count: `${r.visits} visitors`}));
+  const rows = (visits.referrers || []).map((r) => ({label: r.domain, count: r.visits}));
   for (const b of visits.robots?.declared || []) {
-    rows.push({label: `🤖 ${b.bot} (robot that declares itself)`, count: `${b.hits} page views`});
+    rows.push({label: `🤖 ${b.bot}`, count: b.hits});
   }
   if (visits.robots?.probable) {
-    rows.push({label: '🤖 Unidentified robots (one page and no exit)', count: `${visits.robots.probable} visitors`});
+    rows.push({label: '🤖 Unidentified robots', count: visits.robots.probable});
   }
   return rows;
 }
@@ -276,12 +276,14 @@ export function VisitorsSection({styles, stats}) {
             empty="No visitors yet."
             columns={[
               {label: 'Source', render: (r) => r.label},
-              {label: 'Count', render: (r) => r.count},
+              {label: 'Visitors', render: (r) => r.count},
             ]}
           />
           <p className={styles.sectionHint}>
-            People count as visitors. 🤖 rows are robots, left out of every other figure: declared robots count page
-            views (only their name and page are kept); unidentified robots count like visitors.
+            🤖 rows are robots, left out of every other figure. Named robots declare themselves in their browser name
+            (only that name and the pages they open are kept), so for them the figure is the number of pages they
+            opened. Unidentified robots do not declare themselves but behave like one: they open a single page and
+            never leave it.
           </p>
         </div>
         <div>
