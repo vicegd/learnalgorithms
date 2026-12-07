@@ -676,6 +676,9 @@ export default function AdminDashboardPage() {
                 <a href="/admin/pending" className={styles.secondaryBtn} style={{textDecoration: 'none'}}>
                   📝 Pending tasks
                 </a>
+                <a href="/admin/notes" className={styles.secondaryBtn} style={{textDecoration: 'none'}}>
+                  📒 Notes
+                </a>
                 <a href="/admin/roadmap" className={styles.secondaryBtn} style={{textDecoration: 'none'}}>
                   🗺️ Roadmap
                 </a>

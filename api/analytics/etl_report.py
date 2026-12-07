@@ -21,6 +21,11 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
+try:
+    from names import country_name, language_name
+except ImportError:  # imported as a package module
+    from .names import country_name, language_name
+
 STOPWORDS = frozenset({
     # English
     "the", "and", "for", "that", "this", "with", "from", "have", "was", "were", "are", "but",
@@ -546,12 +551,13 @@ def render_markdown(report):
         if v.get("weekly"):
             lines.extend(["", "| Week | Visitors |", "| :--- | ---: |"])
             lines.extend(f"| {w['week']} | {w['visitors']} |" for w in v["weekly"])
-        for title, key, col, label in (("Countries", "countries", "country", "Country"),
-                                       ("Referring sites", "referrers", "domain", "Site"),
-                                       ("Browser languages", "languages", "lang", "Language")):
+        for title, key, col, label, name in (("Countries", "countries", "country", "Country", country_name),
+                                             ("Referring sites", "referrers", "domain", "Site", None),
+                                             ("Browser languages", "languages", "lang", "Language", language_name)):
             if v.get(key):
                 lines.extend(["", f"### {title}", "", f"| {label} | Visits |", "| :--- | ---: |"])
-                lines.extend(f"| {r[col]} | {r['visits']} |" for r in v[key])
+                lines.extend(f"| {name(r[col]) + ' (' + r[col] + ')' if name else r[col]} | {r['visits']} |"
+                             for r in v[key])
 
     rl = report.get("reviewLater") or {}
     if rl.get("total"):

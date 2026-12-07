@@ -145,7 +145,11 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
         ))}
         <a href="/admin/pending" className={styles.viewCard}>
           <strong>Pending tasks →</strong>
-          <span>Private to-do list.</span>
+          <span>Private to-do list: things to do.</span>
+        </a>
+        <a href="/admin/notes" className={styles.viewCard}>
+          <strong>Notes →</strong>
+          <span>How-tos and reference information (for example, how to update the server).</span>
         </a>
         <a href="/admin/roadmap" className={styles.viewCard}>
           <strong>Roadmap →</strong>
