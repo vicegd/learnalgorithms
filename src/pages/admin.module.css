@@ -747,3 +747,8 @@
     display: none !important;
   }
 }
+
+.sectionHint p,
+.sectionHint ul {
+  margin: 0.2rem 0;
+}

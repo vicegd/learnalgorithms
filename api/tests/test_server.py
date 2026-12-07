@@ -662,3 +662,21 @@ class StatsVisitsTest(VisitStatsTest):
         self.assertEqual(v["devices"], {"mobile": 1})
         self.assertEqual(stats["abTests"], [{"experiment": "x", "variant": "A", "exposures": 1, "conversions": 0}])
         self.assertEqual(stats["daily"][0]["visitors"], 1)
+
+
+class VisitCountTest(unittest.TestCase):
+    def test_visit_timeout(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        st = server.Store(os.path.join(tmp.name, "v.db"))
+        self.addCleanup(st.db.close)
+        d = dt.datetime.now(dt.timezone.utc).date().isoformat()
+        for ts, vis, sid in ((f"{d}T08:00:00+00:00", "a", "s1"), (f"{d}T08:20:00+00:00", "a", "s1"),
+                             (f"{d}T09:30:00+00:00", "a", "s1"), (f"{d}T08:00:00+00:00", "b", "s1"),
+                             (f"{d}T07:00:00+00:00", None, "s2")):
+            st.db.execute("INSERT INTO telemetry_events (ts, day, session_id, event_type, page, visitor) "
+                          "VALUES (?, ?, ?, 'page_view', '/', ?)", (ts, d, sid, vis))
+        st.db.commit()
+        v = st.stats_summary(days=1)["visits"]
+        # a: 08:00-08:20 and 09:30 (pause > 30 min) = 2 visits; b = 1; old event without key = 1
+        self.assertEqual((v["visits"], v["visitorDays"]), (4, 3))

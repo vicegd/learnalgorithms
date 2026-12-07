@@ -88,7 +88,8 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
     <>
       <div className={styles.kpiGrid}>
         <Kpi styles={styles} value={today ? today.visitors : 0} label="Visitors today (UTC)" href="#visits" />
-        <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors in the period (sum of daily visitors)" href="#visits" />
+        <Kpi styles={styles} value={today ? today.visits : 0} label="Visits today" href="#visits" />
+        <Kpi styles={styles} value={visits.visits ?? 0} label="Visits in the period" href="#visits" />
         <Kpi styles={styles} value={completions} label="Lesson completions" href="#learning" />
         <Kpi styles={styles} value={pendingQuestions} label="Questions to answer" href="#opinion" />
         <Kpi styles={styles} value={feedback.length} label="Lesson ratings" href="#opinion" />
@@ -171,27 +172,57 @@ export function VisitorsSection({styles, stats}) {
       <h2 className={styles.sectionTitle}>
         Visitors <code className={styles.endpointTag}>GET /admin/stats</code>
       </h2>
-      <p className={styles.sectionHint}>
-        Counted without cookies: each visitor gets a key that changes every day (computed from the IP address and
-        the browser, which are never stored), so a person counts once per day and days cannot be linked. The country
-        comes from a local IP-to-country table (only the code is kept); for the referring site only its domain is
-        kept. Crawlers are discarded. Data before 7 December 2026 have no visitor key, country or referrer.
-      </p>
+      <div className={styles.sectionHint}>
+        <p>How they are counted, without cookies:</p>
+        <ul>
+          <li>
+            <strong>Visitor:</strong> a person (an IP address with a browser) on one day. The server turns both into a
+            key that changes every day and stores only the key, never the IP. The same person on two days counts as
+            two visitors, because the days cannot be linked: that is what keeps it anonymous.
+          </li>
+          <li>
+            <strong>Visit:</strong> a period of activity of a visitor. A new visit starts after {visits.visitTimeoutMinutes ?? 30}{' '}
+            minutes without activity (the usual rule of web analytics, also used by Matomo), so someone who comes back
+            two hours later makes two visits.
+          </li>
+          <li>
+            <strong>Country</strong> comes from a local IP-to-country table (only the code is kept); of the referring
+            site only its domain is kept. Crawlers are discarded.
+          </li>
+          <li>
+            Events recorded before 7 December 2026 have no visitor key, country or referrer: there, each browser tab
+            counts as one visitor and one visit.
+          </li>
+        </ul>
+      </div>
       <div className={styles.kpiGrid}>
-        <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (sum of daily visitors)" />
-        <Kpi styles={styles} value={daily.length ? Math.round((visits.visitorDays || 0) / daily.length) : 0} label="Average per active day" />
-        <Kpi styles={styles} value={daily.length ? max : 0} label="Busiest day" />
+        <Kpi styles={styles} value={visits.visits ?? 0} label="Visits" />
+        <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (added up day by day)" />
+        <Kpi styles={styles} value={daily.length ? Math.round((visits.visitorDays || 0) / daily.length) : 0} label="Visitors per active day" />
         <Kpi styles={styles} value={(visits.countries || []).length} label="Countries" />
       </div>
       {daily.length > 0 && (
         <div className={styles.barChart} role="img" aria-label="Visitors per day">
           {[...daily].reverse().slice(-60).map((d) => (
-            <div key={d.day} className={styles.barCol} title={`${d.day}: ${d.visitors}`}>
+            <div key={d.day} className={styles.barCol} title={`${d.day}: ${d.visitors} visitors, ${d.visits ?? '?'} visits`}>
               <div className={styles.bar} style={{height: `${Math.round((d.visitors / max) * 100)}%`}} />
             </div>
           ))}
         </div>
       )}
+      <details>
+        <summary className={styles.subTitle}>Day by day</summary>
+        <SmallTable
+          styles={styles}
+          rows={daily}
+          empty=""
+          columns={[
+            {label: 'Day (UTC)', render: (r) => r.day, mono: true},
+            {label: 'Visitors', render: (r) => r.visitors},
+            {label: 'Visits', render: (r) => r.visits ?? '—'},
+          ]}
+        />
+      </details>
       <div className={styles.summaryGrid}>
         <div>
           <h3 className={styles.subTitle}>Countries</h3>

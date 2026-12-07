@@ -214,7 +214,7 @@ def percentile(values, p):
     return s[idx]
 
 
-def analyze_visits(events):
+def analyze_visits(events, visit_timeout=30):
     """Visit statistics without cookies: distinct daily visitors (or sessions when
     the visitor key is missing), countries, referring domains and languages."""
     daily = defaultdict(set)
@@ -242,7 +242,22 @@ def analyze_visits(events):
         if e.get("eventType") == "page_view" and e.get("referrer"):
             referrers[e["referrer"]] += 1
     per_day = [len(v) for v in daily.values()]
+    # Visits: a new one after more than `visit_timeout` minutes without activity of the same visitor.
+    times = defaultdict(list)
+    for e in events:
+        if e.get("visitor") and e.get("ts"):
+            try:
+                times[e["visitor"]].append(datetime.datetime.fromisoformat(e["ts"]))
+            except ValueError:
+                pass
+    n_visits = 0
+    for ts_list in times.values():
+        ts_list.sort()
+        n_visits += 1 + sum(1 for a, b in zip(ts_list, ts_list[1:]) if (b - a).total_seconds() > visit_timeout * 60)
+    n_visits += len({e.get("sessionId") for e in events if not e.get("visitor") and e.get("sessionId")})
     return {
+        "visits": n_visits,
+        "visitTimeoutMinutes": visit_timeout,
         "visitorDays": sum(per_day),
         "avgVisitorsPerDay": round(statistics.mean(per_day), 1) if per_day else 0,
         "maxVisitorsPerDay": max(per_day) if per_day else 0,
@@ -546,6 +561,7 @@ def render_markdown(report):
             "_Distinct visitors per day, identified by a key that changes every day and cannot be linked across days._",
             "",
             f"- **Visitor-days:** {v['visitorDays']}",
+            f"- **Visits:** {v.get('visits', 0)} (a new visit starts after {v.get('visitTimeoutMinutes', 30)} minutes without activity)",
             f"- **Average visitors per day:** {v['avgVisitorsPerDay']} (max {v['maxVisitorsPerDay']})",
         ])
         if v.get("weekly"):

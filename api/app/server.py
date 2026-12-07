@@ -92,6 +92,8 @@ DB_PATH = os.environ.get("DB_PATH", "/data/api.sqlite3")
 # Optional IP-to-country table (CSV "first_ip,last_ip,country"), e.g. the free DB-IP
 # "IP to Country Lite" (CC BY 4.0). Without it, visits are recorded without a country.
 GEOIP_CSV = os.environ.get("GEOIP_CSV", "/data/geoip-country.csv.gz")
+# A visit ends after this many minutes without activity (the usual web analytics rule).
+VISIT_TIMEOUT_MINUTES = int(os.environ.get("VISIT_TIMEOUT_MINUTES", "30") or "30")
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 # Shared access code of the course survey, given to the students in class. One code for the
@@ -795,6 +797,22 @@ class Store:
                     GROUP BY ex, va ORDER BY ex, va""",
                 params,
             ).fetchall()
+            # Visits: a new one starts when the same visitor comes back after a pause longer than
+            # VISIT_TIMEOUT_MINUTES. Older events without a visitor key count one visit per tab session.
+            visits_by_day = dict(self.db.execute(
+                f"""SELECT day, COUNT(*) FROM (
+                        SELECT day, ts, LAG(ts) OVER (PARTITION BY visitor ORDER BY ts) AS prev
+                        FROM telemetry_events WHERE visitor IS NOT NULL {and_where})
+                    WHERE prev IS NULL OR (julianday(ts) - julianday(prev)) * 1440 > ?
+                    GROUP BY day""",
+                (*params, VISIT_TIMEOUT_MINUTES),
+            ).fetchall())
+            for d, n in self.db.execute(
+                f"""SELECT day, COUNT(DISTINCT session_id) FROM telemetry_events
+                    WHERE visitor IS NULL {and_where} GROUP BY day""",
+                params,
+            ).fetchall():
+                visits_by_day[d] = visits_by_day.get(d, 0) + n
             daily = self.db.execute(
                 f"""SELECT day,
                            COUNT(DISTINCT COALESCE(visitor, session_id)) AS visitors,
@@ -846,7 +864,11 @@ class Store:
             ],
             "visits": {
                 "visitorDays": sum(vis or 0 for _, vis, _, _, _ in daily),
-                "dailyVisitors": [{"day": d, "visitors": vis or 0} for d, vis, _, _, _ in daily],
+                "visits": sum(visits_by_day.values()),
+                "visitTimeoutMinutes": VISIT_TIMEOUT_MINUTES,
+                "dailyVisitors": [
+                    {"day": d, "visitors": vis or 0, "visits": visits_by_day.get(d, 0)} for d, vis, _, _, _ in daily
+                ],
                 "countries": [{"country": c, "visits": n} for c, n in visit_rows["countries"]],
                 "languages": [{"lang": c, "visits": n} for c, n in visit_rows["languages"]],
                 "referrers": [{"domain": c, "visits": n} for c, n in visit_rows["referrers"]],
