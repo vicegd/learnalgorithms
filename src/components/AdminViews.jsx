@@ -1,0 +1,331 @@
+import React from 'react';
+
+/*
+ * Parts of the admin dashboard built from GET /admin/stats: the summary, the
+ * visitors, the study tools and the A/B tests. They receive the dashboard's own
+ * CSS module so they look like the rest of the page.
+ */
+
+export const VIEWS = [
+  {id: 'summary', label: 'Summary', text: 'Key figures of the period and links to each part.'},
+  {id: 'visits', label: 'Visits', text: 'Visitors per day, countries, referring sites, languages, devices and most visited pages.'},
+  {id: 'learning', label: 'Learning', text: 'Lesson completions, sections marked to review later, study tools and readability.'},
+  {id: 'opinion', label: 'Questions & feedback', text: 'Anonymous questions to answer, lesson ratings, course survey and GitHub issues.'},
+  {id: 'report', label: 'Report', text: 'Teaching report with its AI interpretation, A/B tests and Core Web Vitals.'},
+  {id: 'system', label: 'System', text: 'Events by type, raw events and CSV, Prometheus metrics and the glossary.'},
+];
+
+function displayName(kind, code) {
+  try {
+    return new Intl.DisplayNames(['en'], {type: kind}).of(kind === 'region' ? code.toUpperCase() : code) || code;
+  } catch {
+    return code;
+  }
+}
+
+function todayUtc() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function SmallTable({styles, rows, columns, empty}) {
+  if (!rows || rows.length === 0) return <p className={styles.empty}>{empty}</p>;
+  return (
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c.label} scope="col">{c.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {columns.map((c) => (
+                <td key={c.label} className={c.mono ? styles.mono : undefined}>{c.render(r)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Kpi({styles, value, label, href}) {
+  const body = (
+    <>
+      <div className={styles.kpiValue}>{value ?? '—'}</div>
+      <div className={styles.kpiLabel}>{label}</div>
+    </>
+  );
+  return href ? (
+    <a href={href} className={`${styles.kpiCard} ${styles.kpiLink}`}>{body}</a>
+  ) : (
+    <div className={styles.kpiCard}>{body}</div>
+  );
+}
+
+export function ViewNav({styles, view}) {
+  return (
+    <nav className={styles.viewNav} aria-label="Parts of the dashboard">
+      {VIEWS.map((v) => (
+        <a key={v.id} href={`#${v.id}`} className={styles.viewTab} aria-current={view === v.id ? 'page' : undefined}>
+          {v.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function SummaryView({styles, stats, feedback, survey, issues, pendingQuestions}) {
+  const visits = stats?.visits || {};
+  const daily = visits.dailyVisitors || [];
+  const today = daily.find((d) => d.day === todayUtc());
+  const completions = stats?.eventsByType?.lesson_complete ?? 0;
+  return (
+    <>
+      <div className={styles.kpiGrid}>
+        <Kpi styles={styles} value={today ? today.visitors : 0} label="Visitors today (UTC)" href="#visits" />
+        <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors in the period (sum of daily visitors)" href="#visits" />
+        <Kpi styles={styles} value={completions} label="Lesson completions" href="#learning" />
+        <Kpi styles={styles} value={pendingQuestions} label="Questions to answer" href="#opinion" />
+        <Kpi styles={styles} value={feedback.length} label="Lesson ratings" href="#opinion" />
+        <Kpi styles={styles} value={survey?.total ?? 0} label="Survey responses" href="#opinion" />
+        <Kpi styles={styles} value={issues.length} label="GitHub issue events" href="#opinion" />
+        <Kpi styles={styles} value={stats?.totals?.events ?? 0} label="Telemetry events" href="#system" />
+      </div>
+
+      <div className={styles.summaryGrid}>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Top countries</h2>
+          <SmallTable
+            styles={styles}
+            rows={(visits.countries || []).slice(0, 5)}
+            empty="No countries yet."
+            columns={[
+              {label: 'Country', render: (r) => displayName('region', r.country)},
+              {label: 'Visits', render: (r) => r.visits},
+            ]}
+          />
+        </section>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Top referring sites</h2>
+          <SmallTable
+            styles={styles}
+            rows={(visits.referrers || []).slice(0, 5)}
+            empty="No visits from other sites yet."
+            columns={[
+              {label: 'Site', render: (r) => r.domain, mono: true},
+              {label: 'Visits', render: (r) => r.visits},
+            ]}
+          />
+        </section>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Most viewed pages</h2>
+          <SmallTable
+            styles={styles}
+            rows={(stats?.topPages || []).slice(0, 5)}
+            empty="No page views yet."
+            columns={[
+              {label: 'Page', render: (r) => r.page, mono: true},
+              {label: 'Views', render: (r) => r.views},
+            ]}
+          />
+        </section>
+      </div>
+
+      <div className={styles.viewCards}>
+        {VIEWS.filter((v) => v.id !== 'summary').map((v) => (
+          <a key={v.id} href={`#${v.id}`} className={styles.viewCard}>
+            <strong>{v.label} →</strong>
+            <span>{v.text}</span>
+          </a>
+        ))}
+        <a href="/admin/pending" className={styles.viewCard}>
+          <strong>Pending tasks →</strong>
+          <span>Private to-do list.</span>
+        </a>
+        <a href="/admin/roadmap" className={styles.viewCard}>
+          <strong>Roadmap →</strong>
+          <span>Roadmap, server keys and change log, with versions.</span>
+        </a>
+      </div>
+    </>
+  );
+}
+
+export function VisitorsSection({styles, stats}) {
+  const visits = stats?.visits || {};
+  const daily = visits.dailyVisitors || [];
+  const max = Math.max(1, ...daily.map((d) => d.visitors));
+  const devices = visits.devices || {};
+  const deviceTotal = Object.values(devices).reduce((a, b) => a + b, 0);
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>
+        Visitors <code className={styles.endpointTag}>GET /admin/stats</code>
+      </h2>
+      <p className={styles.sectionHint}>
+        Counted without cookies: each visitor gets a key that changes every day (computed from the IP address and
+        the browser, which are never stored), so a person counts once per day and days cannot be linked. The country
+        comes from a local IP-to-country table (only the code is kept); for the referring site only its domain is
+        kept. Crawlers are discarded. Data before 7 December 2026 have no visitor key, country or referrer.
+      </p>
+      <div className={styles.kpiGrid}>
+        <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (sum of daily visitors)" />
+        <Kpi styles={styles} value={daily.length ? Math.round((visits.visitorDays || 0) / daily.length) : 0} label="Average per active day" />
+        <Kpi styles={styles} value={daily.length ? max : 0} label="Busiest day" />
+        <Kpi styles={styles} value={(visits.countries || []).length} label="Countries" />
+      </div>
+      {daily.length > 0 && (
+        <div className={styles.barChart} role="img" aria-label="Visitors per day">
+          {[...daily].reverse().slice(-60).map((d) => (
+            <div key={d.day} className={styles.barCol} title={`${d.day}: ${d.visitors}`}>
+              <div className={styles.bar} style={{height: `${Math.round((d.visitors / max) * 100)}%`}} />
+            </div>
+          ))}
+        </div>
+      )}
+      <div className={styles.summaryGrid}>
+        <div>
+          <h3 className={styles.subTitle}>Countries</h3>
+          <SmallTable
+            styles={styles}
+            rows={visits.countries}
+            empty="No countries yet (is the IP-to-country table loaded on the server?)."
+            columns={[
+              {label: 'Country', render: (r) => `${displayName('region', r.country)} (${r.country})`},
+              {label: 'Visits', render: (r) => r.visits},
+            ]}
+          />
+        </div>
+        <div>
+          <h3 className={styles.subTitle}>Referring sites</h3>
+          <SmallTable
+            styles={styles}
+            rows={visits.referrers}
+            empty="No visits from other sites yet."
+            columns={[
+              {label: 'Site', render: (r) => r.domain, mono: true},
+              {label: 'Page views', render: (r) => r.visits},
+            ]}
+          />
+        </div>
+        <div>
+          <h3 className={styles.subTitle}>Browser languages</h3>
+          <SmallTable
+            styles={styles}
+            rows={visits.languages}
+            empty="No languages yet."
+            columns={[
+              {label: 'Language', render: (r) => `${displayName('language', r.lang)} (${r.lang})`},
+              {label: 'Visits', render: (r) => r.visits},
+            ]}
+          />
+          <h3 className={styles.subTitle}>Devices</h3>
+          <SmallTable
+            styles={styles}
+            rows={Object.entries(devices).map(([k, n]) => ({k, n}))}
+            empty="No page views yet."
+            columns={[
+              {label: 'Device', render: (r) => r.k},
+              {label: 'Page views', render: (r) => `${r.n} (${deviceTotal ? Math.round((100 * r.n) / deviceTotal) : 0}%)`},
+            ]}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const TOOL_ROWS = [
+  ['flashcard_review', 'Flashcard reviews', '/flashcards'],
+  ['graph_select', 'Lessons selected in the knowledge graph', '/knowledge-graph'],
+  ['benchmark_run', 'Benchmark runs', '/benchmarks'],
+  ['cheat_sheet_filter', 'Cheat sheet filters', '/cheat-sheet'],
+  ['cheat_sheet_compare', 'Cheat sheet comparisons', '/cheat-sheet'],
+  ['search', 'Searches', null],
+  ['data_export', 'My study: data exported', '/my-study'],
+  ['data_import', 'My study: data imported', '/my-study'],
+  ['data_delete', 'My study: data deleted', '/my-study'],
+];
+
+export function ToolsSection({styles, stats}) {
+  const tools = stats?.tools || {};
+  const views = Object.fromEntries((stats?.topPages || []).map((p) => [p.page, p.views]));
+  const fc = tools.flashcard_review;
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>
+        Study tools <code className={styles.endpointTag}>GET /admin/stats</code>
+      </h2>
+      <p className={styles.sectionHint}>
+        How the tools are used beyond opening them. Flashcard reviews count each card graded as known or not known
+        {fc && fc.count ? ` (${Math.round((100 * fc.known) / fc.count)}% known in this period)` : ''}.
+      </p>
+      <SmallTable
+        styles={styles}
+        rows={TOOL_ROWS.map(([type, label, page]) => ({label, count: tools[type]?.count || 0, page, views: page ? views[page] || 0 : null}))}
+        empty=""
+        columns={[
+          {label: 'Action', render: (r) => r.label},
+          {label: 'Times', render: (r) => r.count},
+          {label: 'Page views of the tool', render: (r) => (r.page ? `${r.views} (${r.page})` : '—')},
+        ]}
+      />
+    </section>
+  );
+}
+
+const AB_DESCRIPTIONS = {
+  survey_prompt_cta: {
+    where: 'Survey invitation at the foot of every lesson (src/components/SurveyPrompt.jsx)',
+    A: 'Button "Take 1-min survey →"',
+    B: 'Button "Rate this course (60s) →"',
+  },
+};
+
+export function AbTestsSection({styles, stats}) {
+  const rows = stats?.abTests || [];
+  const experiments = [...new Set(rows.map((r) => r.experiment))];
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>
+        A/B tests <code className={styles.endpointTag}>GET /admin/stats</code>
+      </h2>
+      <p className={styles.sectionHint}>
+        Each visitor is shown, at random, one of two versions of the same element (same content, different wording or
+        design). An exposure is counted when the element is shown and a conversion when it is used. The report below
+        compares both versions with a two-proportion z-test.
+      </p>
+      {experiments.length === 0 ? (
+        <p className={styles.empty}>No A/B exposures in this period.</p>
+      ) : (
+        experiments.map((ex) => {
+          const d = AB_DESCRIPTIONS[ex] || {};
+          return (
+            <div key={ex}>
+              <h3 className={styles.subTitle}>
+                <code>{ex}</code>
+                {d.where ? ` — ${d.where}` : ''}
+              </h3>
+              <SmallTable
+                styles={styles}
+                rows={rows.filter((r) => r.experiment === ex)}
+                empty=""
+                columns={[
+                  {label: 'Version', render: (r) => (d[r.variant] ? `${r.variant}: ${d[r.variant]}` : r.variant)},
+                  {label: 'Shown', render: (r) => r.exposures},
+                  {label: 'Used', render: (r) => r.conversions},
+                  {label: 'Rate', render: (r) => (r.exposures ? `${((100 * r.conversions) / r.exposures).toFixed(1)}%` : '—')},
+                ]}
+              />
+            </div>
+          );
+        })
+      )}
+    </section>
+  );
+}

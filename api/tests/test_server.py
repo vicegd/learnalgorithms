@@ -646,3 +646,19 @@ class VisitStatsTest(unittest.TestCase):
         self.assertEqual(report["reviewLater"]["sections"][0]["title"], "Partition")
         for heading in ("## Visitors", "### Countries", "## Sections Marked to Review Later", "## Study Tools Usage"):
             self.assertIn(heading, md)
+
+
+class StatsVisitsTest(VisitStatsTest):
+    def test_visits(self):  # reuse the fixture, check /admin/stats instead
+        sid = "33333333-3333-4333-8333-333333333333"
+        pv = {"sessionId": sid, "eventType": "page_view", "page": "/concepts/sorting/quicksort",
+              "referrer": "google.com", "lang": "es", "meta": {"viewport": "mobile"}}
+        self.assertEqual(self.post([pv, dict(pv, eventType="ab_exposure", meta={"experiment": "x", "variant": "A"})]), 201)
+        stats = self.app.store.stats_summary(days=1)
+        v = stats["visits"]
+        self.assertEqual(v["visitorDays"], 1)
+        self.assertEqual(v["countries"], [{"country": "US", "visits": 1}])
+        self.assertEqual(v["referrers"], [{"domain": "google.com", "visits": 1}])
+        self.assertEqual(v["devices"], {"mobile": 1})
+        self.assertEqual(stats["abTests"], [{"experiment": "x", "variant": "A", "exposures": 1, "conversions": 0}])
+        self.assertEqual(stats["daily"][0]["visitors"], 1)

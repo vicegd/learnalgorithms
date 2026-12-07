@@ -754,8 +754,50 @@ class Store:
                     LIMIT 200""",
                 params,
             ).fetchall()
+            visit_rows = {}
+            for key, col in (("countries", "country"), ("languages", "lang")):
+                visit_rows[key] = self.db.execute(
+                    f"""SELECT {col}, COUNT(DISTINCT day || COALESCE(visitor, session_id)) AS n
+                        FROM telemetry_events
+                        WHERE {col} IS NOT NULL {and_where}
+                        GROUP BY {col} ORDER BY n DESC LIMIT 30""",
+                    params,
+                ).fetchall()
+            visit_rows["referrers"] = self.db.execute(
+                f"""SELECT referrer, COUNT(*) AS n FROM telemetry_events
+                    WHERE event_type = 'page_view' AND referrer IS NOT NULL {and_where}
+                    GROUP BY referrer ORDER BY n DESC LIMIT 30""",
+                params,
+            ).fetchall()
+            visit_rows["devices"] = self.db.execute(
+                f"""SELECT json_extract(meta, '$.viewport') AS vp, COUNT(*) AS n FROM telemetry_events
+                    WHERE event_type = 'page_view' AND json_extract(meta, '$.viewport') IN ('mobile', 'tablet', 'desktop')
+                      {and_where}
+                    GROUP BY vp ORDER BY n DESC""",
+                params,
+            ).fetchall()
+            tools = self.db.execute(
+                f"""SELECT event_type, COUNT(*),
+                           SUM(CASE WHEN json_extract(meta, '$.result') = 'known' THEN 1 ELSE 0 END)
+                    FROM telemetry_events
+                    WHERE event_type IN ('flashcard_review', 'data_export', 'data_import', 'data_delete',
+                                         'graph_select', 'benchmark_run', 'cheat_sheet_filter', 'cheat_sheet_compare',
+                                         'search', 'ab_exposure', 'ab_conversion') {and_where}
+                    GROUP BY event_type""",
+                params,
+            ).fetchall()
+            ab = self.db.execute(
+                f"""SELECT json_extract(meta, '$.experiment') AS ex, json_extract(meta, '$.variant') AS va,
+                           SUM(CASE WHEN event_type = 'ab_exposure' THEN 1 ELSE 0 END),
+                           SUM(CASE WHEN event_type = 'ab_conversion' THEN 1 ELSE 0 END)
+                    FROM telemetry_events
+                    WHERE event_type IN ('ab_exposure', 'ab_conversion') {and_where}
+                    GROUP BY ex, va ORDER BY ex, va""",
+                params,
+            ).fetchall()
             daily = self.db.execute(
                 f"""SELECT day,
+                           COUNT(DISTINCT COALESCE(visitor, session_id)) AS visitors,
                            COUNT(DISTINCT session_id) AS sessions,
                            SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END) AS page_views,
                            SUM(CASE WHEN event_type = 'lesson_complete' THEN 1 ELSE 0 END) AS completions
@@ -795,11 +837,25 @@ class Store:
             "daily": [
                 {
                     "day": d,
+                    "visitors": vis or 0,
                     "sessions": s or 0,
                     "pageViews": pv or 0,
                     "completions": comp or 0,
                 }
-                for d, s, pv, comp in daily
+                for d, vis, s, pv, comp in daily
+            ],
+            "visits": {
+                "visitorDays": sum(vis or 0 for _, vis, _, _, _ in daily),
+                "dailyVisitors": [{"day": d, "visitors": vis or 0} for d, vis, _, _, _ in daily],
+                "countries": [{"country": c, "visits": n} for c, n in visit_rows["countries"]],
+                "languages": [{"lang": c, "visits": n} for c, n in visit_rows["languages"]],
+                "referrers": [{"domain": c, "visits": n} for c, n in visit_rows["referrers"]],
+                "devices": {c: n for c, n in visit_rows["devices"]},
+            },
+            "tools": {t: {"count": c, "known": k or 0} for t, c, k in tools},
+            "abTests": [
+                {"experiment": ex, "variant": va, "exposures": e or 0, "conversions": c or 0}
+                for ex, va, e, c in ab if ex
             ],
         }
 

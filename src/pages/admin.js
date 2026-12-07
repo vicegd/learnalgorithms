@@ -5,6 +5,7 @@ import {usePluginData} from '@docusaurus/useGlobalData';
 import MarkdownView from '@site/src/components/MarkdownView';
 import QuestionsInbox from '@site/src/components/Questions/QuestionsInbox';
 import useLessonTitles from '@site/src/components/Questions/useLessonTitles';
+import {AbTestsSection, SummaryView, ToolsSection, ViewNav, VIEWS, VisitorsSection} from '@site/src/components/AdminViews';
 import styles from './admin.module.css';
 
 const API_BASE = 'https://api.learnalgorithms.dev';
@@ -93,6 +94,8 @@ function Pagination({page, totalItems, pageSize, onPageChange, loading = false})
 export default function AdminDashboardPage() {
   const siteData = usePluginData('docusaurus-plugin-site-data');
   const [token, setToken] = useState('');
+  const [view, setView] = useState('summary');
+  const [pendingQuestions, setPendingQuestions] = useState(null);
   const lessonTitles = useLessonTitles();
   const [tokenInput, setTokenInput] = useState('');
   const [days, setDays] = useState('30');
@@ -164,6 +167,26 @@ export default function AdminDashboardPage() {
       window.removeEventListener('afterprint', handleAfterPrint);
     };
   }, []);
+
+  // Each part of the dashboard has its own address (#visits, #learning…); printing shows them all.
+  useEffect(() => {
+    const read = () => {
+      const id = window.location.hash.slice(1);
+      setView(VIEWS.some((v) => v.id === id) ? id : 'summary');
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
+  const show = (v) => isPrinting || view === v;
+
+  useEffect(() => {
+    if (!token || loading) return;
+    fetch(`${API_BASE}/admin/questions?status=pending`, {headers: {Authorization: `Bearer ${token}`}, mode: 'cors'})
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setPendingQuestions(d ? d.questions.length : null))
+      .catch(() => setPendingQuestions(null));
+  }, [token, loading]);
 
   function handlePrintPdf() {
     setIsPrinting(true);
@@ -664,80 +687,16 @@ export default function AdminDashboardPage() {
 
             {error && <div className={styles.error} role="alert">{error}</div>}
 
-            <details className={styles.guide}>
-              <summary className={styles.guideSummary}>
-                ℹ️ How to read these metrics (glossary of terms &amp; event types)
-              </summary>
-              <div className={styles.guideBody}>
-                <div className={styles.guideGrid}>
-                  <div>
-                    <strong>Core concepts</strong>
-                    <ul className={styles.guideList}>
-                      <li><strong>Anonymous session:</strong> one browser tab visit, identified by a random UUID in <code>sessionStorage</code> (resets when the tab closes; no IPs or personal data are stored).</li>
-                      <li><strong>Views (<code>page_view</code>):</strong> total times a page or lesson was opened (including internal SPA navigation).</li>
-                      <li><strong>Avg time (<code>durationMs</code>):</strong> average active time spent on a page before navigating away or hiding the tab (capped at 1 hour).</li>
-                      <li><strong>Avg scroll (<code>scrollPct</code>):</strong> average maximum scroll depth reached (0–100%), useful to distinguish quick bounces from full readings.</li>
-                      <li><strong>Meta (<code>meta</code>):</strong> extra structured JSON context for each event (e.g. screen size <code>viewport</code>, previous page <code>from</code>, search <code>query</code>/<code>results</code>, opened checkpoint <code>summary</code>, or clicked resource <code>kind</code>).</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <strong>Event types recorded</strong>
-                    <ul className={styles.guideList}>
-                      <li><code>page_view</code> / <code>page_leave</code> — page opened and left (with time &amp; scroll depth).</li>
-                      <li><code>lesson_complete</code> / <code>lesson_uncomplete</code> — student toggled the completion button at the bottom of a lesson.</li>
-                      <li><code>search</code> — local search query selected, or a query returning <code>results: 0</code> (missing-topic signal).</li>
-                      <li><code>details_open</code> — student opened a <code>&lt;details&gt;</code> checkpoint or exercise solution.</li>
-                      <li><code>resource_click</code> — click to Java code (<code>java_code</code>) or formal proofs (<code>proof</code>).</li>
-                      <li><code>cheat_sheet_filter</code> / <code>cheat_sheet_compare</code> — paradigm/property filters and algorithm comparisons in <code>/cheat-sheet</code>.</li>
-                      <li><code>web_vitals</code> — Core Web Vitals performance snapshot (<code>ttfbMs</code>, <code>lcpMs</code>, <code>cls</code>) captured via native <code>PerformanceObserver</code>.</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </details>
+            <ViewNav styles={styles} view={view} />
 
-            {stats && (
+            {show('summary') && (
+              <SummaryView styles={styles} stats={stats} feedback={feedback} survey={survey} issues={issues} pendingQuestions={pendingQuestions} />
+            )}
+
+            {show('visits') && (
               <>
-                <div className={styles.kpiGrid}>
-                  <div className={styles.kpiCard}>
-                    <div className={styles.kpiValue}>{stats.totals.events}</div>
-                    <div className={styles.kpiLabel}>Telemetry events</div>
-                  </div>
-                  <div className={styles.kpiCard}>
-                    <div className={styles.kpiValue}>{stats.totals.sessions}</div>
-                    <div className={styles.kpiLabel}>Anonymous sessions</div>
-                  </div>
-                  <div className={styles.kpiCard}>
-                    <div className={styles.kpiValue}>{stats.totals.activeDays}</div>
-                    <div className={styles.kpiLabel}>Active days</div>
-                  </div>
-                  <div className={styles.kpiCard}>
-                    <div className={styles.kpiValue}>{feedback.length}</div>
-                    <div className={styles.kpiLabel}>Feedback entries</div>
-                  </div>
-                  <div className={styles.kpiCard}>
-                    <div className={styles.kpiValue}>{issues.length}</div>
-                    <div className={styles.kpiLabel}>GitHub issue events</div>
-                  </div>
-                </div>
-
-                <section className={styles.section}>
-                  <h2 className={styles.sectionTitle}>
-                    Events by type <code className={styles.endpointTag}>GET /admin/stats</code>
-                  </h2>
-                  {Object.keys(stats.eventsByType || {}).length === 0 ? (
-                    <p className={styles.empty}>No events recorded in this period yet.</p>
-                  ) : (
-                    <div className={styles.pills}>
-                      {Object.entries(stats.eventsByType).map(([type, count]) => (
-                        <span key={type} className={styles.pill}>
-                          {type}: <strong>{count}</strong>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
+            <VisitorsSection styles={styles} stats={stats} />
+            {stats && (
                 <section className={styles.section}>
                   <h2 className={styles.sectionTitle}>
                     Top pages ({sortedTopPages.length}) <code className={styles.endpointTag}>GET /admin/stats</code>
@@ -780,45 +739,40 @@ export default function AdminDashboardPage() {
                     onPageChange={setTopPagesPage}
                   />
                 </section>
+            )}
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                Popular lessons — last 7 days <code className={styles.endpointTag}>GET /popular</code>
+              </h2>
+              {popular.length === 0 ? (
+                <p className={styles.empty}>No lesson visits recorded in the last 7 days.</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Lesson</th>
+                        <th scope="col">Visits (7d)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {popular.map((p) => (
+                        <tr key={p.page}>
+                          <td className={styles.mono}>{p.page}</td>
+                          <td>{p.visits}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+              </>
+            )}
 
-                <section className={styles.section}>
-                  <h2 className={styles.sectionTitle}>
-                    Hardest sections: marked for later ({(stats.laterSections || []).length}) <code className={styles.endpointTag}>GET /admin/stats</code>
-                  </h2>
-                  <p className={styles.sectionHint}>
-                    Sections and subsections that students marked with 🔖 to come back to (anonymous counts). "Understood" counts
-                    the times they were cleared from the review; "Unmarked", the times they were removed without reviewing.
-                  </p>
-                  {(stats.laterSections || []).length === 0 ? (
-                    <p className={styles.empty}>No sections marked for later in this period.</p>
-                  ) : (
-                    <div className={styles.tableWrap}>
-                      <table className={styles.table}>
-                        <thead>
-                          <tr>
-                            <th>Section</th>
-                            <th>Lesson</th>
-                            <th>Marked</th>
-                            <th>Understood</th>
-                            <th>Unmarked</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(stats.laterSections || []).slice(0, isPrinting ? undefined : 30).map((r) => (
-                            <tr key={`${r.page}#${r.anchor}`}>
-                              <td><a href={`${r.page}#${r.anchor}`} target="_blank" rel="noreferrer">{r.title || r.anchor}</a></td>
-                              <td className={styles.mono}>{r.page}</td>
-                              <td>{r.marked}</td>
-                              <td>{r.done}</td>
-                              <td>{r.removed}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </section>
-
+            {show('learning') && (
+              <>
+            {stats && (
                 <section className={styles.section}>
                   <h2 className={styles.sectionTitle}>
                     Lesson completions ({sortedCompletions.length}) <code className={styles.endpointTag}>GET /admin/stats</code>
@@ -857,271 +811,47 @@ export default function AdminDashboardPage() {
                     onPageChange={setCompletionsPage}
                   />
                 </section>
-              </>
             )}
-
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
-                Popular lessons — last 7 days <code className={styles.endpointTag}>GET /popular</code>
-              </h2>
-              {popular.length === 0 ? (
-                <p className={styles.empty}>No lesson visits recorded in the last 7 days.</p>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Lesson</th>
-                        <th scope="col">Visits (7d)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {popular.map((p) => (
-                        <tr key={p.page}>
-                          <td className={styles.mono}>{p.page}</td>
-                          <td>{p.visits}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
-                Latest feedback ({sortedFeedback.length}) <code className={styles.endpointTag}>GET /admin/feedback</code>
-              </h2>
-              <form className={styles.summaryBar} onSubmit={handleFetchSummary}>
-                <label className={styles.summaryLabel} htmlFor="feedback-summary-page">
-                  Live page summary (<code>GET /feedback/summary</code>):
-                </label>
-                <input
-                  id="feedback-summary-page"
-                  type="text"
-                  list="known-concept-pages"
-                  className={styles.summaryInput}
-                  placeholder="/concepts/sorting/quicksort"
-                  value={summaryPage}
-                  onChange={(e) => setSummaryPage(e.target.value)}
-                />
-                <datalist id="known-concept-pages">
-                  {knownConceptPages.map((p) => (
-                    <option key={p} value={p} />
-                  ))}
-                </datalist>
-                <button type="submit" className={styles.secondaryBtn} disabled={summaryLoading}>
-                  {summaryLoading ? 'Checking…' : 'Check page'}
-                </button>
-                {summaryData && (
-                  <span className={styles.summaryResult}>
-                    <code>{summaryData.page}</code>: 👍 <strong>{summaryData.helpful}</strong> · 👎 <strong>{summaryData.notHelpful}</strong>
-                  </span>
-                )}
-                {summaryError && <span className={styles.summaryError}>{summaryError}</span>}
-              </form>
-              {sortedFeedback.length === 0 ? (
-                <p className={styles.empty}>No feedback votes recorded yet.</p>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <SortTh label="Day" sortKey="day" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
-                        <SortTh label="Page" sortKey="page" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
-                        <SortTh label="Helpful" sortKey="helpful" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
-                        <SortTh label="Comment" sortKey="comment" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(isPrinting
-                        ? sortedFeedback
-                        : sortedFeedback.slice(feedbackPage * PAGE_SIZE, (feedbackPage + 1) * PAGE_SIZE)
-                      ).map((f, idx) => (
-                        <tr key={`${f.day}-${f.page}-${idx}`}>
-                          <td className={styles.mono}>{f.day}</td>
-                          <td className={styles.mono}>{f.page}</td>
-                          <td>{f.helpful ? '👍 Yes' : '👎 No'}</td>
-                          <td>{f.comment || '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              <Pagination
-                page={feedbackPage}
-                totalItems={sortedFeedback.length}
-                pageSize={PAGE_SIZE}
-                onPageChange={setFeedbackPage}
-              />
-            </section>
-
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
-                Course satisfaction survey ({survey?.total ?? 0}){' '}
-                <code className={styles.endpointTag}>GET /admin/survey</code>
-              </h2>
-              <p className={styles.sectionHint}>
-                Public anonymous survey at <a href="/survey">/survey</a> (1–5 scale, filtered by the top time window selector).
-              </p>
-              {!survey || survey.total === 0 ? (
-                <p className={styles.empty}>No course satisfaction survey responses recorded in this window yet.</p>
-              ) : (
-                <>
-                  <div className={styles.vitalsGrid}>
-                    <div className={styles.vitalCard}>
-                      <div className={styles.vitalLabel}>Overall satisfaction</div>
-                      <div className={styles.vitalValue}>{survey.averages?.overall ?? '—'} / 5</div>
-                      <div className={styles.vitalHint}>{survey.total} anonymous responses.</div>
-                    </div>
-                    <div className={styles.vitalCard}>
-                      <div className={styles.vitalLabel}>Clarity</div>
-                      <div className={styles.vitalValue}>{survey.averages?.clarity ?? '—'} / 5</div>
-                      <div className={styles.vitalHint}>Explanations, proofs &amp; examples.</div>
-                    </div>
-                    <div className={styles.vitalCard}>
-                      <div className={styles.vitalLabel}>Usefulness</div>
-                      <div className={styles.vitalValue}>{survey.averages?.usefulness ?? '—'} / 5</div>
-                      <div className={styles.vitalHint}>Study, labs &amp; exam prep.</div>
-                    </div>
-                    <div className={styles.vitalCard}>
-                      <div className={styles.vitalLabel}>Interactive tools</div>
-                      <div className={styles.vitalValue}>{survey.averages?.tools ?? '—'} / 5</div>
-                      <div className={styles.vitalHint}>Cheat Sheet, Knowledge Graph, Flashcards, Benchmark, audio.</div>
-                    </div>
-                  </div>
-                  {(survey.entries || []).length > 0 && (
+            {stats && (
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
+                    Hardest sections: marked for later ({(stats.laterSections || []).length}) <code className={styles.endpointTag}>GET /admin/stats</code>
+                  </h2>
+                  <p className={styles.sectionHint}>
+                    Sections and subsections that students marked with 🔖 to come back to (anonymous counts). "Understood" counts
+                    the times they were cleared from the review; "Unmarked", the times they were removed without reviewing.
+                  </p>
+                  {(stats.laterSections || []).length === 0 ? (
+                    <p className={styles.empty}>No sections marked for later in this period.</p>
+                  ) : (
                     <div className={styles.tableWrap}>
                       <table className={styles.table}>
                         <thead>
                           <tr>
-                            <th scope="col">Day</th>
-                            <th scope="col">Clarity</th>
-                            <th scope="col">Usefulness</th>
-                            <th scope="col">Tools</th>
-                            <th scope="col">Overall</th>
-                            <th scope="col">Comment</th>
+                            <th>Section</th>
+                            <th>Lesson</th>
+                            <th>Marked</th>
+                            <th>Understood</th>
+                            <th>Unmarked</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {(isPrinting ? survey.entries : survey.entries.slice(0, 15)).map((e, idx) => (
-                            <tr key={`${e.day}-${idx}`}>
-                              <td className={styles.mono}>{e.day}</td>
-                              <td>{e.clarity}/5</td>
-                              <td>{e.usefulness}/5</td>
-                              <td>{e.tools}/5</td>
-                              <td><strong>{e.overall}/5</strong></td>
-                              <td>{e.comment || '—'}</td>
+                          {(stats.laterSections || []).slice(0, isPrinting ? undefined : 30).map((r) => (
+                            <tr key={`${r.page}#${r.anchor}`}>
+                              <td><a href={`${r.page}#${r.anchor}`} target="_blank" rel="noreferrer">{r.title || r.anchor}</a></td>
+                              <td className={styles.mono}>{r.page}</td>
+                              <td>{r.marked}</td>
+                              <td>{r.done}</td>
+                              <td>{r.removed}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
                   )}
-                </>
-              )}
-            </section>
-
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
-                Anonymous questions <code className={styles.endpointTag}>GET /admin/questions</code>
-              </h2>
-              <QuestionsInbox token={token} apiBase={API_BASE} titles={lessonTitles} />
-            </section>
-
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
-                Latest GitHub issues ({sortedIssues.length}) <code className={styles.endpointTag}>GET /admin/issues</code>
-              </h2>
-              <p className={styles.sectionHint}>
-                Populated automatically via <code>POST /webhooks/github</code> when an issue is actually submitted on GitHub (not just when clicking the link), provided the repository webhook is configured in GitHub Settings → Webhooks.
-              </p>
-              {sortedIssues.length === 0 ? (
-                <p className={styles.empty}>No webhook issue events recorded yet.</p>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <SortTh label="Received" sortKey="received" sortState={issuesSort} onSort={(k) => { setIssuesSort((s) => nextSort(s, k)); setIssuesPage(0); }} />
-                        <SortTh label="Action" sortKey="action" sortState={issuesSort} onSort={(k) => { setIssuesSort((s) => nextSort(s, k)); setIssuesPage(0); }} />
-                        <SortTh label="Issue" sortKey="number" sortState={issuesSort} onSort={(k) => { setIssuesSort((s) => nextSort(s, k)); setIssuesPage(0); }} />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(isPrinting
-                        ? sortedIssues
-                        : sortedIssues.slice(issuesPage * PAGE_SIZE, (issuesPage + 1) * PAGE_SIZE)
-                      ).map((it) => (
-                        <tr key={it.delivery}>
-                          <td className={styles.mono}>{it.received.slice(0, 19).replace('T', ' ')}</td>
-                          <td>{it.action}</td>
-                          <td>
-                            <a href={it.url} target="_blank" rel="noopener noreferrer">
-                              #{it.number} {it.title}
-                            </a>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              <Pagination
-                page={issuesPage}
-                totalItems={sortedIssues.length}
-                pageSize={PAGE_SIZE}
-                onPageChange={setIssuesPage}
-              />
-            </section>
-
-            <section className={`${styles.section} ${styles.noPrint}`}>
-              <h2 className={styles.sectionTitle}>
-                Raw events ({eventsTotal}) <code className={styles.endpointTag}>GET /admin/events</code>
-              </h2>
-              {sortedEvents.length === 0 ? (
-                <p className={styles.empty}>No raw events recorded in this period.</p>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <SortTh label="Timestamp (UTC)" sortKey="ts" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
-                        <SortTh label="Type" sortKey="eventType" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
-                        <SortTh label="Page" sortKey="page" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
-                        <SortTh label="Time / Scroll" sortKey="durationMs" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
-                        <th scope="col">Meta</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sortedEvents.map((ev, idx) => (
-                        <tr key={`${ev.ts}-${idx}`}>
-                          <td className={styles.mono}>{ev.ts.slice(0, 19).replace('T', ' ')}</td>
-                          <td className={styles.mono}>{ev.eventType}</td>
-                          <td className={styles.mono}>{ev.page}</td>
-                          <td className={styles.mono}>
-                            {ev.durationMs !== null ? formatDuration(ev.durationMs) : '—'}
-                            {ev.scrollPct !== null ? ` · ${ev.scrollPct}%` : ''}
-                          </td>
-                          <td className={styles.mono}>
-                            {ev.meta ? JSON.stringify(ev.meta) : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              <Pagination
-                page={eventsPage}
-                totalItems={eventsTotal}
-                pageSize={EVENTS_PAGE_SIZE}
-                loading={eventsLoading}
-                onPageChange={(nextPage) => fetchEventsPage(token, days, nextPage)}
-              />
-            </section>
-
+                </section>
+            )}
+            <ToolsSection styles={styles} stats={stats} />
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>
                 Readability vs. Engagement (NLP × Telemetry) ({readabilityRows.length})
@@ -1194,7 +924,201 @@ export default function AdminDashboardPage() {
                 </>
               )}
             </section>
+              </>
+            )}
 
+            {show('opinion') && (
+              <>
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                Anonymous questions <code className={styles.endpointTag}>GET /admin/questions</code>
+              </h2>
+              <QuestionsInbox token={token} apiBase={API_BASE} titles={lessonTitles} />
+            </section>
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                Latest feedback ({sortedFeedback.length}) <code className={styles.endpointTag}>GET /admin/feedback</code>
+              </h2>
+              <form className={styles.summaryBar} onSubmit={handleFetchSummary}>
+                <label className={styles.summaryLabel} htmlFor="feedback-summary-page">
+                  Live page summary (<code>GET /feedback/summary</code>):
+                </label>
+                <input
+                  id="feedback-summary-page"
+                  type="text"
+                  list="known-concept-pages"
+                  className={styles.summaryInput}
+                  placeholder="/concepts/sorting/quicksort"
+                  value={summaryPage}
+                  onChange={(e) => setSummaryPage(e.target.value)}
+                />
+                <datalist id="known-concept-pages">
+                  {knownConceptPages.map((p) => (
+                    <option key={p} value={p} />
+                  ))}
+                </datalist>
+                <button type="submit" className={styles.secondaryBtn} disabled={summaryLoading}>
+                  {summaryLoading ? 'Checking…' : 'Check page'}
+                </button>
+                {summaryData && (
+                  <span className={styles.summaryResult}>
+                    <code>{summaryData.page}</code>: 👍 <strong>{summaryData.helpful}</strong> · 👎 <strong>{summaryData.notHelpful}</strong>
+                  </span>
+                )}
+                {summaryError && <span className={styles.summaryError}>{summaryError}</span>}
+              </form>
+              {sortedFeedback.length === 0 ? (
+                <p className={styles.empty}>No feedback votes recorded yet.</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <SortTh label="Day" sortKey="day" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
+                        <SortTh label="Page" sortKey="page" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
+                        <SortTh label="Helpful" sortKey="helpful" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
+                        <SortTh label="Comment" sortKey="comment" sortState={feedbackSort} onSort={(k) => { setFeedbackSort((s) => nextSort(s, k)); setFeedbackPage(0); }} />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(isPrinting
+                        ? sortedFeedback
+                        : sortedFeedback.slice(feedbackPage * PAGE_SIZE, (feedbackPage + 1) * PAGE_SIZE)
+                      ).map((f, idx) => (
+                        <tr key={`${f.day}-${f.page}-${idx}`}>
+                          <td className={styles.mono}>{f.day}</td>
+                          <td className={styles.mono}>{f.page}</td>
+                          <td>{f.helpful ? '👍 Yes' : '👎 No'}</td>
+                          <td>{f.comment || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <Pagination
+                page={feedbackPage}
+                totalItems={sortedFeedback.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setFeedbackPage}
+              />
+            </section>
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                Course satisfaction survey ({survey?.total ?? 0}){' '}
+                <code className={styles.endpointTag}>GET /admin/survey</code>
+              </h2>
+              <p className={styles.sectionHint}>
+                Public anonymous survey at <a href="/survey">/survey</a> (1–5 scale, filtered by the top time window selector).
+              </p>
+              {!survey || survey.total === 0 ? (
+                <p className={styles.empty}>No course satisfaction survey responses recorded in this window yet.</p>
+              ) : (
+                <>
+                  <div className={styles.vitalsGrid}>
+                    <div className={styles.vitalCard}>
+                      <div className={styles.vitalLabel}>Overall satisfaction</div>
+                      <div className={styles.vitalValue}>{survey.averages?.overall ?? '—'} / 5</div>
+                      <div className={styles.vitalHint}>{survey.total} anonymous responses.</div>
+                    </div>
+                    <div className={styles.vitalCard}>
+                      <div className={styles.vitalLabel}>Clarity</div>
+                      <div className={styles.vitalValue}>{survey.averages?.clarity ?? '—'} / 5</div>
+                      <div className={styles.vitalHint}>Explanations, proofs &amp; examples.</div>
+                    </div>
+                    <div className={styles.vitalCard}>
+                      <div className={styles.vitalLabel}>Usefulness</div>
+                      <div className={styles.vitalValue}>{survey.averages?.usefulness ?? '—'} / 5</div>
+                      <div className={styles.vitalHint}>Study, labs &amp; exam prep.</div>
+                    </div>
+                    <div className={styles.vitalCard}>
+                      <div className={styles.vitalLabel}>Interactive tools</div>
+                      <div className={styles.vitalValue}>{survey.averages?.tools ?? '—'} / 5</div>
+                      <div className={styles.vitalHint}>Cheat Sheet, Knowledge Graph, Flashcards, Benchmark, audio.</div>
+                    </div>
+                  </div>
+                  {(survey.entries || []).length > 0 && (
+                    <div className={styles.tableWrap}>
+                      <table className={styles.table}>
+                        <thead>
+                          <tr>
+                            <th scope="col">Day</th>
+                            <th scope="col">Clarity</th>
+                            <th scope="col">Usefulness</th>
+                            <th scope="col">Tools</th>
+                            <th scope="col">Overall</th>
+                            <th scope="col">Comment</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(isPrinting ? survey.entries : survey.entries.slice(0, 15)).map((e, idx) => (
+                            <tr key={`${e.day}-${idx}`}>
+                              <td className={styles.mono}>{e.day}</td>
+                              <td>{e.clarity}/5</td>
+                              <td>{e.usefulness}/5</td>
+                              <td>{e.tools}/5</td>
+                              <td><strong>{e.overall}/5</strong></td>
+                              <td>{e.comment || '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                Latest GitHub issues ({sortedIssues.length}) <code className={styles.endpointTag}>GET /admin/issues</code>
+              </h2>
+              <p className={styles.sectionHint}>
+                Populated automatically via <code>POST /webhooks/github</code> when an issue is actually submitted on GitHub (not just when clicking the link), provided the repository webhook is configured in GitHub Settings → Webhooks.
+              </p>
+              {sortedIssues.length === 0 ? (
+                <p className={styles.empty}>No webhook issue events recorded yet.</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <SortTh label="Received" sortKey="received" sortState={issuesSort} onSort={(k) => { setIssuesSort((s) => nextSort(s, k)); setIssuesPage(0); }} />
+                        <SortTh label="Action" sortKey="action" sortState={issuesSort} onSort={(k) => { setIssuesSort((s) => nextSort(s, k)); setIssuesPage(0); }} />
+                        <SortTh label="Issue" sortKey="number" sortState={issuesSort} onSort={(k) => { setIssuesSort((s) => nextSort(s, k)); setIssuesPage(0); }} />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(isPrinting
+                        ? sortedIssues
+                        : sortedIssues.slice(issuesPage * PAGE_SIZE, (issuesPage + 1) * PAGE_SIZE)
+                      ).map((it) => (
+                        <tr key={it.delivery}>
+                          <td className={styles.mono}>{it.received.slice(0, 19).replace('T', ' ')}</td>
+                          <td>{it.action}</td>
+                          <td>
+                            <a href={it.url} target="_blank" rel="noopener noreferrer">
+                              #{it.number} {it.title}
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <Pagination
+                page={issuesPage}
+                totalItems={sortedIssues.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setIssuesPage}
+              />
+            </section>
+              </>
+            )}
+
+            {show('report') && (
+              <>
+            <AbTestsSection styles={styles} stats={stats} />
             <section className={styles.section}>
               <div className={styles.reportHeader}>
                 <h2 className={styles.sectionTitle}>
@@ -1492,7 +1416,74 @@ export default function AdminDashboardPage() {
                 </>
               )}
             </section>
+              </>
+            )}
 
+            {show('system') && (
+              <>
+            {stats && (
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
+                    Events by type <code className={styles.endpointTag}>GET /admin/stats</code>
+                  </h2>
+                  {Object.keys(stats.eventsByType || {}).length === 0 ? (
+                    <p className={styles.empty}>No events recorded in this period yet.</p>
+                  ) : (
+                    <div className={styles.pills}>
+                      {Object.entries(stats.eventsByType).map(([type, count]) => (
+                        <span key={type} className={styles.pill}>
+                          {type}: <strong>{count}</strong>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </section>
+            )}
+            <section className={`${styles.section} ${styles.noPrint}`}>
+              <h2 className={styles.sectionTitle}>
+                Raw events ({eventsTotal}) <code className={styles.endpointTag}>GET /admin/events</code>
+              </h2>
+              {sortedEvents.length === 0 ? (
+                <p className={styles.empty}>No raw events recorded in this period.</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <SortTh label="Timestamp (UTC)" sortKey="ts" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
+                        <SortTh label="Type" sortKey="eventType" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
+                        <SortTh label="Page" sortKey="page" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
+                        <SortTh label="Time / Scroll" sortKey="durationMs" sortState={eventsSort} onSort={(k) => setEventsSort((s) => nextSort(s, k))} />
+                        <th scope="col">Meta</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedEvents.map((ev, idx) => (
+                        <tr key={`${ev.ts}-${idx}`}>
+                          <td className={styles.mono}>{ev.ts.slice(0, 19).replace('T', ' ')}</td>
+                          <td className={styles.mono}>{ev.eventType}</td>
+                          <td className={styles.mono}>{ev.page}</td>
+                          <td className={styles.mono}>
+                            {ev.durationMs !== null ? formatDuration(ev.durationMs) : '—'}
+                            {ev.scrollPct !== null ? ` · ${ev.scrollPct}%` : ''}
+                          </td>
+                          <td className={styles.mono}>
+                            {ev.meta ? JSON.stringify(ev.meta) : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <Pagination
+                page={eventsPage}
+                totalItems={eventsTotal}
+                pageSize={EVENTS_PAGE_SIZE}
+                loading={eventsLoading}
+                onPageChange={(nextPage) => fetchEventsPage(token, days, nextPage)}
+              />
+            </section>
             <section className={`${styles.section} ${styles.noPrint}`}>
               <div className={styles.reportHeader}>
                 <h2 className={styles.sectionTitle}>
@@ -1538,6 +1529,44 @@ export default function AdminDashboardPage() {
                 <pre className={styles.reportPre}>{metricsText}</pre>
               )}
             </section>
+            <details className={styles.guide}>
+              <summary className={styles.guideSummary}>
+                ℹ️ How to read these metrics (glossary of terms &amp; event types)
+              </summary>
+              <div className={styles.guideBody}>
+                <div className={styles.guideGrid}>
+                  <div>
+                    <strong>Core concepts</strong>
+                    <ul className={styles.guideList}>
+                      <li><strong>Anonymous session:</strong> one browser tab visit, identified by a random UUID in <code>sessionStorage</code> (resets when the tab closes; no IPs or personal data are stored).</li>
+                      <li><strong>Visitor:</strong> a key that changes every day, computed on the server from the IP and the browser (neither is stored); a person counts once per day. Country, referring domain and browser language are stored with each event.</li>
+                      <li><strong>Views (<code>page_view</code>):</strong> total times a page or lesson was opened (including internal SPA navigation).</li>
+                      <li><strong>Avg time (<code>durationMs</code>):</strong> average active time spent on a page before navigating away or hiding the tab (capped at 1 hour).</li>
+                      <li><strong>Avg scroll (<code>scrollPct</code>):</strong> average maximum scroll depth reached (0–100%), useful to distinguish quick bounces from full readings.</li>
+                      <li><strong>Meta (<code>meta</code>):</strong> extra structured JSON context for each event (e.g. screen size <code>viewport</code>, previous page <code>from</code>, search <code>query</code>/<code>results</code>, opened checkpoint <code>summary</code>, or clicked resource <code>kind</code>).</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <strong>Event types recorded</strong>
+                    <ul className={styles.guideList}>
+                      <li><code>page_view</code> / <code>page_leave</code> — page opened and left (with time &amp; scroll depth).</li>
+                      <li><code>lesson_complete</code> / <code>lesson_uncomplete</code> — student toggled the completion button at the bottom of a lesson.</li>
+                      <li><code>search</code> — local search query selected, or a query returning <code>results: 0</code> (missing-topic signal).</li>
+                      <li><code>details_open</code> — student opened a <code>&lt;details&gt;</code> checkpoint or exercise solution.</li>
+                      <li><code>resource_click</code> — click to Java code (<code>java_code</code>) or formal proofs (<code>proof</code>).</li>
+                      <li><code>cheat_sheet_filter</code> / <code>cheat_sheet_compare</code> — paradigm/property filters and algorithm comparisons in <code>/cheat-sheet</code>.</li>
+                      <li><code>section_later</code> / <code>section_later_done</code> / <code>section_later_remove</code> — section marked to review later, understood, or unmarked.</li>
+                      <li><code>flashcard_review</code> (result, box), <code>graph_select</code>, <code>benchmark_run</code>, <code>data_export</code> / <code>data_import</code> / <code>data_delete</code> — use of the study tools and of My study.</li>
+                      <li><code>ab_exposure</code> / <code>ab_conversion</code> — A/B test version shown and used (see Report).</li>
+                      <li><code>web_vitals</code> — Core Web Vitals performance snapshot (<code>ttfbMs</code>, <code>lcpMs</code>, <code>cls</code>) captured via native <code>PerformanceObserver</code>.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+              </>
+            )}
+
           </>
         )}
       </main>
