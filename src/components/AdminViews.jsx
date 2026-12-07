@@ -202,6 +202,12 @@ export function VisitorsSection({styles, stats}) {
         <Kpi styles={styles} value={(visits.countries || []).length} label="Countries" />
       </div>
       {daily.length > 0 && (
+        <h3 className={styles.subTitle}>
+          Visitors per day (each bar is one day, oldest on the left; the tallest is {max}; hover a bar to see its date
+          and figures)
+        </h3>
+      )}
+      {daily.length > 0 && (
         <div className={styles.barChart} role="img" aria-label="Visitors per day">
           {[...daily].reverse().slice(-60).map((d) => (
             <div key={d.day} className={styles.barCol} title={`${d.day}: ${d.visitors} visitors, ${d.visits ?? '?'} visits`}>
