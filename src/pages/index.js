@@ -134,7 +134,7 @@ const CHAPTERS = [
     to: '/concepts/dynamic-programming',
   },
   {
-    accentClass: styles.accentOrange,
+    accentClass: styles.accentGreen,
     icon: <Icon name="tree" size={30} />,
     eyebrow: 'Part III · Chapter 7',
     title: 'Backtracking',
@@ -155,7 +155,7 @@ const CHAPTERS = [
     to: '/concepts/backtracking',
   },
   {
-    accentClass: styles.accentOrange,
+    accentClass: styles.accentGreen,
     icon: <Icon name="target" size={30} />,
     eyebrow: 'Part III · Chapter 8',
     title: 'Branch and Bound',
@@ -190,7 +190,7 @@ const CHAPTERS = [
     to: '/concepts/synthesis',
   },
   {
-    accentClass: styles.accentTeal,
+    accentClass: styles.accentOrange,
     icon: <Icon name="cpu" size={30} />,
     eyebrow: 'Part IV · Chapter 10',
     title: 'Parallel Algorithms',
@@ -209,7 +209,7 @@ const CHAPTERS = [
     to: '/concepts/parallel-algorithms',
   },
   {
-    accentClass: styles.accentRose,
+    accentClass: styles.accentTeal,
     icon: <Icon name="sigma" size={30} />,
     eyebrow: 'Appendix A',
     title: 'Mathematical Background',
