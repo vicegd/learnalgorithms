@@ -209,7 +209,7 @@ const CHAPTERS = [
     to: '/concepts/parallel-algorithms',
   },
   {
-    accentClass: styles.accentTeal,
+    accentClass: styles.accentRose,
     icon: <Icon name="sigma" size={30} />,
     eyebrow: 'Appendix A',
     title: 'Mathematical Background',

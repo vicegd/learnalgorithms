@@ -372,8 +372,7 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
 
 .la-footer-credit a {
   color: #8ee6b3;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .la-footer-credit a:hover {
