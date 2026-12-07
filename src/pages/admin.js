@@ -176,7 +176,7 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     try {
-      const saved = window.sessionStorage.getItem(TOKEN_KEY);
+      const saved = window.localStorage.getItem(TOKEN_KEY);
       if (saved) setToken(saved);
     } catch {
       // Ignore storage errors
@@ -233,7 +233,7 @@ export default function AdminDashboardPage() {
         setError('Unauthorized: invalid ADMIN_TOKEN.');
         setToken('');
         try {
-          window.sessionStorage.removeItem(TOKEN_KEY);
+          window.localStorage.removeItem(TOKEN_KEY);
         } catch {
           // Ignore
         }
@@ -318,7 +318,7 @@ export default function AdminDashboardPage() {
     const cleaned = tokenInput.trim();
     if (!cleaned) return;
     try {
-      window.sessionStorage.setItem(TOKEN_KEY, cleaned);
+      window.localStorage.setItem(TOKEN_KEY, cleaned);
     } catch {
       // Ignore
     }
@@ -347,7 +347,7 @@ export default function AdminDashboardPage() {
     setSummaryError('');
     setError('');
     try {
-      window.sessionStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(TOKEN_KEY);
     } catch {
       // Ignore
     }

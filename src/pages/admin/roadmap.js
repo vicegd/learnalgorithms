@@ -56,7 +56,7 @@ export default function RoadmapPage() {
 
   useEffect(() => {
     try {
-      setToken(window.sessionStorage.getItem(TOKEN_KEY) || '');
+      setToken(window.localStorage.getItem(TOKEN_KEY) || '');
     } catch {
       /* ignore */
     }
@@ -72,7 +72,7 @@ export default function RoadmapPage() {
       });
       if (res.status === 401) {
         setToken('');
-        try { window.sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+        try { window.localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
         throw new Error('Invalid token');
       }
       if (!res.ok) {
@@ -146,7 +146,7 @@ export default function RoadmapPage() {
           <form onSubmit={(e) => {
             e.preventDefault();
             const t = tokenInput.trim();
-            try { window.sessionStorage.setItem(TOKEN_KEY, t); } catch { /* ignore */ }
+            try { window.localStorage.setItem(TOKEN_KEY, t); } catch { /* ignore */ }
             setToken(t);
           }}>
             <label htmlFor="tok">Admin token</label>
