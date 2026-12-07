@@ -512,14 +512,21 @@ article {
   padding: 0.25rem 0;
 }
 
-/* Keep the light/dark theme toggle icon crisp on the dark navbar and mobile menu. */
+/* Keep the light/dark theme toggle icon clearly visible on the dark navbar and mobile menu. */
 .navbar [class*='colorModeToggle'] button,
-.navbar-sidebar [class*='colorModeToggle'] button {
-  color: var(--ifm-navbar-link-color);
+.navbar-sidebar [class*='colorModeToggle'] button,
+.navbar [class*='toggleButton'],
+.navbar-sidebar [class*='toggleButton'] {
+  color: #f1f5f9 !important;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 22%);
 }
 
 .navbar [class*='colorModeToggle'] button:hover,
-.navbar-sidebar [class*='colorModeToggle'] button:hover {
-  background: rgb(255 255 255 / 12%);
-  color: #ffffff;
+.navbar-sidebar [class*='colorModeToggle'] button:hover,
+.navbar [class*='toggleButton']:hover,
+.navbar-sidebar [class*='toggleButton']:hover {
+  background: rgb(255 255 255 / 18%);
+  border-color: rgb(255 255 255 / 40%);
+  color: #ffffff !important;
 }
