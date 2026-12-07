@@ -88,8 +88,8 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
     <>
       <div className={styles.kpiGrid}>
         <Kpi styles={styles} value={today ? today.visitors : 0} label="Visitors today (UTC)" href="#visits" />
-        <Kpi styles={styles} value={today ? today.visits : 0} label="Visits today" href="#visits" />
-        <Kpi styles={styles} value={visits.visits ?? 0} label="Visits in the period" href="#visits" />
+        <Kpi styles={styles} value={today ? today.visits : undefined} label="Visits today" href="#visits" />
+        <Kpi styles={styles} value={visits.visits} label="Visits in the period" href="#visits" />
         <Kpi styles={styles} value={completions} label="Lesson completions" href="#learning" />
         <Kpi styles={styles} value={pendingQuestions} label="Questions to answer" href="#opinion" />
         <Kpi styles={styles} value={feedback.length} label="Lesson ratings" href="#opinion" />
@@ -196,7 +196,7 @@ export function VisitorsSection({styles, stats}) {
         </ul>
       </div>
       <div className={styles.kpiGrid}>
-        <Kpi styles={styles} value={visits.visits ?? 0} label="Visits" />
+        <Kpi styles={styles} value={visits.visits} label="Visits" />
         <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (added up day by day)" />
         <Kpi styles={styles} value={daily.length ? Math.round((visits.visitorDays || 0) / daily.length) : 0} label="Visitors per active day" />
         <Kpi styles={styles} value={(visits.countries || []).length} label="Countries" />
