@@ -59,6 +59,13 @@
 }
 
 [data-theme='dark'] {
+  --ifm-color-primary: #4fd18b;
+  --ifm-color-primary-dark: #38b873;
+  --ifm-color-primary-darker: #2fa665;
+  --ifm-color-primary-darkest: #24824f;
+  --ifm-color-primary-light: #6be0a0;
+  --ifm-color-primary-lighter: #8ee6b3;
+  --ifm-color-primary-lightest: #b5f0ce;
   --docusaurus-highlighted-code-line-bg: rgba(60, 173, 110, 0.22);
 }
 
@@ -363,6 +370,16 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
   font-size: 0.9rem;
 }
 
+.la-footer-credit a {
+  color: #8ee6b3;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.la-footer-credit a:hover {
+  color: #ffffff;
+}
+
 .la-footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -458,4 +475,39 @@ html[data-new-answers] .navbar-my-study::after {
 .navbar-sidebar .menu__caret::before,
 .navbar-sidebar .menu__link--sublist-caret::after {
   filter: invert(1) brightness(0.85);
+}
+
+/* Keep lesson pages from overflowing horizontally on narrow mobile viewports.
+   Wide tables, code blocks, and display math scroll inside their own boxes. */
+html,
+body {
+  overflow-x: clip;
+}
+
+.main-wrapper,
+.theme-doc-markdown,
+article {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.theme-doc-markdown table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.theme-doc-markdown pre,
+.theme-code-block {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
 }

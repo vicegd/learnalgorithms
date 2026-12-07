@@ -42,8 +42,9 @@
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2rem;
   margin: 0 auto;
 }
@@ -75,13 +76,15 @@
 
 @media (max-width: 640px) {
   .grid {
-    grid-template-columns: 1fr;
     max-width: 480px;
   }
 }
 
 /* ── Card ──────────────────────────────────────────────── */
 .card {
+  flex: 0 1 320px;
+  width: 100%;
+  max-width: 360px;
   display: flex;
   flex-direction: column;
   padding: 2rem;
@@ -335,4 +338,12 @@
   margin: 1.25rem 0 0;
   font-size: 0.95rem;
   color: var(--ifm-color-emphasis-800);
+}
+
+/* Mobile full-width cards */
+@media (max-width: 640px) {
+  .card {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
 }

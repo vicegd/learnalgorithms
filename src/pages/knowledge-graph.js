@@ -88,8 +88,9 @@ export default function KnowledgeGraphPage() {
           <p className={styles.eyebrow}>Knowledge Graph</p>
           <h1 className={styles.title}>Course Dependency Map</h1>
           <p className={styles.subtitle}>
-            Explore how the <strong>{lessons.length} lessons</strong> and{' '}
-            <strong>{totalEdges} prerequisite links</strong> connect across chapters. Click any
+            Explore how the <strong>{lessons.length} core lessons</strong> and{' '}
+            <strong>{totalEdges} prerequisite links</strong> connect across chapters (summaries,
+            proofs, exercises, and references are tracked separately in My study). Click any
             lesson to highlight what you should read first and which topics it unlocks.
           </p>
           <div className={styles.legend}>

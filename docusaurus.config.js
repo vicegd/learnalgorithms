@@ -87,7 +87,8 @@ const config = {
       image: 'img/brand/social-card.jpg',
       colorMode: {
         defaultMode: 'light',
-        disableSwitch: true,
+        disableSwitch: false,
+        respectPrefersColorScheme: false,
       },
       docs: {
         sidebar: {

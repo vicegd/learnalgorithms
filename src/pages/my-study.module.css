@@ -15,6 +15,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
+  align-items: start;
   margin-bottom: 1rem;
 }
 
@@ -47,15 +48,17 @@
 
 .cardHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.35rem 0.75rem;
   margin-bottom: 0.75rem;
 }
 
 .cardHead h2 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   margin: 0;
+  white-space: nowrap;
 }
 
 .headStat {
@@ -232,11 +235,12 @@
   font-weight: 600;
 }
 
-/* Two cards of the same height side by side. */
+/* Two columns side by side; right stack stays visible when expanding chapters on the left. */
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  align-items: start;
   margin-bottom: 1rem;
 }
 
@@ -255,6 +259,13 @@
   display: grid;
   gap: 1rem;
   align-content: start;
+}
+
+@media (min-width: 801px) {
+  .stack {
+    position: sticky;
+    top: calc(var(--ifm-navbar-height) + 1rem);
+  }
 }
 
 .recs {
