@@ -538,3 +538,35 @@ article {
   color: #ffffff;
   background: rgb(255 255 255 / 12%);
 }
+
+
+/* Footer: the family of related sites (same icon, one colour each) */
+.fam-family {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 1.25rem;
+  font-size: 0.78rem;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  padding-top: 0.9rem;
+  max-width: 720px;
+  width: 100%;
+}
+
+.fam-family a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+.fam-family a:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.fam-family img {
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 25%);
+}
