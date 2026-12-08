@@ -1,12 +1,13 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
+import {SITES} from '@site/src/components/adminSites';
 import styles from './pending.module.css';
 
 const API_BASE = 'https://api.learnalgorithms.dev';
 const TOKEN_KEY = 'learnalgorithms:admin-token:v1'; // same as /admin
 const PRIORITY = {1: 'High', 2: 'Medium', 3: 'Low'};
-const EMPTY = {title: '', description: '', due: '', priority: 2};
+const EMPTY = {title: '', description: '', due: '', priority: 2, site: SITES[0]};
 
 function compare(a, b, key) {
   if (key === 'priority') return a.priority - b.priority;
@@ -34,6 +35,11 @@ function TaskForm({initial, onSave, onCancel, submitLabel}) {
       <textarea className={styles.input} placeholder="Description (optional)" rows={2} value={t.description || ''} onChange={set('description')} />
       <div className={styles.formRow}>
         <label>Deadline (optional) <input type="date" className={styles.input} value={t.due || ''} onChange={set('due')} /></label>
+        <label>Site{' '}
+          <select className={styles.input} value={t.site || SITES[0]} onChange={set('site')}>
+            {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
         <label>Priority{' '}
           <select className={styles.input} value={t.priority} onChange={set('priority')}>
             <option value={1}>High</option>
@@ -56,6 +62,7 @@ export default function PendingPage() {
   const [sort, setSort] = useState({key: 'priority', dir: 1});
   // Ties: earliest deadline first, then oldest entry.
   const [showDone, setShowDone] = useState(false);
+  const [siteFilter, setSiteFilter] = useState('all');
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
   const fileRef = useRef(null);
@@ -120,12 +127,13 @@ export default function PendingPage() {
     description: (t.description || '').trim() || null,
     due: t.due || null,
     priority: t.priority,
+    site: t.site || SITES[0],
   });
 
   const visible = useMemo(() => {
-    const list = (tasks || []).filter((t) => showDone || !t.done);
+    const list = (tasks || []).filter((t) => (showDone || !t.done) && (siteFilter === 'all' || (t.site || SITES[0]) === siteFilter));
     return [...list].sort((a, b) => compare(a, b, sort.key) * sort.dir || compare(a, b, 'due') || compare(a, b, 'created'));
-  }, [tasks, showDone, sort]);
+  }, [tasks, showDone, siteFilter, sort]);
 
   function header(key, label) {
     const active = sort.key === key;
@@ -186,11 +194,18 @@ export default function PendingPage() {
         <div className={styles.toolbar}>
           <button type="button" className={styles.primary} onClick={() => setAdding(!adding)}>+ New task</button>
           <label className={styles.check}>
+            Site{' '}
+            <select className={styles.input} value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} aria-label="Filter by site">
+              <option value="all">All sites</option>
+              {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </label>
+          <label className={styles.check}>
             <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show done
           </label>
           <span className={styles.hint}>Done tasks are deleted for good 10 days after being ticked.</span>
           <button type="button" className={styles.secondary} onClick={() => fileRef.current?.click()}
-            title='JSON file: a list of tasks, or {"tasks": [...]}, each with title, description, due (deadline, YYYY-MM-DD, optional) and priority (1 high, 2 medium, 3 low)'>
+            title='JSON file: a list of tasks, or {"tasks": [...]}, each with title, description, due (deadline, YYYY-MM-DD, optional), priority (1 high, 2 medium, 3 low) and site (optional, learnalgorithms.dev by default)'>
             Import JSON
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
@@ -208,6 +223,7 @@ export default function PendingPage() {
                   <th aria-label="Done" />
                   {header('title', 'Title')}
                   {header('description', 'Description')}
+                  {header('site', 'Site')}
                   {header('created', 'Date')}
                   {header('due', 'Deadline')}
                   {header('priority', 'Priority')}
@@ -216,11 +232,11 @@ export default function PendingPage() {
               </thead>
               <tbody>
                 {visible.length === 0 && (
-                  <tr><td colSpan={7} className={styles.empty}>Nothing pending. 🎉</td></tr>
+                  <tr><td colSpan={8} className={styles.empty}>Nothing pending. 🎉</td></tr>
                 )}
                 {visible.map((t) => editing === t.id ? (
                   <tr key={t.id}>
-                    <td colSpan={7}>
+                    <td colSpan={8}>
                       <TaskForm initial={{...t, description: t.description || '', due: t.due || ''}} submitLabel="Save"
                         onCancel={() => setEditing(null)}
                         onSave={(nt) => run(async () => { await api('POST', `/admin/tasks/${t.id}`, clean(nt)); setEditing(null); })} />
@@ -234,6 +250,12 @@ export default function PendingPage() {
                     </td>
                     <td className={styles.title}>{t.title}</td>
                     <td className={styles.desc}>{t.description}</td>
+                    <td>
+                      <select className={styles.siteSelect} value={t.site || SITES[0]} aria-label={`Site of "${t.title}"`}
+                        onChange={(e) => run(() => api('POST', `/admin/tasks/${t.id}`, {site: e.target.value}))}>
+                        {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </td>
                     <td className={styles.nowrap}>{(t.created || '').slice(0, 10)}</td>
                     <td className={`${styles.nowrap} ${t.due && !t.done && t.due < today ? styles.overdue : ''}`}>
                       {t.due || '—'}

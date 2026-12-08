@@ -301,6 +301,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
     return {
         "visitorDays": sum(people.values()),
         "visits": sum(visits.values()),
+        "pageViews": sum(page_views.values()),  # people only, all pages (the Top views table shows the first ones)
         "visitTimeoutMinutes": visit_timeout,
         "avgVisitorsPerDay": round(statistics.mean(active), 1) if active else 0,
         "maxVisitorsPerDay": max(active) if active else 0,

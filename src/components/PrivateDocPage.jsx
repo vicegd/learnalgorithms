@@ -43,7 +43,7 @@ function when(iso) {
 }
 
 /** Private Markdown document stored by the API (/admin/docs/{doc}), with versions. */
-export default function PrivateDocPage({doc: DOC, title, emoji, intro}) {
+export default function PrivateDocPage({doc: DOC, title, emoji, intro, headerExtra}) {
   const [token, setToken] = useState('');
   const [tokenInput, setTokenInput] = useState('');
   const [doc, setDoc] = useState(null);
@@ -157,6 +157,7 @@ export default function PrivateDocPage({doc: DOC, title, emoji, intro}) {
           <h1>{emoji} {title} {doc?.updated && <span className={styles.meta}>updated {when(doc.updated)}</span>}</h1>
           <a href="/admin">← Back to admin</a>
         </div>
+        {headerExtra}
         <div className={styles.toolbar}>
           {mode === 'view' && (
             <>

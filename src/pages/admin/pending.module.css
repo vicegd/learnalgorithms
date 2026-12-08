@@ -34,3 +34,13 @@
 .linkDanger { color: var(--ifm-color-danger-darkest); }
 .overdue { color: var(--ifm-color-danger-darkest); font-weight: 700; }
 .hint { font-size: 0.82rem; color: var(--ifm-color-emphasis-700); }
+
+.siteSelect {
+  max-width: 11rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+  font-size: 0.8rem;
+}

@@ -249,6 +249,7 @@ export function VisitorsSection({styles, stats}) {
       </div>
       <div className={styles.kpiGrid}>
         <Kpi styles={styles} value={visits.visits} label="Visits" />
+        <Kpi styles={styles} value={visits.pageViews ?? '—'} label="Page views (people, all pages)" />
         <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (added up day by day)" />
         <Kpi styles={styles} value={visits.avgVisitorsPerDay} label="Visitors per active day (average)" />
         <Kpi styles={styles} value={visits.robots?.probable} label="Probable robots (not counted)" />

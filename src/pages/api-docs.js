@@ -210,7 +210,7 @@ const GROUPS = [
         path: '/admin/tasks',
         summary: "Teacher's private to-do list",
         auth: 'Bearer Token',
-        details: 'POST /admin/tasks creates one task (or several with {"tasks": [...]}); POST /admin/tasks/{id} updates fields; DELETE /admin/tasks/{id} removes it. Fields: title, description, due (optional deadline, YYYY-MM-DD), priority (1 high, 2 medium, 3 low), done; the entry date is set automatically, and tasks done more than 10 days ago are deleted.',
+        details: 'POST /admin/tasks creates one task (or several with {"tasks": [...]}); POST /admin/tasks/{id} updates fields; DELETE /admin/tasks/{id} removes it. Fields: title, description, due (optional deadline, YYYY-MM-DD), priority (1 high, 2 medium, 3 low), done, site (learnalgorithms.dev by default, or one of the other sites of the family); the entry date is set automatically, and tasks done more than 10 days ago are deleted.',
         responses: ['200 OK — {"tasks":[...]}', '401 Unauthorized'],
         example: `curl -H "Authorization: Bearer <ADMIN_TOKEN>" "${API_BASE}/admin/tasks"`,
       },

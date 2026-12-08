@@ -535,13 +535,18 @@ class ApiTest(unittest.TestCase):
         _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
         t = [x for x in body["tasks"] if x["id"] == tid][0]
         self.assertEqual((t["done"], t["due"], t["title"]), (True, None, "Deploy the API"))
+        self.assertEqual(t["site"], "learnalgorithms.dev")  # default site
+        self.assertEqual(self.req("POST", f"/admin/tasks/{tid}", {"site": "algoritmoazul.com"}, headers=admin)[0], 200)
+        _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
+        self.assertEqual([x for x in body["tasks"] if x["id"] == tid][0]["site"], "algoritmoazul.com")
         self.assertEqual(self.req("DELETE", f"/admin/tasks/{tid}", headers=admin)[0], 200)
         self.assertEqual(self.req("DELETE", f"/admin/tasks/{tid}", headers=admin)[0], 404)
 
     def test_tasks_validation(self):
         admin = {"Authorization": "Bearer admintoken"}
         for bad in ({"title": ""}, {"title": "x", "priority": 5}, {"title": "x", "due": "30/11/2026"},
-                    {"title": "x", "due": "2026-02-30"}, {"title": "x" * 201}, {"title": "x", "done": "yes"}):
+                    {"title": "x", "due": "2026-02-30"}, {"title": "x" * 201}, {"title": "x", "done": "yes"},
+                    {"title": "x", "site": "example.com"}):
             self.assertEqual(self.req("POST", "/admin/tasks", bad, headers=admin)[0], 400, bad)
         self.assertEqual(self.req("POST", "/admin/tasks/999999", {"title": "y"}, headers=admin)[0], 404)
     def test_done_tasks_vanish_after_ten_days(self):
@@ -693,4 +698,5 @@ class VisitCountTest(unittest.TestCase):
         v = st.stats_summary(days=1)["visits"]
         # a: 08:00-08:20 and 09:30 (pause > 30 min) = 2 visits; b = 1; s2 and s3 (no key) = 1 each
         self.assertEqual((v["visits"], v["visitorDays"], v["robots"]["probable"]), (5, 4, 1))
+        self.assertEqual(v["pageViews"], sum(r["views"] for r in st.stats_summary(days=1)["topPages"]))
         self.assertEqual(v["referrers"], [{"domain": "Direct", "visits": 4}])

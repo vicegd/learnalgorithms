@@ -122,6 +122,9 @@ MAX_COMMENT = 500               # characters
 MAX_QUESTION = 2000             # characters, anonymous questions and answers
 MAX_TICKETS = 20                # tickets per status request
 MAX_TASKS_IMPORT = 200          # tasks per bulk import
+# The family of sites managed from the admin panel; the first one is the default.
+SITES = ("learnalgorithms.dev", "algorithmscourse.com", "vicegd.github.io/algorithms",
+         "trustworthy-algorithms.com", "algoritmoazul.com")
 MAX_DOC = 1_000_000             # characters of a private document
 DOC_KEEP_VERSIONS = 100         # versions kept per document
 DOC_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -292,7 +295,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     priority    INTEGER NOT NULL DEFAULT 2 CHECK (priority IN (1, 2, 3)),
     done        INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
     created     TEXT    NOT NULL,
-    done_at     TEXT
+    done_at     TEXT,
+    site        TEXT    NOT NULL DEFAULT 'learnalgorithms.dev'
 );
 """
 
@@ -331,6 +335,9 @@ class Store:
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(tasks)")}
         if "done_at" not in cols:
             self.db.execute("ALTER TABLE tasks ADD COLUMN done_at TEXT")
+            self.db.commit()
+        if "site" not in cols:  # tasks of the whole family of sites, not only learnalgorithms.dev
+            self.db.execute(f"ALTER TABLE tasks ADD COLUMN site TEXT NOT NULL DEFAULT '{SITES[0]}'")
             self.db.commit()
         # Visit statistics (no cookies): a key that changes every day, the country
         # (never the IP), the referring domain and the browser language.
@@ -448,21 +455,21 @@ class Store:
             self.db.execute("DELETE FROM tasks WHERE done = 1 AND done_at IS NOT NULL AND done_at <= ?", (limit,))
             self.db.commit()
             rows = self.db.execute(
-                "SELECT id, title, description, due, priority, done, created, done_at FROM tasks ORDER BY id"
+                "SELECT id, title, description, due, priority, done, created, done_at, site FROM tasks ORDER BY id"
             ).fetchall()
         return [{"id": i, "title": t, "description": d, "due": du, "priority": p, "done": bool(dn), "created": c,
-                 "doneAt": da}
-                for i, t, d, du, p, dn, c, da in rows]
+                 "doneAt": da, "site": s}
+                for i, t, d, du, p, dn, c, da, s in rows]
 
     def add_tasks(self, tasks, day):
         ids = []
         with self.lock:
             for t in tasks:
                 cur = self.db.execute(
-                    """INSERT INTO tasks (title, description, due, priority, done, created, done_at)
-                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    """INSERT INTO tasks (title, description, due, priority, done, created, done_at, site)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                     (t["title"], t.get("description"), t.get("due"), t.get("priority", 2), t.get("done", 0), day,
-                     day[:10] if t.get("done") else None),
+                     day[:10] if t.get("done") else None, t.get("site", SITES[0])),
                 )
                 ids.append(cur.lastrowid)
             self.db.commit()
@@ -1119,6 +1126,10 @@ def clean_task(data, partial=False):
         if not isinstance(data.get("done"), bool):
             raise ValueError("invalid done")
         out["done"] = 1 if data["done"] else 0
+    if "site" in data:
+        if data.get("site") not in SITES:
+            raise ValueError("invalid site")
+        out["site"] = data["site"]
     return out
 
 
