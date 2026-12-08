@@ -124,14 +124,17 @@ Exhaustive search generates the $2^n$ subsets. A simple way to enumerate them is
 ```java
 int bestValue = 0;
 long bestMask = 0;
-for (long mask = 0; mask < (1L << n); mask++) {      // every subset
+// every subset
+for (long mask = 0; mask < (1L << n); mask++) {
     int weight = 0, value = 0;
     for (int i = 0; i < n; i++)
-        if ((mask & (1L << i)) != 0) {               // object i is in the subset
+        // object i is in the subset
+        if ((mask & (1L << i)) != 0) {
             weight += w[i];
             value += v[i];
         }
-    if (weight <= W && value > bestValue) {          // test: valid and better?
+    // test: valid and better?
+    if (weight <= W && value > bestValue) {
         bestValue = value;
         bestMask = mask;
     }

@@ -166,11 +166,13 @@ The **sentinel** technique does exactly that: before searching, we add the value
 
 ```java showLineNumbers
 public static boolean search(List<Integer> list, int value) {
-    list.add(value);                    // the sentinel: now the value is surely in the list
+    // the sentinel: now the value is surely in the list
+    list.add(value);
     int i = 0;
     while (list.get(i) != value)
         i++;
-    if (i == list.size() - 1)           // we stopped at the sentinel
+    // we stopped at the sentinel
+    if (i == list.size() - 1)
         return false;
     else
         return true;
@@ -247,19 +249,24 @@ Compare the value with the **central** element:
 Each comparison **halves** the search space. It is the strategy we use when looking up a word in a paper dictionary.
 
 ```java showLineNumbers
-public static boolean search(int[] list, int value) {     // precondition: list is sorted
+// precondition: list is sorted
+public static boolean search(int[] list, int value) {
     int left = 0;
     int right = list.length - 1;
     while (left <= right) {
-        int k = left + (right - left) / 2;                 // central position
+        // central position
+        int k = left + (right - left) / 2;
         if (list[k] == value)
             return true;
         if (value > list[k])
-            left = k + 1;                                  // discard the left half
+            // discard the left half
+            left = k + 1;
         else
-            right = k - 1;                                 // discard the right half
+            // discard the right half
+            right = k - 1;
     }
-    return false;                                          // empty interval: not found
+    // empty interval: not found
+    return false;
 }
 ```
 

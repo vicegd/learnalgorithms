@@ -43,9 +43,11 @@ The meaning of the word kept evolving:
 Long before the word existed, Euclid described (around 300 BC) a procedure to compute the **greatest common divisor** of two integers. It is still taught, and still used, today:
 
 ```java
-public static int gcd(int a, int b) {   // precondition: a >= 0, b >= 0, not both 0
+// precondition: a >= 0, b >= 0, not both 0
+public static int gcd(int a, int b) {
     while (b != 0) {
-        int r = a % b;   // remainder of the division
+        // remainder of the division
+        int r = a % b;
         a = b;
         b = r;
     }

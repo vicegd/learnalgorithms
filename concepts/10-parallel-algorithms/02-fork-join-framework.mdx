@@ -136,7 +136,8 @@ You can know the number of processors available and the level of parallelism of 
 
 ```java
 int processors = Runtime.getRuntime().availableProcessors();
-int parallelism = new ForkJoinPool().getParallelism();     // equal to processors by default
+// equal to processors by default
+int parallelism = new ForkJoinPool().getParallelism();
 ```
 
 (The common pool, `ForkJoinPool.commonPool()`, usually has a parallelism of one less than the number of processors, because the thread that submits the work also takes part in it.)
@@ -158,7 +159,8 @@ Each element is independent of the others, so the array can be divided into part
 public class RecursiveActionSquare extends RecursiveAction {
     private static final int SEQUENTIAL_THRESHOLD = 100;
     private final int[] data;
-    private final int start, end;              // the task processes data[start..end-1]
+    // the task processes data[start..end-1]
+    private final int start, end;
 
     public RecursiveActionSquare(int[] data, int start, int end) {
         this.data = data;
@@ -168,14 +170,17 @@ public class RecursiveActionSquare extends RecursiveAction {
 
     @Override
     protected void compute() {
-        if (end - start < SEQUENTIAL_THRESHOLD) {           // small enough: do it directly
+        // small enough: do it directly
+        if (end - start < SEQUENTIAL_THRESHOLD) {
             for (int i = start; i < end; i++)
                 data[i] = data[i] * data[i];
-        } else {                                            // divide into two halves
+        } else {
+            // divide into two halves
             int middle = start + (end - start) / 2;
             var leftTask = new RecursiveActionSquare(data, start, middle);
             var rightTask = new RecursiveActionSquare(data, middle, end);
-            invokeAll(leftTask, rightTask);                 // run both in parallel and wait
+            // run both in parallel and wait
+            invokeAll(leftTask, rightTask);
         }
     }
 }
@@ -225,7 +230,8 @@ public class RecursiveTaskSum extends RecursiveTask<Double> {
 
     @Override
     protected Double compute() {
-        if (end - start < SEQUENTIAL_THRESHOLD) {           // sequential sum of a small part
+        // sequential sum of a small part
+        if (end - start < SEQUENTIAL_THRESHOLD) {
             double partialSum = 0;
             for (int i = start; i < end; i++)
                 partialSum += data[i];
@@ -234,10 +240,14 @@ public class RecursiveTaskSum extends RecursiveTask<Double> {
         int middle = start + (end - start) / 2;
         var leftTask = new RecursiveTaskSum(data, start, middle);
         var rightTask = new RecursiveTaskSum(data, middle, end);
-        leftTask.fork();                                    // left half: asynchronously
-        double rightResult = rightTask.compute();           // right half: in this thread
-        double leftResult = leftTask.join();                // wait for the left half
-        return leftResult + rightResult;                    // combine
+        // left half: asynchronously
+        leftTask.fork();
+        // right half: in this thread
+        double rightResult = rightTask.compute();
+        // wait for the left half
+        double leftResult = leftTask.join();
+        // combine
+        return leftResult + rightResult;
     }
 }
 ```
@@ -256,9 +266,12 @@ There are several correct ways of launching two subtasks and collecting their re
 <TabItem value="mixed" label="fork + compute + join" default>
 
 ```java
-leftTask.fork();                          // the left task goes to the pool
-double right = rightTask.compute();       // the current thread works on the right one
-double left = leftTask.join();            // then waits for the left one
+// the left task goes to the pool
+leftTask.fork();
+// the current thread works on the right one
+double right = rightTask.compute();
+// then waits for the left one
+double left = leftTask.join();
 ```
 
 The current thread does not stay idle: it computes one of the halves itself, while another thread may take the other one. This is the most efficient pattern, and the one used in the example.
@@ -267,8 +280,10 @@ The current thread does not stay idle: it computes one of the halves itself, whi
 <TabItem value="invokeall" label="invokeAll + join">
 
 ```java
-invokeAll(leftTask, rightTask);           // runs both and waits for both
-double left = leftTask.join();            // already finished: join just returns the result
+// runs both and waits for both
+invokeAll(leftTask, rightTask);
+// already finished: join just returns the result
+double left = leftTask.join();
 double right = rightTask.join();
 ```
 
@@ -280,7 +295,8 @@ Simple and clear, and efficient, because `invokeAll` also makes the current thre
 ```java
 leftTask.fork();
 rightTask.fork();
-double right = rightTask.join();          // join in the reverse order of the forks
+// join in the reverse order of the forks
+double right = rightTask.join();
 double left = leftTask.join();
 ```
 
@@ -292,8 +308,8 @@ Correct, but the current thread only waits. Joining in the **reverse** order of 
 :::danger The most common mistake
 ```java
 leftTask.fork();
-double left = leftTask.join();            // waits for the left task to finish...
-double right = rightTask.compute();       // ...and only then starts the right one!
+double left = leftTask.join();         // waits for the left task to finish...
+double right = rightTask.compute();    // ...and only then starts the right one!
 ```
 Calling `join` immediately after `fork` makes the current thread wait for the left half **before** starting the right half: the two halves are computed one after the other, and the parallelism is lost. Always start (or compute) the other subtask **before** joining.
 :::
@@ -314,7 +330,8 @@ The course repository divides the list of files of a directory in halves until e
 @Override
 protected void compute() {
     if (filesToProcess.size() <= THRESHOLD) {
-        processFiles(filesToProcess);                      // a small batch: process it
+        // a small batch: process it
+        processFiles(filesToProcess);
     } else {
         int center = filesToProcess.size() / 2;
         var part1 = new FileProcessingTask(filesToProcess.subList(0, center));
@@ -350,11 +367,14 @@ public class FibonacciTask extends RecursiveTask<Long> {
     @Override
     protected Long compute() {
         if (n < THRESHOLD)
-            return fibonacci(n);                         // sequential naive recursion
+            // sequential naive recursion
+            return fibonacci(n);
         FibonacciTask f1 = new FibonacciTask(n - 1);
         FibonacciTask f2 = new FibonacciTask(n - 2);
-        f1.fork();                                       // F(n-1) in another worker
-        long b = f2.compute();                           // F(n-2) in this thread
+        // F(n-1) in another worker
+        f1.fork();
+        // F(n-2) in this thread
+        long b = f2.compute();
         long a = f1.join();
         return a + b;
     }
@@ -404,11 +424,14 @@ public class ParallelQuicksort extends RecursiveAction {
     @Override
     protected void compute() {
         if (right - left < THRESHOLD) {
-            Arrays.sort(a, left, right + 1);             // small part: sequential
+            // small part: sequential
+            Arrays.sort(a, left, right + 1);
             return;
         }
-        int p = partition(a, left, right);               // sequential partition
-        invokeAll(new ParallelQuicksort(a, left, p - 1), // both parts in parallel
+        // sequential partition
+        int p = partition(a, left, right);
+        // both parts in parallel
+        invokeAll(new ParallelQuicksort(a, left, p - 1),
                   new ParallelQuicksort(a, p + 1, right));
     }
 }

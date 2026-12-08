@@ -45,10 +45,12 @@ Sorted: 50, 100, 350, 370 | 450, 500, 700, 800, 5000. The first four files occup
 ```java
 public int maximizeFileCount(int[] files, int diskCapacity) {
     int[] sorted = files.clone();
-    Arrays.sort(sorted);                                   // O(n log n)
+    // O(n log n)
+    Arrays.sort(sorted);
     int usedSpace = 0, fileCount = 0;
     for (int size : sorted) {
-        if (usedSpace + size > diskCapacity) break;        // no larger file will fit either
+        // no larger file will fit either
+        if (usedSpace + size > diskCapacity) break;
         usedSpace += size;
         fileCount++;
     }
@@ -152,12 +154,15 @@ public float[] fillKnapsack(int maxWeight, int[] weights, int[] values) {
     ...
     int currentWeight = 0;
     for (Item item : items) {
-        if (currentWeight == maxWeight) break;               // the knapsack is full
+        // the knapsack is full
+        if (currentWeight == maxWeight) break;
         if (currentWeight + item.weight <= maxWeight) {
-            solution[item.index] = 1.0f;                     // take the whole object
+            // take the whole object
+            solution[item.index] = 1.0f;
             currentWeight += item.weight;
         } else {
-            solution[item.index] = (float) (maxWeight - currentWeight) / item.weight;  // a fraction
+            // a fraction
+            solution[item.index] = (float) (maxWeight - currentWeight) / item.weight;
             currentWeight = maxWeight;
         }
     }
@@ -268,9 +273,11 @@ A greedy algorithm builds the tour step by step, choosing the next square with a
 private int findBestNextMove(int x, int y) {
     int minOnwardJumps = Integer.MAX_VALUE;
     int bestMove = -1;
-    for (int i = 0; i < 8; i++) {                       // the 8 knight moves
+    // the 8 knight moves
+    for (int i = 0; i < 8; i++) {
         int nx = x + DX[i], ny = y + DY[i];
-        if (isValidSquare(nx, ny)) {                    // inside the board and not visited
+        // inside the board and not visited
+        if (isValidSquare(nx, ny)) {
             int onward = countOnwardJumps(nx, ny);
             if (onward < minOnwardJumps) {
                 minOnwardJumps = onward;
@@ -278,7 +285,8 @@ private int findBestNextMove(int x, int y) {
             }
         }
     }
-    return bestMove;                                    // -1 if the knight is stuck
+    // -1 if the knight is stuck
+    return bestMove;
 }
 ```
 
@@ -394,21 +402,26 @@ An implementation with an adjacency matrix keeps, for every node outside the tre
 ```java
 static final int INF = Integer.MAX_VALUE;
 
-int prim(int[][] w) {                       // w[u][v] = 0 if there is no edge
+// w[u][v] = 0 if there is no edge
+int prim(int[][] w) {
     int n = w.length;
     boolean[] inTree = new boolean[n];
-    int[] dist = new int[n];                // cheapest edge from v to the tree
+    // cheapest edge from v to the tree
+    int[] dist = new int[n];
     Arrays.fill(dist, INF);
-    dist[0] = 0;                            // start at node 0
+    // start at node 0
+    dist[0] = 0;
     int total = 0;
     for (int step = 0; step < n; step++) {
-        int u = -1;                         // greedy choice: the closest node outside the tree
+        // greedy choice: the closest node outside the tree
+        int u = -1;
         for (int v = 0; v < n; v++)
             if (!inTree[v] && dist[v] != INF && (u == -1 || dist[v] < dist[u]))
                 u = v;
         inTree[u] = true;
         total += dist[u];
-        for (int v = 0; v < n; v++)         // update the candidates
+        // update the candidates
+        for (int v = 0; v < n; v++)
             if (!inTree[v] && w[u][v] > 0 && w[u][v] < dist[v])
                 dist[v] = w[u][v];
     }

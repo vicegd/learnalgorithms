@@ -81,11 +81,11 @@ export default function KnowledgeGraphPage() {
 
   return (
     <Layout
-      title="Knowledge Graph"
-      description="Interactive prerequisite and dependency knowledge graph of all lessons in the course">
+      title="Dependency Map"
+      description="Interactive map of the prerequisites and dependencies between all the lessons of the course">
       <main className={styles.container}>
         <header className={styles.header}>
-          <p className={styles.eyebrow}>Knowledge Graph</p>
+          <p className={styles.eyebrow}>Study tools</p>
           <h1 className={styles.title}>Course Dependency Map</h1>
           <p className={styles.subtitle}>
             Explore how the <strong>{lessons.length} core lessons</strong> and{' '}

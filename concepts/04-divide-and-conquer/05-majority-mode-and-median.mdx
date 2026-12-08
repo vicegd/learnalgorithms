@@ -91,9 +91,11 @@ After sorting, equal elements are contiguous, so a **single linear pass** that c
 ```java
 public int[] calculateModeSorting(int[] v) {
     int[] copy = v.clone();
-    Arrays.sort(copy);                               // O(n log n)
+    // O(n log n)
+    Arrays.sort(copy);
     int mode = copy[0], maxRepetitions = 1, current = 1;
-    for (int i = 1; i < copy.length; i++) {          // O(n)
+    // O(n)
+    for (int i = 1; i < copy.length; i++) {
         if (copy[i] == copy[i - 1]) {
             current++;
             if (current > maxRepetitions) {
@@ -101,10 +103,12 @@ public int[] calculateModeSorting(int[] v) {
                 maxRepetitions = current;
             }
         } else {
-            current = 1;                             // a new run starts
+            // a new run starts
+            current = 1;
         }
     }
-    return new int[]{mode, maxRepetitions};          // the mode and its frequency
+    // the mode and its frequency
+    return new int[]{mode, maxRepetitions};
 }
 ```
 
@@ -157,11 +161,16 @@ public int medianQuickselect(int[] v) {
 }
 
 private int quickselect(int left, int right, int[] v, int k) {
-    if (left == right) return v[left];                   // a single element
-    int p = Util.partition(v, left, right);              // the pivot ends at position p
-    if (p == k) return v[p];                             // found
-    else if (p > k) return quickselect(left, p - 1, v, k);    // only the left part
-    else return quickselect(p + 1, right, v, k);              // only the right part
+    // a single element
+    if (left == right) return v[left];
+    // the pivot ends at position p
+    int p = Util.partition(v, left, right);
+    // found
+    if (p == k) return v[p];
+    // only the left part
+    else if (p > k) return quickselect(left, p - 1, v, k);
+    // only the right part
+    else return quickselect(p + 1, right, v, k);
 }
 ```
 

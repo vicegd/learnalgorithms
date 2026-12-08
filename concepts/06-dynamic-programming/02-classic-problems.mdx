@@ -85,9 +85,11 @@ public long combinationsDP(int n, int k) {
     for (int i = 0; i <= n; i++) {
         for (int j = 0; j <= Math.min(i, k); j++) {
             if (j == 0 || j == i)
-                table[i][j] = 1;                                     // borders of the triangle
+                // borders of the triangle
+                table[i][j] = 1;
             else
-                table[i][j] = table[i - 1][j - 1] + table[i - 1][j];  // Pascal's rule
+                // Pascal's rule
+                table[i][j] = table[i - 1][j - 1] + table[i - 1][j];
         }
     }
     return table[n][k];
@@ -192,11 +194,14 @@ Solution: objects **2 and 3**, with total weight 10 and value 10.
 ```java
 int knapsack01(int maxWeight, int[] weights, int[] values) {
     int n = weights.length;
-    int[][] v = new int[n + 1][maxWeight + 1];          // row 0: no objects, all zeros
+    // row 0: no objects, all zeros
+    int[][] v = new int[n + 1][maxWeight + 1];
     for (int i = 1; i <= n; i++)
         for (int j = 0; j <= maxWeight; j++) {
-            v[i][j] = v[i - 1][j];                      // leave object i
-            if (weights[i - 1] <= j)                    // take it, if it fits
+            // leave object i
+            v[i][j] = v[i - 1][j];
+            // take it, if it fits
+            if (weights[i - 1] <= j)
                 v[i][j] = Math.max(v[i][j], v[i - 1][j - weights[i - 1]] + values[i - 1]);
         }
     return v[n][maxWeight];
@@ -256,16 +261,20 @@ The answer is **3 coins**. To know which ones, walk back from the last cell: if 
 </Figure>
 
 ```java
-public int change(int amount, int[] coins) {        // coins sorted, coins[0] == 1
+// coins sorted, coins[0] == 1
+public int change(int amount, int[] coins) {
     int n = coins.length;
     int[][] c = new int[n][amount + 1];
     for (int j = 0; j <= amount; j++)
-        c[0][j] = j;                                 // only coins of value 1
+        // only coins of value 1
+        c[0][j] = j;
     for (int i = 1; i < n; i++)
         for (int j = 0; j <= amount; j++) {
-            c[i][j] = c[i - 1][j];                   // do not use coins[i]
+            // do not use coins[i]
+            c[i][j] = c[i - 1][j];
             if (j >= coins[i])
-                c[i][j] = Math.min(c[i][j], 1 + c[i][j - coins[i]]);   // use it once more
+                // use it once more
+                c[i][j] = Math.min(c[i][j], 1 + c[i][j - coins[i]]);
         }
     return c[n - 1][amount];
 }

@@ -130,13 +130,15 @@ public int sumIterative(int[] v) {
 // Subtraction (a = 1, b = 1): the sum of the elements from position i
 // is v[i] plus the sum of the elements from position i + 1
 private int sumBySubtraction(int i, int[] v) {
-    if (i == v.length) return 0;                        // base case: no elements
+    // base case: no elements
+    if (i == v.length) return 0;
     return v[i] + sumBySubtraction(i + 1, v);
 }
 
 // Division (a = 2, b = 2): the sum of a part is the sum of its two halves
 private int sumByDivision(int left, int right, int[] v) {
-    if (left == right) return v[left];                  // base case: one element
+    // base case: one element
+    if (left == right) return v[left];
     int mid = left + (right - left) / 2;
     return sumByDivision(left, mid, v) + sumByDivision(mid + 1, right, v);
 }

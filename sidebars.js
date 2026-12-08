@@ -26,7 +26,7 @@ const TOOLS = [
   {type: 'link', label: 'Benchmarks', href: '/benchmarks'},
   {type: 'link', label: 'Big-O Cheat Sheet', href: '/cheat-sheet'},
   {type: 'link', label: 'Flashcards', href: '/flashcards'},
-  {type: 'link', label: 'Knowledge Graph', href: '/knowledge-graph'},
+  {type: 'link', label: 'Dependency Map', href: '/knowledge-graph'},
 ];
 
 /** One part: a non-collapsible group of chapters. */

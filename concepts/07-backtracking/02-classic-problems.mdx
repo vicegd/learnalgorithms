@@ -122,21 +122,28 @@ The call is `permutations(0)`. The order of the output follows the order of the 
   - **look-ahead**: do not leave $v_k$ out if, without it, even taking *all* the remaining elements could not reach $c$. An array `remaining[k]` with the sum of $v_k, \dots, v_{n-1}$ (computed once at the start) answers this in $O(1)$.
 
 ```java
-int[] v;              // the numbers (all positive)
-int c;                // the target sum
-boolean[] taken;      // taken[k] == true if v[k] is in the current subset
-int[] remaining;      // remaining[k] = v[k] + v[k+1] + ... + v[n-1]; remaining[n] = 0
+// the numbers (all positive)
+int[] v;
+// the target sum
+int c;
+// taken[k] == true if v[k] is in the current subset
+boolean[] taken;
+// remaining[k] = v[k] + v[k+1] + ... + v[n-1]; remaining[n] = 0
+int[] remaining;
 
 void subsets(int level, int sum) {
-    if (sum == c)                          // positive numbers: nothing below can also sum c
+    // positive numbers: nothing below can also sum c
+    if (sum == c)
         printSubset(level);
     else if (level < v.length) {
-        if (sum + v[level] <= c) {         // option 1: take v[level]
+        // option 1: take v[level]
+        if (sum + v[level] <= c) {
             taken[level] = true;
             subsets(level + 1, sum + v[level]);
             taken[level] = false;
         }
-        if (sum + remaining[level + 1] >= c)   // option 2: leave it, if c is still reachable
+        // option 2: leave it, if c is still reachable
+        if (sum + remaining[level + 1] >= c)
             subsets(level + 1, sum);
     }
 }
@@ -306,18 +313,23 @@ The work is exactly halved. Using also the rotations and the other reflections o
 - **Valid move**: inside the board and not visited.
 
 ```java
-void backtracking(int i, int x, int y) {       // place step i, knight at (x, y)
-    if (i == n * n + 1)                        // all squares visited
+// place step i, knight at (x, y)
+void backtracking(int i, int x, int y) {
+    // all squares visited
+    if (i == n * n + 1)
         found = true;
     else
         for (int k = 0; k < 8 && !found; k++) {
-            int u = x + a[k];                  // target square
+            // target square
+            int u = x + a[k];
             int v = y + b[k];
             if (u >= 0 && u < n && v >= 0 && v < n && board[u][v] == 0) {
-                board[u][v] = i;               // mark
+                // mark
+                board[u][v] = i;
                 backtracking(i + 1, u, v);
                 if (!found)
-                    board[u][v] = 0;           // unmark, unless we must keep the tour
+                    // unmark, unless we must keep the tour
+                    board[u][v] = 0;
             }
         }
 }
@@ -425,10 +437,12 @@ boolean[] taskUsed;
 int bestCost = Integer.MAX_VALUE;
 
 void assignTasks(int agent, int costSoFar) {
-    if (agent == n) {                                  // a complete assignment
+    // a complete assignment
+    if (agent == n) {
         if (costSoFar < bestCost) {
             bestCost = costSoFar;
-            bestAssign = assign.clone();               // copy it: undo would erase it
+            // copy it: undo would erase it
+            bestAssign = assign.clone();
         }
     } else
         for (int task = 0; task < n; task++)
@@ -466,17 +480,22 @@ Both versions return the same optimum. The pruning works better when good soluti
 - **Feasibility**: after placing a number, every line (row, column or diagonal) whose three cells are already filled must add up to 15. A line is complete when its last cell (in the reading order) has been filled.
 
 ```java
-static final int[][] LINES = {{0,1,2}, {3,4,5}, {6,7,8},     // rows
-                              {0,3,6}, {1,4,7}, {2,5,8},     // columns
-                              {0,4,8}, {2,4,6}};             // diagonals
+// rows
+static final int[][] LINES = {{0,1,2}, {3,4,5}, {6,7,8},
+                              // columns
+                              {0,3,6}, {1,4,7}, {2,5,8},
+                              // diagonals
+                              {0,4,8}, {2,4,6}};
 int[] cell = new int[9];
 boolean[] used = new boolean[10];
 
-boolean linesOk(int filled) {                    // cells 0..filled-1 are filled
+// cells 0..filled-1 are filled
+boolean linesOk(int filled) {
     for (int[] l : LINES) {
         int last = Math.max(l[0], Math.max(l[1], l[2]));
         if (last < filled && cell[l[0]] + cell[l[1]] + cell[l[2]] != 15)
-            return false;                        // a complete line that does not add up
+            // a complete line that does not add up
+            return false;
     }
     return true;
 }
@@ -490,7 +509,8 @@ void magic(int k) {
         if (!used[v]) {
             used[v] = true;
             cell[k] = v;
-            if (linesOk(k + 1))                  // prune as soon as a line fails
+            // prune as soon as a line fails
+            if (linesOk(k + 1))
                 magic(k + 1);
             used[v] = false;
             cell[k] = 0;
@@ -516,24 +536,29 @@ It finds the **8** magic squares (the rotations and reflections of `2 7 6 / 9 5 
 - **Scheme**: first solution (a well-posed Sudoku has exactly one).
 
 ```java
-int[][] grid = new int[9][9];                    // 0 = empty
+// 0 = empty
+int[][] grid = new int[9][9];
 boolean[][] row = new boolean[9][10], col = new boolean[9][10], box = new boolean[9][10];
 
 boolean solve() {
     int r = -1, c = -1;
-    for (int i = 0; i < 81 && r < 0; i++)         // first empty cell
+    // first empty cell
+    for (int i = 0; i < 81 && r < 0; i++)
         if (grid[i / 9][i % 9] == 0) { r = i / 9; c = i % 9; }
-    if (r < 0) return true;                       // no empty cell: solved
+    // no empty cell: solved
+    if (r < 0) return true;
     int b = (r / 3) * 3 + c / 3;
     for (int v = 1; v <= 9; v++)
         if (!row[r][v] && !col[c][v] && !box[b][v]) {
             grid[r][c] = v;
             row[r][v] = col[c][v] = box[b][v] = true;
-            if (solve()) return true;             // first solution: stop
+            // first solution: stop
+            if (solve()) return true;
             grid[r][c] = 0;
             row[r][v] = col[c][v] = box[b][v] = false;
         }
-    return false;                                 // no digit fits: go back
+    // no digit fits: go back
+    return false;
 }
 ```
 

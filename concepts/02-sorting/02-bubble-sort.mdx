@@ -33,8 +33,8 @@ In the version used in this course, each pass goes **from right to left**. In th
 
 ```java
 public void sort(int[] elements) {
-    for (int i = 1; i < elements.length; i++) {               // pass i
-        for (int j = elements.length - 1; j >= i; j--) {      // from right to left
+    for (int i = 1; i < elements.length; i++) {            // pass i
+        for (int j = elements.length - 1; j >= i; j--) {   // from right to left
             if (elements[j - 1] > elements[j]) {
                 Util.swap(elements, j - 1, j);
             }
@@ -205,14 +205,16 @@ public void sort(int[] elements) {
     boolean hasChange = true;
     while (hasChange && (left < right)) {
         hasChange = false;
-        for (int i = left; i < right; i++) {            // left to right: largest to the end
+        // left to right: largest to the end
+        for (int i = left; i < right; i++) {
             if (elements[i] > elements[i + 1]) {
                 Util.swap(elements, i, i + 1);
                 hasChange = true;
             }
         }
         if (!hasChange) break;
-        for (int i = right - 1; i >= left; i--) {       // right to left: smallest to the start
+        // right to left: smallest to the start
+        for (int i = right - 1; i >= left; i--) {
             if (elements[i] > elements[i + 1]) {
                 Util.swap(elements, i, i + 1);
                 hasChange = true;

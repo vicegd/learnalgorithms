@@ -36,8 +36,10 @@ $$
 ```java
 public long factorialRecursive(int n) {
     if (n < 0) throw new IllegalArgumentException("Undefined for negative numbers");
-    if (n == 0 || n == 1) return 1;                    // base case
-    return n * factorialRecursive(n - 1);              // one subproblem of size n - 1
+    // base case
+    if (n == 0 || n == 1) return 1;
+    // one subproblem of size n - 1
+    return n * factorialRecursive(n - 1);
 }
 ```
 
@@ -67,9 +69,12 @@ To find the position of an element `x` in a vector, examine the first element of
 
 ```java
 private int searchBySubtraction(int i, int[] v, int x) {
-    if (i == v.length) return Integer.MIN_VALUE;   // base case: nothing left, not found
-    if (v[i] == x) return i;                        // base case: found
-    return searchBySubtraction(i + 1, v, x);        // one subproblem of size n - 1
+    // base case: nothing left, not found
+    if (i == v.length) return Integer.MIN_VALUE;
+    // base case: found
+    if (v[i] == x) return i;
+    // one subproblem of size n - 1
+    return searchBySubtraction(i + 1, v, x);
 }
 ```
 
@@ -239,15 +244,18 @@ public long fibonacciLogarithmic(int n) {
     if (n == 0) return 0;
     long i = 1, j = 0, k = 0, h = 1, t;
     while (n > 0) {
-        if (n % 2 == 1) {          // odd exponent: multiply by the current power
+        // odd exponent: multiply by the current power
+        if (n % 2 == 1) {
             t = j * h;
             j = i * h + j * k + t;
             i = i * k + t;
         }
-        t = h * h;                 // square the current power
+        // square the current power
+        t = h * h;
         h = 2 * k * h + t;
         k = k * k + t;
-        n = n / 2;                 // halve the exponent
+        // halve the exponent
+        n = n / 2;
     }
     return j;
 }

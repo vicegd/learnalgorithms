@@ -74,7 +74,8 @@ private int medianOfThree(int[] elements, int left, int right) {
     if (elements[left] > elements[center]) Util.swap(elements, left, center);
     if (elements[left] > elements[right]) Util.swap(elements, left, right);
     if (elements[center] > elements[right]) Util.swap(elements, center, right);
-    return center;                    // elements[left] <= elements[center] <= elements[right]
+    // elements[left] <= elements[center] <= elements[right]
+    return center;
 }
 ```
 
@@ -94,21 +95,29 @@ Once the pivot is chosen, the partition is done in place with two indices that m
 
 ```java
 private void quickSortRecursive(int[] elements, int left, int right) {
-    if (left >= right) return;                         // 0 or 1 elements: sorted
+    // 0 or 1 elements: sorted
+    if (left >= right) return;
     int center = medianOfThree(elements, left, right);
-    if ((right - left) >= 3) {                         // with 3 elements or fewer, already sorted
+    // with 3 elements or fewer, already sorted
+    if ((right - left) >= 3) {
         int pivot = elements[center];
-        Util.swap(elements, center, right);            // hide the pivot at the end
+        // hide the pivot at the end
+        Util.swap(elements, center, right);
         int i = left;
         int j = right - 1;
         do {
-            while (elements[i] <= pivot && i < right) i++;   // first element > pivot
-            while (elements[j] >= pivot && j > left) j--;    // first element < pivot
+            // first element > pivot
+            while (elements[i] <= pivot && i < right) i++;
+            // first element < pivot
+            while (elements[j] >= pivot && j > left) j--;
             if (i < j) Util.swap(elements, i, j);
         } while (i < j);
-        Util.swap(elements, i, right);                 // place the pivot in its final position
-        quickSortRecursive(elements, left, i - 1);     // sort the left part
-        quickSortRecursive(elements, i + 1, right);    // sort the right part
+        // place the pivot in its final position
+        Util.swap(elements, i, right);
+        // sort the left part
+        quickSortRecursive(elements, left, i - 1);
+        // sort the right part
+        quickSortRecursive(elements, i + 1, right);
     }
 }
 

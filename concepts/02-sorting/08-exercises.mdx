@@ -119,16 +119,21 @@ These exercises review the whole sorting chapter. They use the versions of the a
 ```java
 private void quickSortIterative(int[] elements, int left, int right) {
     while (right - left >= 3) {
-        int p = partition(elements, left, right);   // the partition of the lesson
-        if (p - left < right - p) {                 // left part is smaller
+        // the partition of the lesson
+        int p = partition(elements, left, right);
+        // left part is smaller
+        if (p - left < right - p) {
             quickSortIterative(elements, left, p - 1);
-            left = p + 1;                           // continue with the right part
+            // continue with the right part
+            left = p + 1;
         } else {
             quickSortIterative(elements, p + 1, right);
-            right = p - 1;                          // continue with the left part
+            // continue with the left part
+            right = p - 1;
         }
     }
-    sortSmall(elements, left, right);               // 3 elements or fewer
+    // 3 elements or fewer
+    sortSmall(elements, left, right);
 }
 ```
 

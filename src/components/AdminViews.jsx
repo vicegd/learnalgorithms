@@ -330,7 +330,7 @@ export function VisitorsSection({styles, stats}) {
 
 const TOOL_ROWS = [
   ['flashcard_review', 'Flashcard reviews', '/flashcards'],
-  ['graph_select', 'Lessons selected in the knowledge graph', '/knowledge-graph'],
+  ['graph_select', 'Lessons selected in the dependency map', '/knowledge-graph'],
   ['benchmark_run', 'Benchmark runs', '/benchmarks'],
   ['cheat_sheet_filter', 'Cheat sheet filters', '/cheat-sheet'],
   ['cheat_sheet_compare', 'Cheat sheet comparisons', '/cheat-sheet'],

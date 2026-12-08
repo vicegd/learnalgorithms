@@ -38,7 +38,8 @@ private void mergeSort(int[] elements, int[] aux, int left, int right) {
         int center = left + (right - left) / 2;
         mergeSort(elements, aux, left, center);
         mergeSort(elements, aux, center + 1, right);
-        merge(elements, aux, left, center, right);     // linear in (right - left + 1)
+        // linear in (right - left + 1)
+        merge(elements, aux, left, center, right);
     }
 }
 ```

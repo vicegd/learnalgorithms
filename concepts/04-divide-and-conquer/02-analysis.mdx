@@ -155,11 +155,16 @@ For example, in Mergesort:
 
 ```java
 public void mergesort(int[] v, int left, int right) {
-    if (left < right) {                       // base case: one element, constant time
-        int center = (left + right) / 2;      // O(1)
-        mergesort(v, left, center);           // call 1, on half the elements
-        mergesort(v, center + 1, right);      // call 2, on the other half
-        merge(v, left, center, right);        // O(n): goes through the n elements once
+    // base case: one element, constant time
+    if (left < right) {
+        // O(1)
+        int center = (left + right) / 2;
+        // call 1, on half the elements
+        mergesort(v, left, center);
+        // call 2, on the other half
+        mergesort(v, center + 1, right);
+        // O(n): goes through the n elements once
+        merge(v, left, center, right);
     }
 }
 ```

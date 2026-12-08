@@ -32,7 +32,8 @@ After step $i$, the first $i$ positions contain the $i$ smallest elements, in th
 ```java
 public void sort(int[] elements) {
     for (int i = 0; i < elements.length - 1; i++) {
-        int posMin = Util.findPosMin(elements, i);   // O(n - i): scans the rest of the vector
+        // O(n - i): scans the rest of the vector
+        int posMin = Util.findPosMin(elements, i);
         if (i != posMin) {
             Util.swap(elements, i, posMin);
         }

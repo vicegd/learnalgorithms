@@ -36,10 +36,14 @@ Mergesort sorts a vector by dividing it into two halves, sorting each half recur
 ```java
 void mergesort(int left, int right, int[] elements) {
     if (right > left) {
-        int center = (right + left) / 2;                  // index of the middle element
-        mergesort(left, center, elements);                // sort the left half
-        mergesort(center + 1, right, elements);           // sort the right half
-        combine(left, center, center + 1, right, elements);   // merge both halves
+        // index of the middle element
+        int center = (right + left) / 2;
+        // sort the left half
+        mergesort(left, center, elements);
+        // sort the right half
+        mergesort(center + 1, right, elements);
+        // merge both halves
+        combine(left, center, center + 1, right, elements);
     }
 }
 ```
@@ -50,13 +54,17 @@ To **combine** two sorted halves, copy them into two auxiliary arrays, then repe
 void combine(int x1, int x2, int y1, int y2, int[] elements) {
     int sizeX = x2 - x1 + 1, sizeY = y2 - y1 + 1;
     int[] x = new int[sizeX], y = new int[sizeY];
-    for (int i = 0; i < sizeX; i++) x[i] = elements[x1 + i];    // copy the left half
-    for (int i = 0; i < sizeY; i++) y[i] = elements[y1 + i];    // copy the right half
+    // copy the left half
+    for (int i = 0; i < sizeX; i++) x[i] = elements[x1 + i];
+    // copy the right half
+    for (int i = 0; i < sizeY; i++) y[i] = elements[y1 + i];
 
     int i = 0, j = 0, k = x1;
-    while (i < sizeX && j < sizeY)                              // take the smaller each time
+    // take the smaller each time
+    while (i < sizeX && j < sizeY)
         elements[k++] = (x[i] <= y[j]) ? x[i++] : y[j++];
-    while (i < sizeX) elements[k++] = x[i++];                   // copy the rest
+    // copy the rest
+    while (i < sizeX) elements[k++] = x[i++];
     while (j < sizeY) elements[k++] = y[j++];
 }
 ```
@@ -123,11 +131,15 @@ Steps 1 and 3 are the same problem with one disc fewer, so they are solved recur
 /** Moves nDiscs from the source rod to the target rod, with the aid of the work rod */
 void move(int nDiscs, char source, char work, char target) {
     if (nDiscs == 1) {
-        moveDisc(source, target);                 // a single disc: move it directly
+        // a single disc: move it directly
+        moveDisc(source, target);
     } else {
-        move(nDiscs - 1, source, target, work);   // 1. n-1 discs to the work rod
-        moveDisc(source, target);                 // 2. the largest disc to the target
-        move(nDiscs - 1, work, source, target);   // 3. n-1 discs on top of it
+        // 1. n-1 discs to the work rod
+        move(nDiscs - 1, source, target, work);
+        // 2. the largest disc to the target
+        moveDisc(source, target);
+        // 3. n-1 discs on top of it
+        move(nDiscs - 1, work, source, target);
     }
 }
 ```
@@ -211,8 +223,8 @@ U \cdot V = wy \cdot 10^n + \big[(w + x)(y + z) - wy - xz\big] \cdot 10^{n/2} + 
 $$
 
 ```java
-LargeInteger multiply(LargeInteger u, LargeInteger v) {      // n digits each
-    if (n == 1) return u * v;                                // one-digit product
+LargeInteger multiply(LargeInteger u, LargeInteger v) {     // n digits each
+    if (n == 1) return u * v;                               // one-digit product
     LargeInteger w = firstHalf(u), x = secondHalf(u);
     LargeInteger y = firstHalf(v), z = secondHalf(v);
     LargeInteger p = multiply(w, y);                         // w·y
@@ -264,14 +276,18 @@ To simplify, consider first $n = 2^k$. The solution can be represented as a tabl
 
 ```java
 void schedule(int[][] table, int lower, int upper) {
-    if (upper - lower == 1) {                         // base case: two players
+    // base case: two players
+    if (upper - lower == 1) {
         table[lower][1] = upper;
         table[upper][1] = lower;
     } else {
         int center = (lower + upper) / 2;
-        schedule(table, lower, center);               // calendar of the first half
-        schedule(table, center + 1, upper);           // calendar of the second half
-        completeCrossMatches(table, lower, center, upper);   // O(n²): the remaining n/2 days
+        // calendar of the first half
+        schedule(table, lower, center);
+        // calendar of the second half
+        schedule(table, center + 1, upper);
+        // O(n²): the remaining n/2 days
+        completeCrossMatches(table, lower, center, upper);
     }
 }
 ```

@@ -229,7 +229,9 @@ export default function BenchmarkPage() {
 
           <div className={styles.controls}>
             <label className={styles.label}>
-              Input <code>n</code>: <strong>{fibN}</strong> {fibN >= 45 ? '(very heavy — may approach 30s watchdog)' : ''}
+              <span>
+                Input <code>n</code>: <strong>{fibN}</strong> {fibN >= 45 ? '(very heavy — may approach 30s watchdog)' : ''}
+              </span>
               <input
                 type="range"
                 min={28}
@@ -254,7 +256,7 @@ export default function BenchmarkPage() {
             <div className={styles.metricsGrid}>
               <div className={styles.metricBox}>
                 <span className={styles.metricLabel}>Result fib({wasmResult.n})</span>
-                <span className={styles.metricVal}>{wasmResult.wasmVal.toLocaleString()}</span>
+                <span className={styles.metricVal}>{wasmResult.wasmVal.toLocaleString('en-US')}</span>
                 <span className={styles.metricSub}>
                   Verified identical: {wasmResult.jsVal === wasmResult.wasmVal ? '✓ Yes' : '✗ Mismatch'}
                 </span>
@@ -308,14 +310,16 @@ export default function BenchmarkPage() {
               <h2 className={styles.cardTitle}>2. Multi-Core Parallelism (HPC) vs. Amdahl’s Law</h2>
               <p className={styles.cardHint}>
                 Counts prime numbers up to <code>N</code> in parallel across <code>1..{cores}</code> concurrent Web Workers (detected <strong>{cores}</strong> logical CPU cores on this device) and compares empirical speedup <code>S(p)</code> and efficiency <code>E(p)</code> with Amdahl’s Law.{' '}
-                <Link to="/concepts/parallel-algorithms/parallel-performance">Chapter 9 →</Link>
+                <Link to="/concepts/parallel-algorithms/parallel-performance">Chapter 10 →</Link>
               </p>
             </div>
           </div>
 
           <div className={styles.controls}>
             <label className={styles.label}>
-              Upper bound <code>N</code>: <strong>{primeLimit.toLocaleString()}</strong>
+              <span>
+                Upper bound <code>N</code>: <strong>{primeLimit.toLocaleString('en-US')}</strong>
+              </span>
               <input
                 type="range"
                 min={500000}
@@ -327,7 +331,10 @@ export default function BenchmarkPage() {
               />
             </label>
             <label className={styles.label}>
-              Amdahl sequential fraction <code>s</code>: <strong>{seqFraction}%</strong> (max speedup: {seqFraction === 0 ? '∞' : `${(1 / s).toFixed(1)}×`})
+              <span>
+                Amdahl sequential fraction <code>s</code>: <strong>{seqFraction}%</strong> (max speedup:{' '}
+                {seqFraction === 0 ? '∞' : `${(1 / s).toFixed(1)}×`})
+              </span>
               <input
                 type="range"
                 min={0}
@@ -368,7 +375,7 @@ export default function BenchmarkPage() {
                     return (
                       <tr key={row.threads}>
                         <td><strong>{row.threads}</strong></td>
-                        <td className={styles.mono}>{row.totalPrimes.toLocaleString()}</td>
+                        <td className={styles.mono}>{row.totalPrimes.toLocaleString('en-US')}</td>
                         <td className={styles.mono}>{row.elapsedMs.toFixed(1)} ms</td>
                         <td className={styles.mono}><strong>{row.speedup.toFixed(2)}×</strong></td>
                         <td className={styles.mono}>{row.efficiency.toFixed(1)}%</td>

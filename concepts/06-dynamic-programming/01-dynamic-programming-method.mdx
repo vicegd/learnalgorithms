@@ -18,7 +18,7 @@ Divide and conquer breaks a problem into subproblems and combines their solution
 
 The name comes from Richard Bellman, who developed the technique in the 1950s; "programming" refers to filling in a table (as in "planning"), not to writing code.
 
-:::note What you will learn in these lessons
+:::note What you will learn in this chapter
 - When divide and conquer is not suitable, and how dynamic programming fixes it.
 - The two ways of applying dynamic programming: **bottom-up** (tables) and **top-down** (memoization).
 - The **principle of optimality** and the steps to design a dynamic programming algorithm.
@@ -71,7 +71,8 @@ long fibonacci_dp(int n) {
     f[0] = 0;
     f[1] = 1;                              // we know them
     for (int i = 2; i <= n; i++)
-        f[i] = f[i - 1] + f[i - 2];        // each value is computed once, from known values
+        // each value is computed once, from known values
+        f[i] = f[i - 1] + f[i - 2];
     return f[n];
 }
 ```
@@ -123,7 +124,8 @@ The classic form of dynamic programming. The table is filled **iteratively**, fr
 Keep the **recursive** divide and conquer algorithm, but **remember** (memoize) the result of each call: before computing a subproblem, check whether it is already in the table.
 
 ```java
-long[] memo;                                       // memo[i] = -1 means "not computed yet"
+// memo[i] = -1 means "not computed yet"
+long[] memo;
 
 long fibonacciMemo(int n) {
     if (n <= 1) return n;

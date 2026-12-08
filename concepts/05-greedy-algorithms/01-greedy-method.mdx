@@ -18,7 +18,7 @@ Many problems ask not just for *a* solution, but for the **best** one: the fewes
 
 This strategy is fast and easy to implement, and for some problems it produces the optimal solution. For many others it does not. The art of greedy algorithms lies in knowing which situation we are in.
 
-:::note What you will learn in these lessons
+:::note What you will learn in this chapter
 - The characteristics of greedy algorithms: local decisions, heuristics and irreversibility.
 - The elements of a greedy algorithm and its general scheme.
 - When a greedy algorithm is optimal, how to prove it, and how to disprove it with a **counterexample**.
@@ -88,7 +88,8 @@ void greedy(State currentState) {
         if (currentState.meetsHeuristic())
             currentState = selectedState;          // accept the selected choice
         else
-            currentState = currentState.nextState();   // discard it and try the next one
+            // discard it and try the next one
+            currentState = currentState.nextState();
     }
 }
 ```
@@ -99,7 +100,8 @@ In more detail, with the elements above:
 Solution greedy(Set<Candidate> candidates) {
     Solution solution = empty;
     while (!candidates.isEmpty() && !isSolution(solution)) {
-        Candidate x = select(candidates);          // the heuristic: the most promising one
+        // the heuristic: the most promising one
+        Candidate x = select(candidates);
         candidates.remove(x);                      // never considered again
         if (isFeasible(solution, x))
             solution.add(x);                       // decisions are never undone
@@ -121,14 +123,17 @@ For example, to pay **€2.89** with euro coins (€2, €1, 50, 20, 10, 5, 2 an
 **Heuristic:** take the coin of the **highest value** that does not exceed the amount that remains to be paid.
 
 ```java
-int[] calculateCoins(int amount, int[] coins) {      // amount in cents, coins in decreasing order
+// amount in cents, coins in decreasing order
+int[] calculateCoins(int amount, int[] coins) {
     int[] solution = new int[coins.length];
     int remaining = amount;
     for (int i = 0; i < coins.length && remaining > 0; i++) {
-        solution[i] = remaining / coins[i];          // as many coins of this value as possible
+        // as many coins of this value as possible
+        solution[i] = remaining / coins[i];
         remaining = remaining % coins[i];            // what is left to pay
     }
-    return solution;                                 // if remaining > 0, there was no solution
+    // if remaining > 0, there was no solution
+    return solution;
 }
 ```
 

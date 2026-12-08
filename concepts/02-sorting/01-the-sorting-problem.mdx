@@ -175,10 +175,12 @@ Sorting is an ideal problem for the **stress testing** technique of the previous
 ```java
 Random random = new Random();
 for (int test = 0; test < 10_000; test++) {
-    int n = random.nextInt(30);                      // includes n = 0 and n = 1
+    // includes n = 0 and n = 1
+    int n = random.nextInt(30);
     int[] a = new int[n];
     for (int i = 0; i < n; i++)
-        a[i] = random.nextInt(10);                   // small values: many duplicates
+        // small values: many duplicates
+        a[i] = random.nextInt(10);
     int[] expected = a.clone();
     Arrays.sort(expected);
     algorithm.sort(a);

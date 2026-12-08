@@ -32,13 +32,16 @@ In each step, we take the **first element of the unsorted sequence** and **inser
 ```java
 public void sort(int[] elements) {
     for (int i = 1; i < elements.length; i++) {
-        int key = elements[i];                    // first element of the unsorted part
+        // first element of the unsorted part
+        int key = elements[i];
         int j = i - 1;
-        while (j >= 0 && key < elements[j]) {     // shift the greater elements to the right
+        // shift the greater elements to the right
+        while (j >= 0 && key < elements[j]) {
             elements[j + 1] = elements[j];
             j--;
         }
-        elements[j + 1] = key;                    // insert the element in the gap
+        // insert the element in the gap
+        elements[j + 1] = key;
     }
 }
 ```
@@ -137,14 +140,17 @@ public void sort(int[] elements) {
         int key = elements[i];
         int left = 0;
         int right = i - 1;
-        while (left <= right) {                   // binary search of the insertion point
+        // binary search of the insertion point
+        while (left <= right) {
             int center = left + (right - left) / 2;
             if (key < elements[center])
                 right = center - 1;
             else
-                left = center + 1;                // equal elements: insert after them (stable)
+                // equal elements: insert after them (stable)
+                left = center + 1;
         }
-        for (int j = i - 1; j >= left; j--)       // shift to make room
+        // shift to make room
+        for (int j = i - 1; j >= left; j--)
             elements[j + 1] = elements[j];
         elements[left] = key;
     }

@@ -140,7 +140,8 @@ $O(\log n)$. With repeated elements it can fail: if `a[mid] == a[right]` (as in 
 
 ```java
 static long isqrt(long n) {
-    long left = 0, right = Math.min(n, 3_037_000_499L);   // the square of the bound fits in a long
+    // the square of the bound fits in a long
+    long left = 0, right = Math.min(n, 3_037_000_499L);
     while (left <= right) {
         long mid = left + (right - left) / 2;
         if (mid * mid <= n) left = mid + 1;

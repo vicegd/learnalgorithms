@@ -112,7 +112,8 @@ public class MaxTask extends RecursiveTask<Integer> {
 
     @Override
     protected Integer compute() {
-        if (end - start <= THRESHOLD) {                 // small part: sequential
+        // small part: sequential
+        if (end - start <= THRESHOLD) {
             int max = Integer.MIN_VALUE;
             for (int i = start; i < end; i++)
                 max = Math.max(max, a[i]);
@@ -121,8 +122,10 @@ public class MaxTask extends RecursiveTask<Integer> {
         int middle = start + (end - start) / 2;
         MaxTask left = new MaxTask(a, start, middle);
         MaxTask right = new MaxTask(a, middle, end);
-        left.fork();                                    // left half in another worker
-        int rightMax = right.compute();                 // right half in this thread
+        // left half in another worker
+        left.fork();
+        // right half in this thread
+        int rightMax = right.compute();
         int leftMax = left.join();
         return Math.max(leftMax, rightMax);
     }

@@ -294,15 +294,19 @@ ABCD
 <TabItem value="deque" label="ArrayDeque">
 
 ```java
-var queue = new ArrayDeque<String>();      // used as a FIFO queue
+// used as a FIFO queue
+var queue = new ArrayDeque<String>();
 queue.add("B"); queue.add("A"); queue.add("C"); queue.add("D"); queue.add("A");
 while (!queue.isEmpty()) System.out.print(queue.poll());
 System.out.println();
 
-var stack = new ArrayDeque<String>();      // used as a LIFO stack
+// used as a LIFO stack
+var stack = new ArrayDeque<String>();
 stack.push("B"); stack.push("A"); stack.push("C"); stack.push("D"); stack.push("A");
-stack.add("Z");                            // add at the TAIL
-stack.push("J");                           // push at the HEAD
+// add at the TAIL
+stack.add("Z");
+// push at the HEAD
+stack.push("J");
 while (!stack.isEmpty()) System.out.print(stack.pop());
 ```
 
@@ -368,12 +372,15 @@ false
 A **map** (or dictionary) associates **keys** with **values**. Keys are unique: putting a value with an existing key replaces the old value. The two most common implementations are `HashMap` and `LinkedHashMap`, together with `TreeMap` when the keys must be sorted.
 
 ```java
-Map<String, Integer> stock = new HashMap<>();   // try LinkedHashMap and TreeMap too
+// try LinkedHashMap and TreeMap too
+Map<String, Integer> stock = new HashMap<>();
 stock.put("pear", 3);
 stock.put("apple", 7);
 stock.put("kiwi", 1);
-stock.put("apple", 9);                          // replaces 7
-stock.merge("kiwi", 1, Integer::sum);           // kiwi = 1 + 1
+// replaces 7
+stock.put("apple", 9);
+// kiwi = 1 + 1
+stock.merge("kiwi", 1, Integer::sum);
 System.out.println(stock + " " + stock.get("apple") + " " + stock.get("fig"));
 ```
 

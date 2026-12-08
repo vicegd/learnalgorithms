@@ -104,8 +104,10 @@ This works. However, in real programs the inputs usually arrive as `int` values 
 
 ```java
 int a = 100_000, b = 1_000_000;
-long wrong = a * b;          // 1215752192: the multiplication is still done in 32 bits!
-long right = (long) a * b;   // 100000000000: a is promoted to long BEFORE multiplying
+// 1215752192: the multiplication is still done in 32 bits!
+long wrong = a * b;
+// 100000000000: a is promoted to long BEFORE multiplying
+long right = (long) a * b;
 ```
 
 In `a * b`, both operands are `int`, so Java performs a 32-bit multiplication, overflows, and only *then* converts the already wrong result to `long`. Casting one of the operands forces a 64-bit multiplication.
