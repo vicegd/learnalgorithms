@@ -529,3 +529,13 @@ article {
   border-color: rgb(255 255 255 / 40%);
   color: #ffffff !important;
 }
+/* "← Back to main menu" in the mobile menu: light text on the dark sidebar. */
+.navbar-sidebar__back {
+  color: #e2e8f0;
+  background: rgb(255 255 255 / 6%);
+}
+
+.navbar-sidebar__back:hover {
+  color: #ffffff;
+  background: rgb(255 255 255 / 12%);
+}
