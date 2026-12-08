@@ -523,7 +523,7 @@ paths:
       security:
         - BearerAuth: []
       responses:
-        '200': { description: 'Tasks: id, title, description, due (optional deadline), priority (1 high, 2 medium, 3 low), done, created (set automatically), doneAt. Tasks done more than 10 days ago are deleted.' }
+        '200': { description: 'Tasks: id, title, description, due (optional deadline), priority (1 high, 2 medium, 3 low), done, site (one of the family of sites; learnalgorithms.dev by default), created (set automatically), doneAt. Tasks done more than 10 days ago are deleted.' }
         '401': { description: Unauthorized }
     post:
       summary: 'Create one task, or several with {"tasks": [...]} (up to 200)'
@@ -541,6 +541,7 @@ paths:
                 due: { type: string, format: date, nullable: true }
                 priority: { type: integer, enum: [1, 2, 3], default: 2 }
                 done: { type: boolean, default: false }
+                site: { type: string, enum: [learnalgorithms.dev, algorithmscourse.com, vicegd.github.io/algorithms, trustworthy-algorithms.com, algoritmoazul.com], default: learnalgorithms.dev }
                 tasks: { type: array, maxItems: 200, items: { type: object } }
       responses:
         '201': { description: 'Created; returns the new ids' }
