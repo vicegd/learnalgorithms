@@ -1,0 +1,118 @@
+---
+title: "The Story Behind Huffman Coding"
+sidebar_label: "Story: Huffman Coding"
+sidebar_position: 2.3
+tags: [Greedy Algorithms, Huffman Coding, History]
+description: "How a student trying to skip an exam in 1951 invented Huffman coding, the optimal and still ubiquitous greedy algorithm for not wasting bits."
+---
+
+# The Story Behind Huffman Coding
+
+:::info Complementary reading
+A story to read after [Classic Greedy Problems](./02-classic-problems.mdx): where one of the best-known greedy algorithms came from, how it works on a small example, and why it is still everywhere.
+:::
+
+Every time you send a photo on WhatsApp, load a website, or play a song on your phone, there’s a mathematical idea from the early 1950s working silently deep inside your device. It was born from a desperate attempt by a student to avoid a university exam, and it ended up becoming one of the structural pillars of the digital age.
+
+It all began in the fall of 1951, in the classrooms of the Massachusetts Institute of Technology (MIT). Professor Robert Fano made his graduate students an unusual offer: they could either face the dreaded final exam in Information Theory, or skip it entirely if they managed to solve an open problem. The challenge was to find the most efficient possible way to encode information in binary.
+
+It was no small task. Fano himself had not managed to find the optimal solution, and neither had the legendary Claude Shannon, the father of information theory. Even so, David Huffman, a twenty‑something student, decided to give it a shot. He wasn’t driven by academic ambition, but by the simple desire to avoid taking that exam.
+
+For weeks he made no progress. Shortly before the deadline, frustrated and about to give up, he was ready to throw his notes away. And that’s when he saw it: a simple, elegant idea that turned out to be mathematically optimal. He was spared the exam, his method beat the one his own professors had proposed, and he had created an algorithm that, more than seventy years later, is still compressing the world.
+
+## The “flat‑rate” problem of bits
+
+To understand the magnitude of Huffman’s breakthrough, it’s enough to look at how we usually store text: we assume that every symbol takes up exactly the same space.
+
+In standard systems like traditional **ASCII**, each character gets a fixed block of bits (typically 8 bits, or 1 byte), no matter which one it is. The vowel “**E**”, which appears all the time, costs 8 bits; the consonant “**W**”, almost anecdotal in Spanish, also pays 8 bits.
+
+Same storage price for symbols with radically different usage: a true flat‑rate for bits that becomes deeply inefficient once you scale up to massive databases or cloud servers. In the end, you consume more space, clog bandwidth, and push costs up.
+
+## The CARRERA experiment: paying according to usage
+
+Let’s put some numbers on this waste with a word that feels very appropriate for these hectic times: **CARRERA** (Spanish for “race”).
+
+It has 7 characters. In a fixed‑length system (ASCII at 8 bits per character), the math is straightforward: 7 characters × 8 bits = 56 bits.
+
+Now let’s apply Huffman’s way of looking at things and do a quick frequency audit:
+
+- C: 1 time
+- E: 1 time
+- A: 2 times
+- R: 3 times
+
+There’s no single letter that completely dominates the message, but the traditional system ignores these differences entirely and charges the same resources to all of them.
+
+## How to build the tree step by step
+
+Huffman attacked this problem by building a **binary tree** with a single, simple rule: always join the two least frequent symbols into the same branch.
+
+In the case of CARRERA (Spanish for “race”), the process works like this:
+
+1.  We sort the letters by frequency, from the least repeated to the one that appears the most (in this case, **R**).
+
+![Step 1 of building the Huffman tree for the word CARRERA](./img/huffman1.png)
+
+2.  We take the two least frequent ones (**C** and **E**) and join them into a branch; their combined frequency becomes 2.
+
+![Step 2 of building the Huffman tree for the word CARRERA](./img/huffman2.png)
+
+3.  We repeat the process, always grouping together the elements with the lowest frequency.
+
+![Step 3 of building the Huffman tree for the word CARRERA](./img/huffman3.png)
+
+4.  …until there is only a single root node left that accounts for all 7 occurrences. 
+
+![Step 4 of building the Huffman tree for the word CARRERA](./img/huffman4.png)
+
+Once we have the tree, we assign **0** when we go down a left branch and **1** when we go down a right branch, until we reach each letter.
+
+The result is a coding system where the most used letters get the shortest codes:
+
+- R: 0 (1 bit)
+- A: 10 (2 bits)
+- C: 110 (3 bits)
+- E: 111 (3 bits)
+
+## Counting the bits
+
+If we translate **CARRERA** using these new codes, the numbers leave little room for doubt:
+
+- R: 3 times × 1 bit = 3 bits
+- A: 2 times × 2 bits = 4 bits
+- C: 1 time × 3 bits = 3 bits
+- E: 1 time × 3 bits = 3 bits
+
+Adding them up (3 + 4 + 3 + 3), the total size drops to **13 bits**.
+
+We have gone from 56 down to 13 bits, saving 43 bits along the way: a reduction of almost **77%** in size for a single word.
+
+To be fair, most of that saving comes from a simpler fact: CARRERA only uses four different letters. A fixed-length code designed just for those four letters would need 2 bits each, 14 bits in total. Huffman’s code still wins, with 13, and its advantage grows the more unequal the frequencies are, as in real texts, images and sounds. There is also a small price to pay: the receiver needs to know the code table, which matters for very short messages but becomes negligible for large files.
+
+The remarkable part is that Huffman’s method is not just good: it is **provably optimal**. No other code that assigns a whole number of bits to each symbol, and that can be decoded without separators, can produce a shorter result for the same frequencies.
+
+## The technical brilliance: a code without separators
+
+This is where Huffman’s algorithm shows its elegance in computer architecture.
+
+It is a **prefix code**: the bit sequence for one letter is never the beginning of the code for another. For example, A’s **10** does not overlap with C’s **110**.
+
+This means you can read a long sequence of bits from left to right with no explicit separators and still reconstruct the original message unambiguously, which is critical in telecommunications and compression systems.
+
+## An invisible engine in your pocket
+
+The discovery of young David Huffman did not remain a mere academic curiosity of the 1950s. His algorithm is now a foundational piece of modern data compression: it is used in **ZIP** and **gzip** files (through the DEFLATE method that also compresses many web pages), in **JPEG** images, in **MP3** audio, and in the header compression of the HTTP/2 protocol that browsers use every day. Many video and voice standards rely on variable-length codes built on the same principle.
+
+Every photo you upload, every document you attach, and a large share of the telemetry travelling across the network pass, in one way or another, through an idea that was born to avoid a final exam.
+
+It is tempting to think that the internet runs this smoothly only thanks to 5G networks, giant data centers, or faster solid‑state drives. However, beneath that hardware surface lies a layer of mathematical efficiency that keeps the network from collapsing under its own weight: Huffman did not build faster cables or more powerful processors; he simply made it so that we need to **send less data**.
+
+The internet does not operate at this scale just because we have more technological brute force, but because, seventy years ago, someone decided there was no point in wasting bits.
+
+## Why it is a greedy algorithm
+
+Huffman coding follows the [greedy method](./01-greedy-method.mdx) exactly: at every step it takes the locally best choice, merging the two least frequent symbols, and never reconsiders it. Like the other [greedy algorithms that are always optimal](./02-classic-problems.mdx#greedy-algorithms-that-are-always-optimal), its optimality can be proved with an exchange argument: in some optimal code, the two least frequent symbols are siblings at the deepest level of the tree, so merging them first never makes the result worse. With a priority queue to find the two smallest frequencies, building the tree for $n$ different symbols costs $O(n \log n)$.
+
+## Further reading
+
+Huffman, D. A. (1952). A method for the construction of minimum-redundancy codes. *Proceedings of the IRE*, 40(9), 1098–1101. [https://doi.org/10.1109/JRPROC.1952.273898](https://doi.org/10.1109/JRPROC.1952.273898)
