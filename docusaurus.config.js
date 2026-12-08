@@ -173,7 +173,7 @@ const config = {
           '<a href="/site-map">Site map</a>',
           '</nav>',
           // The family of sites (same icon, one colour each)
-          '<nav class="fam-family" aria-label="Related sites"><a href="https://algorithmscourse.com/"><img src="/img/family/algorithmscourse.svg" width="18" height="18" alt="">algorithmscourse.com</a><a href="https://vicegd.github.io/algorithms/"><img src="/img/family/algorithms.svg" width="18" height="18" alt="">vicegd.github.io/algorithms</a><a href="https://trustworthy-algorithms.com/"><img src="/img/family/trustworthy.svg" width="18" height="18" alt="">trustworthy-algorithms.com</a></nav>',
+          '<nav class="fam-family" aria-label="Related sites"><a href="https://algorithmscourse.com/"><img src="/img/family/algorithmscourse.svg" width="18" height="18" alt="">algorithmscourse.com</a><a href="https://learnalgorithms.dev/" aria-current="page"><img src="/img/family/learnalgorithms.svg" width="18" height="18" alt="">learnalgorithms.dev</a><a href="https://vicegd.github.io/algorithms/"><img src="/img/family/algorithms.svg" width="18" height="18" alt="">vicegd.github.io/algorithms</a><a href="https://trustworthy-algorithms.com/"><img src="/img/family/trustworthy.svg" width="18" height="18" alt="">trustworthy-algorithms.com</a></nav>',
         ].join(''),
       },
       prism: {

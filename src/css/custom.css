@@ -566,6 +566,11 @@ article {
   text-decoration: none;
 }
 
+.fam-family a[aria-current] {
+  color: #ffffff;
+  font-weight: 600;
+}
+
 .fam-family img {
   border-radius: 4px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 25%);
