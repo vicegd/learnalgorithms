@@ -74,7 +74,8 @@ const config = {
         // The stats page is kept but not listed until it has more to show
         sitemap: {ignorePatterns: ['/stats', '/admin/**']},
         theme: {
-          customCss: './src/css/custom.css',
+          // KaTeX styles and fonts are served from this site (same version as the formulas, no third party).
+          customCss: ['./node_modules/katex/dist/katex.min.css', './src/css/custom.css'],
         },
       }),
     ],
@@ -88,7 +89,7 @@ const config = {
       colorMode: {
         defaultMode: 'light',
         disableSwitch: false,
-        respectPrefersColorScheme: false,
+        respectPrefersColorScheme: true,
       },
       docs: {
         sidebar: {
@@ -242,7 +243,7 @@ const config = {
       tagName: 'meta',
       attributes: {
         'http-equiv': 'Content-Security-Policy',
-        content: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://stats.garcia.at; worker-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: https://stats.garcia.at; connect-src 'self' https://stats.garcia.at https://api.learnalgorithms.dev; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
+        content: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://stats.garcia.at; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://stats.garcia.at; connect-src 'self' https://stats.garcia.at https://api.learnalgorithms.dev; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
       },
     },
     {
