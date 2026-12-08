@@ -716,29 +716,80 @@
   color: var(--ifm-color-emphasis-700);
 }
 
+.chartFigure {
+  margin: 1rem 0;
+}
+
+.chartCaption {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 0.4rem;
+}
+
+.legendSwatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  background: var(--ifm-color-primary);
+}
+
 .barChart {
   display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 120px;
-  margin: 1rem 0;
-  padding: 0.5rem;
+  align-items: stretch;
+  gap: 3px;
+  height: 170px;
+  padding: 0.5rem 0.5rem 0;
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 10px;
 }
 
 .barCol {
   flex: 1;
-  height: 100%;
+  min-width: 0;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.barArea {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 0;
 }
 
 .bar {
   width: 100%;
+  max-width: 48px;
   min-height: 2px;
   background: var(--ifm-color-primary);
-  border-radius: 2px 2px 0 0;
+  border-radius: 3px 3px 0 0;
+}
+
+.barValue {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.barLabel {
+  font-size: 0.65rem;
+  line-height: 1.6;
+  height: 1.3rem;
+  color: var(--ifm-color-emphasis-600);
+  white-space: nowrap;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  width: 100%;
+  text-align: center;
 }
 
 @media print {

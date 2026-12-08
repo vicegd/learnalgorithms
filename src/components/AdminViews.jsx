@@ -174,6 +174,35 @@ function sourceRows(visits) {
   return rows;
 }
 
+/** Visitors per day: one bar per day (oldest on the left), with its number and date. */
+function VisitorsChart({styles, daily, max}) {
+  const days = [...daily].reverse().slice(-60);
+  const every = days.length <= 15 ? 1 : Math.ceil(days.length / 10);
+  const label = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+  return (
+    <figure className={styles.chartFigure}>
+      <figcaption className={styles.chartCaption}>
+        <span className={styles.legendSwatch} aria-hidden="true" /> Visitors per day (people only; hover a bar for its
+        visits and robots)
+      </figcaption>
+      <div className={styles.barChart} role="img" aria-label={`Visitors per day, from ${days[0].day} to ${days[days.length - 1].day}`}>
+        {days.map((d, i) => (
+          <div
+            key={d.day}
+            className={styles.barCol}
+            title={`${d.day}: ${d.visitors} visitors, ${d.visits ?? '?'} visits, ${d.probableRobots ?? 0} unidentified robots`}>
+            <div className={styles.barArea}>
+              <span className={styles.barValue}>{d.visitors || ''}</span>
+              <div className={styles.bar} style={{height: `${Math.round((d.visitors / max) * 82)}%`}} />
+            </div>
+            <span className={styles.barLabel}>{i % every === 0 || i === days.length - 1 ? label(d.day) : ''}</span>
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 export function VisitorsSection({styles, stats}) {
   const visits = stats?.visits || {};
   const daily = visits.daily || [];
@@ -225,21 +254,7 @@ export function VisitorsSection({styles, stats}) {
         <Kpi styles={styles} value={visits.robots?.probable} label="Probable robots (not counted)" />
         <Kpi styles={styles} value={visits.robots?.declaredHits} label="Page views of declared robots" />
       </div>
-      {daily.length > 0 && (
-        <h3 className={styles.subTitle}>
-          Visitors per day (each bar is one day, oldest on the left; the tallest is {max}; hover a bar to see its date
-          and figures)
-        </h3>
-      )}
-      {daily.length > 0 && (
-        <div className={styles.barChart} role="img" aria-label="Visitors per day">
-          {[...daily].reverse().slice(-60).map((d) => (
-            <div key={d.day} className={styles.barCol} title={`${d.day}: ${d.visitors} visitors, ${d.visits ?? '?'} visits`}>
-              <div className={styles.bar} style={{height: `${Math.round((d.visitors / max) * 100)}%`}} />
-            </div>
-          ))}
-        </div>
-      )}
+      {daily.length > 0 && <VisitorsChart styles={styles} daily={daily} max={max} />}
       <details>
         <summary className={styles.subTitle}>Day by day</summary>
         <SmallTable
