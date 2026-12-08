@@ -108,7 +108,7 @@ export function SummaryView({styles, stats, feedback, survey, issues, pendingQue
             empty="No countries yet."
             columns={[
               {label: 'Country', render: (r) => displayName('region', r.country)},
-              {label: 'Visits', render: (r) => r.visits},
+              {label: 'Visitors', render: (r) => r.visits},
             ]}
           />
         </section>
@@ -264,7 +264,7 @@ export function VisitorsSection({styles, stats}) {
             empty="No countries yet (is the IP-to-country table loaded on the server?)."
             columns={[
               {label: 'Country', render: (r) => `${displayName('region', r.country)} (${r.country})`},
-              {label: 'Visits', render: (r) => r.visits},
+              {label: 'Visitors', render: (r) => r.visits},
             ]}
           />
         </div>
@@ -294,7 +294,7 @@ export function VisitorsSection({styles, stats}) {
             empty="No languages yet."
             columns={[
               {label: 'Language', render: (r) => `${displayName('language', r.lang)} (${r.lang})`},
-              {label: 'Visits', render: (r) => r.visits},
+              {label: 'Visitors', render: (r) => r.visits},
             ]}
           />
           <h3 className={styles.subTitle}>Devices</h3>

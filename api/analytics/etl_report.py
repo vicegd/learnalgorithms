@@ -628,7 +628,7 @@ def render_markdown(report):
                                              ("Sources (first site the visitor came from, or Direct)", "referrers", "domain", "Source", None),
                                              ("Browser languages", "languages", "lang", "Language", language_name)):
             if v.get(key):
-                lines.extend(["", f"### {title}", "", f"| {label} | {'Visitors' if key == 'referrers' else 'Visits'} |",
+                lines.extend(["", f"### {title}", "", f"| {label} | Visitors |",
                               "| :--- | ---: |"])
                 lines.extend(f"| {name(r[col]) + ' (' + r[col] + ')' if name else r[col]} | {r['visits']} |"
                              for r in v[key])
