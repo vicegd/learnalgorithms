@@ -304,7 +304,7 @@ export function VisitorsSection({styles, stats}) {
             empty="No page views yet."
             columns={[
               {label: 'Device', render: (r) => r.k},
-              {label: 'Page views', render: (r) => `${r.n} (${deviceTotal ? Math.round((100 * r.n) / deviceTotal) : 0}%)`},
+              {label: 'Visitors', render: (r) => `${r.n} (${deviceTotal ? Math.round((100 * r.n) / deviceTotal) : 0}%)`},
             ]}
           />
         </div>

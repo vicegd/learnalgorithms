@@ -820,6 +820,25 @@ class Store:
                     ORDER BY day DESC""",
                 params,
             ).fetchall()
+        visits = etl_report.analyze_visits(
+            [
+                {"day": d, "ts": ts, "sessionId": sid, "visitor": vis, "eventType": et, "page": pg,
+                 "country": cc, "lang": lg, "referrer": ref, "meta": {"viewport": vp, "referrerHost": rh}}
+                for d, ts, sid, vis, et, pg, cc, lg, ref, vp, rh in visit_events
+            ],
+            visit_timeout=VISIT_TIMEOUT_MINUTES,
+            bot_hits=self.bot_hits(days if days != -24 else 1),
+        )
+        # Page views and visitors of people only (robots left out), like the rest of the visit figures.
+        people_pages = visits.pop("pages")
+        top_pages = sorted(
+            (
+                (p, people_pages[p]["views"], people_pages[p]["visitors"], ms, sc)
+                for p, _v, _s, ms, sc in top_pages
+                if p in people_pages
+            ),
+            key=lambda r: (-r[1], -r[2], r[0]),
+        )
         return {
             "days": days,
             "since": cutoff,
@@ -857,15 +876,7 @@ class Store:
                 }
                 for d, vis, s, pv, comp in daily
             ],
-            "visits": etl_report.analyze_visits(
-                [
-                    {"day": d, "ts": ts, "sessionId": sid, "visitor": vis, "eventType": et, "page": pg,
-                     "country": cc, "lang": lg, "referrer": ref, "meta": {"viewport": vp, "referrerHost": rh}}
-                    for d, ts, sid, vis, et, pg, cc, lg, ref, vp, rh in visit_events
-                ],
-                visit_timeout=VISIT_TIMEOUT_MINUTES,
-                bot_hits=self.bot_hits(days if days != -24 else 1),
-            ),
+            "visits": visits,
             "tools": {t: {"count": c, "known": k or 0} for t, c, k in tools},
             "abTests": [
                 {"experiment": ex, "variant": va, "exposures": e or 0, "conversions": c or 0}

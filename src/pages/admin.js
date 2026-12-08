@@ -704,6 +704,9 @@ export default function AdminDashboardPage() {
                   <h2 className={styles.sectionTitle}>
                     Top pages ({sortedTopPages.length}) <code className={styles.endpointTag}>GET /admin/stats</code>
                   </h2>
+                  <p className={styles.sectionHint}>
+                    Views and visitors of people only (robots are left out), like the rest of the visit figures.
+                  </p>
                   {sortedTopPages.length === 0 ? (
                     <p className={styles.empty}>No page views recorded yet.</p>
                   ) : (
@@ -713,7 +716,7 @@ export default function AdminDashboardPage() {
                           <tr>
                             <SortTh label="Page" sortKey="page" sortState={topPagesSort} onSort={(k) => { setTopPagesSort((s) => nextSort(s, k)); setTopPagesPage(0); }} />
                             <SortTh label="Views" sortKey="views" sortState={topPagesSort} onSort={(k) => { setTopPagesSort((s) => nextSort(s, k)); setTopPagesPage(0); }} />
-                            <SortTh label="Sessions" sortKey="sessions" sortState={topPagesSort} onSort={(k) => { setTopPagesSort((s) => nextSort(s, k)); setTopPagesPage(0); }} />
+                            <SortTh label="Visitors" sortKey="sessions" sortState={topPagesSort} onSort={(k) => { setTopPagesSort((s) => nextSort(s, k)); setTopPagesPage(0); }} />
                             <SortTh label="Avg time" sortKey="avgDurationMs" sortState={topPagesSort} onSort={(k) => { setTopPagesSort((s) => nextSort(s, k)); setTopPagesPage(0); }} />
                             <SortTh label="Avg scroll" sortKey="avgScrollPct" sortState={topPagesSort} onSort={(k) => { setTopPagesSort((s) => nextSort(s, k)); setTopPagesPage(0); }} />
                           </tr>

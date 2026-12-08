@@ -231,7 +231,8 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
         if not key or not day:
             continue
         g = groups.setdefault((day, key), {"leaves": 0, "pages": set(), "ts": [], "keyed": bool(e.get("visitor")),
-                                           "country": None, "lang": None, "refs": [], "devices": []})
+                                           "country": None, "lang": None, "refs": [], "devices": [],
+                                           "views": []})
         et = e.get("eventType")
         if et == "page_leave":
             g["leaves"] += 1
@@ -241,6 +242,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
             ref = e.get("referrer") or (e.get("meta") or {}).get("referrerHost")
             if ref:
                 g["refs"].append(str(ref).lower().removeprefix("www."))
+            g["views"].append(e.get("page"))
             vp = (e.get("meta") or {}).get("viewport")
             if vp in ("mobile", "tablet", "desktop"):
                 g["devices"].append(vp)
@@ -251,6 +253,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
 
     people, robots, visits = Counter(), Counter(), Counter()
     countries, langs, refs, devices = Counter(), Counter(), Counter(), Counter()
+    page_views, page_visitors = Counter(), Counter()
     for (day, _key), g in groups.items():
         if g["leaves"] == 0 and len(g["pages"]) <= 1:
             robots[day] += 1
@@ -274,7 +277,11 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
         # Source of the visitor: the first external site it came from, or "Direct" (typed
         # address, bookmark, link in an app or e-mail, or a browser that hides the referrer).
         refs[g["refs"][0] if g["refs"] else "Direct"] += 1
-        devices.update(g["devices"])
+        # Device of the visitor (the one it used first that day).
+        if g["devices"]:
+            devices[g["devices"][0]] += 1
+        page_views.update(g["views"])
+        page_visitors.update(set(g["views"]))
 
     declared, declared_by_day, declared_pages = Counter(), Counter(), Counter()
     for r in bot_hits or []:
@@ -313,6 +320,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
         "referrers": [{"domain": r, "visits": n} for r, n in refs.most_common(30)],
         "languages": [{"lang": l, "visits": n} for l, n in langs.most_common(30)],
         "devices": dict(devices.most_common()),
+        "pages": {p: {"views": n, "visitors": page_visitors[p]} for p, n in page_views.items()},
     }
 
 

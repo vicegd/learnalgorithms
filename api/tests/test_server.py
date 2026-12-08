@@ -669,6 +669,8 @@ class StatsVisitsTest(VisitStatsTest):
         self.assertEqual(v["devices"], {"mobile": 1})
         self.assertEqual(stats["abTests"], [{"experiment": "x", "variant": "A", "exposures": 1, "conversions": 0}])
         self.assertEqual(stats["daily"][0]["visitors"], 1)
+        self.assertEqual([(p["page"], p["views"], p["sessions"]) for p in stats["topPages"]],
+                         [("/concepts/sorting/quicksort", 1, 1)])
 
 
 class VisitCountTest(unittest.TestCase):
