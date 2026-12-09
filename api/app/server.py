@@ -789,10 +789,10 @@ class Store:
             ).fetchall()
             visit_events = self.db.execute(
                 f"""SELECT day, ts, session_id, visitor, event_type, page, country, lang, referrer,
-                           json_extract(meta, '$.viewport'), json_extract(meta, '$.referrerHost')
+                           json_extract(meta, '$.viewport'), json_extract(meta, '$.referrerHost'), duration_ms
                     FROM telemetry_events WHERE event_type IN ('page_view', 'page_leave') {and_where}
                     UNION ALL
-                    SELECT day, ts, session_id, visitor, event_type, page, country, lang, referrer, NULL, NULL
+                    SELECT day, ts, session_id, visitor, event_type, page, country, lang, referrer, NULL, NULL, NULL
                     FROM telemetry_events WHERE event_type NOT IN ('page_view', 'page_leave') {and_where}""",
                 params + params,
             ).fetchall()
@@ -830,8 +830,9 @@ class Store:
         visits = etl_report.analyze_visits(
             [
                 {"day": d, "ts": ts, "sessionId": sid, "visitor": vis, "eventType": et, "page": pg,
-                 "country": cc, "lang": lg, "referrer": ref, "meta": {"viewport": vp, "referrerHost": rh}}
-                for d, ts, sid, vis, et, pg, cc, lg, ref, vp, rh in visit_events
+                 "country": cc, "lang": lg, "referrer": ref, "meta": {"viewport": vp, "referrerHost": rh},
+                 "durationMs": ms}
+                for d, ts, sid, vis, et, pg, cc, lg, ref, vp, rh, ms in visit_events
             ],
             visit_timeout=VISIT_TIMEOUT_MINUTES,
             bot_hits=self.bot_hits(days if days != -24 else 1),
