@@ -233,12 +233,15 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
         day = e.get("day")
         if not key or not day:
             continue
-        g = groups.setdefault((day, key), {"leaves": 0, "vitals": 0, "pages": set(), "ts": [], "keyed": bool(e.get("visitor")),
+        g = groups.setdefault((day, key), {"leaves": 0, "vitals": 0, "ms": 0, "pages": set(), "ts": [], "keyed": bool(e.get("visitor")),
                                            "country": None, "lang": None, "refs": [], "devices": [],
                                            "views": []})
         et = e.get("eventType")
         if et == "page_leave":
             g["leaves"] += 1
+            dur = e.get("durationMs")
+            if isinstance(dur, int) and not isinstance(dur, bool) and dur > 0:
+                g["ms"] += dur
         elif et == "web_vitals":
             g["vitals"] += 1
         elif et == "page_view":
@@ -259,6 +262,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
     people, robots, visits = Counter(), Counter(), Counter()
     countries, langs, refs, devices = Counter(), Counter(), Counter(), Counter()
     page_views, page_visitors = Counter(), Counter()
+    reading_ms = 0
     for (day, _key), g in groups.items():
         if g["leaves"] == 0 and (len(g["pages"]) <= 1 or g["vitals"] == 0):
             robots[day] += 1
@@ -275,6 +279,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
             times.sort()
             n += sum(1 for x, y in zip(times, times[1:]) if (y - x).total_seconds() > visit_timeout * 60)
         visits[day] += n
+        reading_ms += g["ms"]
         if g["country"]:
             countries[g["country"]] += 1
         if g["lang"]:
@@ -306,7 +311,11 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
     return {
         "visitorDays": sum(people.values()),
         "visits": sum(visits.values()),
-        "pageViews": sum(page_views.values()),  # people only, all pages (the Top views table shows the first ones)
+        "pageViews": sum(page_views.values()),
+        # Time with the pages visible on screen (the browser pauses the count while the tab
+        # is hidden; at most one hour per page), people only.
+        "readingMs": reading_ms,
+        "avgReadingPerVisitMs": round(reading_ms / sum(visits.values())) if sum(visits.values()) else None,  # people only, all pages (the Top views table shows the first ones)
         "visitTimeoutMinutes": visit_timeout,
         "avgVisitorsPerDay": round(statistics.mean(active), 1) if active else 0,
         "maxVisitorsPerDay": max(active) if active else 0,

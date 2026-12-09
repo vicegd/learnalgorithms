@@ -53,6 +53,16 @@ function SmallTable({styles, rows, columns, empty}) {
   );
 }
 
+/** Time as "2 h 05 min", "12 min" or "40 s". */
+function formatTime(ms) {
+  if (ms === null || ms === undefined) return '—';
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s} s`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+}
+
 function Kpi({styles, value, label, href}) {
   const body = (
     <>
@@ -239,6 +249,11 @@ export function VisitorsSection({styles, stats}) {
             bookmark, link in an app or e-mail, or a browser that hides where it came from).
           </li>
           <li>
+            <strong>Time on the pages</strong> counts only while the page is visible on screen (the browser pauses it
+            when the tab is hidden), at most one hour per page, and only for people. It is time with the page open,
+            not proof of reading.
+          </li>
+          <li>
             <strong>Country</strong> comes from a local IP-to-country table (only the code is kept); of the referring
             site only its domain is kept. Crawlers are discarded.
           </li>
@@ -251,6 +266,8 @@ export function VisitorsSection({styles, stats}) {
       <div className={styles.kpiGrid}>
         <Kpi styles={styles} value={visits.visits} label="Visits" />
         <Kpi styles={styles} value={visits.pageViews ?? '—'} label="Page views (people, all pages)" />
+        <Kpi styles={styles} value={formatTime(visits.readingMs)} label="Time on the pages (total)" />
+        <Kpi styles={styles} value={formatTime(visits.avgReadingPerVisitMs)} label="Time per visit (average)" />
         <Kpi styles={styles} value={visits.visitorDays ?? 0} label="Visitors (added up day by day)" />
         <Kpi styles={styles} value={visits.avgVisitorsPerDay} label="Visitors per active day (average)" />
         <Kpi styles={styles} value={visits.robots?.probable} label="Probable robots (not counted)" />

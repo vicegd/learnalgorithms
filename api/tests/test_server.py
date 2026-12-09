@@ -673,6 +673,7 @@ class StatsVisitsTest(VisitStatsTest):
         self.assertEqual(v["countries"], [{"country": "US", "visits": 1}])
         self.assertEqual(v["referrers"], [{"domain": "google.com", "visits": 1}])
         self.assertEqual(v["devices"], {"mobile": 1})
+        self.assertEqual((v["readingMs"], v["avgReadingPerVisitMs"]), (5000, 5000))
         self.assertEqual(stats["abTests"], [{"experiment": "x", "variant": "A", "exposures": 1, "conversions": 0}])
         self.assertEqual(stats["daily"][0]["visitors"], 1)
         self.assertEqual([(p["page"], p["views"], p["sessions"]) for p in stats["topPages"]],
@@ -704,4 +705,5 @@ class VisitCountTest(unittest.TestCase):
         # a: 08:00-08:20 and 09:30 (pause > 30 min) = 2 visits; b = 1; s2 and s3 (no key) = 1 each
         self.assertEqual((v["visits"], v["visitorDays"], v["robots"]["probable"]), (5, 4, 2))
         self.assertEqual(v["pageViews"], sum(r["views"] for r in st.stats_summary(days=1)["topPages"]))
+        self.assertEqual(v["readingMs"], 0)  # the fixture's page_leave events have no duration
         self.assertEqual(v["referrers"], [{"domain": "Direct", "visits": 4}])
