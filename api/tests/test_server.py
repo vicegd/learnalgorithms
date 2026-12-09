@@ -622,14 +622,15 @@ class VisitStatsTest(unittest.TestCase):
         pv = {"sessionId": sid, "eventType": "page_view", "page": "/concepts/sorting/quicksort",
               "referrer": "google.com", "lang": "es", "meta": {"viewport": "mobile"}}
         self.assertEqual(self.post([pv]), 201)
-        self.assertEqual(self.post([dict(pv, page="/my-study", referrer="not a domain!")]), 201)
+        self.assertEqual(self.post([dict(pv, page="/my-study", referrer="not a domain!"),
+                                    {"sessionId": sid, "eventType": "page_leave", "page": "/my-study", "durationMs": 9000}]), 201)
         self.assertEqual(self.post([dict(pv, eventType="flashcard_review", page="/flashcards",
                                          meta={"result": "known", "box": 2})], ip="9.9.9.9"), 201)
         self.assertEqual(self.post([dict(pv, eventType="section_later", meta={"anchor": "partition", "title": "Partition"})]), 201)
         self.assertEqual(self.post([pv], ua="Googlebot/2.1"), 202)
         self.assertEqual(self.post([pv], ua=""), 202)
         events, total = self.app.store.latest_events(days=1, limit=50)
-        self.assertEqual(total, 4)
+        self.assertEqual(total, 5)
         visitors = {e["visitor"] for e in events}
         self.assertEqual(len(visitors), 2)  # two IPs; same IP and browser → same key
         self.assertTrue(all(v and len(v) == 16 for v in visitors))
@@ -645,7 +646,7 @@ class VisitStatsTest(unittest.TestCase):
         # Popular lessons come from the site's own data
         self.assertEqual(self.app.popular_fetch(), [{"page": "/concepts/sorting/quicksort", "visits": 1}])
         report, md = server.build_full_report(self.app, 1)
-        # 8.8.8.8 opened two pages (a person); 9.9.9.9 never opened a page (a probable robot);
+        # 8.8.8.8 opened two pages and left one (a person); 9.9.9.9 never opened a page (a probable robot);
         # Googlebot and the empty user agent are declared robots, counted but not stored.
         self.assertEqual(report["visits"]["visitorDays"], 1)
         self.assertEqual(report["visits"]["robots"]["probable"], 1)
@@ -694,9 +695,13 @@ class VisitCountTest(unittest.TestCase):
         # s4: one page and no exit, like a crawler: a probable robot
         st.db.execute("INSERT INTO telemetry_events (ts, day, session_id, event_type, page) "
                       "VALUES (?, ?, 's4', 'page_view', '/x')", (f"{d}T06:00:00+00:00", d))
+        # c: three pages hours apart, never left and never reported the page load: a probable robot
+        for h in ("01", "03", "05"):
+            st.db.execute("INSERT INTO telemetry_events (ts, day, session_id, event_type, page, visitor) "
+                          "VALUES (?, ?, 's5', 'page_view', ?, 'c')", (f"{d}T{h}:00:00+00:00", d, f"/p{h}"))
         st.db.commit()
         v = st.stats_summary(days=1)["visits"]
         # a: 08:00-08:20 and 09:30 (pause > 30 min) = 2 visits; b = 1; s2 and s3 (no key) = 1 each
-        self.assertEqual((v["visits"], v["visitorDays"], v["robots"]["probable"]), (5, 4, 1))
+        self.assertEqual((v["visits"], v["visitorDays"], v["robots"]["probable"]), (5, 4, 2))
         self.assertEqual(v["pageViews"], sum(r["views"] for r in st.stats_summary(days=1)["topPages"]))
         self.assertEqual(v["referrers"], [{"domain": "Direct", "visits": 4}])

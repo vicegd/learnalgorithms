@@ -218,8 +218,11 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
     """Visit statistics without cookies.
 
     A visitor is a daily key (or, for events recorded before the key existed, a tab
-    session). A visitor that opened a single page and never left it (no page_leave)
-    is counted as a probable robot: crawlers that run JavaScript behave like that.
+    session). A visitor that never left a page (no page_leave) is counted as a probable
+    robot when it opened a single page, or when its browser never reported the page
+    load either (no web_vitals): crawlers that run JavaScript behave like that, some
+    of them coming back to a new page every hour or so. A person's browser sends both
+    when the page is closed or hidden.
     Robots that declare themselves are not stored as events; they arrive here as
     `bot_hits` (rows with day, bot, page, hits). Every other figure (visits,
     countries, languages, referring sites, devices) counts people only.
@@ -230,12 +233,14 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
         day = e.get("day")
         if not key or not day:
             continue
-        g = groups.setdefault((day, key), {"leaves": 0, "pages": set(), "ts": [], "keyed": bool(e.get("visitor")),
+        g = groups.setdefault((day, key), {"leaves": 0, "vitals": 0, "pages": set(), "ts": [], "keyed": bool(e.get("visitor")),
                                            "country": None, "lang": None, "refs": [], "devices": [],
                                            "views": []})
         et = e.get("eventType")
         if et == "page_leave":
             g["leaves"] += 1
+        elif et == "web_vitals":
+            g["vitals"] += 1
         elif et == "page_view":
             g["pages"].add(e.get("page"))
             # Older events kept the referring domain in meta.referrerHost.
@@ -255,7 +260,7 @@ def analyze_visits(events, visit_timeout=30, bot_hits=None):
     countries, langs, refs, devices = Counter(), Counter(), Counter(), Counter()
     page_views, page_visitors = Counter(), Counter()
     for (day, _key), g in groups.items():
-        if g["leaves"] == 0 and len(g["pages"]) <= 1:
+        if g["leaves"] == 0 and (len(g["pages"]) <= 1 or g["vitals"] == 0):
             robots[day] += 1
             continue
         people[day] += 1
@@ -619,7 +624,7 @@ def render_markdown(report):
             f"- **Visitor-days:** {v['visitorDays']}",
             f"- **Visits:** {v.get('visits', 0)} (a new visit starts after {v.get('visitTimeoutMinutes', 30)} minutes without activity)",
             f"- **Average visitors per day:** {v['avgVisitorsPerDay']} (max {v['maxVisitorsPerDay']})",
-            f"- **Robots:** {v.get('robots', {}).get('probable', 0)} probable (one page and no exit, not counted as "
+            f"- **Robots:** {v.get('robots', {}).get('probable', 0)} probable (never left a page, not counted as "
             f"visitors) and {v.get('robots', {}).get('declaredHits', 0)} page views of robots that declare themselves",
         ])
         if v.get("weekly"):

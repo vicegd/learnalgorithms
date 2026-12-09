@@ -230,8 +230,9 @@ export function VisitorsSection({styles, stats}) {
           <li>
             <strong>Robots</strong> are counted apart and left out of every other figure. <em>Declared</em> robots
             (Google, Bing, AI crawlers…) say so in their browser name: only their name and the pages they open are
-            counted. <em>Probable</em> robots do not say so, but open a single page and never leave it, which is how
-            crawlers that run the page behave (a person who closes the tab still sends the exit).
+            counted. <em>Probable</em> robots do not say so, but never leave a page: they open a single page, or several
+            (often one every hour or so) without their browser ever reporting the exit or the page load. A person's
+            browser sends both when the tab is closed or hidden.
           </li>
           <li>
             <strong>Source:</strong> the first external site a visitor came from, or <em>Direct</em> (typed address,
