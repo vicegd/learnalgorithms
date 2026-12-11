@@ -328,6 +328,22 @@ the table of minimum costs is:
 
 For example, $C(2, 4) = \min(9, C(2, 3) + C(3, 4)) = \min(9, 2 + 4) = 6$, and the cheapest trip from the first to the last dock costs **13** instead of the direct fee of 20, stopping at every dock: $3 + 4 + 2 + 4$. Storing, for each pair, the dock $k$ that gave the minimum allows recovering the route.
 
+<details>
+  <summary>🧠 <strong>Checkpoint: The best way down the river</strong></summary>
+
+  **Question:** Five docks, E1 to E5, with these fees. What is the cheapest way to go from E1 to E5?
+
+  | From \ To | E2 | E3 | E4 | E5 |
+  |---|---:|---:|---:|---:|
+  | E1 | 3 | 8 | 9 | 20 |
+  | E2 | | 5 | 5 | 2 |
+  | E3 | | | 3 | 6 |
+  | E4 | | | | 2 |
+
+  **Answer:** **5**: a boat from E1 to E2 (3) and another one from E2 to E5 (2). The direct trip costs 20, and the best route through E4 costs $9 + 2 = 11$.
+
+</details>
+
 ```java
 public int[][] minimumCosts(int[][] fee) {
     int n = fee.length;
