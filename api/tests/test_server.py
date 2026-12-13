@@ -539,6 +539,9 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.req("POST", f"/admin/tasks/{tid}", {"site": "algoritmoazul.com"}, headers=admin)[0], 200)
         _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
         self.assertEqual([x for x in body["tasks"] if x["id"] == tid][0]["site"], "algoritmoazul.com")
+        self.assertEqual(self.req("POST", f"/admin/tasks/{tid}", {"site": "vicentegarciadiaz.com"}, headers=admin)[0], 200)
+        _, body, _ = self.req("GET", "/admin/tasks", headers=admin)
+        self.assertEqual([x for x in body["tasks"] if x["id"] == tid][0]["site"], "vicentegarciadiaz.com")
         self.assertEqual(self.req("DELETE", f"/admin/tasks/{tid}", headers=admin)[0], 200)
         self.assertEqual(self.req("DELETE", f"/admin/tasks/{tid}", headers=admin)[0], 404)
 

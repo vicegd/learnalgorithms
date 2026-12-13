@@ -1,18 +1,18 @@
 import React, {useEffect, useState} from 'react';
 import PrivateDocPage from '@site/src/components/PrivateDocPage';
-import {SITES} from '@site/src/components/adminSites';
+import {DEFAULT_SITE, SITES} from '@site/src/components/adminSites';
 
 const SITE_KEY = 'learnalgorithms:admin-notes-site:v1';
 
 /** One private document per site; learnalgorithms.dev keeps the original "notes". */
 function docFor(site) {
-  if (site === SITES[0]) return 'notes';
+  if (site === DEFAULT_SITE) return 'notes';
   return `notes-${site.replace(/\.(com|dev|io)$/, '').replace(/^vicegd\.github\.io\//, '').replace(/[^a-z0-9]+/g, '-')}`;
 }
 
 /** Private notes: how-tos and reference information (not tasks, not the roadmap), one set per site. */
 export default function NotesPage() {
-  const [site, setSite] = useState(SITES[0]);
+  const [site, setSite] = useState(DEFAULT_SITE);
 
   useEffect(() => {
     try {

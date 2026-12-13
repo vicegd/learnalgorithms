@@ -1,13 +1,14 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
-import {SITES} from '@site/src/components/adminSites';
+import {DEFAULT_SITE, SITES} from '@site/src/components/adminSites';
 import styles from './pending.module.css';
 
 const API_BASE = 'https://api.learnalgorithms.dev';
 const TOKEN_KEY = 'learnalgorithms:admin-token:v1'; // same as /admin
+const SITE_KEY = 'learnalgorithms:admin-pending-site:v1';
 const PRIORITY = {1: 'High', 2: 'Medium', 3: 'Low'};
-const EMPTY = {title: '', description: '', due: '', priority: 2, site: SITES[0]};
+const EMPTY = {title: '', description: '', due: '', priority: 2, site: DEFAULT_SITE};
 
 function compare(a, b, key) {
   if (key === 'priority') return a.priority - b.priority;
@@ -36,7 +37,7 @@ function TaskForm({initial, onSave, onCancel, submitLabel}) {
       <div className={styles.formRow}>
         <label>Deadline (optional) <input type="date" className={styles.input} value={t.due || ''} onChange={set('due')} /></label>
         <label>Site{' '}
-          <select className={styles.input} value={t.site || SITES[0]} onChange={set('site')}>
+          <select className={styles.input} value={t.site || DEFAULT_SITE} onChange={set('site')}>
             {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
@@ -70,10 +71,21 @@ export default function PendingPage() {
   useEffect(() => {
     try {
       setToken(window.localStorage.getItem(TOKEN_KEY) || '');
+      const savedSite = window.localStorage.getItem(SITE_KEY);
+      if (savedSite === 'all' || SITES.includes(savedSite)) setSiteFilter(savedSite);
     } catch {
       /* ignore */
     }
   }, []);
+
+  function chooseSite(next) {
+    setSiteFilter(next);
+    try {
+      window.localStorage.setItem(SITE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  }
 
   const api = useCallback(
     async (method, path, body) => {
@@ -127,11 +139,11 @@ export default function PendingPage() {
     description: (t.description || '').trim() || null,
     due: t.due || null,
     priority: t.priority,
-    site: t.site || SITES[0],
+    site: t.site || DEFAULT_SITE,
   });
 
   const visible = useMemo(() => {
-    const list = (tasks || []).filter((t) => (showDone || !t.done) && (siteFilter === 'all' || (t.site || SITES[0]) === siteFilter));
+    const list = (tasks || []).filter((t) => (showDone || !t.done) && (siteFilter === 'all' || (t.site || DEFAULT_SITE) === siteFilter));
     return [...list].sort((a, b) => compare(a, b, sort.key) * sort.dir || compare(a, b, 'due') || compare(a, b, 'created'));
   }, [tasks, showDone, siteFilter, sort]);
 
@@ -161,10 +173,10 @@ export default function PendingPage() {
 
   if (!token) {
     return (
-      <Layout title="Pending tasks">
+      <Layout title="Tasks">
         <Head><meta name="robots" content="noindex, nofollow" /></Head>
         <main className="container margin-vert--lg" style={{maxWidth: 520}}>
-          <h1>📝 Pending tasks</h1>
+          <h1>📝 Tasks</h1>
           <form onSubmit={(e) => {
             e.preventDefault();
             const t = tokenInput.trim();
@@ -184,18 +196,18 @@ export default function PendingPage() {
   const pending = (tasks || []).filter((t) => !t.done).length;
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <Layout title="Pending tasks">
+    <Layout title="Tasks">
       <Head><meta name="robots" content="noindex, nofollow" /></Head>
       <main className="container margin-vert--lg" style={{maxWidth: 1000}}>
         <div className={styles.top}>
-          <h1>📝 Pending tasks {tasks && <span className={styles.count}>{pending} pending</span>}</h1>
+          <h1>📝 Tasks {tasks && <span className={styles.count}>{pending} pending</span>}</h1>
           <a href="/admin">← Back to admin</a>
         </div>
         <div className={styles.toolbar}>
           <button type="button" className={styles.primary} onClick={() => setAdding(!adding)}>+ New task</button>
           <label className={styles.check}>
             Site{' '}
-            <select className={styles.input} value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} aria-label="Filter by site">
+            <select className={styles.input} value={siteFilter} onChange={(e) => chooseSite(e.target.value)} aria-label="Filter by site">
               <option value="all">All sites</option>
               {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -211,7 +223,7 @@ export default function PendingPage() {
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         </div>
         {adding && (
-          <TaskForm initial={EMPTY} submitLabel="Add" onCancel={() => setAdding(false)}
+          <TaskForm initial={{...EMPTY, site: siteFilter === 'all' ? DEFAULT_SITE : siteFilter}} submitLabel="Add" onCancel={() => setAdding(false)}
             onSave={(t) => run(async () => { await api('POST', '/admin/tasks', clean(t)); setAdding(false); })} />
         )}
         {error && <p className={styles.error} role="alert">{error}</p>}
@@ -251,7 +263,7 @@ export default function PendingPage() {
                     <td className={styles.title}>{t.title}</td>
                     <td className={styles.desc}>{t.description}</td>
                     <td>
-                      <select className={styles.siteSelect} value={t.site || SITES[0]} aria-label={`Site of "${t.title}"`}
+                      <select className={styles.siteSelect} value={t.site || DEFAULT_SITE} aria-label={`Site of "${t.title}"`}
                         onChange={(e) => run(() => api('POST', `/admin/tasks/${t.id}`, {site: e.target.value}))}>
                         {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>

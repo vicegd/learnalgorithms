@@ -122,9 +122,10 @@ MAX_COMMENT = 500               # characters
 MAX_QUESTION = 2000             # characters, anonymous questions and answers
 MAX_TICKETS = 20                # tickets per status request
 MAX_TASKS_IMPORT = 200          # tasks per bulk import
-# The family of sites managed from the admin panel; the first one is the default.
-SITES = ("learnalgorithms.dev", "algorithmscourse.com", "vicegd.github.io/algorithms",
-         "trustworthy-algorithms.com", "algoritmoazul.com")
+# The family of sites managed from the admin panel (alphabetical).
+DEFAULT_SITE = "learnalgorithms.dev"
+SITES = ("algorithmscourse.com", "algoritmoazul.com", "learnalgorithms.dev",
+         "trustworthy-algorithms.com", "vicegd.github.io/algorithms", "vicentegarciadiaz.com")
 MAX_DOC = 1_000_000             # characters of a private document
 DOC_KEEP_VERSIONS = 100         # versions kept per document
 DOC_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -337,7 +338,7 @@ class Store:
             self.db.execute("ALTER TABLE tasks ADD COLUMN done_at TEXT")
             self.db.commit()
         if "site" not in cols:  # tasks of the whole family of sites, not only learnalgorithms.dev
-            self.db.execute(f"ALTER TABLE tasks ADD COLUMN site TEXT NOT NULL DEFAULT '{SITES[0]}'")
+            self.db.execute(f"ALTER TABLE tasks ADD COLUMN site TEXT NOT NULL DEFAULT '{DEFAULT_SITE}'")
             self.db.commit()
         # Visit statistics (no cookies): a key that changes every day, the country
         # (never the IP), the referring domain and the browser language.
@@ -469,7 +470,7 @@ class Store:
                     """INSERT INTO tasks (title, description, due, priority, done, created, done_at, site)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                     (t["title"], t.get("description"), t.get("due"), t.get("priority", 2), t.get("done", 0), day,
-                     day[:10] if t.get("done") else None, t.get("site", SITES[0])),
+                     day[:10] if t.get("done") else None, t.get("site", DEFAULT_SITE)),
                 )
                 ids.append(cur.lastrowid)
             self.db.commit()
