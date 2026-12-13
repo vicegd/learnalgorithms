@@ -124,8 +124,9 @@ MAX_TICKETS = 20                # tickets per status request
 MAX_TASKS_IMPORT = 200          # tasks per bulk import
 # The family of sites managed from the admin panel (alphabetical).
 DEFAULT_SITE = "learnalgorithms.dev"
-SITES = ("algorithmscourse.com", "algoritmoazul.com", "learnalgorithms.dev",
-         "trustworthy-algorithms.com", "vicegd.github.io/algorithms", "vicentegarciadiaz.com")
+SITES = ("algorithmscourse.com", "algoritmoazul.com", "garcia.at", "learnalgorithms.dev",
+         "peregrinogames.com", "trustworthy-algorithms.com", "vicegd.github.io/algorithms",
+         "vicentegarciadiaz.com")
 MAX_DOC = 1_000_000             # characters of a private document
 DOC_KEEP_VERSIONS = 100         # versions kept per document
 DOC_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")

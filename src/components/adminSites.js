@@ -6,7 +6,9 @@ export const DEFAULT_SITE = 'learnalgorithms.dev';
 export const SITES = [
   'algorithmscourse.com',
   'algoritmoazul.com',
+  'garcia.at',
   'learnalgorithms.dev',
+  'peregrinogames.com',
   'trustworthy-algorithms.com',
   'vicegd.github.io/algorithms',
   'vicentegarciadiaz.com',
