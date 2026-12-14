@@ -1,5 +1,5 @@
 /**
- * Short (~5 min) chapter overview videos hosted on YouTube.
+ * Short chapter overview videos hosted on YouTube.
  * Keyed by chapter slug (without the /concepts/ prefix).
  * Chapter 9 (synthesis) and Appendix A (mathematical-background) intentionally have no video.
  *
@@ -25,7 +25,7 @@ export const CHAPTER_VIDEOS = {
   },
   'greedy-algorithms': {
     title: 'Video summary: Greedy Algorithms',
-    youtube: null,
+    youtube: 'https://youtu.be/wDf2Rc2DvK4',
   },
   'dynamic-programming': {
     title: 'Video summary: Dynamic Programming',

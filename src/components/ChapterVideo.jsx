@@ -42,7 +42,6 @@ export default function ChapterVideo({chapter, headingAs = 'h2'}) {
         <Heading as={headingAs} className={styles.title}>
           {entry.title}
         </Heading>
-        <span className={styles.badge}>~5 min</span>
       </div>
 
       {!videoId ? (
@@ -53,7 +52,7 @@ export default function ChapterVideo({chapter, headingAs = 'h2'}) {
             </span>
             <span className={styles.soonPill}>Coming soon</span>
             <p className={styles.caption}>
-              A short ~5-minute video overview of this chapter will be available here soon.
+              A short video overview of this chapter will be available here soon.
             </p>
           </div>
         </div>
