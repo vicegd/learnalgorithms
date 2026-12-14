@@ -1,7 +1,6 @@
 /**
  * Short chapter overview videos hosted on YouTube.
- * Keyed by chapter slug (without the /concepts/ prefix).
- * Chapter 9 (synthesis) and Appendix A (mathematical-background) intentionally have no video.
+ * Keyed by chapter slug (without the /concepts/ prefix) for all 11 chapters.
  *
  * Set `youtube` to a YouTube URL (e.g. "https://youtu.be/..." or "https://www.youtube.com/watch?v=...")
  * or a bare 11-character video ID once published.
@@ -39,8 +38,16 @@ export const CHAPTER_VIDEOS = {
     title: 'Video summary: Branch and Bound',
     youtube: null,
   },
+  'synthesis': {
+    title: 'Video summary: Choosing a Technique',
+    youtube: null,
+  },
   'parallel-algorithms': {
     title: 'Video summary: Parallel Algorithms',
+    youtube: null,
+  },
+  'mathematical-background': {
+    title: 'Video summary: Mathematical Background',
     youtube: null,
   },
 };
