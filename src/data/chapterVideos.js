@@ -1,0 +1,63 @@
+/**
+ * Short (~5 min) chapter overview videos hosted on YouTube.
+ * Keyed by chapter slug (without the /concepts/ prefix).
+ * Chapter 9 (synthesis) and Appendix A (mathematical-background) intentionally have no video.
+ *
+ * Set `youtube` to a YouTube URL (e.g. "https://youtu.be/..." or "https://www.youtube.com/watch?v=...")
+ * or a bare 11-character video ID once published.
+ */
+export const CHAPTER_VIDEOS = {
+  'principles-of-algorithmics': {
+    title: 'Video summary: Principles of Algorithmics',
+    youtube: null,
+  },
+  'sorting': {
+    title: 'Video summary: Sorting',
+    youtube: null,
+  },
+  'brute-force': {
+    title: 'Video summary: Brute Force',
+    youtube: null,
+  },
+  'divide-and-conquer': {
+    title: 'Video summary: Divide and Conquer',
+    youtube: null,
+  },
+  'greedy-algorithms': {
+    title: 'Video summary: Greedy Algorithms',
+    youtube: null,
+  },
+  'dynamic-programming': {
+    title: 'Video summary: Dynamic Programming',
+    youtube: null,
+  },
+  'backtracking': {
+    title: 'Video summary: Backtracking',
+    youtube: null,
+  },
+  'branch-and-bound': {
+    title: 'Video summary: Branch and Bound',
+    youtube: null,
+  },
+  'parallel-algorithms': {
+    title: 'Video summary: Parallel Algorithms',
+    youtube: null,
+  },
+};
+
+/** Extract an 11-character YouTube video ID from a URL or bare ID. */
+export function extractYoutubeId(value) {
+  if (!value || typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  const m = trimmed.match(
+    /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?.*v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/,
+  );
+  return m ? m[1] : null;
+}
+
+/** Normalize a chapter permalink like "/concepts/sorting/" to its slug "sorting". */
+export function slugFromPermalink(permalink) {
+  if (!permalink) return '';
+  return permalink.replace(/^\/concepts\//, '').replace(/^\/|\/$/g, '');
+}
