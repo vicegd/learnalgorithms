@@ -495,6 +495,18 @@ class ApiTest(unittest.TestCase):
         _, stats, _ = self.req("GET", "/admin/stats?days=0", headers={"Authorization": "Bearer admintoken"})
         row = [r for r in stats["laterSections"] if r["anchor"] == "analysis"][0]
         self.assertEqual((row["marked"], row["done"], row["title"]), (2, 1, "Analysis"))
+    def test_video_plays_in_stats(self):
+        sid = "21111111-2222-4333-8444-555555555555"
+        ev = lambda kind, target: {"sessionId": sid, "eventType": "resource_click", "page": "/concepts/greedy",
+                                   "meta": {"kind": kind, "target": target}}
+        events = [ev("video", "greedy-algorithms"), ev("video", "greedy-algorithms"),
+                  ev("video_youtube", "greedy-algorithms"), ev("java_code", "Foo.java")]
+        status, _, _ = self.req("POST", "/events", {"events": events})
+        self.assertIn(status, (201, 202))
+        _, stats, _ = self.req("GET", "/admin/stats?days=0", headers={"Authorization": "Bearer admintoken"})
+        rows = {r["target"]: r for r in stats["videos"]}
+        self.assertNotIn("Foo.java", rows)
+        self.assertEqual((rows["greedy-algorithms"]["plays"], rows["greedy-algorithms"]["youtube"]), (2, 1))
     def test_question_notifier_groups_emails(self):
         sent = []
         n = server.QuestionNotifier(send=lambda subj, body: sent.append((subj, body)), min_interval=0.4, grace=0.1)

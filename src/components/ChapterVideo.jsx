@@ -92,7 +92,13 @@ export default function ChapterVideo({chapter, headingAs = 'h2'}) {
       {videoId && (
         <p className={styles.meta}>
           Short chapter overview created with NotebookLM and reviewed by the author.{' '}
-          <a href={watchUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              try { trackEvent('resource_click', {kind: 'video_youtube', target: chapter}); } catch { /* ignore */ }
+            }}>
             Watch on YouTube ↗
           </a>
         </p>

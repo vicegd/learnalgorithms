@@ -69,7 +69,13 @@ export default function YoutubeEmbed({video, title = 'YouTube video', caption}) 
 
       <figcaption className={styles.meta}>
         {caption ? `${caption} ` : ''}
-        <a href={watchUrl} target="_blank" rel="noopener noreferrer">
+        <a
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              try { trackEvent('resource_click', {kind: 'video_youtube', target: videoId}); } catch { /* ignore */ }
+            }}>
           Watch on YouTube ↗
         </a>
       </figcaption>

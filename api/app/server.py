@@ -789,6 +789,20 @@ class Store:
                     LIMIT 200""",
                 params,
             ).fetchall()
+            videos = self.db.execute(
+                f"""SELECT json_extract(meta, '$.target') AS target,
+                           SUM(CASE WHEN json_extract(meta, '$.kind') = 'video' THEN 1 ELSE 0 END) AS plays,
+                           SUM(CASE WHEN json_extract(meta, '$.kind') = 'video_youtube' THEN 1 ELSE 0 END) AS youtube,
+                           COUNT(DISTINCT visitor) AS people,
+                           MAX(ts) AS last_ts
+                    FROM telemetry_events
+                    WHERE event_type = 'resource_click'
+                      AND json_extract(meta, '$.kind') IN ('video', 'video_youtube') {and_where}
+                    GROUP BY target
+                    ORDER BY plays DESC, youtube DESC
+                    LIMIT 100""",
+                params,
+            ).fetchall()
             visit_events = self.db.execute(
                 f"""SELECT day, ts, session_id, visitor, event_type, page, country, lang, referrer,
                            json_extract(meta, '$.viewport'), json_extract(meta, '$.referrerHost'), duration_ms
@@ -888,6 +902,10 @@ class Store:
             ],
             "visits": visits,
             "tools": {t: {"count": c, "known": k or 0} for t, c, k in tools},
+            "videos": [
+                {"target": t, "plays": pl or 0, "youtube": yt or 0, "people": pe or 0, "last": lt}
+                for t, pl, yt, pe, lt in videos if t
+            ],
             "abTests": [
                 {"experiment": ex, "variant": va, "exposures": e or 0, "conversions": c or 0}
                 for ex, va, e, c in ab if ex

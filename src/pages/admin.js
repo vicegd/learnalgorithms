@@ -6,6 +6,7 @@ import MarkdownView from '@site/src/components/MarkdownView';
 import QuestionsInbox from '@site/src/components/Questions/QuestionsInbox';
 import useLessonTitles from '@site/src/components/Questions/useLessonTitles';
 import {AbTestsSection, SummaryView, ToolsSection, ViewNav, VIEWS, VisitorsSection} from '@site/src/components/AdminViews';
+import {CHAPTER_VIDEOS} from '@site/src/data/chapterVideos';
 import styles from './admin.module.css';
 
 const API_BASE = 'https://api.learnalgorithms.dev';
@@ -857,6 +858,51 @@ export default function AdminDashboardPage() {
                   )}
                 </section>
             )}
+            {stats && (
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
+                    Videos ({(stats.videos || []).length}) <code className={styles.endpointTag}>GET /admin/stats</code>
+                  </h2>
+                  <p className={styles.sectionHint}>
+                    Times a video was started on the site (click on Play) and times someone opened it on YouTube from the link below it,
+                    with the number of different people. Views made directly on YouTube are not counted here: see YouTube Studio.
+                  </p>
+                  {(stats.videos || []).length === 0 ? (
+                    <p className={styles.empty}>No videos played in this period.</p>
+                  ) : (
+                    <div className={styles.tableWrap}>
+                      <table className={styles.table}>
+                        <thead>
+                          <tr>
+                            <th>Video</th>
+                            <th>Played on the site</th>
+                            <th>Opened on YouTube</th>
+                            <th>People</th>
+                            <th>Last</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(stats.videos || []).map((r) => (
+                            <tr key={r.target}>
+                              <td className={styles.mono}>
+                                {CHAPTER_VIDEOS[r.target] ? (
+                                  <a href={`/concepts/${r.target}/summary`} target="_blank" rel="noreferrer">{CHAPTER_VIDEOS[r.target].title.replace("Video summary: ", "")}</a>
+                                ) : (
+                                  <a href={`https://www.youtube.com/watch?v=${r.target}`} target="_blank" rel="noreferrer">YouTube {r.target}</a>
+                                )}
+                              </td>
+                              <td>{r.plays}</td>
+                              <td>{r.youtube}</td>
+                              <td>{r.people}</td>
+                              <td>{r.last ? r.last.slice(0, 16).replace('T', ' ') : ''}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+            )}
             <ToolsSection styles={styles} stats={stats} />
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>
@@ -1559,7 +1605,7 @@ export default function AdminDashboardPage() {
                       <li><code>lesson_complete</code> / <code>lesson_uncomplete</code> — student toggled the completion button at the bottom of a lesson.</li>
                       <li><code>search</code> — local search query selected, or a query returning <code>results: 0</code> (missing-topic signal).</li>
                       <li><code>details_open</code> — student opened a <code>&lt;details&gt;</code> checkpoint or exercise solution.</li>
-                      <li><code>resource_click</code> — click to Java code (<code>java_code</code>) or formal proofs (<code>proof</code>).</li>
+                      <li><code>resource_click</code> — click to Java code (<code>java_code</code>), formal proofs (<code>proof</code>), playing a video on the site (<code>video</code>) or opening it on YouTube (<code>video_youtube</code>).</li>
                       <li><code>cheat_sheet_filter</code> / <code>cheat_sheet_compare</code> — paradigm/property filters and algorithm comparisons in <code>/cheat-sheet</code>.</li>
                       <li><code>section_later</code> / <code>section_later_done</code> / <code>section_later_remove</code> — section marked to review later, understood, or unmarked.</li>
                       <li><code>flashcard_review</code> (result, box), <code>graph_select</code>, <code>benchmark_run</code>, <code>data_export</code> / <code>data_import</code> / <code>data_delete</code> — use of the study tools and of My study.</li>
