@@ -48,7 +48,7 @@ export const CHAPTER_VIDEOS = {
   },
   'mathematical-background': {
     title: 'Video summary: Mathematical Background',
-    youtube: null,
+    youtube: 'https://youtu.be/os8FKD0hjXA',
   },
 };
 

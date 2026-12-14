@@ -554,6 +554,59 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'mathematical-background',
+    titleLines: ['Mathematical', 'Background'],
+    titleSize: 84,
+    url: 'learnalgorithms.dev/concepts/mathematical-background',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="218" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="142" stroke-width="1"/>
+      </g>
+
+      <!-- Connecting proof/structure lines between the 4 math cards -->
+      <g stroke="#4fd18b" stroke-width="3" stroke-linecap="round" opacity="0.45" stroke-dasharray="6 7">
+        <line x1="875" y1="225" x2="1065" y2="225"/>
+        <line x1="875" y1="455" x2="1065" y2="455"/>
+        <line x1="875" y1="225" x2="875" y2="455"/>
+        <line x1="1065" y1="225" x2="1065" y2="455"/>
+      </g>
+
+      <!-- Card 1 (top-left): Summation Σ (glowing gold highlight) -->
+      <g transform="translate(765 135)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#173524" stroke="#ffd166" stroke-width="3.5" filter="url(#goldGlow)"/>
+        <text x="93" y="96" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="78" text-anchor="middle" fill="#ffd166">Σ</text>
+        <text x="93" y="142" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="19" text-anchor="middle" fill="#b5f0ce">n(n+1) / 2</text>
+      </g>
+
+      <!-- Card 2 (top-right): Logarithms log₂ n -->
+      <g transform="translate(990 135)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <text x="93" y="92" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="44" text-anchor="middle" fill="#4fd18b">log₂ n</text>
+        <text x="93" y="142" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.85">halving steps</text>
+      </g>
+
+      <!-- Card 3 (bottom-left): Factorials / Stirling -->
+      <g transform="translate(765 365)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <text x="93" y="94" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="56" text-anchor="middle" fill="#6be0a0">n!</text>
+        <text x="93" y="142" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.85">Θ(n log n)</text>
+      </g>
+
+      <!-- Card 4 (bottom-right): Recurrences T(n) -->
+      <g transform="translate(990 365)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#173524" stroke="#ffd166" stroke-width="3"/>
+        <text x="93" y="88" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="40" text-anchor="middle" fill="#ffd166">T(n)</text>
+        <text x="93" y="138" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18" text-anchor="middle" fill="#b5f0ce">2T(n/2) + n</text>
+      </g>
+
+      <!-- Center golden connector node -->
+      <circle cx="970" cy="340" r="18" fill="#ffd166" filter="url(#goldGlow)"/>
+      <circle cx="970" cy="340" r="7" fill="#0f1e14"/>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, titleSize = 96, url, artwork}) {

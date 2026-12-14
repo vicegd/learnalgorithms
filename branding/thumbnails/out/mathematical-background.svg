@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  <text x="76" y="325" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="84" letter-spacing="-2.5" fill="#f7fbf8">Mathematical</text>
+<text x="76" y="419" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="84" letter-spacing="-2.5" fill="#f7fbf8">Background</text>
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="592" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="17.5" fill="#b5f0ce">learnalgorithms.dev/concepts/mathematical-background</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="218" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="142" stroke-width="1"/>
+      </g>
+
+      <!-- Connecting proof/structure lines between the 4 math cards -->
+      <g stroke="#4fd18b" stroke-width="3" stroke-linecap="round" opacity="0.45" stroke-dasharray="6 7">
+        <line x1="875" y1="225" x2="1065" y2="225"/>
+        <line x1="875" y1="455" x2="1065" y2="455"/>
+        <line x1="875" y1="225" x2="875" y2="455"/>
+        <line x1="1065" y1="225" x2="1065" y2="455"/>
+      </g>
+
+      <!-- Card 1 (top-left): Summation Σ (glowing gold highlight) -->
+      <g transform="translate(765 135)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#173524" stroke="#ffd166" stroke-width="3.5" filter="url(#goldGlow)"/>
+        <text x="93" y="96" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="78" text-anchor="middle" fill="#ffd166">Σ</text>
+        <text x="93" y="142" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="19" text-anchor="middle" fill="#b5f0ce">n(n+1) / 2</text>
+      </g>
+
+      <!-- Card 2 (top-right): Logarithms log₂ n -->
+      <g transform="translate(990 135)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <text x="93" y="92" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="44" text-anchor="middle" fill="#4fd18b">log₂ n</text>
+        <text x="93" y="142" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.85">halving steps</text>
+      </g>
+
+      <!-- Card 3 (bottom-left): Factorials / Stirling -->
+      <g transform="translate(765 365)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <text x="93" y="94" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="56" text-anchor="middle" fill="#6be0a0">n!</text>
+        <text x="93" y="142" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.85">Θ(n log n)</text>
+      </g>
+
+      <!-- Card 4 (bottom-right): Recurrences T(n) -->
+      <g transform="translate(990 365)">
+        <rect x="0" y="0" width="186" height="170" rx="20" fill="#173524" stroke="#ffd166" stroke-width="3"/>
+        <text x="93" y="88" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="40" text-anchor="middle" fill="#ffd166">T(n)</text>
+        <text x="93" y="138" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18" text-anchor="middle" fill="#b5f0ce">2T(n/2) + n</text>
+      </g>
+
+      <!-- Center golden connector node -->
+      <circle cx="970" cy="340" r="18" fill="#ffd166" filter="url(#goldGlow)"/>
+      <circle cx="970" cy="340" r="7" fill="#0f1e14"/>
+    
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>
