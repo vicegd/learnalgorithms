@@ -349,18 +349,83 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'principles-of-algorithmics',
+    titleLines: ['Principles of', 'Algorithmics'],
+    titleSize: 84,
+    url: 'learnalgorithms.dev/concepts/principles-of-algorithmics',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.12" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+      </g>
+
+      <!-- Coordinate plane frame -->
+      <g stroke="#4fd18b" stroke-width="2.5" stroke-linecap="round" opacity="0.55">
+        <!-- Y axis (Time / Cost) -->
+        <line x1="770" y1="535" x2="770" y2="120"/>
+        <path d="M762 132 L770 118 L778 132" fill="none"/>
+        <!-- X axis (Input size n) -->
+        <line x1="770" y1="535" x2="1195" y2="535"/>
+        <path d="M1183 527 L1197 535 L1183 543" fill="none"/>
+      </g>
+
+      <!-- Axis labels -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18" fill="#8ee6b3" opacity="0.75">
+        <text x="742" y="132" text-anchor="end">T(n)</text>
+        <text x="1192" y="566" text-anchor="end">n</text>
+      </g>
+
+      <!-- Subtle horizontal grid lines inside chart -->
+      <g stroke="#4fd18b" stroke-width="1" opacity="0.15" stroke-dasharray="5 7">
+        <line x1="770" y1="435" x2="1185" y2="435"/>
+        <line x1="770" y1="335" x2="1185" y2="335"/>
+        <line x1="770" y1="235" x2="1185" y2="235"/>
+      </g>
+
+      <!-- Mathematically accurate Big-O growth-rate curves -->
+      <!-- O(log n): flattest slow curve (mint green) -->
+      <path d="M770 535 Q845 488 1170 462" stroke="#4fd18b" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+      <!-- O(n): straight linear diagonal (emerald) -->
+      <path d="M770 535 L1165 340" stroke="#6be0a0" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+      <!-- O(n log n): slightly steeper curve (soft yellow-green) -->
+      <path d="M770 535 Q965 445 1110 230" stroke="#b5f0ce" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+      <!-- O(n^2): steep quadratic curve (warm gold) -->
+      <path d="M770 535 Q910 475 995 155" stroke="#ffd166" stroke-width="5.5" stroke-linecap="round" fill="none" filter="url(#goldGlow)"/>
+      <!-- O(2^n): vertical exponential wall (coral/gold dashed) -->
+      <path d="M770 535 Q850 518 890 140" stroke="#ff8a80" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="9 6" fill="none" opacity="0.9"/>
+
+      <!-- Curve endpoint nodes -->
+      <circle cx="1170" cy="462" r="6" fill="#4fd18b"/>
+      <circle cx="1165" cy="340" r="6" fill="#6be0a0"/>
+      <circle cx="1110" cy="230" r="6" fill="#b5f0ce"/>
+      <circle cx="995" cy="155" r="8" fill="#ffd166" filter="url(#goldGlow)"/>
+      <circle cx="890" cy="140" r="6.5" fill="#ff8a80"/>
+
+      <!-- Crisp complexity labels -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20">
+        <text x="1176" y="452" text-anchor="end" fill="#4fd18b">O(log n)</text>
+        <text x="1172" y="328" text-anchor="end" fill="#6be0a0">O(n)</text>
+        <text x="1122" y="218" text-anchor="start" fill="#b5f0ce">O(n log n)</text>
+        <text x="1008" y="152" text-anchor="start" fill="#ffd166">O(n²)</text>
+        <text x="898" y="136" text-anchor="start" fill="#ff8a80">O(2ⁿ)</text>
+      </g>
+    `,
+  },
 ];
 
-function renderSvg({titleLines, url, artwork}) {
+function renderSvg({titleLines, titleSize = 96, url, artwork}) {
+  const lineStep = Math.round(titleSize * 1.12);
   const titleYStart = titleLines.length === 1 ? 390 : 325;
   const titleMarkup = titleLines
     .map(
       (line, idx) =>
-        `<text x="76" y="${titleYStart + idx * 108}" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="96" letter-spacing="-2.5" fill="#f7fbf8">${line}</text>`,
+        `<text x="76" y="${titleYStart + idx * lineStep}" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="${titleSize}" letter-spacing="-2.5" fill="#f7fbf8">${line}</text>`,
     )
     .join('\n');
 
-  const pillWidth = Math.min(585, Math.max(430, Math.round(url.length * 11.4 + 62)));
+  const pillFontSize = url.length > 50 ? 17.5 : 19.5;
+  const pillWidth = Math.min(595, Math.max(430, Math.round(url.length * (pillFontSize * 0.585) + 60)));
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
@@ -426,7 +491,7 @@ function renderSvg({titleLines, url, artwork}) {
   <g transform="translate(76 520)">
     <rect x="0" y="0" width="${pillWidth}" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
     <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
-    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">${url}</text>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="${pillFontSize}" fill="#b5f0ce">${url}</text>
   </g>
 
   <!-- Representative Chapter Artwork -->

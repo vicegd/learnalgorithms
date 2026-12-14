@@ -8,7 +8,7 @@
 export const CHAPTER_VIDEOS = {
   'principles-of-algorithmics': {
     title: 'Video summary: Principles of Algorithmics',
-    youtube: null,
+    youtube: 'https://youtu.be/_7QtJ763Ug4',
   },
   'sorting': {
     title: 'Video summary: Sorting',

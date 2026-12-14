@@ -84,7 +84,7 @@
 
   <!-- Chapter URL pill -->
   <g transform="translate(76 520)">
-    <rect x="0" y="0" width="575" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <rect x="0" y="0" width="573" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
     <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
     <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">learnalgorithms.dev/concepts/branch-and-bound</text>
   </g>
