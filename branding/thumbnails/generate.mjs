@@ -1,0 +1,330 @@
+/**
+ * Generates homogeneous 1280x720 YouTube thumbnails for learnalgorithms.dev chapters.
+ *
+ * Usage:
+ *   node branding/thumbnails/generate.mjs
+ *
+ * Outputs SVG + PNG (1280x720) files in branding/thumbnails/out/.
+ * Requires Microsoft Edge or Chrome installed locally for SVG -> PNG rasterization.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const OUT_DIR = path.join(__dirname, 'out');
+fs.mkdirSync(OUT_DIR, {recursive: true});
+
+const BRAND_LOGO = `
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+`;
+
+const CHAPTERS = [
+  {
+    slug: 'greedy-algorithms',
+    titleLines: ['Greedy', 'Algorithms'],
+    url: 'learnalgorithms.dev/concepts/greedy-algorithms',
+    artwork: `
+      <!-- Subtle decorative coin rings in background -->
+      <g opacity="0.14" stroke="#ffd166" fill="none">
+        <circle cx="965" cy="325" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="965" cy="325" r="155" stroke-width="1"/>
+      </g>
+
+      <!-- Decision tree: discarded branches (muted emerald, dashed) -->
+      <g stroke="#4fd18b" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.28" stroke-dasharray="8 8">
+        <!-- From root (965, 130) to discarded left (835, 255) -->
+        <path d="M965 130 L835 255"/>
+        <path d="M835 255 L765 385"/>
+        <path d="M835 255 L885 385"/>
+        <!-- From level-1 chosen (1075, 255) to discarded right (1165, 385) -->
+        <path d="M1075 255 L1165 385"/>
+        <!-- From level-2 chosen (995, 385) to discarded left (910, 515) -->
+        <path d="M995 385 L910 515"/>
+      </g>
+
+      <!-- Discarded nodes -->
+      <g fill="#163323" stroke="#4fd18b" stroke-width="2.5" opacity="0.55">
+        <circle cx="835" cy="255" r="24"/>
+        <circle cx="765" cy="385" r="20"/>
+        <circle cx="885" cy="385" r="20"/>
+        <circle cx="1165" cy="385" r="22"/>
+        <circle cx="910" cy="515" r="22"/>
+      </g>
+      <!-- Subtle X marks on pruned/skipped sibling choices -->
+      <g stroke="#6ee7a8" stroke-width="2.5" stroke-linecap="round" opacity="0.45">
+        <path d="M828 248 L842 262 M842 248 L828 262"/>
+        <path d="M1158 378 L1172 392 M1172 378 L1158 392"/>
+        <path d="M903 508 L917 522 M917 508 L903 522"/>
+      </g>
+
+      <!-- Glowing greedy path (irrevocable locally best choices) -->
+      <g filter="url(#goldGlow)">
+        <path d="M965 130 L1075 255 L995 385 L1085 515"
+              stroke="#ffd166" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Directional chevrons along the greedy path -->
+      <g fill="#ffd166" opacity="0.95">
+        <circle cx="965" cy="130" r="32" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <circle cx="965" cy="130" r="12" fill="#ffd166"/>
+
+        <circle cx="1075" cy="255" r="32" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <circle cx="1075" cy="255" r="13" fill="#ffd166"/>
+
+        <circle cx="995" cy="385" r="32" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <circle cx="995" cy="385" r="13" fill="#ffd166"/>
+
+        <!-- Final selected greedy optimum node (star/coin accent) -->
+        <circle cx="1085" cy="515" r="40" fill="#ffd166" filter="url(#goldGlow)"/>
+        <circle cx="1085" cy="515" r="31" fill="none" stroke="#0f1e14" stroke-width="3" opacity="0.35"/>
+        <path d="M1071 515 L1081 525 L1101 503" stroke="#0f1e14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Floating stylized gold coin stack accent (top-right) -->
+      <g transform="translate(1115 105)" opacity="0.9">
+        <ellipse cx="38" cy="48" rx="34" ry="11" fill="#2e8555" stroke="#4fd18b" stroke-width="2"/>
+        <ellipse cx="38" cy="34" rx="34" ry="11" fill="#1f5c3a" stroke="#4fd18b" stroke-width="2"/>
+        <ellipse cx="38" cy="20" rx="34" ry="11" fill="#ffd166" stroke="#fff3c4" stroke-width="2"/>
+      </g>
+    `,
+  },
+  {
+    slug: 'brute-force',
+    titleLines: ['Brute', 'Force'],
+    url: 'learnalgorithms.dev/concepts/brute-force',
+    artwork: `
+      <!-- Subtle concentric search-space rings -->
+      <g opacity="0.14" stroke="#4fd18b" fill="none">
+        <circle cx="965" cy="330" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="965" cy="330" r="150" stroke-width="1"/>
+      </g>
+
+      <!-- Full exhaustive combinatorial tree: every branch explored -->
+      <g stroke="#4fd18b" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.65">
+        <!-- Level 0 (965, 130) -> Level 1 -->
+        <path d="M965 130 L815 265"/>
+        <path d="M965 130 L965 265"/>
+        <path d="M965 130 L1115 265"/>
+
+        <!-- Level 1 -> Level 2 (9 leaves / 6 visible balanced leaves) -->
+        <path d="M815 265 L750 405"/>
+        <path d="M815 265 L845 405"/>
+        <path d="M965 265 L925 405"/>
+        <path d="M965 265 L1010 405"/>
+        <path d="M1115 265 L1095 405"/>
+        <path d="M1115 265 L1180 405"/>
+      </g>
+
+      <!-- Highlighted winning path discovered after checking candidates -->
+      <g filter="url(#goldGlow)">
+        <path d="M965 130 L965 265 L1010 405"
+              stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Root & Level-1 nodes -->
+      <g>
+        <circle cx="965" cy="130" r="28" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="965" cy="130" r="10" fill="#ffd166"/>
+
+        <circle cx="815" cy="265" r="24" fill="#173524" stroke="#4fd18b" stroke-width="3.5"/>
+        <circle cx="815" cy="265" r="8" fill="#4fd18b"/>
+
+        <circle cx="965" cy="265" r="25" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="965" cy="265" r="9" fill="#ffd166"/>
+
+        <circle cx="1115" cy="265" r="24" fill="#173524" stroke="#4fd18b" stroke-width="3.5"/>
+        <circle cx="1115" cy="265" r="8" fill="#4fd18b"/>
+      </g>
+
+      <!-- Level-2 tested leaves: rejected candidates with X -->
+      <g fill="#163323" stroke="#4fd18b" stroke-width="3">
+        <circle cx="750" cy="405" r="22"/>
+        <circle cx="845" cy="405" r="22"/>
+        <circle cx="925" cy="405" r="22"/>
+        <circle cx="1095" cy="405" r="22"/>
+        <circle cx="1180" cy="405" r="22"/>
+      </g>
+      <g stroke="#8ee6b3" stroke-width="3" stroke-linecap="round" opacity="0.75">
+        <path d="M743 398 L757 412 M757 398 L743 412"/>
+        <path d="M838 398 L852 412 M852 398 L838 412"/>
+        <path d="M918 398 L932 412 M932 398 L918 412"/>
+        <path d="M1088 398 L1102 412 M1102 398 L1088 412"/>
+        <path d="M1173 398 L1187 412 M1187 398 L1173 412"/>
+      </g>
+
+      <!-- Matching leaf node in glowing gold -->
+      <g filter="url(#goldGlow)">
+        <circle cx="1010" cy="405" r="28" fill="#ffd166"/>
+        <path d="M999 405 L1007 413 L1022 396" stroke="#0f1e14" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Bottom-center combination dial / padlock badge (testing every combination) -->
+      <g transform="translate(865 480)">
+        <rect x="0" y="0" width="200" height="72" rx="16" fill="#132b1d" stroke="#2e8555" stroke-width="2.5"/>
+        <!-- 4 combination slots -->
+        <rect x="16" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#4fd18b" stroke-width="1.5"/>
+        <rect x="60" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#4fd18b" stroke-width="1.5"/>
+        <rect x="104" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#ffd166" stroke-width="2"/>
+        <rect x="148" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#4fd18b" stroke-width="1.5"/>
+        <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="24" text-anchor="middle">
+          <text x="34" y="44" fill="#8ee6b3">0</text>
+          <text x="78" y="44" fill="#8ee6b3">4</text>
+          <text x="122" y="44" fill="#ffd166">9</text>
+          <text x="166" y="44" fill="#8ee6b3">2</text>
+        </g>
+      </g>
+    `,
+  },
+];
+
+function renderSvg({titleLines, url, artwork}) {
+  const titleYStart = titleLines.length === 1 ? 390 : 325;
+  const titleMarkup = titleLines
+    .map(
+      (line, idx) =>
+        `<text x="76" y="${titleYStart + idx * 108}" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="96" letter-spacing="-2.5" fill="#f7fbf8">${line}</text>`,
+    )
+    .join('\n');
+
+  const pillWidth = Math.min(585, Math.max(430, Math.round(url.length * 11.4 + 62)));
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    ${BRAND_LOGO}
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  ${titleMarkup}
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="${pillWidth}" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">${url}</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  ${artwork}
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>`;
+}
+
+function findBrowser() {
+  const candidates = [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  ];
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+const browser = findBrowser();
+
+for (const chapter of CHAPTERS) {
+  const svgPath = path.join(OUT_DIR, `${chapter.slug}.svg`);
+  const htmlPath = path.join(OUT_DIR, `${chapter.slug}.html`);
+  const pngPath = path.join(OUT_DIR, `${chapter.slug}.png`);
+
+  const svg = renderSvg(chapter);
+  fs.writeFileSync(svgPath, svg, 'utf8');
+
+  if (browser) {
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box;}html,body{width:1280px;height:720px;overflow:hidden;background:#0b1810;}</style></head><body>${svg}</body></html>`;
+    fs.writeFileSync(htmlPath, html, 'utf8');
+    const fileUrl = `file:///${htmlPath.replace(/\\/g, '/')}`;
+    execFileSync(
+      browser,
+      [
+        '--headless=new',
+        '--disable-gpu',
+        '--hide-scrollbars',
+        '--force-device-scale-factor=1',
+        '--window-size=1280,720',
+        `--screenshot=${pngPath}`,
+        fileUrl,
+      ],
+      {stdio: 'pipe'},
+    );
+    fs.unlinkSync(htmlPath);
+    console.log(`Generated ${pngPath}`);
+  } else {
+    console.log(`Generated ${svgPath} (no headless browser found for PNG)`);
+  }
+}

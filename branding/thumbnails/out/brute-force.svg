@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  <text x="76" y="325" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="96" letter-spacing="-2.5" fill="#f7fbf8">Brute</text>
+<text x="76" y="433" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="96" letter-spacing="-2.5" fill="#f7fbf8">Force</text>
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="518" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">learnalgorithms.dev/concepts/brute-force</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  
+      <!-- Subtle concentric search-space rings -->
+      <g opacity="0.14" stroke="#4fd18b" fill="none">
+        <circle cx="965" cy="330" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="965" cy="330" r="150" stroke-width="1"/>
+      </g>
+
+      <!-- Full exhaustive combinatorial tree: every branch explored -->
+      <g stroke="#4fd18b" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.65">
+        <!-- Level 0 (965, 130) -> Level 1 -->
+        <path d="M965 130 L815 265"/>
+        <path d="M965 130 L965 265"/>
+        <path d="M965 130 L1115 265"/>
+
+        <!-- Level 1 -> Level 2 (9 leaves / 6 visible balanced leaves) -->
+        <path d="M815 265 L750 405"/>
+        <path d="M815 265 L845 405"/>
+        <path d="M965 265 L925 405"/>
+        <path d="M965 265 L1010 405"/>
+        <path d="M1115 265 L1095 405"/>
+        <path d="M1115 265 L1180 405"/>
+      </g>
+
+      <!-- Highlighted winning path discovered after checking candidates -->
+      <g filter="url(#goldGlow)">
+        <path d="M965 130 L965 265 L1010 405"
+              stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Root & Level-1 nodes -->
+      <g>
+        <circle cx="965" cy="130" r="28" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="965" cy="130" r="10" fill="#ffd166"/>
+
+        <circle cx="815" cy="265" r="24" fill="#173524" stroke="#4fd18b" stroke-width="3.5"/>
+        <circle cx="815" cy="265" r="8" fill="#4fd18b"/>
+
+        <circle cx="965" cy="265" r="25" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="965" cy="265" r="9" fill="#ffd166"/>
+
+        <circle cx="1115" cy="265" r="24" fill="#173524" stroke="#4fd18b" stroke-width="3.5"/>
+        <circle cx="1115" cy="265" r="8" fill="#4fd18b"/>
+      </g>
+
+      <!-- Level-2 tested leaves: rejected candidates with X -->
+      <g fill="#163323" stroke="#4fd18b" stroke-width="3">
+        <circle cx="750" cy="405" r="22"/>
+        <circle cx="845" cy="405" r="22"/>
+        <circle cx="925" cy="405" r="22"/>
+        <circle cx="1095" cy="405" r="22"/>
+        <circle cx="1180" cy="405" r="22"/>
+      </g>
+      <g stroke="#8ee6b3" stroke-width="3" stroke-linecap="round" opacity="0.75">
+        <path d="M743 398 L757 412 M757 398 L743 412"/>
+        <path d="M838 398 L852 412 M852 398 L838 412"/>
+        <path d="M918 398 L932 412 M932 398 L918 412"/>
+        <path d="M1088 398 L1102 412 M1102 398 L1088 412"/>
+        <path d="M1173 398 L1187 412 M1187 398 L1173 412"/>
+      </g>
+
+      <!-- Matching leaf node in glowing gold -->
+      <g filter="url(#goldGlow)">
+        <circle cx="1010" cy="405" r="28" fill="#ffd166"/>
+        <path d="M999 405 L1007 413 L1022 396" stroke="#0f1e14" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Bottom-center combination dial / padlock badge (testing every combination) -->
+      <g transform="translate(865 480)">
+        <rect x="0" y="0" width="200" height="72" rx="16" fill="#132b1d" stroke="#2e8555" stroke-width="2.5"/>
+        <!-- 4 combination slots -->
+        <rect x="16" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#4fd18b" stroke-width="1.5"/>
+        <rect x="60" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#4fd18b" stroke-width="1.5"/>
+        <rect x="104" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#ffd166" stroke-width="2"/>
+        <rect x="148" y="14" width="36" height="44" rx="8" fill="#0b1810" stroke="#4fd18b" stroke-width="1.5"/>
+        <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="24" text-anchor="middle">
+          <text x="34" y="44" fill="#8ee6b3">0</text>
+          <text x="78" y="44" fill="#8ee6b3">4</text>
+          <text x="122" y="44" fill="#ffd166">9</text>
+          <text x="166" y="44" fill="#8ee6b3">2</text>
+        </g>
+      </g>
+    
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>
