@@ -28,7 +28,7 @@ export const CHAPTER_VIDEOS = {
   },
   'dynamic-programming': {
     title: 'Video summary: Dynamic Programming',
-    youtube: null,
+    youtube: 'https://youtu.be/QMBn06lIzjY',
   },
   'backtracking': {
     title: 'Video summary: Backtracking',

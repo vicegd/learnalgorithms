@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  <text x="76" y="325" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="84" letter-spacing="-2.5" fill="#f7fbf8">Dynamic</text>
+<text x="76" y="419" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="84" letter-spacing="-2.5" fill="#f7fbf8">Programming</text>
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="595" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">learnalgorithms.dev/concepts/dynamic-programming</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  
+      <!-- Subtle concentric rings -->
+      <g opacity="0.12" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+      </g>
+
+      <!-- Table row/col header indices -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.65">
+        <text x="830" y="138">0</text>
+        <text x="926" y="138">1</text>
+        <text x="1022" y="138">2</text>
+        <text x="1118" y="138" fill="#ffd166">j</text>
+        <text x="758" y="206">0</text>
+        <text x="758" y="302">1</text>
+        <text x="758" y="398">2</text>
+        <text x="758" y="494" fill="#ffd166">i</text>
+      </g>
+
+      <!-- 4x4 DP Memoization / Tabulation Grid (Pascal / Edit-Distance style) -->
+      <!-- Row 0 (base cases) -->
+      <g fill="#132b1d" stroke="#2e8555" stroke-width="2.5">
+        <rect x="788" y="158" width="84" height="84" rx="14"/>
+        <rect x="884" y="158" width="84" height="84" rx="14"/>
+        <rect x="980" y="158" width="84" height="84" rx="14"/>
+        <rect x="1076" y="158" width="84" height="84" rx="14"/>
+        <!-- Row 1 -->
+        <rect x="788" y="254" width="84" height="84" rx="14"/>
+        <rect x="884" y="254" width="84" height="84" rx="14" fill="#183926" stroke="#4fd18b"/>
+        <rect x="980" y="254" width="84" height="84" rx="14" fill="#183926" stroke="#4fd18b"/>
+        <rect x="1076" y="254" width="84" height="84" rx="14"/>
+        <!-- Row 2 -->
+        <rect x="788" y="350" width="84" height="84" rx="14"/>
+        <rect x="884" y="350" width="84" height="84" rx="14" fill="#183926" stroke="#4fd18b"/>
+        <!-- Dependency source cells highlighted in gold outline -->
+        <rect x="980" y="350" width="84" height="84" rx="14" fill="#1b3f2a" stroke="#ffd166" stroke-width="3"/>
+        <rect x="1076" y="350" width="84" height="84" rx="14" fill="#1b3f2a" stroke="#ffd166" stroke-width="3"/>
+        <!-- Row 3 -->
+        <rect x="788" y="446" width="84" height="84" rx="14"/>
+        <rect x="884" y="446" width="84" height="84" rx="14"/>
+        <rect x="980" y="446" width="84" height="84" rx="14" fill="#1b3f2a" stroke="#ffd166" stroke-width="3"/>
+      </g>
+
+      <!-- Target optimal cell (3,3) glowing gold -->
+      <rect x="1076" y="446" width="84" height="84" rx="14" fill="#ffd166" filter="url(#goldGlow)"/>
+
+      <!-- Cell values (clean Pascal / DP table numbers) -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="26" text-anchor="middle">
+        <!-- Row 0 -->
+        <text x="830" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="1022" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="1118" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <!-- Row 1 -->
+        <text x="830" y="305" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="305" fill="#b5f0ce">2</text>
+        <text x="1022" y="305" fill="#b5f0ce">3</text>
+        <text x="1118" y="305" fill="#6be0a0" opacity="0.8">4</text>
+        <!-- Row 2 -->
+        <text x="830" y="401" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="401" fill="#b5f0ce">3</text>
+        <text x="1022" y="401" fill="#ffd166">6</text>
+        <text x="1118" y="401" fill="#ffd166">10</text>
+        <!-- Row 3 -->
+        <text x="830" y="497" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="497" fill="#6be0a0" opacity="0.8">4</text>
+        <text x="1022" y="497" fill="#ffd166">10</text>
+        <text x="1118" y="498" fill="#0f1e14" font-size="28">20</text>
+      </g>
+
+      <!-- Glowing dependency arrows into optimal cell (3,3) -->
+      <g stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#goldGlow)">
+        <!-- From top (2,3) down to (3,3) -->
+        <path d="M1118 426 L1118 449"/>
+        <!-- From left (3,2) right to (3,3) -->
+        <path d="M1056 488 L1079 488"/>
+        <!-- From diag (2,2) to (3,3) -->
+        <path d="M1052 422 L1079 449"/>
+      </g>
+    
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>

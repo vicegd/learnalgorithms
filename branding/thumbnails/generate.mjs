@@ -469,6 +469,91 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'dynamic-programming',
+    titleLines: ['Dynamic', 'Programming'],
+    titleSize: 84,
+    url: 'learnalgorithms.dev/concepts/dynamic-programming',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.12" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+      </g>
+
+      <!-- Table row/col header indices -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.65">
+        <text x="830" y="138">0</text>
+        <text x="926" y="138">1</text>
+        <text x="1022" y="138">2</text>
+        <text x="1118" y="138" fill="#ffd166">j</text>
+        <text x="758" y="206">0</text>
+        <text x="758" y="302">1</text>
+        <text x="758" y="398">2</text>
+        <text x="758" y="494" fill="#ffd166">i</text>
+      </g>
+
+      <!-- 4x4 DP Memoization / Tabulation Grid (Pascal / Edit-Distance style) -->
+      <!-- Row 0 (base cases) -->
+      <g fill="#132b1d" stroke="#2e8555" stroke-width="2.5">
+        <rect x="788" y="158" width="84" height="84" rx="14"/>
+        <rect x="884" y="158" width="84" height="84" rx="14"/>
+        <rect x="980" y="158" width="84" height="84" rx="14"/>
+        <rect x="1076" y="158" width="84" height="84" rx="14"/>
+        <!-- Row 1 -->
+        <rect x="788" y="254" width="84" height="84" rx="14"/>
+        <rect x="884" y="254" width="84" height="84" rx="14" fill="#183926" stroke="#4fd18b"/>
+        <rect x="980" y="254" width="84" height="84" rx="14" fill="#183926" stroke="#4fd18b"/>
+        <rect x="1076" y="254" width="84" height="84" rx="14"/>
+        <!-- Row 2 -->
+        <rect x="788" y="350" width="84" height="84" rx="14"/>
+        <rect x="884" y="350" width="84" height="84" rx="14" fill="#183926" stroke="#4fd18b"/>
+        <!-- Dependency source cells highlighted in gold outline -->
+        <rect x="980" y="350" width="84" height="84" rx="14" fill="#1b3f2a" stroke="#ffd166" stroke-width="3"/>
+        <rect x="1076" y="350" width="84" height="84" rx="14" fill="#1b3f2a" stroke="#ffd166" stroke-width="3"/>
+        <!-- Row 3 -->
+        <rect x="788" y="446" width="84" height="84" rx="14"/>
+        <rect x="884" y="446" width="84" height="84" rx="14"/>
+        <rect x="980" y="446" width="84" height="84" rx="14" fill="#1b3f2a" stroke="#ffd166" stroke-width="3"/>
+      </g>
+
+      <!-- Target optimal cell (3,3) glowing gold -->
+      <rect x="1076" y="446" width="84" height="84" rx="14" fill="#ffd166" filter="url(#goldGlow)"/>
+
+      <!-- Cell values (clean Pascal / DP table numbers) -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="26" text-anchor="middle">
+        <!-- Row 0 -->
+        <text x="830" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="1022" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="1118" y="209" fill="#6be0a0" opacity="0.65">1</text>
+        <!-- Row 1 -->
+        <text x="830" y="305" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="305" fill="#b5f0ce">2</text>
+        <text x="1022" y="305" fill="#b5f0ce">3</text>
+        <text x="1118" y="305" fill="#6be0a0" opacity="0.8">4</text>
+        <!-- Row 2 -->
+        <text x="830" y="401" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="401" fill="#b5f0ce">3</text>
+        <text x="1022" y="401" fill="#ffd166">6</text>
+        <text x="1118" y="401" fill="#ffd166">10</text>
+        <!-- Row 3 -->
+        <text x="830" y="497" fill="#6be0a0" opacity="0.65">1</text>
+        <text x="926" y="497" fill="#6be0a0" opacity="0.8">4</text>
+        <text x="1022" y="497" fill="#ffd166">10</text>
+        <text x="1118" y="498" fill="#0f1e14" font-size="28">20</text>
+      </g>
+
+      <!-- Glowing dependency arrows into optimal cell (3,3) -->
+      <g stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#goldGlow)">
+        <!-- From top (2,3) down to (3,3) -->
+        <path d="M1118 426 L1118 449"/>
+        <!-- From left (3,2) right to (3,3) -->
+        <path d="M1056 488 L1079 488"/>
+        <!-- From diag (2,2) to (3,3) -->
+        <path d="M1052 422 L1079 449"/>
+      </g>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, titleSize = 96, url, artwork}) {
