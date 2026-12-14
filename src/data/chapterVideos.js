@@ -44,7 +44,7 @@ export const CHAPTER_VIDEOS = {
   },
   'parallel-algorithms': {
     title: 'Video summary: Parallel Algorithms',
-    youtube: null,
+    youtube: 'https://youtu.be/Pa82TBR7T90',
   },
   'mathematical-background': {
     title: 'Video summary: Mathematical Background',

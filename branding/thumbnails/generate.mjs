@@ -198,6 +198,83 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'parallel-algorithms',
+    titleLines: ['Parallel', 'Algorithms'],
+    url: 'learnalgorithms.dev/concepts/parallel-algorithms',
+    artwork: `
+      <!-- Subtle decorative concentric rings -->
+      <g opacity="0.14" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="145" stroke-width="1"/>
+      </g>
+
+      <!-- Fork / Join parallel execution diagram (4 concurrent lanes/cores) -->
+      <!-- Fork edges from top input node (970, 125) to 4 parallel lanes -->
+      <g stroke="#4fd18b" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.72">
+        <path d="M970 125 C970 185, 790 175, 790 245"/>
+        <path d="M970 125 C970 185, 910 175, 910 245"/>
+        <path d="M970 125 C970 185, 1030 175, 1030 245"/>
+        <path d="M970 125 C970 185, 1150 175, 1150 245"/>
+      </g>
+
+      <!-- Join edges from 4 parallel lanes back to bottom result node (970, 545) -->
+      <g stroke="#ffd166" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.78">
+        <path d="M790 425 C790 490, 970 480, 970 545"/>
+        <path d="M910 425 C910 490, 970 480, 970 545"/>
+        <path d="M1030 425 C1030 490, 970 480, 970 545"/>
+        <path d="M1150 425 C1150 490, 970 480, 970 545"/>
+      </g>
+
+      <!-- 4 Parallel Core / Task Capsules executing simultaneously -->
+      <g>
+        <!-- Lane 1 -->
+        <rect x="756" y="245" width="68" height="180" rx="18" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <rect x="772" y="269" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.9"/>
+        <rect x="772" y="299" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.65"/>
+        <rect x="772" y="329" width="36" height="16" rx="6" fill="#ffd166" opacity="0.95"/>
+        <rect x="772" y="359" width="36" height="16" rx="6" fill="#2e8555" opacity="0.8"/>
+        <circle cx="790" cy="400" r="6" fill="#4fd18b"/>
+
+        <!-- Lane 2 -->
+        <rect x="876" y="245" width="68" height="180" rx="18" fill="#132b1d" stroke="#ffd166" stroke-width="3"/>
+        <rect x="892" y="269" width="36" height="16" rx="6" fill="#ffd166" opacity="0.95"/>
+        <rect x="892" y="299" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.85"/>
+        <rect x="892" y="329" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.65"/>
+        <rect x="892" y="359" width="36" height="16" rx="6" fill="#ffd166" opacity="0.8"/>
+        <circle cx="910" cy="400" r="6" fill="#ffd166"/>
+
+        <!-- Lane 3 -->
+        <rect x="996" y="245" width="68" height="180" rx="18" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <rect x="1012" y="269" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.7"/>
+        <rect x="1012" y="299" width="36" height="16" rx="6" fill="#ffd166" opacity="0.95"/>
+        <rect x="1012" y="329" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.85"/>
+        <rect x="1012" y="359" width="36" height="16" rx="6" fill="#2e8555" opacity="0.85"/>
+        <circle cx="1030" cy="400" r="6" fill="#4fd18b"/>
+
+        <!-- Lane 4 -->
+        <rect x="1116" y="245" width="68" height="180" rx="18" fill="#132b1d" stroke="#ffd166" stroke-width="3"/>
+        <rect x="1132" y="269" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.85"/>
+        <rect x="1132" y="299" width="36" height="16" rx="6" fill="#4fd18b" opacity="0.65"/>
+        <rect x="1132" y="329" width="36" height="16" rx="6" fill="#2e8555" opacity="0.85"/>
+        <rect x="1132" y="359" width="36" height="16" rx="6" fill="#ffd166" opacity="0.95"/>
+        <circle cx="1150" cy="400" r="6" fill="#ffd166"/>
+      </g>
+
+      <!-- Top Fork Node -->
+      <g filter="url(#goldGlow)">
+        <circle cx="970" cy="125" r="30" fill="#173524" stroke="#4fd18b" stroke-width="5"/>
+        <circle cx="970" cy="125" r="11" fill="#4fd18b"/>
+      </g>
+
+      <!-- Bottom Join Result Node -->
+      <g filter="url(#goldGlow)">
+        <circle cx="970" cy="545" r="36" fill="#ffd166"/>
+        <circle cx="970" cy="545" r="27" fill="none" stroke="#0f1e14" stroke-width="2.5" opacity="0.35"/>
+        <path d="M957 545 L966 554 L984 534" stroke="#0f1e14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, url, artwork}) {
