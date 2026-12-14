@@ -607,6 +607,77 @@ const CHAPTERS = [
       <circle cx="970" cy="340" r="7" fill="#0f1e14"/>
     `,
   },
+  {
+    slug: 'backtracking',
+    titleLines: ['Backtracking'],
+    titleSize: 88,
+    url: 'learnalgorithms.dev/concepts/backtracking',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="965" cy="340" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="965" cy="340" r="145" stroke-width="1"/>
+      </g>
+
+      <!-- Explored dead-end DFS path (left branch: choose -> hit dead end -> unchoose) -->
+      <g stroke="#ff8a80" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.72" stroke-dasharray="7 7">
+        <path d="M965 130 L835 265 L770 405"/>
+        <path d="M835 265 L895 405"/>
+      </g>
+
+      <!-- Curved BACKTRACK return arrow (from dead end back up to parent!) -->
+      <g stroke="#ff8a80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+        <path d="M792 382 C812 315, 862 245, 932 162"/>
+        <path d="M915 164 L934 160 L931 179"/>
+      </g>
+
+      <!-- Unexplored / secondary right sibling branch -->
+      <g stroke="#4fd18b" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.4" stroke-dasharray="6 7">
+        <path d="M1085 265 L1175 405"/>
+        <path d="M1015 405 L930 520"/>
+      </g>
+
+      <!-- Successful DFS path after backtracking (right branch -> glowing gold) -->
+      <g filter="url(#goldGlow)">
+        <path d="M965 130 L1085 265 L1015 405 L1095 520"
+              stroke="#ffd166" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Dead-end nodes with coral X -->
+      <g fill="#1c1d1f" stroke="#ff8a80" stroke-width="3">
+        <circle cx="835" cy="265" r="24" fill="#162920"/>
+        <circle cx="770" cy="405" r="24" fill="#162920"/>
+        <circle cx="895" cy="405" r="22" fill="#162920"/>
+      </g>
+      <g stroke="#ff8a80" stroke-width="3.5" stroke-linecap="round">
+        <path d="M762 397 L778 413 M778 397 L762 413"/>
+        <path d="M888 398 L902 412 M902 398 L888 412"/>
+      </g>
+
+      <!-- Secondary pruned nodes -->
+      <g fill="#132b1d" stroke="#4fd18b" stroke-width="2.5" opacity="0.55">
+        <circle cx="1175" cy="405" r="21"/>
+        <circle cx="930" cy="520" r="21"/>
+      </g>
+
+      <!-- Active solution path nodes -->
+      <g>
+        <circle cx="965" cy="130" r="30" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <circle cx="965" cy="130" r="11" fill="#ffd166"/>
+
+        <circle cx="1085" cy="265" r="28" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="1085" cy="265" r="10" fill="#ffd166"/>
+
+        <circle cx="1015" cy="405" r="28" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="1015" cy="405" r="10" fill="#ffd166"/>
+
+        <!-- Final valid solution node -->
+        <circle cx="1095" cy="520" r="38" fill="#ffd166" filter="url(#goldGlow)"/>
+        <circle cx="1095" cy="520" r="29" fill="none" stroke="#0f1e14" stroke-width="2.5" opacity="0.35"/>
+        <path d="M1082 520 L1091 529 L1109 509" stroke="#0f1e14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, titleSize = 96, url, artwork}) {

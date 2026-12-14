@@ -32,7 +32,7 @@ export const CHAPTER_VIDEOS = {
   },
   'backtracking': {
     title: 'Video summary: Backtracking',
-    youtube: null,
+    youtube: 'https://youtu.be/k5QL_Vr9ewk',
   },
   'branch-and-bound': {
     title: 'Video summary: Branch and Bound',

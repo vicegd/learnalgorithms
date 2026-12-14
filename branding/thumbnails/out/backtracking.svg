@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  <text x="76" y="390" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="88" letter-spacing="-2.5" fill="#f7fbf8">Backtracking</text>
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="528" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">learnalgorithms.dev/concepts/backtracking</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="965" cy="340" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="965" cy="340" r="145" stroke-width="1"/>
+      </g>
+
+      <!-- Explored dead-end DFS path (left branch: choose -> hit dead end -> unchoose) -->
+      <g stroke="#ff8a80" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.72" stroke-dasharray="7 7">
+        <path d="M965 130 L835 265 L770 405"/>
+        <path d="M835 265 L895 405"/>
+      </g>
+
+      <!-- Curved BACKTRACK return arrow (from dead end back up to parent!) -->
+      <g stroke="#ff8a80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+        <path d="M792 382 C812 315, 862 245, 932 162"/>
+        <path d="M915 164 L934 160 L931 179"/>
+      </g>
+
+      <!-- Unexplored / secondary right sibling branch -->
+      <g stroke="#4fd18b" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.4" stroke-dasharray="6 7">
+        <path d="M1085 265 L1175 405"/>
+        <path d="M1015 405 L930 520"/>
+      </g>
+
+      <!-- Successful DFS path after backtracking (right branch -> glowing gold) -->
+      <g filter="url(#goldGlow)">
+        <path d="M965 130 L1085 265 L1015 405 L1095 520"
+              stroke="#ffd166" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Dead-end nodes with coral X -->
+      <g fill="#1c1d1f" stroke="#ff8a80" stroke-width="3">
+        <circle cx="835" cy="265" r="24" fill="#162920"/>
+        <circle cx="770" cy="405" r="24" fill="#162920"/>
+        <circle cx="895" cy="405" r="22" fill="#162920"/>
+      </g>
+      <g stroke="#ff8a80" stroke-width="3.5" stroke-linecap="round">
+        <path d="M762 397 L778 413 M778 397 L762 413"/>
+        <path d="M888 398 L902 412 M902 398 L888 412"/>
+      </g>
+
+      <!-- Secondary pruned nodes -->
+      <g fill="#132b1d" stroke="#4fd18b" stroke-width="2.5" opacity="0.55">
+        <circle cx="1175" cy="405" r="21"/>
+        <circle cx="930" cy="520" r="21"/>
+      </g>
+
+      <!-- Active solution path nodes -->
+      <g>
+        <circle cx="965" cy="130" r="30" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <circle cx="965" cy="130" r="11" fill="#ffd166"/>
+
+        <circle cx="1085" cy="265" r="28" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="1085" cy="265" r="10" fill="#ffd166"/>
+
+        <circle cx="1015" cy="405" r="28" fill="#173524" stroke="#ffd166" stroke-width="4.5"/>
+        <circle cx="1015" cy="405" r="10" fill="#ffd166"/>
+
+        <!-- Final valid solution node -->
+        <circle cx="1095" cy="520" r="38" fill="#ffd166" filter="url(#goldGlow)"/>
+        <circle cx="1095" cy="520" r="29" fill="none" stroke="#0f1e14" stroke-width="2.5" opacity="0.35"/>
+        <path d="M1082 520 L1091 529 L1109 509" stroke="#0f1e14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+    
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>
