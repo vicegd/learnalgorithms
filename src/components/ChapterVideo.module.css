@@ -1,14 +1,16 @@
 .wrapper {
-  margin: 1.5rem 0 1.75rem;
+  margin: 1.5rem auto 1.75rem;
   max-width: 720px;
 }
 
 .header {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   flex-wrap: wrap;
   margin-bottom: 0.65rem;
+  text-align: center;
 }
 
 .title {
@@ -148,4 +150,5 @@
   margin: 0.5rem 0 0;
   font-size: 0.84rem;
   color: var(--ifm-color-emphasis-700);
+  text-align: center;
 }
