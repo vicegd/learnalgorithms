@@ -412,6 +412,63 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'sorting',
+    titleLines: ['Sorting'],
+    titleSize: 108,
+    url: 'learnalgorithms.dev/concepts/sorting',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="355" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+      </g>
+
+      <!-- Baseline -->
+      <line x1="755" y1="535" x2="1195" y2="535" stroke="#4fd18b" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+
+      <!-- Ascending sorted bars (7 bars) with pivot/swap highlight -->
+      <!-- Bar 1 -->
+      <rect x="772" y="455" width="44" height="80" rx="10" fill="#173524" stroke="#4fd18b" stroke-width="3"/>
+      <!-- Bar 2 -->
+      <rect x="832" y="405" width="44" height="130" rx="10" fill="#1d4a30" stroke="#4fd18b" stroke-width="3"/>
+      <!-- Bar 3 (active swap left — glowing gold) -->
+      <rect x="892" y="345" width="44" height="190" rx="10" fill="#ffd166" filter="url(#goldGlow)"/>
+      <!-- Bar 4 -->
+      <rect x="952" y="295" width="44" height="240" rx="10" fill="#256340" stroke="#4fd18b" stroke-width="3"/>
+      <!-- Bar 5 (active swap right / pivot — glowing gold outline) -->
+      <rect x="1012" y="240" width="44" height="295" rx="10" fill="#173524" stroke="#ffd166" stroke-width="4" filter="url(#goldGlow)"/>
+      <!-- Bar 6 -->
+      <rect x="1072" y="185" width="44" height="350" rx="10" fill="#2e8555" stroke="#6be0a0" stroke-width="3"/>
+      <!-- Bar 7 -->
+      <rect x="1132" y="135" width="44" height="400" rx="10" fill="#3cad6e" stroke="#b5f0ce" stroke-width="3"/>
+
+      <!-- Swap / comparison arc between Bar 3 (x=914) and Bar 5 (x=1034) -->
+      <g filter="url(#goldGlow)" stroke="#ffd166" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M914 318 C914 210, 1034 155, 1034 212"/>
+        <!-- Left arrowhead pointing down -->
+        <path d="M904 306 L914 320 L924 306"/>
+        <!-- Right arrowhead pointing down -->
+        <path d="M1024 200 L1034 214 L1044 200"/>
+      </g>
+
+      <!-- Subtle ascending trend arrow top-left of bars -->
+      <g stroke="#b5f0ce" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.55" stroke-dasharray="6 8">
+        <path d="M785 415 L1120 112"/>
+      </g>
+      <path d="M1104 114 L1122 110 L1116 128" stroke="#b5f0ce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.65"/>
+
+      <!-- Small index labels below bars -->
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="16" text-anchor="middle" fill="#8ee6b3" opacity="0.65">
+        <text x="794" y="565">0</text>
+        <text x="854" y="565">1</text>
+        <text x="914" y="565" fill="#ffd166">i</text>
+        <text x="974" y="565">3</text>
+        <text x="1034" y="565" fill="#ffd166">j</text>
+        <text x="1094" y="565">5</text>
+        <text x="1154" y="565">6</text>
+      </g>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, titleSize = 96, url, artwork}) {

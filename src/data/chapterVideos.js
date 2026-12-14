@@ -12,7 +12,7 @@ export const CHAPTER_VIDEOS = {
   },
   'sorting': {
     title: 'Video summary: Sorting',
-    youtube: null,
+    youtube: 'https://youtu.be/8dFJDrWpGl4',
   },
   'brute-force': {
     title: 'Video summary: Brute Force',
