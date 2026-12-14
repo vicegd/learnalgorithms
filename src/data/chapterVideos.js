@@ -17,7 +17,7 @@ export const CHAPTER_VIDEOS = {
   },
   'brute-force': {
     title: 'Video summary: Brute Force',
-    youtube: null,
+    youtube: 'https://youtu.be/q-49V6aXmpE',
   },
   'divide-and-conquer': {
     title: 'Video summary: Divide and Conquer',
