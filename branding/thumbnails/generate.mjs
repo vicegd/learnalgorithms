@@ -275,6 +275,80 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'branch-and-bound',
+    titleLines: ['Branch', 'and Bound'],
+    url: 'learnalgorithms.dev/concepts/branch-and-bound',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.14" stroke="#4fd18b" fill="none">
+        <circle cx="965" cy="335" r="215" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="965" cy="335" r="145" stroke-width="1"/>
+      </g>
+
+      <!-- Pruned branches (cut off because bound >= U) -->
+      <g stroke="#4fd18b" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.32" stroke-dasharray="7 7">
+        <!-- Left pruned branch from root -->
+        <path d="M965 130 L820 265"/>
+        <path d="M820 265 L755 395"/>
+        <path d="M820 265 L865 395"/>
+        <!-- Right pruned branch from level-1 chosen node -->
+        <path d="M1085 265 L1175 395"/>
+        <!-- Left pruned leaf from level-2 chosen node -->
+        <path d="M995 395 L915 520"/>
+      </g>
+
+      <!-- Pruned cutoff slashes (visual pruning bars) -->
+      <g stroke="#ff8a80" stroke-width="4" stroke-linecap="round" opacity="0.85">
+        <path d="M862 192 L898 206"/>
+        <path d="M1118 320 L1154 334"/>
+        <path d="M936 452 L972 466"/>
+      </g>
+
+      <!-- Pruned nodes with bound values exceeding U -->
+      <g fill="#132b1d" stroke="#4fd18b" stroke-width="2.5" opacity="0.55">
+        <circle cx="820" cy="265" r="26"/>
+        <circle cx="755" cy="395" r="18"/>
+        <circle cx="865" cy="395" r="18"/>
+        <circle cx="1175" cy="395" r="24"/>
+        <circle cx="915" cy="520" r="24"/>
+      </g>
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18" text-anchor="middle" fill="#8ee6b3" opacity="0.7">
+        <text x="820" y="271">24</text>
+        <text x="1175" y="401">19</text>
+        <text x="915" y="526">17</text>
+      </g>
+
+      <!-- Best-first explored promising path in glowing gold -->
+      <g filter="url(#goldGlow)">
+        <path d="M965 130 L1085 265 L995 395 L1080 520"
+              stroke="#ffd166" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Active best-first nodes with optimistic lower bounds -->
+      <g>
+        <circle cx="965" cy="130" r="30" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <text x="965" y="137" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20" text-anchor="middle" fill="#ffd166">10</text>
+
+        <circle cx="1085" cy="265" r="30" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <text x="1085" y="272" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20" text-anchor="middle" fill="#ffd166">12</text>
+
+        <circle cx="995" cy="395" r="30" fill="#173524" stroke="#ffd166" stroke-width="5"/>
+        <text x="995" y="402" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20" text-anchor="middle" fill="#ffd166">13</text>
+
+        <!-- Optimal solution node -->
+        <circle cx="1080" cy="520" r="38" fill="#ffd166" filter="url(#goldGlow)"/>
+        <circle cx="1080" cy="520" r="29" fill="none" stroke="#0f1e14" stroke-width="2.5" opacity="0.35"/>
+        <path d="M1067 520 L1076 529 L1094 509" stroke="#0f1e14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Bound threshold badge (top-right) -->
+      <g transform="translate(1075 96)">
+        <rect x="0" y="0" width="128" height="46" rx="12" fill="#132b1d" stroke="#ffd166" stroke-width="2.5"/>
+        <text x="64" y="30" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20" text-anchor="middle" fill="#ffd166">U = 14</text>
+      </g>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, url, artwork}) {

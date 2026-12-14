@@ -36,7 +36,7 @@ export const CHAPTER_VIDEOS = {
   },
   'branch-and-bound': {
     title: 'Video summary: Branch and Bound',
-    youtube: null,
+    youtube: 'https://youtu.be/Ssq9cNfMczE',
   },
   'synthesis': {
     title: 'Video summary: Choosing a Technique',
