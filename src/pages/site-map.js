@@ -37,7 +37,7 @@ const TOOLS = [
 ];
 
 const PARTICIPATE = [
-  {to: '/ask', label: 'Ask a question', text: 'Ask the teacher privately and anonymously.'},
+  {to: '/ask', label: 'Ask a question', text: 'Ask the author privately and anonymously.'},
   {to: '/survey', label: 'Course survey', text: 'End-of-course survey for students of Algorithmics.'},
   {href: 'https://github.com/vicegd/learnalgorithms/issues/new/choose', label: 'Report an issue', text: 'Report an error or suggest an improvement on GitHub.'},
 ];

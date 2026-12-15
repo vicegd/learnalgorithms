@@ -57,7 +57,7 @@ A classic comparison measures the execution times for $n = 256$ and $n = 512$ el
 
 ### Medium sizes, without optimization
 
-We measured the course implementations for $n = 8{,}000$, **without optimization** (`-Xint`, times in milliseconds):
+We measured our implementations for $n = 8{,}000$, **without optimization** (`-Xint`, times in milliseconds):
 
 | Algorithm | Sorted | Random | Reverse |
 | :--- | ---: | ---: | ---: |
@@ -88,7 +88,7 @@ The simple algorithms are hopeless for large inputs: extrapolating, bubble sort 
 Some observations:
 
 - Multiplying $n$ by 4 multiplies the random times by a little more than 4 for the $O(n \log n)$ algorithms, as expected.
-- **Quicksort** is the fastest of the course implementations on random data, with Mergesort behind it. Mergesort pays for copying the elements to the auxiliary array and back.
+- **Quicksort** is the fastest of our implementations on random data, with Mergesort behind it. Mergesort pays for copying the elements to the auxiliary array and back.
 - `Arrays.sort` (dual-pivot Quicksort, heavily tuned) beats all of them, and it detects already sorted (and reverse-sorted) inputs, sorting them almost instantly. Library implementations are the result of decades of engineering: use them unless you have a good reason not to.
 
 ---
@@ -162,7 +162,7 @@ There are several classic variants of the merging phase: **direct merge** (runs 
 
 <div className="practice-box">
 
-- **💻 Complete lab session 2.** Measure bubble, selection, insertion and Quicksort with sorted, reverse and random data, and check that the times agree with the complexity studied for each case.
+- **💻 Measure them all.** Measure bubble, selection, insertion and Quicksort with sorted, reverse and random data, and check that the times agree with the complexity studied for each case.
 - **⚖️ Compare with ratios.** Using the times of two algorithms with different complexities (for example, insertion sort and Quicksort on random data), compute the ratio of their times for increasing $n$. Does it tend to 0 or to infinity? And for two algorithms with the same complexity, such as Mergesort and Quicksort on random data?
 - **🧪 Partially sorted data.** Generate sorted arrays and swap $k$ random pairs of elements. For $k = 0, 10, 1{,}000, n/2$, measure insertion sort, Quicksort and `Arrays.sort`. Which one benefits most from the existing order?
 - **📦 Simulate external sorting.** Sort a file of 10 million integers using only an array of 1 million elements: generate 10 sorted runs in temporary files and merge them with a $k$-way merge. How many times is each element read and written?

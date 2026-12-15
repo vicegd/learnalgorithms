@@ -246,7 +246,7 @@ This technique, returning a value that can never be a valid result, is common (f
 - The error travels through the same channel as valid results. If the caller forgets to check it, `-1` will silently propagate through later calculations (for example, `factorial(n) / 2` returns `0`).
 - It only works when there is a value that can never be a valid output. For many problems, no such value exists.
 
-It is a reasonable choice when the convention is clearly documented and widely known, as in the course repository.
+It is a reasonable choice when the convention is clearly documented and widely known, as in the code repository.
 
 </TabItem>
 <TabItem value="robust" label="✅ Version 3: explicit contract">
@@ -341,7 +341,7 @@ Not all programming problems are equally challenging from an algorithmic point o
 - It is difficult to do better, because every element must be read at least once.
 - The **obvious** approach works.
 
-Computing the sum of a list, its maximum element or the number of elements that satisfy a condition are typical examples. You can find implementations of the first two in the course repository ([`sum`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/sum) and [`maximum`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/maximum)).
+Computing the sum of a list, its maximum element or the number of elements that satisfy a condition are typical examples. You can find implementations of the first two in the code repository ([`sum`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/sum) and [`maximum`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/maximum)).
 
 **Not-so-simple problems** are different:
 - It is **not clear how to solve them** at first sight.
@@ -368,7 +368,7 @@ When we design a computer program, we typically pursue two goals that are someti
 1. To design an algorithm that is **easy to understand, code and debug**.
 2. To design an algorithm that makes an **efficient use of the computer's resources**.
 
-The ideal, of course, is to achieve both. The first goal is the main concern of other courses in your degree (software engineering, programming methodology, testing). **This course focuses on the second goal**, without forgetting the first: an efficient algorithm that nobody can understand or maintain is rarely a good engineering solution.
+The ideal, of course, is to achieve both. The first goal is the main concern of other areas of computing (software engineering, programming methodology, testing). **This course focuses on the second goal**, without forgetting the first: an efficient algorithm that nobody can understand or maintain is rarely a good engineering solution.
 
 ### Cost and efficiency
 
@@ -496,7 +496,7 @@ Studying algorithmics is not about memorizing a catalog of programming tricks. I
 
 <div className="practice-box">
 
-- **💻 Explore the code.** The course repository ([documentation](https://vicegd.github.io/algorithms/) and [source code](https://github.com/vicegd/algorithms)) contains the factorial examples of this lesson in [`src/topics/foundation/factorial`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/factorial). Run the unsafe version with a negative argument and observe the `StackOverflowError`.
+- **💻 Explore the code.** The code repository ([documentation](https://vicegd.github.io/algorithms/) and [source code](https://github.com/vicegd/algorithms)) contains the factorial examples of this lesson in [`src/topics/foundation/factorial`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/factorial). Run the unsafe version with a negative argument and observe the `StackOverflowError`.
 - **🔬 Experiment with the stack.** Run the recursive factorial with large values of `n` and change the stack size of the JVM with the `-Xss` option (for example, `-Xss256k` and `-Xss8m`). How does the maximum recursion depth change? Does the iterative version care?
 - **🧮 Find the overflow.** Write a loop that prints $n!$ for $n = 0, 1, \dots, 25$ using `int`, then `long`. Identify the exact point where each type overflows and compare with the values given in Version 4. Then repeat the experiment using `Math.multiplyExact`, which throws an exception instead of overflowing silently.
 - **✍️ Write specifications.** Write a precondition and a postcondition for: (a) Euclid's algorithm; (b) finding the maximum of a list; (c) finding the position of an element in a list. In (c), what should happen if the element appears twice? And if it does not appear at all?

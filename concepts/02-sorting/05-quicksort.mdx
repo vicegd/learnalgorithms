@@ -66,7 +66,7 @@ The ideal pivot is the **median** of the elements (the element that would be in 
 | **The central element** | Statistically not a bad choice, and it works very well on sorted or reverse-sorted data. |
 | **Median-of-three** | A compromise: take three elements (the first, the last and the central one), and use their median as the pivot. It does not guarantee anything, but it is a good indicator of the real median at a very low cost. |
 
-The course implementation uses the **median-of-three**. It **sorts** the three elements among themselves (so the smallest ends up at the left end and the largest at the right end) and returns the position of the central one, which holds their median:
+Our implementation uses the **median-of-three**. It **sorts** the three elements among themselves (so the smallest ends up at the left end and the largest at the right end) and returns the position of the central one, which holds their median:
 
 ```java
 private int medianOfThree(int[] elements, int left, int right) {
@@ -273,7 +273,7 @@ In the worst case, the recursion reaches a depth of $n$, which can exhaust the c
 
 ### Many repeated keys
 
-Look at the scanning loops: `i` advances while `elements[i] <= pivot`, and `j` retreats while `elements[j] >= pivot`. If **all the elements are equal**, `i` runs to the end of the part, the pivot is placed at the last position, and every partition is completely unbalanced: **quadratic** time. We measured it with the course implementation: sorting 20,000 equal elements took about 97 ms (and 25 ms for 10,000: the time quadruples when $n$ doubles), versus about 2 ms for 20,000 random elements. With 50,000 equal elements, the recursion is so deep that it ends with a `StackOverflowError`.
+Look at the scanning loops: `i` advances while `elements[i] <= pivot`, and `j` retreats while `elements[j] >= pivot`. If **all the elements are equal**, `i` runs to the end of the part, the pivot is placed at the last position, and every partition is completely unbalanced: **quadratic** time. We measured it with our implementation: sorting 20,000 equal elements took about 97 ms (and 25 ms for 10,000: the time quadruples when $n$ doubles), versus about 2 ms for 20,000 random elements. With 50,000 equal elements, the recursion is so deep that it ends with a `StackOverflowError`.
 
 Arrays with many repeated keys are very common (sorting people by age, or orders by status). Two well-known solutions:
 
@@ -307,7 +307,7 @@ After a partition, the two parts are completely **independent**, so they can be 
 
 ## Measurements
 
-Times in milliseconds, **without optimization** (`-Xint`), with the course implementation:
+Times in milliseconds, **without optimization** (`-Xint`), with our implementation:
 
 | $n$ | Sorted | Random | Reverse |
 | ---: | ---: | ---: | ---: |
@@ -340,9 +340,9 @@ For $n = 8{,}000$ random elements, Quicksort takes about **4 ms**, while inserti
 
 <div className="practice-box">
 
-- **✍️ Trace it.** Sort **5 6 1 3 9 8 7 4 2** by hand with the course version of Quicksort (median-of-three, hiding the pivot at the end). Draw the tree of recursive calls.
+- **✍️ Trace it.** Sort **5 6 1 3 9 8 7 4 2** by hand with our version of Quicksort (median-of-three, hiding the pivot at the end). Draw the tree of recursive calls.
 - **🔴 Find the worst case.** Using the first element as pivot, which inputs of size 8 make Quicksort perform the maximum number of comparisons? Implement this version and count the comparisons for sorted data with $n = 1{,}000, 2{,}000, 4{,}000$.
-- **🟰 Repeated keys.** Measure the course implementation on arrays of equal elements and on arrays with only 3 different values, for increasing sizes. Then implement a three-way partition and repeat the measurements.
+- **🟰 Repeated keys.** Measure our implementation on arrays of equal elements and on arrays with only 3 different values, for increasing sizes. Then implement a three-way partition and repeat the measurements.
 - **📏 Limit the stack.** Modify the implementation so that it recurses only on the smaller part. Check, by counting the maximum depth, that it never exceeds $\log_2 n$.
 - **🧩 Hybrid.** Add a threshold $k$ below which parts are sorted with insertion sort. Measure the total time for $k = 0, 5, 10, 20, 50$. Which threshold works best on your machine?
 

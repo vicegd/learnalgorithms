@@ -218,7 +218,7 @@ function QuestionsSection({data}) {
           </div>
           {unread > 0 ? (
             <p className={styles.newAnswer}>
-              💬 <Link to="/ask">{unread === 1 ? 'The teacher has answered one of your questions.' : `The teacher has answered ${unread} of your questions.`} Read {unread === 1 ? 'it' : 'them'} →</Link>
+              💬 <Link to="/ask">{unread === 1 ? 'The author has answered one of your questions.' : `The author has answered ${unread} of your questions.`} Read {unread === 1 ? 'it' : 'them'} →</Link>
             </p>
           ) : null}
           <p className={styles.muted}>

@@ -140,7 +140,7 @@ Before the search starts, $U$ can be set to $+\infty$. It is much better to star
 
 ## General scheme
 
-The following scheme (used throughout the course, and in the package `topics.branchandbound.utils` of the [course repository](https://github.com/vicegd/algorithms)) solves a **minimization** problem. Each node stores a heuristic value, which is its lower bound; for a complete solution, the heuristic value must be its **exact cost**.
+The following scheme (used throughout the course, and in the package `topics.branchandbound.utils` of the [code repository](https://github.com/vicegd/algorithms)) solves a **minimization** problem. Each node stores a heuristic value, which is its lower bound; for a complete solution, the heuristic value must be its **exact cost**.
 
 ```java
 protected Heap nodeHeap;          // live nodes, ordered by heuristic value

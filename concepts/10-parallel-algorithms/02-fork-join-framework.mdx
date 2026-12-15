@@ -16,7 +16,7 @@ import FigSumTasks from './img/sum-tasks.svg';
 
 # The Fork/Join Framework
 
-Creating and coordinating threads by hand is laborious and error-prone. Since Java 7, the package `java.util.concurrent` includes the **Fork/Join framework**, designed precisely to execute **divide and conquer** algorithms in parallel, using all the available processors automatically. This lesson explains how it works and how to use it, with the examples of the course repository.
+Creating and coordinating threads by hand is laborious and error-prone. Since Java 7, the package `java.util.concurrent` includes the **Fork/Join framework**, designed precisely to execute **divide and conquer** algorithms in parallel, using all the available processors automatically. This lesson explains how it works and how to use it, with the examples of the code repository.
 
 :::note What you will learn in this lesson
 - The general idea of Fork/Join and the five steps of the approach.
@@ -324,7 +324,7 @@ Calling `join` immediately after `fork` makes the current thread wait for the le
 
 File processing tasks are good candidates for parallelism, because there can be a very large number of files, and each one can usually be processed independently. Examples include version control systems, data processing pipelines and search engines that index documents.
 
-The course repository divides the list of files of a directory in halves until each task has a small batch (at most 5 files), which is processed directly:
+The code repository divides the list of files of a directory in halves until each task has a small batch (at most 5 files), which is processed directly:
 
 ```java
 @Override
@@ -513,7 +513,7 @@ As with sequential algorithms, prefer the library when it solves your problem, a
 
 <div className="practice-box">
 
-- **💻 Run the examples.** The [course repository](https://github.com/vicegd/algorithms/tree/master/src/topics/parallel) contains the square, sum, cube root and file processing examples. Run them and find the processors and parallelism of your computer.
+- **💻 Run the examples.** The [code repository](https://github.com/vicegd/algorithms/tree/master/src/topics/parallel) contains the square, sum, cube root and file processing examples. Run them and find the processors and parallelism of your computer.
 - **📏 Find the best threshold.** Measure the parallel sum of 50 million `double` values with thresholds from 10 to 10,000,000. Plot the time against the threshold (with a logarithmic scale). Where is the minimum on your computer?
 - **🐞 Break it.** Change the sum so that it calls `leftTask.fork()` and `leftTask.join()` before computing the right task. How do the times change?
 - **🔢 Your own Fibonacci measurements.** Run the parallel Fibonacci of Example 4 on your computer with thresholds from 5 to 35. Where is the best threshold, and how does it relate to the number of cores?

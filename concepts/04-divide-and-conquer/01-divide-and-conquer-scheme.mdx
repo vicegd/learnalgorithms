@@ -158,7 +158,7 @@ With **4 5 6 1 3 2 7 8**, the division version computes $(4 + 5) + (6 + 1)$ and 
 
 All three versions are $O(n)$: every element must be added once. They differ in their recursion depth ($0$, $n$ and $\log_2 n$, respectively) and in the overhead of the calls. Here, divide and conquer does not improve the complexity, but the division version has an interesting property: its two halves are **independent**, so they could be computed **in parallel**. You will see this idea again in the chapter on parallel algorithms.
 
-All the examples of this chapter are implemented, with tests, in the [course repository](https://github.com/vicegd/algorithms/tree/master/src/topics/divideconquer).
+All the examples of this chapter are implemented, with tests, in the [code repository](https://github.com/vicegd/algorithms/tree/master/src/topics/divideconquer).
 
 <RepoCode files={['divideconquer/vectorsum/VectorSum.java']} />
 
@@ -196,7 +196,7 @@ All the examples of this chapter are implemented, with tests, in the [course rep
 <div className="practice-box">
 
 - **🎁 Santa's boxes.** With 1,000,000 boxes and the same scales, how many weighings are needed? And if the scales can compare **three** groups at once (two on the scales and one aside), how many?
-- **💻 Run the three sums.** Run the three versions of the sum of a vector from the [course repository](https://github.com/vicegd/algorithms/blob/master/src/topics/divideconquer/vectorsum/VectorSum.java) for increasing sizes. For which size does the subtraction version fail with a `StackOverflowError` on your computer? Does it change if you increase the stack size with `-Xss`?
+- **💻 Run the three sums.** Run the three versions of the sum of a vector from the [code repository](https://github.com/vicegd/algorithms/blob/master/src/topics/divideconquer/vectorsum/VectorSum.java) for increasing sizes. For which size does the subtraction version fail with a `StackOverflowError` on your computer? Does it change if you increase the stack size with `-Xss`?
 - **✍️ Maximum by division.** Write a divide and conquer method that returns the maximum element of a vector by dividing it into two halves. Identify the divide, conquer and combine steps.
 - **🔍 Recognize the scheme.** For binary search, the factorial, Quicksort and Mergesort, indicate whether they use division or subtraction, how many subproblems they generate, and in which step (divide or combine) most of the work is done.
 

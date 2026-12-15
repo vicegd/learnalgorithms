@@ -112,8 +112,8 @@ export default function AskForm({page = null, pageTitle = null, autoFocus = fals
       />
       <div className={styles.formFooter}>
         <span className={styles.hint}>
-          Private and anonymous: no name, email or IP is stored, and only the teacher reads your question. The
-          teacher usually answers within 2 school days, and useful questions help to improve the lessons.
+          Private and anonymous: no name, email or IP is stored, and only the author reads your question. The
+          author usually answers within a few days, and useful questions help to improve the lessons.
         </span>
         <span className={styles.counter}>{question.length}/{MAX_QUESTION}</span>
       </div>

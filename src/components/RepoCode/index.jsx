@@ -14,13 +14,13 @@ function GitHubMark() {
 
 /**
  * A highlighted box that links the explanation of an algorithm to its Java
- * implementation in the course repository.
+ * implementation in the code repository.
  *
  *   <RepoCode files={['sorting/bubble/Bubble.java', 'sorting/bubble/BubbleSentinel.java']} />
  *
  * Paths are relative to src/topics/ in vicegd/algorithms.
  */
-export default function RepoCode({ files = [], title = 'Java implementation in the course repository' }) {
+export default function RepoCode({ files = [], title = 'Java implementation in the code repository' }) {
   const packages = [...new Set(files.map((f) => f.split('/').slice(0, -1).join('.')))];
   const subtitle =
     packages.length === 1 ? `vicegd/algorithms · package topics.${packages[0]}` : 'vicegd/algorithms';

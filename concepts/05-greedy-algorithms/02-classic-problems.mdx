@@ -19,7 +19,7 @@ import FigMst from './img/mst.svg';
 
 # Greedy Algorithms: Classic Problems
 
-This lesson applies the greedy strategy to a series of classic problems. For some of them, a good heuristic gives the **optimal** solution, and we will see why. For others, it gives only a **good** solution, and a counterexample shows it. Learning to tell both situations apart is the main goal. The implementations are in the [course repository](https://github.com/vicegd/algorithms/tree/master/src/topics/greedy).
+This lesson applies the greedy strategy to a series of classic problems. For some of them, a good heuristic gives the **optimal** solution, and we will see why. For others, it gives only a **good** solution, and a counterexample shows it. Learning to tell both situations apart is the main goal. The implementations are in the [code repository](https://github.com/vicegd/algorithms/tree/master/src/topics/greedy).
 
 :::note What you will learn in this lesson
 - Two disk problems that look alike, but where the same idea is optimal in one case and not in the other.
@@ -254,7 +254,7 @@ With 3 plumbers and the same tasks (7, 5, 4, 3, 6, 8, 2), sorted as 2, 3, 4, 5, 
 | B | 3, 6 | 3, 9 |
 | C | 4, 7 | 4, 11 |
 
-Total waiting time: $2 + 7 + 15 + 3 + 9 + 4 + 11 = $ **51** minutes. Since the tasks are sorted, assigning them to the least busy plumber is the same as distributing them in turns (task 1 to A, task 2 to B, task 3 to C, task 4 to A...), which is how the course implementation does it. This strategy is also optimal.
+Total waiting time: $2 + 7 + 15 + 3 + 9 + 4 + 11 = $ **51** minutes. Since the tasks are sorted, assigning them to the least busy plumber is the same as distributing them in turns (task 1 to A, task 2 to B, task 3 to C, task 4 to A...), which is how our implementation does it. This strategy is also optimal.
 
 <RepoCode files={['greedy/plumber/Plumber.java', 'greedy/plumber/MultiPlumber.java']} />
 
@@ -290,14 +290,14 @@ private int findBestNextMove(int x, int y) {
 }
 ```
 
-We ran both heuristics of the course repository on an $8 \times 8$ board, starting from **each of the 64 squares**:
+We ran both heuristics of the code repository on an $8 \times 8$ board, starting from **each of the 64 squares**:
 
 | Heuristic | Complete tours found |
 | :--- | :---: |
 | First available square | **0** of 64 |
 | Fewest onward jumps (Warnsdorff) | **63** of 64 |
 
-The simple heuristic always gets stuck before visiting every square. Warnsdorff's rule succeeds almost always, with an $O(n^2)$ algorithm for an $n \times n$ board. But not always: from one of the starting squares, with the order in which the course implementation breaks ties, it also gets stuck, although a tour exists from every square. A greedy algorithm cannot guarantee a solution here; **backtracking**, which can undo bad decisions, can (at a much higher cost).
+The simple heuristic always gets stuck before visiting every square. Warnsdorff's rule succeeds almost always, with an $O(n^2)$ algorithm for an $n \times n$ board. But not always: from one of the starting squares, with the order in which our implementation breaks ties, it also gets stuck, although a tour exists from every square. A greedy algorithm cannot guarantee a solution here; **backtracking**, which can undo bad decisions, can (at a much higher cost).
 
 <RepoCode files={['greedy/knighttour/ChessHorse.java', 'greedy/knighttour/ChessHorseSimpleHeuristic.java']} />
 
@@ -325,7 +325,7 @@ Two natural greedy heuristics:
 1. **By rows:** take the agents in order, and assign to each one the **least expensive task** that is still available.
 2. **By columns:** take the tasks in order, and assign each one to the **agent for whom it is least expensive**, among those still available.
 
-Both are fast, $O(n^2)$, since each assignment scans a row or a column. Are they optimal? Try a few small matrices by hand: you will find out whether choosing the cheapest option for the first agents can force the last ones into very expensive tasks. We will come back to this problem in the backtracking and branch and bound chapters, which find the optimal assignment. (In lab session 4 you will work on a variant of this problem.)
+Both are fast, $O(n^2)$, since each assignment scans a row or a column. Are they optimal? Try a few small matrices by hand: you will find out whether choosing the cheapest option for the first agents can force the last ones into very expensive tasks. We will come back to this problem in the backtracking and branch and bound chapters, which find the optimal assignment.
 
 ---
 
@@ -464,7 +464,7 @@ The result is a different tree (1-3, 4-6, 2-5, 3-6, 2-3) with the **same total w
 
 ## Greedy Algorithms That Are Always Optimal
 
-For some important problems, a well-chosen greedy algorithm is provably optimal. You will meet several of them in your degree:
+For some important problems, a well-chosen greedy algorithm is provably optimal. Several of them are classics:
 
 - **Dijkstra's algorithm** ([Dijkstra, 1959](https://doi.org/10.1007/BF01386390)) finds the shortest paths from one node to all the others in a graph with non-negative weights, by repeatedly fixing the closest node not yet fixed.
 - **Prim's algorithm** and **Kruskal's algorithm** find a **minimum spanning tree**, as seen in the [previous section](#minimum-spanning-trees-prim-and-kruskal).

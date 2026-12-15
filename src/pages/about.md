@@ -5,7 +5,7 @@ description: What learnalgorithms.dev is, who makes it, and how to cite it.
 
 # About
 
-learnalgorithms.dev teaches the design and analysis of algorithms, from intuition to proof. It follows the Algorithmics course of the Bachelor's Degree in Software Engineering at the University of Oviedo (Spain), and it is free for anyone to read.
+learnalgorithms.dev teaches the design and analysis of algorithms, from intuition to proof. It is based on the Algorithmics course that the author teaches at the University of Oviedo (Spain), and it is free for anyone to read.
 
 The lessons go from the principles of algorithm analysis and sorting to the main design techniques (brute force, divide and conquer, greedy algorithms, dynamic programming, backtracking and branch and bound) and parallel algorithms. Several problems appear with more than one technique, so that the techniques can be compared on problems you already know.
 

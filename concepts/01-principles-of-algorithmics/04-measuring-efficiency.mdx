@@ -19,7 +19,7 @@ There are two complementary ways of studying the efficiency of an algorithm:
 - **Empirical analysis:** implement the algorithm, run it with inputs of different sizes and measure the resources it consumes.
 - **Analytical (theoretical) analysis:** study the algorithm on paper and obtain a mathematical function that describes how its cost grows with the size of the input.
 
-This lesson explains what to measure, why purely empirical comparisons are not enough, and how to take **reliable** measurements when we do need them, as you will in the lab sessions. The next lessons develop the analytical approach.
+This lesson explains what to measure, why purely empirical comparisons are not enough, and how to take **reliable** measurements when we do need them. The next lessons develop the analytical approach.
 
 :::note What you will learn in this lesson
 - Which resources determine the efficiency of a program, and which factors influence its execution time.
@@ -164,7 +164,7 @@ The following measurements of the sum of a vector (10 repetitions each, times in
 Without optimization, the times **double** each time $n$ doubles, exactly what we expect from an algorithm whose time is proportional to $n$. With optimization, the times are much smaller and so irregular that they say nothing about the growth: the JIT compiled and optimized the loop at some point during the experiment, and all the measurements are below the reliability threshold anyway.
 
 :::tip A practical compromise
-Times **without optimization** are larger but match the theoretical complexity more faithfully, so they are better for learning to relate measurements and theory. Times **with optimization** reflect the real performance of Java programs, but sometimes produce surprises. In the first lab sessions you will prioritize measurements without optimization; later, when the goal is the best real performance, you will usually measure with optimization.
+Times **without optimization** are larger but match the theoretical complexity more faithfully, so they are better for learning to relate measurements and theory. Times **with optimization** reflect the real performance of Java programs, but sometimes produce surprises. To learn, prioritize measurements without optimization; when the goal is the best real performance, measure with optimization.
 
 Professional benchmarks in Java use dedicated tools such as JMH (Java Microbenchmark Harness), which handle warm-up, repetitions and statistical analysis automatically.
 :::

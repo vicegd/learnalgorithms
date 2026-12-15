@@ -19,7 +19,7 @@ import FigEditDistance from './img/edit-distance.svg';
 
 # Dynamic Programming: Classic Problems
 
-This lesson applies the design steps of dynamic programming to several classic problems: counting combinations, the 0/1 knapsack problem, the change with any coin system, the cheapest travel on a river, and two problems on strings, the longest common subsequence and the edit distance. The implementations of the course examples are in the [course repository](https://github.com/vicegd/algorithms/tree/master/src/topics/dynamic).
+This lesson applies the design steps of dynamic programming to several classic problems: counting combinations, the 0/1 knapsack problem, the change with any coin system, the cheapest travel on a river, and two problems on strings, the longest common subsequence and the edit distance. The implementations of the course examples are in the [code repository](https://github.com/vicegd/algorithms/tree/master/src/topics/dynamic).
 
 :::note What you will learn in this lesson
 - How to turn a recursive formula with overlapping subproblems into a table: **Pascal's triangle**.
@@ -365,7 +365,7 @@ public int[][] minimumCosts(int[][] fee) {
 
 ***
 
-## Beyond the Course: Dynamic Programming on Strings
+## Dynamic Programming on Strings
 
 Two classic problems show how dynamic programming handles **sequences**.
 
@@ -446,7 +446,7 @@ Spelling correctors use it to suggest the closest dictionary words, and bioinfor
 
 <div className="practice-box">
 
-- **🔺 Pascal.** Run `combinationsDP` and `combinationsRecursive` from the [course repository](https://github.com/vicegd/algorithms/tree/master/src/topics/dynamic/combinations) for increasing $n$ with $k = n/2$, and check the number of calls $2\,C(n, k) - 1$.
+- **🔺 Pascal.** Run `combinationsDP` and `combinationsRecursive` from the [code repository](https://github.com/vicegd/algorithms/tree/master/src/topics/dynamic/combinations) for increasing $n$ with $k = n/2$, and check the number of calls $2\,C(n, k) - 1$.
 - **🎒 Knapsack by hand.** Fill the knapsack table for the data of the checkpoint ($W = 6$), and recover the objects chosen by tracing back from $V(4, 6)$. Which of the two optimal combinations do you obtain?
 - **💾 One row.** Rewrite the knapsack algorithm using a single array of $W + 1$ positions. In which direction must the inner loop run so that each object is used at most once?
 - **💰 The change with one array.** Rewrite the change algorithm with a single array of $A + 1$ positions. Why can the inner loop go from left to right here, while in the knapsack it had to go the other way?

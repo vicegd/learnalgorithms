@@ -124,7 +124,7 @@ const CHAPTERS = [
       { label: "Knapsack", to: '/concepts/dynamic-programming/classic-problems#the-01-knapsack-problem' },
       { label: "Change", to: '/concepts/dynamic-programming/classic-problems#the-problem-of-the-change' },
       { label: "River", to: '/concepts/dynamic-programming/classic-problems#cheaper-travel-on-the-river' },
-      { label: "LCS and edit distance", to: '/concepts/dynamic-programming/classic-problems#beyond-the-course-dynamic-programming-on-strings' },
+      { label: "LCS and edit distance", to: '/concepts/dynamic-programming/classic-problems#dynamic-programming-on-strings' },
       { label: "Summary", to: '/concepts/dynamic-programming/summary' },
       { label: "Exercises", to: '/concepts/dynamic-programming/exercises' },
       { label: "Proofs", to: '/concepts/dynamic-programming/proofs' },

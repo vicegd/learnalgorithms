@@ -69,7 +69,7 @@ export default function MyQuestions({titles = {}}) {
                 <p className={styles.myQuestion}>{q.question}</p>
                 {q.status === 'answered' && q.answer && <Answer text={q.answer} />}
                 {q.status === 'unknown' && (
-                  <p className={styles.hint}>The teacher has removed this question.</p>
+                  <p className={styles.hint}>The author has removed this question.</p>
                 )}
                 <button type="button" className={styles.linkButton} onClick={() => forgetQuestion(q.ticket)}>
                   Remove from this browser
