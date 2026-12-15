@@ -118,8 +118,34 @@ for (const {text, allow} of RETIRED) {
   }
 }
 
+// 7. Exercises: every exercise has a stable id (never the displayed number), unique in its page,
+//    with its solution and the links in both directions.
+let exerciseCount = 0;
+for (const f of files('concepts').filter((f) => /exercises\.mdx$/.test(f))) {
+  const text = read(f);
+  const ex = [...text.matchAll(/id="ex-([^"]+)"/g)].map((m) => m[1]);
+  const sol = new Set([...text.matchAll(/id="sol-([^"]+)"/g)].map((m) => m[1]));
+  exerciseCount += ex.length;
+  const seen = new Set();
+  for (const id of ex) {
+    if (seen.has(id)) fail(`Exercise id "${id}" is repeated in ${f}.`);
+    seen.add(id);
+    if (/^\d|^[A-Z]-?\d/.test(id) || /^\d+-\d+$/.test(id)) fail(`Exercise id "${id}" in ${f} looks like a number; use a descriptive id.`);
+    if (!sol.has(id)) fail(`Exercise "${id}" in ${f} has no solution (id="sol-${id}").`);
+  }
+  for (const id of sol) if (!seen.has(id)) fail(`Solution "${id}" in ${f} has no exercise.`);
+  for (const m of text.matchAll(/<To(Solution|Statement)\b([^>]*)\/>/g)) {
+    const id = (m[2].match(/\bid="([^"]+)"/) || [])[1];
+    if (!id) fail(`<To${m[1]}${m[2]}/> in ${f} has no id.`);
+    else if (!seen.has(id)) fail(`<To${m[1]} id="${id}"> in ${f} points to an exercise that does not exist.`);
+  }
+  for (const m of text.matchAll(/\(#(ex|sol)-([^)]+)\)/g)) {
+    if (!seen.has(m[2])) fail(`Link #${m[1]}-${m[2]} in ${f} points to an exercise that does not exist.`);
+  }
+}
+
 if (problems.length) {
   console.error(`Consistency check failed (${problems.length}):\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`Consistency check passed: ${chapters.length} chapters, ${TOOLS.length} tools, footer, site map, API spec, storage keys, retired names.`);
+console.log(`Consistency check passed: ${chapters.length} chapters, ${TOOLS.length} tools, footer, site map, API spec, storage keys, retired names, ${exerciseCount} exercises.`);

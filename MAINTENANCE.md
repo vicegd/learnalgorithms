@@ -18,6 +18,20 @@ After any change: search the repository for the old name or path (it must not ap
 2. Add it to the chapter list in `concepts/00-index.mdx`.
 3. If it is a key lesson, add it to the topics of its chapter card in `src/pages/index.js`.
 
+### Add an exercise
+
+Each exercise has a descriptive id, unique in its page and never based on its number, so that links survive any renumbering:
+
+```mdx
+<span id="ex-weighted-activity-selection"></span>**5.10. Weighted activity selection.** ...
+<ToSolution n="5.10" id="weighted-activity-selection" />
+...
+<span id="sol-weighted-activity-selection"></span>**5.10.** ...
+<ToStatement n="5.10" id="weighted-activity-selection" />
+```
+
+The number (`n`) is only the visible text. `npm run check` fails if an id is repeated, looks like a number, or has no solution or links.
+
 ### Add, rename or renumber a chapter
 
 1. The folder `concepts/NN-name/` (the number gives the order; it does not appear in the URLs).
@@ -25,7 +39,7 @@ After any change: search the repository for the old name or path (it must not ap
 3. Its card in `CHAPTERS` of `src/pages/index.js` (eyebrow "Part … · Chapter N", title, topics and `to: '/concepts/<slug>'`), and its icon and accent in `src/components/Icon.jsx`.
 4. Its section in `concepts/00-index.mdx`.
 5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 1 to 10 and calls folder 11 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `09-synthesis`, "Choosing a Technique").
-6. Text that mentions the chapter number ("Chapter 10 summary…") in the descriptions of its pages.
+6. Text that mentions the chapter number ("Chapter 10 summary…") in the descriptions of its pages, and the visible numbers of its exercises (`5.3.` and `n="5.3"`); their ids do not change.
 7. The README (content tree).
 
 The site map, the Knowledge Graph, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
