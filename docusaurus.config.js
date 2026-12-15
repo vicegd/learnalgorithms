@@ -161,7 +161,6 @@ const config = {
           '<nav class="la-footer-links" aria-label="Study tools">',
           // Both lists in alphabetical order
           '<a href="/ask">🙋 Ask a question</a>',
-          '<a href="/survey">📋 Course survey</a>',
           '<a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">🐞 Report an issue</a>',
           '<a href="/later">🔖 Review later</a>',
           '</nav>',
