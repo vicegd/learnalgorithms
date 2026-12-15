@@ -20,7 +20,7 @@ export const CHAPTER_VIDEOS = {
   },
   'divide-and-conquer': {
     title: 'Video summary: Divide and Conquer',
-    youtube: null,
+    youtube: 'https://youtu.be/bib3NF-UQmk',
   },
   'greedy-algorithms': {
     title: 'Video summary: Greedy Algorithms',
@@ -40,7 +40,7 @@ export const CHAPTER_VIDEOS = {
   },
   'synthesis': {
     title: 'Video summary: Choosing a Technique',
-    youtube: null,
+    youtube: 'https://youtu.be/ehYB9k7x__Y',
   },
   'parallel-algorithms': {
     title: 'Video summary: Parallel Algorithms',

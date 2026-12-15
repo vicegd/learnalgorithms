@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  <text x="76" y="325" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="92" letter-spacing="-2.5" fill="#f7fbf8">Divide and</text>
+<text x="76" y="428" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="92" letter-spacing="-2.5" fill="#f7fbf8">Conquer</text>
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="595" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">learnalgorithms.dev/concepts/divide-and-conquer</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="145" stroke-width="1"/>
+      </g>
+
+      <!-- DIVIDE arrows (top-down splitting, emerald) -->
+      <g stroke="#4fd18b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.8">
+        <!-- Level 0 (970, 162) -> Level 1 (840, 218) & (1100, 218) -->
+        <path d="M930 162 L852 214"/>
+        <path d="M852 200 L850 215 L865 213"/>
+        <path d="M1010 162 L1088 214"/>
+        <path d="M1075 213 L1090 215 L1088 200"/>
+
+        <!-- Level 1 -> Level 2 (4 base-case subproblems) -->
+        <path d="M815 266 L782 314"/>
+        <path d="M865 266 L898 314"/>
+        <path d="M1075 266 L1042 314"/>
+        <path d="M1125 266 L1158 314"/>
+      </g>
+
+      <!-- COMBINE arrows (bottom-up merging, glowing gold) -->
+      <g stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9" filter="url(#goldGlow)">
+        <!-- Level 2 -> Level 3 (2 merged halves) -->
+        <path d="M782 368 L815 416"/>
+        <path d="M898 368 L865 416"/>
+        <path d="M1042 368 L1075 416"/>
+        <path d="M1158 368 L1125 416"/>
+
+        <!-- Level 3 -> Level 4 (final combined solution) -->
+        <path d="M852 466 L930 518"/>
+        <path d="M1088 466 L1010 518"/>
+      </g>
+
+      <!-- Level 0: Original problem of size n -->
+      <g>
+        <rect x="830" y="114" width="280" height="46" rx="12" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <!-- Internal array segment dividers -->
+        <g stroke="#2e8555" stroke-width="2" opacity="0.7">
+          <line x1="865" y1="120" x2="865" y2="154"/>
+          <line x1="900" y1="120" x2="900" y2="154"/>
+          <line x1="935" y1="120" x2="935" y2="154"/>
+          <line x1="1005" y1="120" x2="1005" y2="154"/>
+          <line x1="1040" y1="120" x2="1040" y2="154"/>
+          <line x1="1075" y1="120" x2="1075" y2="154"/>
+        </g>
+        <!-- Center golden split cut -->
+        <line x1="970" y1="104" x2="970" y2="170" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="5 4"/>
+      </g>
+
+      <!-- Level 1: Two n/2 subproblems -->
+      <g fill="#163323" stroke="#4fd18b" stroke-width="3">
+        <rect x="762" y="218" width="156" height="44" rx="11"/>
+        <rect x="1022" y="218" width="156" height="44" rx="11"/>
+      </g>
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20" text-anchor="middle" fill="#b5f0ce">
+        <text x="840" y="247">n / 2</text>
+        <text x="1100" y="247">n / 2</text>
+      </g>
+
+      <!-- Level 2: Four solved base-case subproblems (Conquer) -->
+      <g fill="#173524" stroke="#6be0a0" stroke-width="3">
+        <rect x="736" y="318" width="78" height="46" rx="11"/>
+        <rect x="866" y="318" width="78" height="46" rx="11"/>
+        <rect x="996" y="318" width="78" height="46" rx="11"/>
+        <rect x="1126" y="318" width="78" height="46" rx="11"/>
+      </g>
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="19" text-anchor="middle" fill="#ffd166">
+        <text x="775" y="348">n/4</text>
+        <text x="905" y="348">n/4</text>
+        <text x="1035" y="348">n/4</text>
+        <text x="1165" y="348">n/4</text>
+      </g>
+
+      <!-- Level 3: Two combined sub-solutions -->
+      <g fill="#193c28" stroke="#ffd166" stroke-width="3">
+        <rect x="762" y="418" width="156" height="44" rx="11"/>
+        <rect x="1022" y="418" width="156" height="44" rx="11"/>
+      </g>
+      <!-- Mini sorted bars inside merged halves -->
+      <g fill="#ffd166" opacity="0.85">
+        <rect x="786" y="446" width="16" height="10" rx="3"/>
+        <rect x="810" y="439" width="16" height="17" rx="3"/>
+        <rect x="834" y="432" width="16" height="24" rx="3"/>
+        <rect x="858" y="426" width="16" height="30" rx="3"/>
+        <rect x="882" y="422" width="16" height="34" rx="3"/>
+
+        <rect x="1046" y="446" width="16" height="10" rx="3"/>
+        <rect x="1070" y="439" width="16" height="17" rx="3"/>
+        <rect x="1094" y="432" width="16" height="24" rx="3"/>
+        <rect x="1118" y="426" width="16" height="30" rx="3"/>
+        <rect x="1142" y="422" width="16" height="34" rx="3"/>
+      </g>
+
+      <!-- Level 4: Final combined solution bar (glowing gold) -->
+      <g filter="url(#goldGlow)">
+        <rect x="830" y="520" width="280" height="50" rx="14" fill="#ffd166"/>
+        <rect x="836" y="526" width="268" height="38" rx="10" fill="none" stroke="#0f1e14" stroke-width="2" opacity="0.28"/>
+        <path d="M956 545 L966 555 L986 534" stroke="#0f1e14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+    
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>

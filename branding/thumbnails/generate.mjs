@@ -678,6 +678,200 @@ const CHAPTERS = [
       </g>
     `,
   },
+  {
+    slug: 'divide-and-conquer',
+    titleLines: ['Divide and', 'Conquer'],
+    titleSize: 92,
+    url: 'learnalgorithms.dev/concepts/divide-and-conquer',
+    artwork: `
+      <!-- Subtle concentric rings -->
+      <g opacity="0.13" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="145" stroke-width="1"/>
+      </g>
+
+      <!-- DIVIDE arrows (top-down splitting, emerald) -->
+      <g stroke="#4fd18b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.8">
+        <!-- Level 0 (970, 162) -> Level 1 (840, 218) & (1100, 218) -->
+        <path d="M930 162 L852 214"/>
+        <path d="M852 200 L850 215 L865 213"/>
+        <path d="M1010 162 L1088 214"/>
+        <path d="M1075 213 L1090 215 L1088 200"/>
+
+        <!-- Level 1 -> Level 2 (4 base-case subproblems) -->
+        <path d="M815 266 L782 314"/>
+        <path d="M865 266 L898 314"/>
+        <path d="M1075 266 L1042 314"/>
+        <path d="M1125 266 L1158 314"/>
+      </g>
+
+      <!-- COMBINE arrows (bottom-up merging, glowing gold) -->
+      <g stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9" filter="url(#goldGlow)">
+        <!-- Level 2 -> Level 3 (2 merged halves) -->
+        <path d="M782 368 L815 416"/>
+        <path d="M898 368 L865 416"/>
+        <path d="M1042 368 L1075 416"/>
+        <path d="M1158 368 L1125 416"/>
+
+        <!-- Level 3 -> Level 4 (final combined solution) -->
+        <path d="M852 466 L930 518"/>
+        <path d="M1088 466 L1010 518"/>
+      </g>
+
+      <!-- Level 0: Original problem of size n -->
+      <g>
+        <rect x="830" y="114" width="280" height="46" rx="12" fill="#132b1d" stroke="#4fd18b" stroke-width="3"/>
+        <!-- Internal array segment dividers -->
+        <g stroke="#2e8555" stroke-width="2" opacity="0.7">
+          <line x1="865" y1="120" x2="865" y2="154"/>
+          <line x1="900" y1="120" x2="900" y2="154"/>
+          <line x1="935" y1="120" x2="935" y2="154"/>
+          <line x1="1005" y1="120" x2="1005" y2="154"/>
+          <line x1="1040" y1="120" x2="1040" y2="154"/>
+          <line x1="1075" y1="120" x2="1075" y2="154"/>
+        </g>
+        <!-- Center golden split cut -->
+        <line x1="970" y1="104" x2="970" y2="170" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="5 4"/>
+      </g>
+
+      <!-- Level 1: Two n/2 subproblems -->
+      <g fill="#163323" stroke="#4fd18b" stroke-width="3">
+        <rect x="762" y="218" width="156" height="44" rx="11"/>
+        <rect x="1022" y="218" width="156" height="44" rx="11"/>
+      </g>
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="20" text-anchor="middle" fill="#b5f0ce">
+        <text x="840" y="247">n / 2</text>
+        <text x="1100" y="247">n / 2</text>
+      </g>
+
+      <!-- Level 2: Four solved base-case subproblems (Conquer) -->
+      <g fill="#173524" stroke="#6be0a0" stroke-width="3">
+        <rect x="736" y="318" width="78" height="46" rx="11"/>
+        <rect x="866" y="318" width="78" height="46" rx="11"/>
+        <rect x="996" y="318" width="78" height="46" rx="11"/>
+        <rect x="1126" y="318" width="78" height="46" rx="11"/>
+      </g>
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="19" text-anchor="middle" fill="#ffd166">
+        <text x="775" y="348">n/4</text>
+        <text x="905" y="348">n/4</text>
+        <text x="1035" y="348">n/4</text>
+        <text x="1165" y="348">n/4</text>
+      </g>
+
+      <!-- Level 3: Two combined sub-solutions -->
+      <g fill="#193c28" stroke="#ffd166" stroke-width="3">
+        <rect x="762" y="418" width="156" height="44" rx="11"/>
+        <rect x="1022" y="418" width="156" height="44" rx="11"/>
+      </g>
+      <!-- Mini sorted bars inside merged halves -->
+      <g fill="#ffd166" opacity="0.85">
+        <rect x="786" y="446" width="16" height="10" rx="3"/>
+        <rect x="810" y="439" width="16" height="17" rx="3"/>
+        <rect x="834" y="432" width="16" height="24" rx="3"/>
+        <rect x="858" y="426" width="16" height="30" rx="3"/>
+        <rect x="882" y="422" width="16" height="34" rx="3"/>
+
+        <rect x="1046" y="446" width="16" height="10" rx="3"/>
+        <rect x="1070" y="439" width="16" height="17" rx="3"/>
+        <rect x="1094" y="432" width="16" height="24" rx="3"/>
+        <rect x="1118" y="426" width="16" height="30" rx="3"/>
+        <rect x="1142" y="422" width="16" height="34" rx="3"/>
+      </g>
+
+      <!-- Level 4: Final combined solution bar (glowing gold) -->
+      <g filter="url(#goldGlow)">
+        <rect x="830" y="520" width="280" height="50" rx="14" fill="#ffd166"/>
+        <rect x="836" y="526" width="268" height="38" rx="10" fill="none" stroke="#0f1e14" stroke-width="2" opacity="0.28"/>
+        <path d="M956 545 L966 555 L986 534" stroke="#0f1e14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+    `,
+  },
+  {
+    slug: 'synthesis',
+    titleLines: ['Choosing a', 'Technique'],
+    titleSize: 90,
+    url: 'learnalgorithms.dev/concepts/synthesis',
+    artwork: `
+      <!-- Subtle concentric compass rings -->
+      <g opacity="0.14" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="145" stroke-width="1"/>
+        <circle cx="970" cy="340" r="78" stroke-width="1" stroke-dasharray="4 6"/>
+      </g>
+
+      <!-- Spokes from central decision compass to candidate techniques -->
+      <g stroke="#4fd18b" stroke-width="3" stroke-linecap="round" opacity="0.45" stroke-dasharray="6 7">
+        <!-- Top: D&C -->
+        <line x1="970" y1="286" x2="970" y2="178"/>
+        <!-- Top-Left: Brute Force -->
+        <line x1="922" y1="312" x2="862" y2="274"/>
+        <!-- Bottom-Left: Backtrack -->
+        <line x1="922" y1="368" x2="862" y2="406"/>
+        <!-- Bottom: B&B -->
+        <line x1="970" y1="394" x2="970" y2="502"/>
+        <!-- Bottom-Right: Greedy -->
+        <line x1="1018" y1="368" x2="1078" y2="406"/>
+      </g>
+
+      <!-- Glowing golden selection ray to best-fit technique (Top-Right: DP) -->
+      <g filter="url(#goldGlow)">
+        <line x1="1016" y1="313" x2="1082" y2="274" stroke="#ffd166" stroke-width="6.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Candidate technique pills (5 emerald cards) -->
+      <g fill="#132b1d" stroke="#4fd18b" stroke-width="2.8">
+        <!-- Top: D&C -->
+        <rect x="905" y="126" width="130" height="50" rx="14"/>
+        <!-- Top-Left: Brute Force -->
+        <rect x="733" y="220" width="150" height="50" rx="14"/>
+        <!-- Bottom-Left: Backtrack -->
+        <rect x="733" y="410" width="150" height="50" rx="14"/>
+        <!-- Bottom: B&B -->
+        <rect x="905" y="504" width="130" height="50" rx="14"/>
+        <!-- Bottom-Right: Greedy -->
+        <rect x="1067" y="410" width="130" height="50" rx="14"/>
+      </g>
+
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18.5" text-anchor="middle" fill="#b5f0ce">
+        <text x="970" y="157">D&amp;C</text>
+        <text x="808" y="251">Brute Force</text>
+        <text x="808" y="441">Backtrack</text>
+        <text x="970" y="535">B&amp;B</text>
+        <text x="1132" y="441">Greedy</text>
+      </g>
+
+      <!-- Selected optimal technique pill (Top-Right: DP, glowing gold) -->
+      <g filter="url(#goldGlow)">
+        <rect x="1067" y="218" width="130" height="54" rx="15" fill="#ffd166"/>
+        <rect x="1073" y="224" width="118" height="42" rx="11" fill="none" stroke="#0f1e14" stroke-width="2" opacity="0.28"/>
+        <text x="1132" y="252" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="800" font-size="22" text-anchor="middle" fill="#0f1e14">DP</text>
+      </g>
+      <!-- Checkmark badge on selected pill -->
+      <g>
+        <circle cx="1194" cy="220" r="15" fill="#173524" stroke="#ffd166" stroke-width="3"/>
+        <path d="M1187 220 L1192 225 L1201 215" stroke="#ffd166" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Central Algorithmic Decision Compass -->
+      <g>
+        <circle cx="970" cy="340" r="54" fill="#173524" stroke="#ffd166" stroke-width="4.5" filter="url(#goldGlow)"/>
+        <circle cx="970" cy="340" r="42" fill="none" stroke="#4fd18b" stroke-width="1.5" opacity="0.45"/>
+        <!-- Cardinal tick marks -->
+        <g stroke="#4fd18b" stroke-width="2" stroke-linecap="round" opacity="0.6">
+          <line x1="970" y1="296" x2="970" y2="304"/>
+          <line x1="970" y1="376" x2="970" y2="384"/>
+          <line x1="926" y1="340" x2="934" y2="340"/>
+          <line x1="1006" y1="340" x2="1014" y2="340"/>
+        </g>
+        <!-- Compass needle pointing toward Top-Right (DP) -->
+        <g transform="translate(970 340) rotate(60)">
+          <polygon points="0,-34 10,0 0,6 -10,0" fill="#ffd166"/>
+          <polygon points="0,34 10,0 0,-6 -10,0" fill="#4fd18b" opacity="0.55"/>
+          <circle cx="0" cy="0" r="6" fill="#0f1e14" stroke="#ffd166" stroke-width="2.5"/>
+        </g>
+      </g>
+    `,
+  },
 ];
 
 function renderSvg({titleLines, titleSize = 96, url, artwork}) {

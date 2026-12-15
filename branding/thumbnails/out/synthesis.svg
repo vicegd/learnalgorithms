@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1810"/>
+      <stop offset="55%" stop-color="#11261a"/>
+      <stop offset="100%" stop-color="#0c1b12"/>
+    </linearGradient>
+
+    <radialGradient id="rightGlow" cx="76%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#2e8555" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#2e8555" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#2e8555" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="topLeftGlow" cx="12%" cy="15%" r="30%">
+      <stop offset="0%" stop-color="#4fd18b" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4fd18b" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4fd18b" opacity="0.13"/>
+    </pattern>
+
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2e8555"/>
+      <stop offset="55%" stop-color="#4fd18b"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+
+    <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#dotGrid)"/>
+  <rect width="1280" height="720" fill="url(#rightGlow)"/>
+  <rect width="1280" height="720" fill="url(#topLeftGlow)"/>
+
+  <!-- Subtle vertical divider glow between text & artwork -->
+  <line x1="690" y1="88" x2="690" y2="612" stroke="#4fd18b" stroke-width="1.5" opacity="0.14"/>
+
+  <!-- Top-left brand lockup -->
+  <g transform="translate(76 68)">
+    
+  <g transform="translate(0 0)">
+    <rect width="56" height="56" rx="13" fill="#2e8555"/>
+    <g transform="scale(0.875)">
+      <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55">
+        <path d="M32 15 L19 32 M19 32 L12 49 M19 32 L26 49 M45 32 L52 49"/>
+      </g>
+      <g stroke="#ffd166" stroke-width="3.8" stroke-linecap="round" fill="none">
+        <path d="M32 15 L45 32 L38 49"/>
+      </g>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="19" cy="32" r="4.6"/>
+        <circle cx="12" cy="49" r="4.2"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="52" cy="49" r="4.2"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="32" cy="15" r="5.4"/>
+        <circle cx="45" cy="32" r="4.8"/>
+        <circle cx="38" cy="49" r="4.6"/>
+      </g>
+    </g>
+  </g>
+
+    <text x="74" y="40" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.5" fill="#eaf3ed">learnalgorithms<tspan fill="#4fd18b">.dev</tspan></text>
+  </g>
+
+  <!-- Accent line above title -->
+  <rect x="76" y="210" width="76" height="6" rx="3" fill="#ffd166"/>
+
+  <!-- Chapter Title (no chapter numbers) -->
+  <text x="76" y="325" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="90" letter-spacing="-2.5" fill="#f7fbf8">Choosing a</text>
+<text x="76" y="426" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="90" letter-spacing="-2.5" fill="#f7fbf8">Technique</text>
+
+  <!-- Chapter URL pill -->
+  <g transform="translate(76 520)">
+    <rect x="0" y="0" width="493" height="58" rx="14" fill="#142d1e" stroke="#2e8555" stroke-width="2"/>
+    <circle cx="24" cy="29" r="5.5" fill="#ffd166"/>
+    <text x="42" y="36" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="600" font-size="19.5" fill="#b5f0ce">learnalgorithms.dev/concepts/synthesis</text>
+  </g>
+
+  <!-- Representative Chapter Artwork -->
+  
+      <!-- Subtle concentric compass rings -->
+      <g opacity="0.14" stroke="#4fd18b" fill="none">
+        <circle cx="970" cy="340" r="220" stroke-width="1.5" stroke-dasharray="6 10"/>
+        <circle cx="970" cy="340" r="145" stroke-width="1"/>
+        <circle cx="970" cy="340" r="78" stroke-width="1" stroke-dasharray="4 6"/>
+      </g>
+
+      <!-- Spokes from central decision compass to candidate techniques -->
+      <g stroke="#4fd18b" stroke-width="3" stroke-linecap="round" opacity="0.45" stroke-dasharray="6 7">
+        <!-- Top: D&C -->
+        <line x1="970" y1="286" x2="970" y2="178"/>
+        <!-- Top-Left: Brute Force -->
+        <line x1="922" y1="312" x2="862" y2="274"/>
+        <!-- Bottom-Left: Backtrack -->
+        <line x1="922" y1="368" x2="862" y2="406"/>
+        <!-- Bottom: B&B -->
+        <line x1="970" y1="394" x2="970" y2="502"/>
+        <!-- Bottom-Right: Greedy -->
+        <line x1="1018" y1="368" x2="1078" y2="406"/>
+      </g>
+
+      <!-- Glowing golden selection ray to best-fit technique (Top-Right: DP) -->
+      <g filter="url(#goldGlow)">
+        <line x1="1016" y1="313" x2="1082" y2="274" stroke="#ffd166" stroke-width="6.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Candidate technique pills (5 emerald cards) -->
+      <g fill="#132b1d" stroke="#4fd18b" stroke-width="2.8">
+        <!-- Top: D&C -->
+        <rect x="905" y="126" width="130" height="50" rx="14"/>
+        <!-- Top-Left: Brute Force -->
+        <rect x="733" y="220" width="150" height="50" rx="14"/>
+        <!-- Bottom-Left: Backtrack -->
+        <rect x="733" y="410" width="150" height="50" rx="14"/>
+        <!-- Bottom: B&B -->
+        <rect x="905" y="504" width="130" height="50" rx="14"/>
+        <!-- Bottom-Right: Greedy -->
+        <rect x="1067" y="410" width="130" height="50" rx="14"/>
+      </g>
+
+      <g font-family="Consolas, 'JetBrains Mono', monospace" font-weight="700" font-size="18.5" text-anchor="middle" fill="#b5f0ce">
+        <text x="970" y="157">D&amp;C</text>
+        <text x="808" y="251">Brute Force</text>
+        <text x="808" y="441">Backtrack</text>
+        <text x="970" y="535">B&amp;B</text>
+        <text x="1132" y="441">Greedy</text>
+      </g>
+
+      <!-- Selected optimal technique pill (Top-Right: DP, glowing gold) -->
+      <g filter="url(#goldGlow)">
+        <rect x="1067" y="218" width="130" height="54" rx="15" fill="#ffd166"/>
+        <rect x="1073" y="224" width="118" height="42" rx="11" fill="none" stroke="#0f1e14" stroke-width="2" opacity="0.28"/>
+        <text x="1132" y="252" font-family="Consolas, 'JetBrains Mono', monospace" font-weight="800" font-size="22" text-anchor="middle" fill="#0f1e14">DP</text>
+      </g>
+      <!-- Checkmark badge on selected pill -->
+      <g>
+        <circle cx="1194" cy="220" r="15" fill="#173524" stroke="#ffd166" stroke-width="3"/>
+        <path d="M1187 220 L1192 225 L1201 215" stroke="#ffd166" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Central Algorithmic Decision Compass -->
+      <g>
+        <circle cx="970" cy="340" r="54" fill="#173524" stroke="#ffd166" stroke-width="4.5" filter="url(#goldGlow)"/>
+        <circle cx="970" cy="340" r="42" fill="none" stroke="#4fd18b" stroke-width="1.5" opacity="0.45"/>
+        <!-- Cardinal tick marks -->
+        <g stroke="#4fd18b" stroke-width="2" stroke-linecap="round" opacity="0.6">
+          <line x1="970" y1="296" x2="970" y2="304"/>
+          <line x1="970" y1="376" x2="970" y2="384"/>
+          <line x1="926" y1="340" x2="934" y2="340"/>
+          <line x1="1006" y1="340" x2="1014" y2="340"/>
+        </g>
+        <!-- Compass needle pointing toward Top-Right (DP) -->
+        <g transform="translate(970 340) rotate(60)">
+          <polygon points="0,-34 10,0 0,6 -10,0" fill="#ffd166"/>
+          <polygon points="0,34 10,0 0,-6 -10,0" fill="#4fd18b" opacity="0.55"/>
+          <circle cx="0" cy="0" r="6" fill="#0f1e14" stroke="#ffd166" stroke-width="2.5"/>
+        </g>
+      </g>
+    
+
+  <!-- Bottom brand accent strip -->
+  <rect y="704" width="1280" height="16" fill="url(#barGrad)"/>
+</svg>
