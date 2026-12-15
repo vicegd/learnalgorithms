@@ -388,7 +388,7 @@ export function ToolsSection({styles, stats}) {
 
 const AB_DESCRIPTIONS = {
   survey_prompt_cta: {
-    where: 'Survey invitation at the foot of every lesson (src/components/SurveyPrompt.jsx)',
+    where: 'Survey invitation at the foot of every lesson (removed in December 2026)',
     A: 'Button "Take 1-min survey →"',
     B: 'Button "Rate this course (60s) →"',
   },
