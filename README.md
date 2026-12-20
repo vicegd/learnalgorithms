@@ -85,7 +85,7 @@ Found an error, have a suggestion or a question about a lesson? Use the links at
 ```bash
 npm install      # install dependencies
 npm start        # dev server at http://localhost:3000
-npm test         # run JavaScript unit tests (node --test)
+npm test         # run unit tests (node --test); the code of the lessons also needs java and python3
 npm run build    # production build in build/
 npm run serve    # preview the production build
 npm run clear    # clear the Docusaurus cache

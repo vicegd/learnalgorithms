@@ -1,0 +1,16 @@
+.codeTabs {
+  margin-bottom: var(--ifm-leading);
+}
+
+.codeTabs :global(.tabs-container) {
+  margin-bottom: 0;
+}
+
+.tabs {
+  margin-bottom: 0.4rem;
+}
+
+.tabs :global(.tabs__item) {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.9rem;
+}

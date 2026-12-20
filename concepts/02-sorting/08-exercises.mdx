@@ -116,6 +116,8 @@ These exercises review the whole sorting chapter. They use the versions of the a
 
 <span id="sol-limiting-the-stack"></span>**2.8.** Recurse only on the **smaller** part and handle the larger part with a loop:
 
+<CodeTabs id="quicksort-iterative">
+
 ```java
 private void quickSortIterative(int[] elements, int left, int right) {
     while (right - left >= 3) {
@@ -136,6 +138,47 @@ private void quickSortIterative(int[] elements, int left, int right) {
     sortSmall(elements, left, right);
 }
 ```
+
+```python
+def _quick_sort_iterative(self, elements: list[int], left: int, right: int) -> None:
+    while right - left >= 3:
+        # the partition of the lesson
+        p = self._partition(elements, left, right)
+        # left part is smaller
+        if p - left < right - p:
+            self._quick_sort_iterative(elements, left, p - 1)
+            # continue with the right part
+            left = p + 1
+        else:
+            self._quick_sort_iterative(elements, p + 1, right)
+            # continue with the left part
+            right = p - 1
+    # 3 elements or fewer
+    self._sort_small(elements, left, right)
+```
+
+```javascript
+quickSortIterative(elements, left, right) {
+  while (right - left >= 3) {
+    // the partition of the lesson
+    const p = this.partition(elements, left, right);
+    // left part is smaller
+    if (p - left < right - p) {
+      this.quickSortIterative(elements, left, p - 1);
+      // continue with the right part
+      left = p + 1;
+    } else {
+      this.quickSortIterative(elements, p + 1, right);
+      // continue with the left part
+      right = p - 1;
+    }
+  }
+  // 3 elements or fewer
+  this.sortSmall(elements, left, right);
+}
+```
+
+</CodeTabs>
 
 Here `partition` is the partition loop of the lesson, moved to a method that returns the final position of the pivot, and `sortSmall` is the `medianOfThree` call, which already sorts ranges of 3 elements or fewer. Every recursive call receives at most half of the current range, so there can be at most $\log_2 n$ nested calls. The **time** in the worst case is still $O(n^2)$; only the memory is protected.
 

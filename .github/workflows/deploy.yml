@@ -20,6 +20,14 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # tests/code-tabs.test.mjs runs the Java and Python versions of the code shown in the lessons
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm run check
       - run: npm test
       - run: npm run build

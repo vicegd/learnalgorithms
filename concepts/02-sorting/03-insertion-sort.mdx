@@ -29,6 +29,8 @@ The vector is divided into two "virtual" parts: a **sorted sequence** on the lef
 
 In each step, we take the **first element of the unsorted sequence** and **insert** it into its corresponding place in the sorted sequence. To make room, the elements of the sorted part that are greater than it are **shifted** one position to the right. After $n - 1$ steps, the sorted part covers the whole vector.
 
+<CodeTabs id="insertion-sort">
+
 ```java
 public void sort(int[] elements) {
     for (int i = 1; i < elements.length; i++) {
@@ -45,6 +47,39 @@ public void sort(int[] elements) {
     }
 }
 ```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    for i in range(1, len(elements)):
+        # first element of the unsorted part
+        key = elements[i]
+        j = i - 1
+        # shift the greater elements to the right
+        while j >= 0 and key < elements[j]:
+            elements[j + 1] = elements[j]
+            j -= 1
+        # insert the element in the gap
+        elements[j + 1] = key
+```
+
+```javascript
+sort(elements) {
+  for (let i = 1; i < elements.length; i++) {
+    // first element of the unsorted part
+    const key = elements[i];
+    let j = i - 1;
+    // shift the greater elements to the right
+    while (j >= 0 && key < elements[j]) {
+      elements[j + 1] = elements[j];
+      j--;
+    }
+    // insert the element in the gap
+    elements[j + 1] = key;
+  }
+}
+```
+
+</CodeTabs>
 
 The element being inserted is stored in a variable (called `key` here, and `pivot` in some versions of the code) because its position will be overwritten by the shifts. Note that shifting an element requires **one** assignment, while a swap requires three: insertion sort moves data more cheaply than bubble sort.
 
@@ -134,6 +169,8 @@ This property makes insertion sort very valuable in practice:
 
 In each step, the element is inserted into a **sorted** sequence. We can therefore find its position with **binary search** instead of comparing it with the elements one by one:
 
+<CodeTabs id="binary-insertion-sort">
+
 ```java
 public void sort(int[] elements) {
     for (int i = 1; i < elements.length; i++) {
@@ -156,6 +193,52 @@ public void sort(int[] elements) {
     }
 }
 ```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    for i in range(1, len(elements)):
+        key = elements[i]
+        left = 0
+        right = i - 1
+        # binary search of the insertion point
+        while left <= right:
+            center = left + (right - left) // 2
+            if key < elements[center]:
+                right = center - 1
+            else:
+                # equal elements: insert after them (stable)
+                left = center + 1
+        # shift to make room
+        for j in range(i - 1, left - 1, -1):
+            elements[j + 1] = elements[j]
+        elements[left] = key
+```
+
+```javascript
+sort(elements) {
+  for (let i = 1; i < elements.length; i++) {
+    const key = elements[i];
+    let left = 0;
+    let right = i - 1;
+    // binary search of the insertion point
+    while (left <= right) {
+      // Math.floor: in JavaScript, / does not discard the decimals
+      const center = left + Math.floor((right - left) / 2);
+      if (key < elements[center])
+        right = center - 1;
+      else
+        // equal elements: insert after them (stable)
+        left = center + 1;
+    }
+    // shift to make room
+    for (let j = i - 1; j >= left; j--)
+      elements[j + 1] = elements[j];
+    elements[left] = key;
+  }
+}
+```
+
+</CodeTabs>
 
 The number of comparisons drops to about $\log_2 i$ per step, that is, about $n \log_2 n$ in total, whatever the input. But the number of **shifts** does not change: the element must still be moved to its place, and all the greater elements must still move one position. In the worst and average cases, the shifts are still $O(n^2)$, so binary insertion is still **quadratic**.
 

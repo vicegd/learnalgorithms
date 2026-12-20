@@ -31,6 +31,8 @@ Bubble sort is based on the **successive comparison and exchange of adjacent ele
 
 In the version used in this course, each pass goes **from right to left**. In this way, in the first pass, the **smallest** element "bubbles" step by step to the leftmost position, like a bubble rising to the surface. In the second pass, the second smallest element reaches the second position, and so on. After pass $i$, the first $i$ positions contain the $i$ smallest elements, already in their final positions, so the next pass does not need to visit them.
 
+<CodeTabs id="bubble-sort">
+
 ```java
 public void sort(int[] elements) {
     for (int i = 1; i < elements.length; i++) {            // pass i
@@ -42,6 +44,29 @@ public void sort(int[] elements) {
     }
 }
 ```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    n = len(elements)
+    for i in range(1, n):                     # pass i
+        for j in range(n - 1, i - 1, -1):     # from right to left
+            if elements[j - 1] > elements[j]:
+                util.swap(elements, j - 1, j)
+```
+
+```javascript
+sort(elements) {
+  for (let i = 1; i < elements.length; i++) {            // pass i
+    for (let j = elements.length - 1; j >= i; j--) {     // from right to left
+      if (elements[j - 1] > elements[j]) {
+        Util.swap(elements, j - 1, j);
+      }
+    }
+  }
+}
+```
+
+</CodeTabs>
 
 <Figure caption="The first pass on 4 5 6 1 3 2 7 8. Each pair of neighbors is compared from right to left and exchanged if it is out of order, so the smallest element, the 1, moves one position per exchange until it reaches the front.">
   <FigBubblePass />
@@ -145,6 +170,8 @@ To sort faster, an algorithm must move elements over **long distances** in a sin
 
 Observing the trace, the last passes are repeated unnecessarily: the vector was sorted after pass 3, but the algorithm performed four more passes. We can add a **stop condition**: if a whole pass makes **no exchange**, the vector is already sorted and the algorithm can stop. A boolean variable (the "sentinel") records whether the current pass has exchanged anything.
 
+<CodeTabs id="bubble-sort-sentinel">
+
 ```java
 public void sort(int[] elements) {
     int i = 1;
@@ -161,6 +188,39 @@ public void sort(int[] elements) {
     }
 }
 ```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    n = len(elements)
+    i = 1
+    has_change = True
+    while has_change and i < n:
+        has_change = False
+        for j in range(n - 1, i - 1, -1):
+            if elements[j - 1] > elements[j]:
+                util.swap(elements, j - 1, j)
+                has_change = True                 # this pass did something
+        i += 1
+```
+
+```javascript
+sort(elements) {
+  let i = 1;
+  let hasChange = true;
+  while (hasChange && (i < elements.length)) {
+    hasChange = false;
+    for (let j = elements.length - 1; j >= i; j--) {
+      if (elements[j - 1] > elements[j]) {
+        Util.swap(elements, j - 1, j);
+        hasChange = true;                   // this pass did something
+      }
+    }
+    i++;
+  }
+}
+```
+
+</CodeTabs>
 
 With the same initial vector, the algorithm now stops after the fourth pass, the first one without exchanges:
 
@@ -198,6 +258,8 @@ For the second input, the sentinel saves nothing: the algorithm performs all $n 
 
 The asymmetry between rabbits and turtles suggests an improvement: **alternate the direction** of the passes. A left-to-right pass carries the largest element to the end; then a right-to-left pass carries the smallest element to the beginning. Turtles become rabbits in every other pass. This variant is also known as **cocktail shaker sort**.
 
+<CodeTabs id="bubble-sort-bidirectional">
+
 ```java
 public void sort(int[] elements) {
     int left = 0;
@@ -225,6 +287,59 @@ public void sort(int[] elements) {
     }
 }
 ```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    left = 0
+    right = len(elements) - 1
+    has_change = True
+    while has_change and left < right:
+        has_change = False
+        # left to right: largest to the end
+        for i in range(left, right):
+            if elements[i] > elements[i + 1]:
+                util.swap(elements, i, i + 1)
+                has_change = True
+        if not has_change:
+            break
+        # right to left: smallest to the start
+        for i in range(right - 1, left - 1, -1):
+            if elements[i] > elements[i + 1]:
+                util.swap(elements, i, i + 1)
+                has_change = True
+        left += 1
+        right -= 1
+```
+
+```javascript
+sort(elements) {
+  let left = 0;
+  let right = elements.length - 1;
+  let hasChange = true;
+  while (hasChange && (left < right)) {
+    hasChange = false;
+    // left to right: largest to the end
+    for (let i = left; i < right; i++) {
+      if (elements[i] > elements[i + 1]) {
+        Util.swap(elements, i, i + 1);
+        hasChange = true;
+      }
+    }
+    if (!hasChange) break;
+    // right to left: smallest to the start
+    for (let i = right - 1; i >= left; i--) {
+      if (elements[i] > elements[i + 1]) {
+        Util.swap(elements, i, i + 1);
+        hasChange = true;
+      }
+    }
+    left++;
+    right--;
+  }
+}
+```
+
+</CodeTabs>
 
 With **8 1 2 3 4 5 6 7**, the first left-to-right pass carries the 8 directly to the end, and the following passes only confirm that everything is sorted. Bidirectional bubble sort handles both rabbits and turtles well.
 

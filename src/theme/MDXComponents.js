@@ -1,5 +1,6 @@
 import MDXComponents from '@theme-original/MDXComponents';
 import RepoCode from '@site/src/components/RepoCode';
+import CodeTabs from '@site/src/components/CodeTabs';
 import ProofLink from '@site/src/components/ProofLink';
 import { ToSolution, ToStatement } from '@site/src/components/ExerciseLinks';
 import Figure from '@site/src/components/Figure';
@@ -12,6 +13,7 @@ import YoutubeEmbed from '@site/src/components/YoutubeEmbed';
 export default {
   ...MDXComponents,
   RepoCode,
+  CodeTabs,
   ProofLink,
   ToSolution,
   ToStatement,

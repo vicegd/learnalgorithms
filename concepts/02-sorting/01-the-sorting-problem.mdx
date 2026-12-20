@@ -131,6 +131,8 @@ Two more properties will help us describe the algorithms:
 
 To make the code of the algorithms shorter and more readable, we use a few utility methods. The code repository defines them in the class [`Util`](https://github.com/vicegd/algorithms/blob/master/src/topics/sorting/utils/Util.java):
 
+<CodeTabs id="sorting-util">
+
 ```java
 public final class Util {
 
@@ -154,6 +156,49 @@ public final class Util {
 }
 ```
 
+```python
+# util.py
+
+def swap(elements: list[int], i: int, j: int) -> None:
+    """Swaps the elements at positions i and j (three assignments)."""
+    temp = elements[i]
+    elements[i] = elements[j]
+    elements[j] = temp
+
+
+def find_pos_min(elements: list[int], first_element: int) -> int:
+    """Position of the smallest element from position first_element to the end."""
+    min_pos = first_element
+    for i in range(first_element + 1, len(elements)):
+        if elements[i] < elements[min_pos]:
+            min_pos = i
+    return min_pos
+```
+
+```javascript
+class Util {
+  /** Swaps the elements at positions i and j (three assignments). */
+  static swap(elements, i, j) {
+    const temp = elements[i];
+    elements[i] = elements[j];
+    elements[j] = temp;
+  }
+
+  /** Position of the smallest element from position firstElement to the end. */
+  static findPosMin(elements, firstElement) {
+    let minPos = firstElement;
+    for (let i = firstElement + 1; i < elements.length; i++) {
+      if (elements[i] < elements[minPos]) {
+        minPos = i;
+      }
+    }
+    return minPos;
+  }
+}
+```
+
+</CodeTabs>
+
 Note that `findPosMin` is not an elementary operation: it inspects all the elements from `firstElement` to the end, so its cost is linear in the number of elements inspected. When we analyze an algorithm that calls them, we must take that into account.
 
 :::caution Avoid "magic" initial values
@@ -162,15 +207,39 @@ A tempting way of writing `findPosMin` is to start with `value = Integer.MAX_VAL
 
 All the sorting algorithms of the repository implement a common interface, which makes it easy to test and compare them:
 
+<CodeTabs id="sorting-algorithm-interface">
+
 ```java
 public interface SortingAlgorithm {
     void sort(int[] elements);
 }
 ```
 
+```python
+from typing import Protocol
+
+
+class SortingAlgorithm(Protocol):
+    def sort(self, elements: list[int]) -> None: ...
+```
+
+```javascript
+// JavaScript has no interfaces: each algorithm extends this class
+// and implements sort(elements), which sorts the array in place.
+class SortingAlgorithm {
+  sort(elements) {
+    throw new Error('sort must be implemented');
+  }
+}
+```
+
+</CodeTabs>
+
 ### How to check that a sorting algorithm is correct
 
 Sorting is an ideal problem for the **stress testing** technique of the previous chapter, because Java already provides a trusted sorting method, `Arrays.sort`, to use as an oracle:
+
+<CodeTabs id="sorting-stress-test">
 
 ```java
 Random random = new Random();
@@ -190,6 +259,40 @@ for (int test = 0; test < 10_000; test++) {
     }
 }
 ```
+
+```python
+import random
+
+for test in range(10_000):
+    # includes n = 0 and n = 1
+    n = random.randrange(30)
+    # small values: many duplicates
+    a = [random.randrange(10) for _ in range(n)]
+    expected = sorted(a)
+    algorithm.sort(a)
+    if a != expected:
+        print("Failed for", expected)
+        break
+```
+
+```javascript
+const randomInt = (bound) => Math.floor(Math.random() * bound);
+for (let test = 0; test < 10_000; test++) {
+  // includes n = 0 and n = 1
+  const n = randomInt(30);
+  // small values: many duplicates
+  const a = Array.from({length: n}, () => randomInt(10));
+  // numeric comparator: without it, sort() compares the numbers as text
+  const expected = [...a].sort((x, y) => x - y);
+  algorithm.sort(a);
+  if (a.some((value, i) => value !== expected[i])) {
+    console.log('Failed for ' + expected.join(', '));
+    break;
+  }
+}
+```
+
+</CodeTabs>
 
 Comparing with `Arrays.sort` checks **both** conditions of the specification at once: that the result is sorted and that it is a permutation of the input. All the algorithms of this chapter pass this test in the code repository. Remember to include the edge cases: empty arrays, a single element, all elements equal, already sorted and reverse-sorted inputs.
 

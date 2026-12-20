@@ -44,6 +44,17 @@ The number (`n`) is only the visible text. `npm run check` fails if an id is rep
 
 The site map, the Knowledge Graph, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
 
+## Code in the lessons
+
+Code is shown in Java (the language of the course), Python and JavaScript with `<CodeTabs id="...">`, which holds one fenced block per language (`java`, `python`, `javascript`). The tabs share the reader's choice across the whole site. A plain ` ```java ` block is still valid for code that has no translation yet.
+
+### Add or change a CodeTabs block
+
+1. Give it a fixed `id` (a name, never a chapter or exercise number) and write the three versions with the same structure and the same names (in `snake_case` for Python), so that the text of the lesson fits all of them.
+2. Watch the usual traps: integer division (`//` in Python, `Math.floor` in JavaScript), the numeric comparator of `sort` in JavaScript, and Python's recursion limit (about 1,000 nested calls).
+3. Add the `id` to `tests/code-tabs/cases.mjs`, saying how it is tested. `npm test` runs the three versions on the same inputs (it needs `java` and `python3`; locally, a missing language is skipped) and fails if a block has no case, a case has no block, or a version is missing.
+4. When the Java code changes, change the other two versions in the same commit: the test will catch most differences, but not changes in comments.
+
 ## Pages and navigation
 
 ### Add a tool (an interactive page without lessons)
