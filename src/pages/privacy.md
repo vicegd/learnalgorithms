@@ -12,7 +12,7 @@ This website does not collect personal data. There are no accounts and no identi
 ## What is collected
 
 - Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches and solutions opened.
-- Visit statistics without cookies: number of visitors per day, the country (worked out from the IP address, which is then discarded), the domain of the website you came from and the language of your browser. Visits on different days cannot be linked to each other.
+- Visit statistics without cookies: number of visitors per day, the country (worked out from the IP address, which is then discarded), the domain of the website you came from, the language of your browser, its family (for example, Firefox) and operating system, and whether the screen is a phone, tablet or computer. Visits on different days cannot be linked to each other. Besides the website's own server, these statistics are counted by `stats.garcia.at`, the author's own cookieless counter for all his websites, which works the same way.
 - Anything you choose to send: lesson ratings, comments, [anonymous questions](/ask) and the [course survey](/survey).
 
 Sometimes the website shows, at random, one of two versions of the same feature (an A/B test). Both versions have exactly the same content.

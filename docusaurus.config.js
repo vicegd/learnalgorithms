@@ -189,7 +189,7 @@ const config = {
       },
     }),
 
-  clientModules: ['./src/matomo.js', './src/telemetry.js', './src/pwa.js'],
+  clientModules: ['./src/telemetry.js', './src/pwa.js'],
 
   headTags: [
     // Site name for search engines (shown above the result instead of the bare domain)
@@ -234,34 +234,24 @@ const config = {
     // Security: Content Security Policy. GitHub Pages cannot send HTTP headers,
     // so the policy goes in a <meta> tag (frame-ancestors and report-uri are
     // not available this way). 'unsafe-inline' is needed by the inline scripts
-    // of Docusaurus and Matomo; every external origin is listed explicitly.
+    // of Docusaurus; every external origin is listed explicitly. stats.garcia.at is
+    // the author's own cookieless visit counter for all his websites.
     {
       tagName: 'meta',
       attributes: {
         'http-equiv': 'Content-Security-Policy',
-        content: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://stats.garcia.at; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://stats.garcia.at https://i.ytimg.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://stats.garcia.at https://api.learnalgorithms.dev; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
+        content: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://stats.garcia.at; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://i.ytimg.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://stats.garcia.at https://api.learnalgorithms.dev; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
       },
     },
     {
       tagName: 'meta',
       attributes: {name: 'referrer', content: 'strict-origin-when-cross-origin'},
     },
+    // Cookieless visit counter shared by all the author's websites (stats.garcia.at):
+    // page views, time on page and scroll; it follows route changes by itself.
     {
       tagName: 'script',
-      attributes: {},
-      innerHTML: `
-        var _paq = window._paq = window._paq || [];
-        // Privacy by design: cookieless tracking (no consent banner needed, no persistent visitor id)
-        _paq.push(['disableCookies']);
-        _paq.push(['enableLinkTracking']);
-        (function() {
-          var u="//stats.garcia.at/";
-          _paq.push(['setTrackerUrl', u+'matomo.php']);
-          _paq.push(['setSiteId', '7']);
-          var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
-          g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
-        })();
-      `,
+      attributes: {src: 'https://stats.garcia.at/s.js', defer: 'defer'},
     },
   ],
 

@@ -73,7 +73,7 @@ Found an error, have a suggestion or a question about a lesson? Use the links at
   - `remark-lesson-meta` — reading time and prerequisites under the title of each lesson. Prerequisites are listed in the front matter as permalinks (`prerequisites:`), and a wrong one fails the build.
   - `docusaurus-plugin-local-search` — builds `search-index.json` from the generated pages; the search box (`src/theme/SearchBar`) uses it in the browser, with no external service. Shortcut: Ctrl/Cmd + K or `/`.
   - `docusaurus-plugin-site-data` — site-wide metadata collected at build time.
-- **Matomo** (`stats.garcia.at`, cookieless: `disableCookies`) and an optional privacy-preserving **telemetry API** (`api/`, served at `api.learnalgorithms.dev` using Python stdlib + SQLite) for anonymous learning analytics and CSV export.
+- **Cookieless visit counter** (`stats.garcia.at/s.js`, the author's own statistics for all his websites) and an optional privacy-preserving **telemetry API** (`api/`, served at `api.learnalgorithms.dev` using Python stdlib + SQLite) for anonymous learning analytics and CSV export.
 - **GitHub Pages** hosting, deployed by **GitHub Actions** on every push to `main`.
 
 ---
@@ -120,7 +120,6 @@ python -m unittest discover -s api/tests -v
 │   ├── plugins/                 # Custom remark and Docusaurus plugins
 │   ├── theme/                   # Swizzled/wrapped theme components (progress, feedback, sidebar, TOC)
 │   ├── utils/                   # Shared client utilities (study progress, review, recommender, NLP…)
-│   ├── matomo.js                # Matomo SPA pageview tracking
 │   └── telemetry.js             # Anonymous telemetry client (page views, reading time, scroll, events)
 ├── tests/                       # JavaScript unit tests (node --test)
 ├── static/                      # Static files (images, CNAME, OpenAPI spec, service worker)
