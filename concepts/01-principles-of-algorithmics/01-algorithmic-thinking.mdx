@@ -42,6 +42,8 @@ The meaning of the word kept evolving:
 :::info One of the oldest algorithms still in use
 Long before the word existed, Euclid described (around 300 BC) a procedure to compute the **greatest common divisor** of two integers. It is still taught, and still used, today:
 
+<CodeTabs id="gcd-euclid">
+
 ```java
 // precondition: a >= 0, b >= 0, not both 0
 public static int gcd(int a, int b) {
@@ -54,6 +56,32 @@ public static int gcd(int a, int b) {
     return a;
 }
 ```
+
+```python
+# precondition: a >= 0, b >= 0, not both 0
+def gcd(a: int, b: int) -> int:
+    while b != 0:
+        # remainder of the division
+        r = a % b
+        a = b
+        b = r
+    return a
+```
+
+```javascript
+// precondition: a >= 0, b >= 0, not both 0
+function gcd(a, b) {
+  while (b !== 0) {
+    // remainder of the division
+    const r = a % b;
+    a = b;
+    b = r;
+  }
+  return a;
+}
+```
+
+</CodeTabs>
 
 It already has all the ingredients we will study: a precise input domain, unambiguous steps, a guaranteed end (the remainder strictly decreases and cannot go below zero) and a result whose correctness can be proven mathematically.
 :::
@@ -201,12 +229,34 @@ When we translate this mathematical object into code, the goal is not to obtain 
 <Tabs>
 <TabItem value="naive" label="❌ Version 1: naive" default>
 
+<CodeTabs id="factorial-naive">
+
 ```java
 public static long factorial(int n) {
     if (n == 0) return 1;
     return n * factorial(n - 1);
 }
 ```
+
+```python
+def factorial(n: int) -> int:
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+# factorial(-1) never reaches the base case: Python stops it
+# with a RecursionError after about 1,000 nested calls
+```
+
+```javascript
+function factorial(n) {
+  if (n === 0) return 1;
+  return n * factorial(n - 1);
+}
+// factorial(-1) never reaches the base case: JavaScript stops it with
+// "RangeError: Maximum call stack size exceeded"
+```
+
+</CodeTabs>
 
 ### Where the naive version fails
 
@@ -227,6 +277,8 @@ There are valid values of the Java type `int` for which the execution does not t
 </TabItem>
 <TabItem value="sentinel" label="⚠️ Version 2: error value">
 
+<CodeTabs id="factorial-error-value">
+
 ```java
 public static long factorial(int n) {
     if (n < 0)
@@ -236,6 +288,27 @@ public static long factorial(int n) {
     return n * factorial(n - 1);
 }
 ```
+
+```python
+def factorial(n: int) -> int:
+    if n < 0:
+        return -1          # "impossible" value used to signal an error
+    elif n == 0:
+        return 1
+    return n * factorial(n - 1)
+```
+
+```javascript
+function factorial(n) {
+  if (n < 0)
+    return -1;          // "impossible" value used to signal an error
+  else if (n === 0)
+    return 1;
+  return n * factorial(n - 1);
+}
+```
+
+</CodeTabs>
 
 ### An improvement, with a hidden cost
 
@@ -251,6 +324,8 @@ It is a reasonable choice when the convention is clearly documented and widely k
 </TabItem>
 <TabItem value="robust" label="✅ Version 3: explicit contract">
 
+<CodeTabs id="factorial-contract">
+
 ```java
 public static long factorial(int n) {
     if (n < 0)
@@ -259,6 +334,26 @@ public static long factorial(int n) {
     return n * factorial(n - 1);
 }
 ```
+
+```python
+def factorial(n: int) -> int:
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+```
+
+```javascript
+function factorial(n) {
+  if (n < 0)
+    throw new RangeError('n must be non-negative');
+  if (n === 0) return 1;
+  return n * factorial(n - 1);
+}
+```
+
+</CodeTabs>
 
 ### Protecting the execution lifecycle
 
@@ -271,6 +366,8 @@ This is **structural robustness**: the algorithm does not rely on "good behavior
 </TabItem>
 <TabItem value="iterative" label="🏁 Version 4: iterative and range-safe">
 
+<CodeTabs id="factorial-iterative">
+
 ```java
 public static long factorial(int n) {
     if (n < 0 || n > 20)
@@ -282,6 +379,34 @@ public static long factorial(int n) {
     return result;
 }
 ```
+
+```python
+def factorial(n: int) -> int:
+    # Python integers have no size limit, so 21! would be exact;
+    # we keep the contract of the Java version (the result fits in 64 bits)
+    if n < 0 or n > 20:
+        raise ValueError("n must be in [0, 20] to fit in 64 bits")
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+```
+
+```javascript
+// JavaScript numbers are exact only up to 2^53 (about 9 * 10^15), and 19!
+// is already larger: BigInt (the n suffix) keeps the result exact
+function factorial(n) {
+  if (n < 0 || n > 20)
+    throw new RangeError('n must be in [0, 20] to fit in 64 bits');
+  let result = 1n;
+  for (let i = 2; i <= n; i++) {
+    result *= BigInt(i);
+  }
+  return result;
+}
+```
+
+</CodeTabs>
 
 ### The limits of the machine are part of the specification
 

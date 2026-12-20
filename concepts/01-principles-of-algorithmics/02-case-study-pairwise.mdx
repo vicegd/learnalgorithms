@@ -51,6 +51,8 @@ Before writing any code, it is good practice to solve a few small instances by h
 
 Let us start with the simplest possible instance: just two numbers, `100,000` and `1,000,000`. The expected result is $10^{11} = 100{,}000{,}000{,}000$.
 
+<CodeTabs id="pairwise-int-overflow">
+
 ```java
 public class MaxPairWiseProduct {
     private final int operandA = 100_000;
@@ -61,6 +63,34 @@ public class MaxPairWiseProduct {
     }
 }
 ```
+
+```python
+class MaxPairWiseProduct:
+    def __init__(self):
+        self.operand_a = 100_000
+        self.operand_b = 1_000_000
+
+    def compute(self) -> int:
+        # Python integers have no fixed size: this returns 100000000000.
+        # The trap of the Java version does not exist in Python.
+        return self.operand_a * self.operand_b
+```
+
+```javascript
+class MaxPairWiseProduct {
+  operandA = 100_000;
+  operandB = 1_000_000;
+
+  compute() {
+    // JavaScript numbers are 64-bit doubles: this returns 100000000000,
+    // exact because it is below 2^53. Above that limit there is no wrap
+    // around as in Java, but the last digits are silently lost.
+    return this.operandA * this.operandB;
+  }
+}
+```
+
+</CodeTabs>
 
 If we run it, the program prints **`1215752192`**. No exception, no warning: just a wrong number.
 
@@ -91,6 +121,8 @@ The size of the primitive types is part of the language specification (unlike in
 
 The obvious fix is to use 64-bit integers, which can store values up to about $9.22 \times 10^{18}$:
 
+<CodeTabs id="pairwise-long">
+
 ```java
 private final long operandA = 100_000L;
 private final long operandB = 1_000_000L;
@@ -100,7 +132,31 @@ public long compute() {
 }
 ```
 
+```python
+def __init__(self):
+    # Python has a single integer type, with no size limit: there is no long
+    self.operand_a = 100_000
+    self.operand_b = 1_000_000
+
+def compute(self) -> int:
+    return self.operand_a * self.operand_b   # 100000000000, correct
+```
+
+```javascript
+// BigInt (the n suffix) is the exact integer type of JavaScript
+operandA = 100_000n;
+operandB = 1_000_000n;
+
+compute() {
+  return this.operandA * this.operandB;   // 100000000000n, correct
+}
+```
+
+</CodeTabs>
+
 This works. However, in real programs the inputs usually arrive as `int` values (for example, read from a file or stored in an `int[]`), and a very common mistake is to change only the type of the variable that stores the result:
+
+<CodeTabs id="pairwise-promotion">
 
 ```java
 int a = 100_000, b = 1_000_000;
@@ -109,6 +165,22 @@ long wrong = a * b;
 // 100000000000: a is promoted to long BEFORE multiplying
 long right = (long) a * b;
 ```
+
+```python
+a, b = 100_000, 1_000_000
+# 100000000000: Python integers never overflow, so there is no trap here
+right = a * b
+```
+
+```javascript
+const a = 100_000, b = 1_000_000;
+// 100000000000: exact, because the result is below 2^53
+const right = a * b;
+// with larger values, convert to BigInt BEFORE multiplying, as in Java
+const exact = BigInt(a) * BigInt(b);
+```
+
+</CodeTabs>
 
 In `a * b`, both operands are `int`, so Java performs a 32-bit multiplication, overflows, and only *then* converts the already wrong result to `long`. Casting one of the operands forces a 64-bit multiplication.
 
@@ -128,6 +200,8 @@ When you cannot bound the values like this, use `Math.multiplyExact(a, b)`, whic
 
 Two numbers are not an interesting instance. Let us create a realistic dataset: **100,000 random integers between 0 and 99**, written to a text file so that every version of our algorithm works with exactly the same data.
 
+<CodeTabs id="pairwise-generate-input">
+
 ```java
 public static void main(String... args) throws IOException {
     Path path = Paths.get("MaxPairWiseProductRandomNumbers.txt");
@@ -140,7 +214,32 @@ public static void main(String... args) throws IOException {
 }
 ```
 
+```python
+import random
+
+def main() -> None:
+    with open("MaxPairWiseProductRandomNumbers.txt", "w") as writer:
+        for i in range(100_000):
+            writer.write(str(random.randrange(100)) + " ")
+```
+
+```javascript
+import {writeFileSync} from 'node:fs';
+
+function main() {
+  const numbers = [];
+  for (let i = 0; i < 100_000; i++) {
+    numbers.push(Math.floor(Math.random() * 100));
+  }
+  writeFileSync('MaxPairWiseProductRandomNumbers.txt', numbers.join(' ') + ' ');
+}
+```
+
+</CodeTabs>
+
 Each version then reads the file into a list in its constructor:
+
+<CodeTabs id="pairwise-read-input">
 
 ```java
 private final List<Integer> numbers = new ArrayList<>();
@@ -156,6 +255,39 @@ public MaxPairWiseProduct3() {
     }
 }
 ```
+
+```python
+class MaxPairWiseProduct3:
+    def __init__(self):
+        self.numbers: list[int] = []
+        try:
+            with open("MaxPairWiseProductRandomNumbers.txt") as reader:
+                for number in reader.readline().split():
+                    self.numbers.append(int(number))
+        except OSError:
+            pass  # log the error
+```
+
+```javascript
+import {readFileSync} from 'node:fs';
+
+class MaxPairWiseProduct3 {
+  numbers = [];
+
+  constructor() {
+    try {
+      const line = readFileSync('MaxPairWiseProductRandomNumbers.txt', 'utf8');
+      for (const number of line.trim().split(' ')) {
+        this.numbers.push(Number(number));
+      }
+    } catch (e) {
+      // log the error
+    }
+  }
+}
+```
+
+</CodeTabs>
 
 <details>
   <summary>🧠 <strong>Checkpoint: Predict the answer</strong></summary>
@@ -174,6 +306,8 @@ public MaxPairWiseProduct3() {
 
 The most direct strategy follows the specification literally: try **every** pair of positions $(i, j)$ with $i \ne j$, compute the product and keep the largest.
 
+<CodeTabs id="pairwise-brute-force">
+
 ```java
 public long compute() {
     long maxProduct = 0;
@@ -191,6 +325,37 @@ public long compute() {
 }
 ```
 
+```python
+def compute(self) -> int:
+    max_product = 0
+    for i in range(len(self.numbers)):
+        for j in range(len(self.numbers)):
+            if i != j:
+                result = self.numbers[i] * self.numbers[j]
+                if result > max_product:
+                    max_product = result
+    return max_product
+```
+
+```javascript
+compute() {
+  let maxProduct = 0;
+  for (let i = 0; i < this.numbers.length; i++) {
+    for (let j = 0; j < this.numbers.length; j++) {
+      if (i !== j) {
+        const result = this.numbers[i] * this.numbers[j];
+        if (result > maxProduct) {
+          maxProduct = result;
+        }
+      }
+    }
+  }
+  return maxProduct;
+}
+```
+
+</CodeTabs>
+
 This algorithm is **correct**: it examines all candidate pairs, so it cannot miss the best one. Its problem is **cost**.
 
 ### Counting the work
@@ -199,11 +364,27 @@ The inner body is executed $n \cdot n = n^2$ times (and the product is computed 
 
 A first improvement is to notice that $a_i \cdot a_j = a_j \cdot a_i$, so each pair only needs to be checked once. Starting the inner loop at `j = i + 1` also makes the `i != j` test unnecessary:
 
+<CodeTabs id="pairwise-half-pairs">
+
 ```java
 for (int i = 0; i < numbers.size(); i++)
     for (int j = i + 1; j < numbers.size(); j++)
         ...
 ```
+
+```python
+for i in range(len(numbers)):
+    for j in range(i + 1, len(numbers)):
+        ...
+```
+
+```javascript
+for (let i = 0; i < numbers.length; i++)
+  for (let j = i + 1; j < numbers.length; j++)
+    /* ... */;
+```
+
+</CodeTabs>
 
 Now the body runs $\frac{n(n-1)}{2}$ times, about $5 \times 10^9$ for our dataset. We have halved the work, which is welcome, but the **shape** of the growth has not changed: it is still proportional to $n^2$.
 
@@ -249,6 +430,8 @@ Brute force wastes most of its time multiplying small numbers that can never pro
 
 A natural way of finding the two largest elements is to sort the data. Sorting in **descending** order places them in the first two positions:
 
+<CodeTabs id="pairwise-sort-descending">
+
 ```java
 public long compute() {
     if (numbers.size() < 2)
@@ -260,6 +443,32 @@ public long compute() {
     return candidate1 * candidate2;
 }
 ```
+
+```python
+def compute(self) -> int:
+    if len(self.numbers) < 2:
+        raise ValueError("At least two numbers are required")
+
+    self.numbers.sort(reverse=True)   # largest first
+    candidate1 = self.numbers[0]
+    candidate2 = self.numbers[1]
+    return candidate1 * candidate2
+```
+
+```javascript
+compute() {
+  if (this.numbers.length < 2)
+    throw new Error('At least two numbers are required');
+
+  // largest first (without a comparator, sort() would compare them as text)
+  this.numbers.sort((x, y) => y - x);
+  const candidate1 = this.numbers[0];
+  const candidate2 = this.numbers[1];
+  return candidate1 * candidate2;
+}
+```
+
+</CodeTabs>
 
 (An equivalent formulation is to sort in ascending order with `Collections.sort` and then reverse the list with `Collections.reverse`.)
 
@@ -277,6 +486,8 @@ This version **modifies the caller's data**: after calling `compute()`, the list
 
 Do we need the descending order (or the extra pass to reverse the list)? No. After an **ascending** sort, the two largest elements are simply at the end:
 
+<CodeTabs id="pairwise-sort-ascending">
+
 ```java
 public long compute() {
     if (numbers.size() < 2)
@@ -288,6 +499,31 @@ public long compute() {
     return candidate1 * candidate2;
 }
 ```
+
+```python
+def compute(self) -> int:
+    if len(self.numbers) < 2:
+        raise ValueError("At least two numbers are required")
+
+    self.numbers.sort()                              # ascending
+    candidate1 = self.numbers[-1]
+    candidate2 = self.numbers[-2]
+    return candidate1 * candidate2
+```
+
+```javascript
+compute() {
+  if (this.numbers.length < 2)
+    throw new Error('At least two numbers are required');
+
+  this.numbers.sort((x, y) => x - y);              // ascending
+  const candidate1 = this.numbers[this.numbers.length - 1];
+  const candidate2 = this.numbers[this.numbers.length - 2];
+  return candidate1 * candidate2;
+}
+```
+
+</CodeTabs>
 
 Asymptotically, nothing has changed: the cost is still dominated by the sort, proportional to $n \log n$. But we have removed work that was not needed (a custom comparator or a full reversal of the list). This illustrates a distinction that we will formalise in the next lessons:
 
@@ -301,6 +537,8 @@ Asymptotically, nothing has changed: the cost is still dominated by the sort, pr
 ## Step 7: The Optimal Linear Solution
 
 Sorting rearranges *all* the elements, but we only need two of them. Can we find the two largest elements **without sorting**? Yes, with a single pass over the data, keeping track of the largest and the second largest values seen so far:
+
+<CodeTabs id="pairwise-linear">
 
 ```java
 public long compute() {
@@ -321,6 +559,45 @@ public long compute() {
     return max1 * max2;
 }
 ```
+
+```python
+def compute(self) -> int:
+    if len(self.numbers) < 2:
+        raise ValueError("At least two numbers are required")
+
+    max1 = -1   # largest value seen so far
+    max2 = -1   # second largest value seen so far
+
+    for current in self.numbers:
+        if current > max1:
+            max2 = max1        # the previous maximum becomes the second
+            max1 = current     # new maximum
+        elif current > max2:
+            max2 = current     # not the largest, but beats the second
+    return max1 * max2
+```
+
+```javascript
+compute() {
+  if (this.numbers.length < 2)
+    throw new Error('At least two numbers are required');
+
+  let max1 = -1;   // largest value seen so far
+  let max2 = -1;   // second largest value seen so far
+
+  for (const current of this.numbers) {
+    if (current > max1) {
+      max2 = max1;        // the previous maximum becomes the second
+      max1 = current;     // new maximum
+    } else if (current > max2) {
+      max2 = current;     // not the largest, but beats the second
+    }
+  }
+  return max1 * max2;
+}
+```
+
+</CodeTabs>
 
 Let us trace it with `[5, 3, 5]`:
 
@@ -354,9 +631,27 @@ So far we have focused on time, but an efficient solution must also take care of
 
 **2. Representation of the data.** All the versions store the numbers in a `List<Integer>`. In Java, a list cannot hold primitive values, so each number is stored as an `Integer` object: a reference in the list plus an object in the heap (typically around 16 bytes) for each element. An `int[]` stores each number in exactly 4 bytes, contiguously in memory, which is also friendlier to the processor cache.
 
+<CodeTabs id="pairwise-primitive-array">
+
 ```java
 int[] numbers = new int[100_000];   // about 400 KB of data
 ```
+
+```python
+from array import array
+
+# about 400 KB of data: 4 bytes per number. A list would store
+# 100,000 references to int objects, which take much more memory
+numbers = array("i", [0]) * 100_000
+```
+
+```javascript
+// about 400 KB of data: 4 bytes per number. A plain array stores
+// numbers as 8-byte doubles (or as references to them)
+const numbers = new Int32Array(100_000);
+```
+
+</CodeTabs>
 
 :::info A curiosity: the `Integer` cache
 Java keeps a cache of `Integer` objects for small values (by default, from $-128$ to $127$). Since our numbers are between 0 and 99, `Integer.valueOf` always returns cached objects, and the list stores only references. With larger values, every element would be a separate object, and the list would need several times more memory than an `int[]`. Measuring memory in a managed language is full of subtleties like this one.
@@ -377,6 +672,8 @@ Java keeps a cache of `Integer` objects for small values (by default, from $-128
 
 Fast algorithms are usually more subtle than slow ones, and subtle code hides subtle bugs. Consider this version, which looks perfectly reasonable: first find the maximum, then find the largest value that is *different* from it.
 
+<CodeTabs id="pairwise-buggy">
+
 ```java
 public static long buggyMaxPairwise(int[] a) {
     int max1 = -1;
@@ -389,6 +686,35 @@ public static long buggyMaxPairwise(int[] a) {
 }
 ```
 
+```python
+def buggy_max_pairwise(a: list[int]) -> int:
+    max1 = -1
+    for x in a:
+        if x > max1:
+            max1 = x
+
+    max2 = -1
+    for x in a:
+        if x != max1 and x > max2:   # BUG
+            max2 = x
+
+    return max1 * max2
+```
+
+```javascript
+function buggyMaxPairwise(a) {
+  let max1 = -1;
+  for (const x of a) if (x > max1) max1 = x;
+
+  let max2 = -1;
+  for (const x of a) if (x !== max1 && x > max2) max2 = x;   // BUG
+
+  return max1 * max2;
+}
+```
+
+</CodeTabs>
+
 It passes the obvious tests: `[7, 3, 6]` gives 42, `[1, 2, 3, 4]` gives 12. But it excludes the maximum by **value**, not by **position**. For `[5, 5]` it computes $5 \cdot (-1) = -5$ instead of 25, and on our dataset (where 99 appears about 1,000 times) it would return $99 \cdot 98 = 9702$ instead of 9801.
 
 How can we find such bugs systematically? A powerful technique is **stress testing**:
@@ -397,6 +723,8 @@ How can we find such bugs systematically? A powerful technique is **stress testi
 2. Generate thousands of **small random inputs**.
 3. Run both implementations on each input and **compare** the results.
 4. As soon as they differ, print the input: it is a counterexample that you can debug by hand.
+
+<CodeTabs id="pairwise-stress-test">
 
 ```java
 Random random = new Random();
@@ -415,6 +743,37 @@ for (int test = 0; test < 100_000; test++) {
     }
 }
 ```
+
+```python
+import random
+
+for test in range(100_000):
+    n = 2 + random.randrange(8)                # small sizes: 2..9
+    a = [random.randrange(10) for _ in range(n)]   # small values: 0..9
+
+    expected = brute_force(a)
+    actual = buggy_max_pairwise(a)
+    if expected != actual:
+        print(f"Counterexample: {a} expected {expected} but got {actual}")
+        break
+```
+
+```javascript
+const randomInt = (bound) => Math.floor(Math.random() * bound);
+for (let test = 0; test < 100_000; test++) {
+  const n = 2 + randomInt(8);                           // small sizes: 2..9
+  const a = Array.from({length: n}, () => randomInt(10)); // small values: 0..9
+
+  const expected = bruteForce(a);
+  const actual = buggyMaxPairwise(a);
+  if (expected !== actual) {
+    console.log(`Counterexample: [${a.join(', ')}] expected ${expected} but got ${actual}`);
+    break;
+  }
+}
+```
+
+</CodeTabs>
 
 When we ran it (with a fixed random seed), it found a counterexample in the very first test: `[3, 8, 4, 0, 5, 5, 8]`, where the correct answer is $8 \cdot 8 = 64$ but the buggy version returns $8 \cdot 5 = 40$. The same stress test, applied to the sorting and linear versions, found no differences in 100,000 random tests.
 

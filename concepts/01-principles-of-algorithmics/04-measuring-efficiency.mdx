@@ -96,12 +96,32 @@ We will develop this approach in detail in the next lessons. For now, keep the k
 
 The simplest way to measure time in Java is to read the clock before and after the code:
 
+<CodeTabs id="measure-clock">
+
 ```java
 long t1 = System.currentTimeMillis();
 long result = sum(vector);                  // the operation we want to measure
 long t2 = System.currentTimeMillis();
 System.out.println("Time: " + (t2 - t1) + " ms");
 ```
+
+```python
+import time
+
+t1 = time.perf_counter()
+result = sum_vector(vector)                 # the operation we want to measure
+t2 = time.perf_counter()
+print(f"Time: {(t2 - t1) * 1000:.0f} ms")   # perf_counter() counts seconds
+```
+
+```javascript
+const t1 = performance.now();
+const result = sum(vector);                 // the operation we want to measure
+const t2 = performance.now();
+console.log(`Time: ${Math.round(t2 - t1)} ms`);   // now() counts milliseconds
+```
+
+</CodeTabs>
 
 `System.currentTimeMillis()` returns the number of milliseconds elapsed since midnight of January 1, 1970 (UTC), as a `long` value. The difference between two calls is the elapsed time in milliseconds.
 
@@ -128,6 +148,8 @@ In this course we **do not trust times below about 50 milliseconds**. In general
 
 What if the operation we want to measure is very fast? We repeat it many times inside the measured interval, so that the total time exceeds the threshold, and then divide:
 
+<CodeTabs id="measure-repetitions">
+
 ```java
 int nTimes = 1000;
 long t1 = System.currentTimeMillis();
@@ -138,6 +160,29 @@ long t2 = System.currentTimeMillis();
 // (t2 - t1) is the time of 1000 executions, in milliseconds,
 // which is numerically the time of ONE execution in microseconds
 ```
+
+```python
+n_times = 1000
+t1 = time.perf_counter()
+for k in range(n_times):
+    sum_vector(vector)
+t2 = time.perf_counter()
+# (t2 - t1) * 1000 is the time of 1000 executions, in milliseconds,
+# which is numerically the time of ONE execution in microseconds
+```
+
+```javascript
+const nTimes = 1000;
+const t1 = performance.now();
+for (let k = 0; k < nTimes; k++) {
+  sum(vector);
+}
+const t2 = performance.now();
+// (t2 - t1) is the time of 1000 executions, in milliseconds,
+// which is numerically the time of ONE execution in microseconds
+```
+
+</CodeTabs>
 
 Choosing powers of 10 for the number of repetitions makes the conversion immediate: with 1 repetition the result is in milliseconds ($10^{-3}$ s), with 1,000 repetitions it is the time of one execution in microseconds ($10^{-6}$ s), with 1,000,000 repetitions it is in nanoseconds ($10^{-9}$ s), and so on. The number of repetitions must be large enough to exceed 50 ms, but not so large that the experiment never ends.
 
@@ -253,11 +298,29 @@ The same technique compares **environments** instead of algorithms: running the 
 
 Memory can also be measured, although with even more care than time in a language with automatic memory management. A rough estimate of the heap in use can be obtained from the `Runtime` class:
 
+<CodeTabs id="measure-memory">
+
 ```java
 Runtime runtime = Runtime.getRuntime();
 runtime.gc();   // only a request: the virtual machine may ignore it
 long usedBytes = runtime.totalMemory() - runtime.freeMemory();
 ```
+
+```python
+import tracemalloc
+
+tracemalloc.start()
+# ... the code whose memory we want to measure ...
+current_bytes, peak_bytes = tracemalloc.get_traced_memory()
+tracemalloc.stop()
+```
+
+```javascript
+// Node.js; the garbage collector decides when memory is freed
+const usedBytes = process.memoryUsage().heapUsed;
+```
+
+</CodeTabs>
 
 This value includes everything in the heap (not only our data structures) and depends on when the garbage collector last ran, so it should only be used for coarse comparisons. For memory, the analytical approach (counting how many elements of each type an algorithm stores) is usually more informative than measurements.
 

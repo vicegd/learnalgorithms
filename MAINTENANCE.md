@@ -46,13 +46,13 @@ The site map, the Knowledge Graph, My study and the Course structured data take 
 
 ## Code in the lessons
 
-Code is shown in Java (the language of the course), Python and JavaScript with `<CodeTabs id="...">`, which holds one fenced block per language (`java`, `python`, `javascript`). The tabs share the reader's choice across the whole site. A plain ` ```java ` block is still valid for code that has no translation yet.
+Code is shown in Java (the language of the course), Python and JavaScript with `<CodeTabs id="...">`, which holds one fenced block per language (`java`, `python`, `javascript`). The tabs share the reader's choice across the whole site. A plain ` ```java ` block is still valid, and is kept for code whose point is Java itself (the tour of the Java collections, the operation count that follows the lines of a Java loop, the Fork/Join framework).
 
 ### Add or change a CodeTabs block
 
 1. Give it a fixed `id` (a name, never a chapter or exercise number) and write the three versions with the same structure and the same names (in `snake_case` for Python), so that the text of the lesson fits all of them.
 2. Watch the usual traps: integer division (`//` in Python, `Math.floor` in JavaScript), the numeric comparator of `sort` in JavaScript, and Python's recursion limit (about 1,000 nested calls).
-3. Add the `id` to `tests/code-tabs/cases.mjs`, saying how it is tested. `npm test` runs the three versions on the same inputs (it needs `java` and `python3`; locally, a missing language is skipped) and fails if a block has no case, a case has no block, or a version is missing.
+3. `npm test` checks that every Python and JavaScript version is valid code, and that no block lacks a language (it needs `java` and `python3`; locally, a missing language is skipped). For a real test, add a case to the file of its chapter in `tests/code-tabs/` (see `cases.mjs`): usually a `run` case, whose three programs must print exactly the same.
 4. When the Java code changes, change the other two versions in the same commit: the test will catch most differences, but not changes in comments.
 
 ## Pages and navigation

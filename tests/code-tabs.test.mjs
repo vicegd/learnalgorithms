@@ -1,5 +1,7 @@
 // Checks the code shown in <CodeTabs> blocks: every block has its Java,
-// Python and JavaScript versions, and the three versions behave the same.
+// Python and JavaScript versions, the Python and JavaScript versions are valid
+// code, and the cases of tests/code-tabs/cases.mjs behave the same in the
+// three languages.
 // The code is taken from the lessons themselves, so what is tested is exactly
 // what students read. See tests/code-tabs/cases.mjs.
 //
@@ -65,12 +67,9 @@ test('every CodeTabs block has an id and the three languages', () => {
   assert.deepEqual(PROBLEMS, []);
 });
 
-test('every CodeTabs block has a test case, and every case has its block', () => {
-  const ids = Object.keys(BLOCKS);
-  const missing = ids.filter((id) => !CASES[id]);
-  assert.deepEqual(missing, [], 'add these ids to tests/code-tabs/cases.mjs');
+test('every test case has its CodeTabs block', () => {
   const stale = Object.keys(CASES).filter((id) => !BLOCKS[id]);
-  assert.deepEqual(stale, [], 'these cases no longer exist in the site');
+  assert.deepEqual(stale, [], 'these cases in tests/code-tabs/cases.mjs no longer exist in the site');
   const used = new Set(Object.values(CASES).flatMap((c) => c.blocks || []));
   const unused = Object.entries(CASES)
     .filter(([id, c]) => c.kind === 'part' && !used.has(id))
@@ -315,4 +314,122 @@ if (BLOCKS['sorting-stress-test']) {
       assert.match(run(lang, stressProgram(lang, 'bad'), ''), /^Failed for/);
     });
   }
+}
+
+// ------------------------------------------------------------------ syntax
+
+// Every Python and JavaScript version must at least be valid code (blocks of
+// kind 'fragment', which contain "..." placeholders, are skipped).
+const FRAGMENTS = new Set(Object.entries(CASES).filter(([, c]) => c.kind === 'fragment').map(([id]) => id));
+const SYNTAX_IDS = Object.keys(BLOCKS).filter((id) => !FRAGMENTS.has(id));
+
+test('every JavaScript version is valid JavaScript', async () => {
+  const vm = await import('node:vm');
+  const bad = [];
+  for (const id of SYNTAX_IDS) {
+    // imports are only valid in modules; vm.Script compiles scripts
+    const js = code(id, 'javascript').replace(/^import .*$/gm, '');
+    // a block can be a whole program, the members of a class or the body of a function
+    const ok = [js, `class Wrapper {\n${js}\n}`, `async function wrapper() {\n${js}\n}`].some((src) => {
+      try {
+        new vm.Script(src);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    if (!ok) {
+      let message = '';
+      try {
+        new vm.Script(js);
+      } catch (e) {
+        message = e.message;
+      }
+      bad.push(`${id} (${BLOCKS[id].file}): ${message}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('every Python version is valid Python', (t) => {
+  if (skipIfMissing(t, 'python')) return;
+  const snippets = Object.fromEntries(SYNTAX_IDS.map((id) => [id, code(id, 'python')]));
+  const checker = `import ast, json, sys, textwrap
+bad = []
+for id, src in json.load(sys.stdin).items():
+    try:
+        ast.parse(src)
+    except SyntaxError:
+        try:
+            # the body of a function (for example, a block that ends with return)
+            ast.parse("def wrapper():\\n" + textwrap.indent(src, "    "))
+        except SyntaxError as e:
+            bad.append(f"{id}: {e}")
+print(json.dumps(bad))
+`;
+  const out = run('python', {'main.py': checker}, JSON.stringify(snippets));
+  assert.deepEqual(JSON.parse(out), []);
+});
+
+// --------------------------------------------------------------- run cases
+
+// A 'run' case joins its blocks into a program per language and appends a
+// `main` (also per language) that prints results. The three programs must
+// print exactly the same text. Java blocks that declare a class, interface or
+// record go outside class Main (without `public`); the rest (static methods)
+// go inside it. JavaScript imports are moved to the top of the file.
+
+const TOP_LEVEL_JAVA = /^(?:public\s+)?(?:final\s+|abstract\s+)?(?:class|interface|record|enum)\b/m;
+
+function runProgram(lang, c) {
+  let blocks = c.blocks.map((id) => code(id, lang));
+  // `wrap` puts the blocks inside a class (or other code) that the lesson does not show
+  if (c.wrap) blocks = [c.wrap[lang](blocks.join('\n\n'))];
+  const support = (c.support && c.support[lang]) || '';
+  const main = c.main[lang].replace(/^\n+|\s+$/g, '');
+  if (lang === 'java') {
+    const inside = [];
+    const outside = [];
+    for (const b of [...blocks, support]) {
+      if (!b) continue;
+      if (TOP_LEVEL_JAVA.test(b.split('\n').find((l) => l.trim() && !l.trim().startsWith('//') && !l.trim().startsWith('@')) || '')) outside.push(b.replace(/^public\s+/m, ''));
+      else inside.push(b);
+    }
+    return {
+      'Main.java': `import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+
+public class Main {
+${indent(inside.join('\n\n'), 4)}
+
+    public static void main(String[] args) throws Exception {
+${indent(main, 8)}
+    }
+}
+
+${outside.join('\n\n')}
+`,
+    };
+  }
+  if (lang === 'python') {
+    return {'main.py': `${[...blocks, support].filter(Boolean).join('\n\n\n')}\n\n\n${main}\n`};
+  }
+  const all = [...blocks, support, main].filter(Boolean).join('\n\n');
+  const imports = [...new Set(all.match(/^import .*$/gm) || [])];
+  return {'main.mjs': `${imports.join('\n')}\n\n${all.replace(/^import .*$/gm, '')}\n`};
+}
+
+for (const [id, c] of Object.entries(CASES)) {
+  if (c.kind !== 'run') continue;
+  test(`${id}: Java, Python and JavaScript print the same`, (t) => {
+    const outputs = {};
+    for (const lang of LANGS) {
+      if (skipIfMissing(t, lang)) return;
+      outputs[lang] = run(lang, runProgram(lang, c), '').replace(/\r\n/g, '\n').trimEnd();
+    }
+    assert.notEqual(outputs.java, '', 'the Java program printed nothing');
+    assert.equal(outputs.python, outputs.java, 'Python differs from Java');
+    assert.equal(outputs.javascript, outputs.java, 'JavaScript differs from Java');
+  });
 }

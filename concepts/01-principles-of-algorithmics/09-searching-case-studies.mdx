@@ -34,6 +34,8 @@ The problem is simple to state:
 
 The most direct strategy inspects the elements one by one, from the first to the last, until it finds the value or runs out of elements. It works on **any** sequence, sorted or not.
 
+<CodeTabs id="sequential-search">
+
 ```java showLineNumbers
 public static boolean search(int[] list, int value) {
     int i = 0;
@@ -46,6 +48,33 @@ public static boolean search(int[] list, int value) {
         return true;      // we stopped at position i: found
 }
 ```
+
+```python showLineNumbers
+def search(lst: list[int], value: int) -> bool:
+    i = 0
+    n = len(lst)
+    while (i < n) and (lst[i] != value):
+        i += 1
+    if i == n:
+        return False     # we went past the last element: not found
+    else:
+        return True      # we stopped at position i: found
+```
+
+```javascript showLineNumbers
+function search(list, value) {
+  let i = 0;
+  const n = list.length;
+  while ((i < n) && (list[i] !== value))
+    i++;
+  if (i === n)
+    return false;     // we went past the last element: not found
+  else
+    return true;      // we stopped at position i: found
+}
+```
+
+</CodeTabs>
 
 The `while` condition contains two comparisons. The first one, `i < n`, protects the array: thanks to the short-circuit evaluation of `&&`, `list[i]` is only accessed when `i` is a valid position. When `i` reaches `n`, the second comparison is not evaluated.
 
@@ -164,6 +193,8 @@ Look again at the loop of the sequential search: in every iteration it checks **
 
 The **sentinel** technique does exactly that: before searching, we add the value we are looking for **at the end** of the sequence. Now the loop is guaranteed to find it, either in its original position or in the extra position, so the bounds check is no longer necessary.
 
+<CodeTabs id="sentinel-search">
+
 ```java showLineNumbers
 public static boolean search(List<Integer> list, int value) {
     // the sentinel: now the value is surely in the list
@@ -178,6 +209,37 @@ public static boolean search(List<Integer> list, int value) {
         return true;
 }
 ```
+
+```python showLineNumbers
+def search(lst: list[int], value: int) -> bool:
+    # the sentinel: now the value is surely in the list
+    lst.append(value)
+    i = 0
+    while lst[i] != value:
+        i += 1
+    # we stopped at the sentinel
+    if i == len(lst) - 1:
+        return False
+    else:
+        return True
+```
+
+```javascript showLineNumbers
+function search(list, value) {
+  // the sentinel: now the value is surely in the list
+  list.push(value);
+  let i = 0;
+  while (list[i] !== value)
+    i++;
+  // we stopped at the sentinel
+  if (i === list.length - 1)
+    return false;
+  else
+    return true;
+}
+```
+
+</CodeTabs>
 
 <Tabs>
 <TabItem value="sbest" label="🟢 Best case" default>
@@ -248,6 +310,8 @@ Compare the value with the **central** element:
 
 Each comparison **halves** the search space. It is the strategy we use when looking up a word in a paper dictionary.
 
+<CodeTabs id="binary-search">
+
 ```java showLineNumbers
 // precondition: list is sorted
 public static boolean search(int[] list, int value) {
@@ -269,6 +333,50 @@ public static boolean search(int[] list, int value) {
     return false;
 }
 ```
+
+```python showLineNumbers
+# precondition: lst is sorted
+def search(lst: list[int], value: int) -> bool:
+    left = 0
+    right = len(lst) - 1
+    while left <= right:
+        # central position
+        k = left + (right - left) // 2
+        if lst[k] == value:
+            return True
+        if value > lst[k]:
+            # discard the left half
+            left = k + 1
+        else:
+            # discard the right half
+            right = k - 1
+    # empty interval: not found
+    return False
+```
+
+```javascript showLineNumbers
+// precondition: list is sorted
+function search(list, value) {
+  let left = 0;
+  let right = list.length - 1;
+  while (left <= right) {
+    // central position (Math.floor: / does not discard the decimals)
+    const k = left + Math.floor((right - left) / 2);
+    if (list[k] === value)
+      return true;
+    if (value > list[k])
+      // discard the left half
+      left = k + 1;
+    else
+      // discard the right half
+      right = k - 1;
+  }
+  // empty interval: not found
+  return false;
+}
+```
+
+</CodeTabs>
 
 <Figure caption="Binary search for 56 in a sorted array of 16 elements. Each comparison with the central element (blue) discards half of the remaining interval (gray); the value is found in the fourth iteration.">
   <FigBinarySearch />
@@ -318,6 +426,8 @@ For an array of **one billion** elements, sequential search may need a billion c
 
 Binary search is famous for being simple to describe and surprisingly hard to implement correctly. Small changes in the conditions break it. Consider this variant, which looks reasonable:
 
+<CodeTabs id="binary-search-buggy">
+
 ```java
 int left = 0, right = list.length - 1, k;
 do {
@@ -327,6 +437,31 @@ do {
 } while ((list[k] != value) && (left < right));    // BUG
 return list[k] == value;
 ```
+
+```python
+left, right = 0, len(lst) - 1
+while True:                       # Python has no do-while
+    k = (left + right) // 2
+    if value > lst[k]:
+        left = k + 1
+    else:
+        right = k - 1
+    if not ((lst[k] != value) and (left < right)):    # BUG
+        break
+return lst[k] == value
+```
+
+```javascript
+let left = 0, right = list.length - 1, k;
+do {
+  k = Math.floor((left + right) / 2);
+  if (value > list[k]) left = k + 1;
+  else right = k - 1;
+} while ((list[k] !== value) && (left < right));    // BUG
+return list[k] === value;
+```
+
+</CodeTabs>
 
 <details>
   <summary>🧠 <strong>Checkpoint: Find the bug</strong></summary>

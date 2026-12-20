@@ -45,6 +45,8 @@ The key quantity is always the **number of iterations**, and it depends on three
 
 When the loop variable is increased or decreased by a **constant** amount, the number of iterations is proportional to the distance it has to cover:
 
+<CodeTabs id="loops-additive">
+
 ```java
 for (i = 1; i <= n; i++) { O(1) }             // n iterations          → O(n)
 for (i = n; i > 0; i--) { O(1) }              // n iterations          → O(n)
@@ -52,6 +54,24 @@ for (i = 1; i <= n; i += 2) { O(1) }          // about n/2 iterations  → O(n)
 for (i = 1; i <= 3*n; i += 2) { O(1) }        // about 3n/2 iterations → O(n)
 for (i = 1; i <= c1*n; i += c2) { O(1) }      // about c1·n/c2         → O(n)
 ```
+
+```python
+for i in range(1, n + 1): O(1)             # n iterations          → O(n)
+for i in range(n, 0, -1): O(1)             # n iterations          → O(n)
+for i in range(1, n + 1, 2): O(1)          # about n/2 iterations  → O(n)
+for i in range(1, 3*n + 1, 2): O(1)        # about 3n/2 iterations → O(n)
+for i in range(1, c1*n + 1, c2): O(1)      # about c1·n/c2         → O(n)
+```
+
+```javascript
+for (i = 1; i <= n; i++) { O(1) }             // n iterations          → O(n)
+for (i = n; i > 0; i--) { O(1) }              // n iterations          → O(n)
+for (i = 1; i <= n; i += 2) { O(1) }          // about n/2 iterations  → O(n)
+for (i = 1; i <= 3*n; i += 2) { O(1) }        // about 3n/2 iterations → O(n)
+for (i = 1; i <= c1*n; i += c2) { O(1) }      // about c1·n/c2         → O(n)
+```
+
+</CodeTabs>
 
 In general, if the variable must travel a distance proportional to $n$ with a constant step, the loop runs about $\frac{\text{distance}}{\text{step}}$ times, which is $O(n)$. Changing the step from 1 to 2 halves the work, but **does not change the complexity**: the constant disappears in the $O$.
 
@@ -65,6 +85,8 @@ In general, if the variable must travel a distance proportional to $n$ with a co
 
 When the loop variable is **multiplied or divided** by a constant at each step, it reaches its limit very quickly:
 
+<CodeTabs id="loops-multiplicative">
+
 ```java
 for (i = 1; i <= n; i *= 2) { O(1) }           // ⌊log2(n)⌋ + 1 iterations          → O(log n)
 for (i = n; i >= 1; i /= 2) { O(1) }           // ⌊log2(n)⌋ + 1 iterations          → O(log n)
@@ -72,6 +94,45 @@ for (i = 1; i <= n; i *= c) { O(1) }           // ⌊logc(n)⌋ + 1 iterations  
 for (i = 1; i <= n*n; i *= 2) { O(1) }         // ⌊log2(n²)⌋ + 1 = ⌊2·log2(n)⌋ + 1  → O(log n)
 for (i = 1; i <= n*n*n/2; i *= c) { O(1) }     // ⌊logc(n³/2)⌋ + 1 (for n ≥ 2)      → O(log n)
 ```
+
+```python
+# range() only adds: loops that multiply or divide are written with while
+i = 1
+while i <= n:        # ⌊log2(n)⌋ + 1 iterations → O(log n)
+    O(1)
+    i *= 2
+
+i = n
+while i >= 1:        # ⌊log2(n)⌋ + 1 iterations → O(log n)
+    O(1)
+    i //= 2
+
+i = 1
+while i <= n:        # ⌊logc(n)⌋ + 1 iterations → O(log n)
+    O(1)
+    i *= c
+
+i = 1
+while i <= n*n:      # ⌊log2(n²)⌋ + 1 = ⌊2·log2(n)⌋ + 1 → O(log n)
+    O(1)
+    i *= 2
+
+i = 1
+while i <= n*n*n/2:  # ⌊logc(n³/2)⌋ + 1 (for n ≥ 2) → O(log n)
+    O(1)
+    i *= c
+```
+
+```javascript
+for (i = 1; i <= n; i *= 2) { O(1) }                   // ⌊log2(n)⌋ + 1 iterations          → O(log n)
+for (i = n; i >= 1; i = Math.floor(i / 2)) { O(1) }    // ⌊log2(n)⌋ + 1 iterations          → O(log n)
+for (i = 1; i <= n; i *= c) { O(1) }                   // ⌊logc(n)⌋ + 1 iterations          → O(log n)
+for (i = 1; i <= n*n; i *= 2) { O(1) }                 // ⌊log2(n²)⌋ + 1 = ⌊2·log2(n)⌋ + 1  → O(log n)
+for (i = 1; i <= n*n*n/2; i *= c) { O(1) }             // ⌊logc(n³/2)⌋ + 1 (for n ≥ 2)      → O(log n)
+// Math.floor: in JavaScript, i / 2 does not discard the decimals
+```
+
+</CodeTabs>
 
 **Why?** After $k$ iterations of the first loop, $i = 2^k$. The loop stops when $2^k \gt n$, that is, when $k \gt \log_2 n$. So it runs $\lfloor \log_2 n \rfloor + 1$ times. The same reasoning with base $c \gt 1$ gives $\lfloor \log_c n \rfloor + 1$ iterations for the third loop.
 
@@ -93,6 +154,8 @@ The last two examples show the power of the logarithm rules from the asymptotic 
 
 When the limits of the inner loop do not depend on the outer variable, the costs simply **multiply**:
 
+<CodeTabs id="loops-nested-independent">
+
 ```java
 for (i = 1; i <= n; i++)
     for (j = 1; j <= n; j++) { O(1) }          // n · n = n²            → O(n²)
@@ -101,14 +164,49 @@ for (i = 1; i <= n; i++)
     for (j = 1; j <= n; j *= 2) { O(1) }       // n · log n             → O(n log n)
 ```
 
+```python
+for i in range(1, n + 1):
+    for j in range(1, n + 1): O(1)          # n · n = n²            → O(n²)
+
+for i in range(1, n + 1):
+    j = 1
+    while j <= n:                           # n · log n             → O(n log n)
+        O(1)
+        j *= 2
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  for (j = 1; j <= n; j++) { O(1) }          // n · n = n²            → O(n²)
+
+for (i = 1; i <= n; i++)
+  for (j = 1; j <= n; j *= 2) { O(1) }       // n · log n             → O(n log n)
+```
+
+</CodeTabs>
+
 ### Dependent limits: sum
 
 When the inner loop depends on the outer variable, we sum. A typical case is the **triangular** loop:
+
+<CodeTabs id="loops-triangular">
 
 ```java
 for (i = 1; i <= n; i++)
     for (j = i + 1; j <= n; j++) { O(1) }
 ```
+
+```python
+for i in range(1, n + 1):
+    for j in range(i + 1, n + 1): O(1)
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  for (j = i + 1; j <= n; j++) { O(1) }
+```
+
+</CodeTabs>
 
 For each $i$, the inner loop runs $n - i$ times:
 
@@ -124,11 +222,27 @@ The inner loop is shorter on average (about $n/2$ iterations instead of $n$), bu
 
 ### Three and four levels
 
+<CodeTabs id="loops-three-levels">
+
 ```java
 for (i = 1; i <= n; i++)
     for (j = n; j >= 1; j--)
         for (k = 1; k <= j; k++) { O(1) }
 ```
+
+```python
+for i in range(1, n + 1):
+    for j in range(n, 0, -1):
+        for k in range(1, j + 1): O(1)
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  for (j = n; j >= 1; j--)
+    for (k = 1; k <= j; k++) { O(1) }
+```
+
+</CodeTabs>
 
 The innermost loop runs $j$ times. Summing from the inside out:
 
@@ -138,12 +252,30 @@ $$
 
 Note that the direction of the middle loop (decreasing) does not matter: what matters is the set of values $j$ takes.
 
+<CodeTabs id="loops-four-levels">
+
 ```java
 for (i = 1; i <= n; i++)
     for (j = i; j <= n; j++)
         for (k = j; k <= n; k++)
             for (p = k; p <= n; p++) { O(1) }
 ```
+
+```python
+for i in range(1, n + 1):
+    for j in range(i, n + 1):
+        for k in range(j, n + 1):
+            for p in range(k, n + 1): O(1)
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  for (j = i; j <= n; j++)
+    for (k = j; k <= n; k++)
+      for (p = k; p <= n; p++) { O(1) }
+```
+
+</CodeTabs>
 
 Here each loop starts from the value of the previous one, so the body runs once for each combination $1 \le i \le j \le k \le p \le n$. The exact count is $\binom{n+3}{4} = \frac{n(n+1)(n+2)(n+3)}{24}$, which is $O(n^4)$. In general, $m$ nested loops whose ranges are proportional to $n$ give $O(n^m)$, even if the dependencies reduce the constant (here, by a factor of 24).
 
@@ -156,6 +288,8 @@ For nested loops whose ranges are all **proportional to $n$** (even if they depe
 ## Pattern 4: Combining Patterns
 
 Most real loops combine the previous patterns. The approach is always the same: determine the number of iterations of each loop, and multiply them if they are independent.
+
+<CodeTabs id="loops-combined">
 
 ```java
 // (a)
@@ -179,11 +313,69 @@ for (i = n/2; i <= n; i++)                     // n/2 iterations: O(n)
 // Total: O(n²)
 ```
 
+```python
+# (a)
+for i in range(2*n, -1, -3):        # about 2n/3 iterations: O(n)
+    j = 1
+    while j <= n*n*n:               # log2(n³) = 3·log2(n): O(log n)
+        O(1)
+        j *= 2
+# Total: O(n log n)
+
+# (b)
+i = n
+while i >= 1:                       # log2(n) iterations: O(log n)
+    for j in range(1, n//3 + 1): O(1)   # n/3 iterations: O(n)
+    i //= 2
+# Total: O(n log n)
+
+# (c)
+i = 1
+while i <= n:                       # log3(n) iterations: O(log n)
+    j = 1
+    while j <= n*n*n:               # 3·log2(n) iterations: O(log n)
+        O(1)
+        j *= 2
+    i *= 3
+# Total: O(log² n)
+
+# (d)
+for i in range(n//2, n + 1):        # n/2 iterations: O(n)
+    for j in range(1, n//3 + 1, 2): O(1)   # n/6 iterations: O(n)
+# Total: O(n²)
+```
+
+```javascript
+// (a)
+for (i = 2*n; i >= 0; i -= 3)                 // about 2n/3 iterations: O(n)
+  for (j = 1; j <= n*n*n; j *= 2) { O(1) }    // log2(n³) = 3·log2(n): O(log n)
+// Total: O(n log n)
+
+// (b)
+for (i = n; i >= 1; i = Math.floor(i / 2))    // log2(n) iterations: O(log n)
+  for (j = 1; j <= n/3; j++) { O(1) }         // n/3 iterations: O(n)
+// Total: O(n log n)
+
+// (c)
+for (i = 1; i <= n; i *= 3)                   // log3(n) iterations: O(log n)
+  for (j = 1; j <= n*n*n; j *= 2) { O(1) }    // 3·log2(n) iterations: O(log n)
+// Total: O(log² n)
+
+// (d)
+for (i = Math.floor(n/2); i <= n; i++)        // n/2 iterations: O(n)
+  for (j = 1; j <= n/3; j += 2) { O(1) }      // n/6 iterations: O(n)
+// Total: O(n²)
+```
+
+</CodeTabs>
+
 Example (c) is worth remembering: two nested logarithmic loops give $O(\log^2 n)$, that is, $(\log n)^2$, which is not the same as $O(\log n)$ but is still far below $O(n)$. Example (d) shows that loops covering only a fraction of the range ($n/2$ to $n$, or up to $n/3$) are still linear.
 
 ### Loops with expensive bodies
 
 When the body is not constant, multiply by its cost:
+
+<CodeTabs id="loops-expensive-body">
 
 ```java
 for (i = 1; i <= n; i++)
@@ -193,9 +385,31 @@ for (i = 1; i <= n; i *= 2)
     instruction_O(n);                          // log n · O(n) = O(n log n)
 ```
 
+```python
+for i in range(1, n + 1):
+    instruction_O(n)                # n · O(n) = O(n²)
+
+i = 1
+while i <= n:
+    instruction_O(n)                # log n · O(n) = O(n log n)
+    i *= 2
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  instruction_O(n);                          // n · O(n) = O(n²)
+
+for (i = 1; i <= n; i *= 2)
+  instruction_O(n);                          // log n · O(n) = O(n log n)
+```
+
+</CodeTabs>
+
 ### Conditionals inside loops
 
 When a loop contains a conditional with branches of different cost, a precise analysis counts **how many times** each branch executes:
+
+<CodeTabs id="loops-conditional">
 
 ```java
 for (i = 1; i <= n; i++)
@@ -205,6 +419,24 @@ for (i = 1; i <= n; i++)
         instruction_O(1);       // runs 9n/10 times
 ```
 
+```python
+for i in range(1, n + 1):
+    if i % 10 == 0:
+        instruction_O(n)        # runs n/10 times
+    else:
+        instruction_O(1)        # runs 9n/10 times
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  if (i % 10 === 0)
+    instruction_O(n);       // runs n/10 times
+  else
+    instruction_O(1);       // runs 9n/10 times
+```
+
+</CodeTabs>
+
 The expensive branch runs $n/10$ times, contributing $\frac{n}{10} \cdot O(n) = O(n^2)$; the cheap one contributes $O(n)$. The total is $O(n^2)$. If, instead, the expensive branch ran only a **constant** number of times (for example, only when `i == 1`), it would contribute just $O(n)$ and the total would be $O(n)$. Taking the most expensive branch for every iteration always gives a valid upper bound, but it may not be the tightest one.
 
 ---
@@ -213,18 +445,47 @@ The expensive branch runs $n/10$ times, contributing $\frac{n}{10} \cdot O(n) = 
 
 ### Square-root loops
 
+<CodeTabs id="loops-square-root">
+
 ```java
 for (i = 1; i * i <= n; i++) { O(1) }
 ```
+
+```python
+i = 1
+while i * i <= n:
+    O(1)
+    i += 1
+```
+
+```javascript
+for (i = 1; i * i <= n; i++) { O(1) }
+```
+
+</CodeTabs>
 
 The loop stops when $i^2 \gt n$, that is, when $i \gt \sqrt{n}$, so it runs $\lfloor \sqrt{n} \rfloor$ times: $O(\sqrt{n})$. This is the pattern of the classic primality test, which only needs to try divisors up to $\sqrt{n}$.
 
 ### Harmonic sums
 
+<CodeTabs id="loops-harmonic">
+
 ```java
 for (i = 1; i <= n; i++)
     for (j = 1; j <= n; j += i) { O(1) }
 ```
+
+```python
+for i in range(1, n + 1):
+    for j in range(1, n + 1, i): O(1)
+```
+
+```javascript
+for (i = 1; i <= n; i++)
+  for (j = 1; j <= n; j += i) { O(1) }
+```
+
+</CodeTabs>
 
 The inner loop advances in steps of $i$, so it runs about $n/i$ times. The total is:
 
@@ -238,6 +499,8 @@ where $H_n$ is the **harmonic number**, which grows like $\ln n$. This pattern (
 
 `while` loops are analyzed exactly like `for` loops: identify the variable that controls the loop, its initial value, how it changes in each iteration, and the condition that stops it.
 
+<CodeTabs id="loops-while-halving">
+
 ```java
 int i = n;
 while (i > 1) {
@@ -245,6 +508,23 @@ while (i > 1) {
     i = i / 2;
 }
 ```
+
+```python
+i = n
+while i > 1:
+    O(1)
+    i = i // 2
+```
+
+```javascript
+let i = n;
+while (i > 1) {
+  O(1);
+  i = Math.floor(i / 2);
+}
+```
+
+</CodeTabs>
 
 The variable is halved at each iteration, so this is Pattern 2: $O(\log n)$. Sometimes the variable that controls the loop is not obvious (it may be the size of a data structure, or the distance between two indices, as in binary search); finding it is the first step of the analysis.
 
@@ -263,6 +543,8 @@ The variable is halved at each iteration, so this is Pattern 2: $O(\log n)$. Som
 
   **Question:** Determine the complexity of each fragment.
 
+<CodeTabs id="loops-checkpoint">
+
 ```java
 // (1)
 for (i = 1; i <= n; i++)
@@ -277,6 +559,43 @@ for (j = 1; j <= n; j++)
 for (i = 1; i <= n; i *= 2)
     for (j = 1; j <= i; j++) { O(1) }
 ```
+
+```python
+# (1)
+for i in range(1, n + 1):
+    for j in range(1, 101): O(1)
+
+# (2)
+for i in range(1, n + 1): O(1)
+for j in range(1, n + 1):
+    k = 1
+    while k <= n:
+        O(1)
+        k *= 2
+
+# (3)
+i = 1
+while i <= n:
+    for j in range(1, i + 1): O(1)
+    i *= 2
+```
+
+```javascript
+// (1)
+for (i = 1; i <= n; i++)
+  for (j = 1; j <= 100; j++) { O(1) }
+
+// (2)
+for (i = 1; i <= n; i++) { O(1) }
+for (j = 1; j <= n; j++)
+  for (k = 1; k <= n; k *= 2) { O(1) }
+
+// (3)
+for (i = 1; i <= n; i *= 2)
+  for (j = 1; j <= i; j++) { O(1) }
+```
+
+</CodeTabs>
 
   **Answer:**
   1. $O(n)$. The inner loop runs 100 times, a constant, whatever the value of $n$.

@@ -112,11 +112,27 @@ When loops are nested, or when the number of iterations of the inner loop depend
 
 ### Example 1: a triangular loop
 
+<CodeTabs id="loop-triangular">
+
 ```java
 for (int i = 0; i < n; i++)
     for (int j = i + 1; j < n; j++)
         count++;                       // how many times?
 ```
+
+```python
+for i in range(n):
+    for j in range(i + 1, n):
+        count += 1                    # how many times?
+```
+
+```javascript
+for (let i = 0; i < n; i++)
+  for (let j = i + 1; j < n; j++)
+    count++;                        // how many times?
+```
+
+</CodeTabs>
 
 For each value of $i$, the inner loop runs $n - 1 - i$ times. Therefore:
 
@@ -128,10 +144,26 @@ This is exactly the "half of the pairs" version of the brute-force pairwise prod
 
 ### Example 2: a loop that doubles its counter
 
+<CodeTabs id="loop-doubling">
+
 ```java
 for (int i = 1; i <= n; i *= 2)
     count++;                           // how many times?
 ```
+
+```python
+i = 1
+while i <= n:                         # range() cannot multiply: use while
+    count += 1                        # how many times?
+    i *= 2
+```
+
+```javascript
+for (let i = 1; i <= n; i *= 2)
+  count++;                          // how many times?
+```
+
+</CodeTabs>
 
 The counter takes the values $1, 2, 4, 8, \dots, 2^k$, and the loop stops when $2^k > n$. The number of iterations is the number of powers of 2 that do not exceed $n$:
 
@@ -143,12 +175,30 @@ For $n = 1{,}000{,}000$ that is only 20 iterations. Loops whose counter is **mul
 
 ### Example 3: a matrix
 
+<CodeTabs id="loop-matrix">
+
 ```java
 long total = 0;
 for (int r = 0; r < rows; r++)
     for (int c = 0; c < cols; c++)
         total += matrix[r][c];
 ```
+
+```python
+total = 0
+for r in range(rows):
+    for c in range(cols):
+        total += matrix[r][c]
+```
+
+```javascript
+let total = 0;
+for (let r = 0; r < rows; r++)
+  for (let c = 0; c < cols; c++)
+    total += matrix[r][c];
+```
+
+</CodeTabs>
 
 The body executes $rows \cdot cols$ times. If we take $n$ as the **number of elements** of the matrix, the algorithm is linear in $n$. If the matrix is square and we take $n$ as its **order** (number of rows), the same algorithm executes $n^2$ times. Both statements are correct: what changes is the meaning of $n$, which is why it must always be stated explicitly.
 
@@ -167,6 +217,8 @@ The body executes $rows \cdot cols$ times. If we take $n$ as the **number of ele
 
 For the sum of a vector, $T(n)$ depends only on $n$: the loop always performs the same work, whatever the values in the vector. But for many algorithms, two inputs of the **same size** can require very different amounts of work. Consider searching for a value:
 
+<CodeTabs id="contains-sequential">
+
 ```java
 public static boolean contains(int[] list, int value) {
     for (int i = 0; i < list.length; i++)
@@ -175,6 +227,25 @@ public static boolean contains(int[] list, int value) {
     return false;
 }
 ```
+
+```python
+def contains(lst: list[int], value: int) -> bool:
+    for i in range(len(lst)):
+        if lst[i] == value:
+            return True               # found: stop immediately
+    return False
+```
+
+```javascript
+function contains(list, value) {
+  for (let i = 0; i < list.length; i++)
+    if (list[i] === value)
+      return true;                  // found: stop immediately
+  return false;
+}
+```
+
+</CodeTabs>
 
 <Figure caption="Three searches in the same array of size 8. The size is the same, but the work goes from 1 comparison (the value is first) to 8 (the value is not there).">
   <FigSearchCases />
