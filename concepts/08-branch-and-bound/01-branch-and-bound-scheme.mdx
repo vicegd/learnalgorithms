@@ -142,6 +142,8 @@ Before the search starts, $U$ can be set to $+\infty$. It is much better to star
 
 The following scheme (used throughout the course, and in the package `topics.branchandbound.utils` of the [code repository](https://github.com/vicegd/algorithms)) solves a **minimization** problem. Each node stores a heuristic value, which is its lower bound; for a complete solution, the heuristic value must be its **exact cost**.
 
+<CodeTabs id="branch-and-bound-scheme">
+
 ```java
 protected Heap nodeHeap;          // live nodes, ordered by heuristic value
 protected Node bestNode;          // best solution found so far
@@ -169,6 +171,59 @@ public void branchAndBound(Node initialNode) {
     }
 }
 ```
+
+```python
+import heapq
+
+# node_heap: live nodes, a heap ordered by heuristic value
+# best_node: best solution found so far
+# global_upper_bound: cost of best_node (the pruning limit)
+
+def branch_and_bound(self, initial_node: Node) -> None:
+    heapq.heappush(self.node_heap, initial_node)
+    self.global_upper_bound = initial_node.initial_value_prune_limit()
+
+    while self.node_heap and self.node_heap[0].heuristic_value < self.global_upper_bound:
+        current_node = heapq.heappop(self.node_heap)       # the best live node
+        for child in current_node.expand():
+            if child.is_solution():
+                solution_cost = child.heuristic_value
+                if solution_cost < self.global_upper_bound:  # a better solution
+                    self.global_upper_bound = solution_cost
+                    self.best_node = child
+            elif child.heuristic_value < self.global_upper_bound:
+                heapq.heappush(self.node_heap, child)        # still promising
+            # otherwise: pruned
+```
+
+```javascript
+// nodeHeap: live nodes, ordered by heuristic value (JavaScript has no
+//   heap in its standard library: write one, or use a package)
+// bestNode: best solution found so far
+// globalUpperBound: cost of bestNode (the pruning limit)
+
+branchAndBound(initialNode) {
+  this.nodeHeap.insert(initialNode);
+  this.globalUpperBound = initialNode.initialValuePruneLimit();
+
+  while (!this.nodeHeap.empty() && this.nodeHeap.estimateBest() < this.globalUpperBound) {
+    const currentNode = this.nodeHeap.extractBestNode();
+    for (const child of currentNode.expand()) {
+      if (child.isSolution()) {
+        const solutionCost = child.getHeuristicValue();
+        if (solutionCost < this.globalUpperBound) {   // a better solution
+          this.globalUpperBound = solutionCost;
+          this.bestNode = child;
+        }
+      } else if (child.getHeuristicValue() < this.globalUpperBound) {
+        this.nodeHeap.insert(child);                  // still promising
+      }                                               // otherwise: pruned
+    }
+  }
+}
+```
+
+</CodeTabs>
 
 Several details are worth noticing:
 

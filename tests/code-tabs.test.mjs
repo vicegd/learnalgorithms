@@ -386,7 +386,13 @@ function runProgram(lang, c) {
   // `wrap` puts the blocks inside a class (or other code) that the lesson does not show
   if (c.wrap) blocks = [c.wrap[lang](blocks.join('\n\n'))];
   const support = (c.support && c.support[lang]) || '';
-  const main = c.main[lang].replace(/^\n+|\s+$/g, '');
+  let main = c.main[lang].replace(/^\n+|\s+$/g, '');
+  // `statements`: the blocks are statements, not declarations; they run
+  // after `before` (which declares their variables) and before `main`
+  if (c.statements) {
+    main = [c.before?.[lang], ...blocks, main].filter(Boolean).join('\n');
+    blocks = [];
+  }
   if (lang === 'java') {
     const inside = [];
     const outside = [];
@@ -403,7 +409,12 @@ import java.util.stream.*;
 public class Main {
 ${indent(inside.join('\n\n'), 4)}
 
+    // main runs on an instance, so that the lesson can use static and instance methods
     public static void main(String[] args) throws Exception {
+        new Main().run();
+    }
+
+    void run() throws Exception {
 ${indent(main, 8)}
     }
 }

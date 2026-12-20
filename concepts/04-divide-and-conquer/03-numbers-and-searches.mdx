@@ -33,6 +33,8 @@ $$
 n! = \begin{cases} 1 & \text{if } n = 0 \\ n \cdot (n-1)! & \text{if } n \gt 0 \end{cases}
 $$
 
+<CodeTabs id="factorial-recursive-dc">
+
 ```java
 public long factorialRecursive(int n) {
     if (n < 0) throw new IllegalArgumentException("Undefined for negative numbers");
@@ -43,9 +45,34 @@ public long factorialRecursive(int n) {
 }
 ```
 
+```python
+def factorial_recursive(n: int) -> int:
+    if n < 0:
+        raise ValueError("Undefined for negative numbers")
+    # base case
+    if n == 0 or n == 1:
+        return 1
+    # one subproblem of size n - 1
+    return n * factorial_recursive(n - 1)
+```
+
+```javascript
+function factorialRecursive(n) {
+  if (n < 0) throw new RangeError('Undefined for negative numbers');
+  // base case
+  if (n === 0 || n === 1) return 1;
+  // one subproblem of size n - 1
+  return n * factorialRecursive(n - 1);
+}
+```
+
+</CodeTabs>
+
 **Analysis.** Divide and conquer by **subtraction**: $a = 1$ (one subproblem), $b = 1$ (size $n - 1$), $k = 0$ (a constant amount of work: one multiplication). Since $a = 1$: $O(n^{k+1}) = O(n)$.
 
 It is a **reduction** ($a = 1$), so it can easily be written as a loop, which avoids a recursion of depth $n$:
+
+<CodeTabs id="factorial-iterative-dc">
 
 ```java
 public long factorialIterative(int n) {
@@ -54,6 +81,24 @@ public long factorialIterative(int n) {
     return f;
 }
 ```
+
+```python
+def factorial_iterative(n: int) -> int:
+    f = 1
+    for i in range(2, n + 1):
+        f *= i
+    return f
+```
+
+```javascript
+function factorialIterative(n) {
+  let f = 1;
+  for (let i = 2; i <= n; i++) f *= i;
+  return f;
+}
+```
+
+</CodeTabs>
 
 Both are $O(n)$ in time, but the iterative version needs $O(1)$ extra memory instead of $O(n)$ stack frames. (And remember from the first chapter: with `long`, the result overflows for $n \gt 20$.)
 
@@ -67,6 +112,8 @@ Both are $O(n)$ in time, but the iterative version needs $O(1)$ extra memory ins
 
 To find the position of an element `x` in a vector, examine the first element of the remaining part; if it is not `x`, search in the rest:
 
+<CodeTabs id="search-by-subtraction">
+
 ```java
 private int searchBySubtraction(int i, int[] v, int x) {
     // base case: nothing left, not found
@@ -78,6 +125,31 @@ private int searchBySubtraction(int i, int[] v, int x) {
 }
 ```
 
+```python
+def search_by_subtraction(i: int, v: list[int], x: int) -> int:
+    # base case: nothing left, not found
+    if i == len(v):
+        return -1
+    # base case: found
+    if v[i] == x:
+        return i
+    # one subproblem of size n - 1
+    return search_by_subtraction(i + 1, v, x)
+```
+
+```javascript
+function searchBySubtraction(i, v, x) {
+  // base case: nothing left, not found
+  if (i === v.length) return -1;
+  // base case: found
+  if (v[i] === x) return i;
+  // one subproblem of size n - 1
+  return searchBySubtraction(i + 1, v, x);
+}
+```
+
+</CodeTabs>
+
 $a = 1$, $b = 1$, $k = 0$: $O(n)$ in the worst case, like the iterative version, but with a recursion depth of up to $n$.
 
 <RepoCode files={['divideconquer/search/SequentialSearch.java']} />
@@ -85,6 +157,8 @@ $a = 1$, $b = 1$, $k = 0$: $O(n)$ in the worst case, like the iterative version,
 ### Binary search by division
 
 If the vector is **sorted**, compare `x` with the central element, and search only in the half where it can be:
+
+<CodeTabs id="search-by-division">
 
 ```java
 private int searchByDivision(int left, int right, int[] v, int x) {
@@ -95,6 +169,31 @@ private int searchByDivision(int left, int right, int[] v, int x) {
     else return searchByDivision(center + 1, right, v, x);
 }
 ```
+
+```python
+def search_by_division(left: int, right: int, v: list[int], x: int) -> int:
+    if left > right:
+        return -1                               # empty part: not found
+    center = left + (right - left) // 2
+    if v[center] == x:
+        return center
+    elif v[center] > x:
+        return search_by_division(left, center - 1, v, x)
+    else:
+        return search_by_division(center + 1, right, v, x)
+```
+
+```javascript
+function searchByDivision(left, right, v, x) {
+  if (left > right) return -1;                // empty part: not found
+  const center = left + Math.floor((right - left) / 2);
+  if (v[center] === x) return center;
+  else if (v[center] > x) return searchByDivision(left, center - 1, v, x);
+  else return searchByDivision(center + 1, right, v, x);
+}
+```
+
+</CodeTabs>
 
 Although the code contains **two** recursive calls, only **one** of them is executed in each invocation: $a = 1$, $b = 2$, $k = 0$. Since $a = b^k$ ($1 = 2^0$): $O(n^0 \log n) = O(\log n)$, the result we obtained by counting iterations in the first chapter.
 
@@ -140,12 +239,30 @@ In Java, a `long` can hold up to $F(92)$; $F(93)$ already overflows. For larger 
 
 The definition translates directly into code:
 
+<CodeTabs id="fibonacci-naive">
+
 ```java
 public long fibonacciNaiveRecursive(int n) {
     if (n <= 1) return n;
     return fibonacciNaiveRecursive(n - 1) + fibonacciNaiveRecursive(n - 2);
 }
 ```
+
+```python
+def fibonacci_naive_recursive(n: int) -> int:
+    if n <= 1:
+        return n
+    return fibonacci_naive_recursive(n - 1) + fibonacci_naive_recursive(n - 2)
+```
+
+```javascript
+function fibonacciNaiveRecursive(n) {
+  if (n <= 1) return n;
+  return fibonacciNaiveRecursive(n - 1) + fibonacciNaiveRecursive(n - 2);
+}
+```
+
+</CodeTabs>
 
 **Analysis.** It is divide and conquer by **subtraction** with two subproblems, but of **different sizes** ($n - 1$ and $n - 2$), so the formula does not apply directly. We can bound it:
 
@@ -177,6 +294,8 @@ Repeating the solution of the same subproblems is the hallmark of problems for w
 
 Compute the numbers from the bottom up, keeping only the last two:
 
+<CodeTabs id="fibonacci-iterative">
+
 ```java
 public long fibonacciIterative(int n) {
     if (n == 0) return 0;
@@ -190,12 +309,41 @@ public long fibonacciIterative(int n) {
 }
 ```
 
+```python
+def fibonacci_iterative(n: int) -> int:
+    if n == 0:
+        return 0
+    n1, n2 = 0, 1
+    for i in range(2, n + 1):
+        total = n1 + n2
+        n1 = n2
+        n2 = total
+    return n2
+```
+
+```javascript
+function fibonacciIterative(n) {
+  if (n === 0) return 0;
+  let n1 = 0, n2 = 1;
+  for (let i = 2; i <= n; i++) {
+    const sum = n1 + n2;
+    n1 = n2;
+    n2 = sum;
+  }
+  return n2;
+}
+```
+
+</CodeTabs>
+
 Linear time and constant memory. Each subproblem is solved exactly once.
 
 </TabItem>
 <TabItem value="array" label="With a table: O(n)">
 
 Store all the values in a vector. This uses $O(n)$ memory, but it is the typical structure of a dynamic programming solution, and it keeps every value available in case it is needed later:
+
+<CodeTabs id="fibonacci-array">
 
 ```java
 public long fibonacciArray(int n) {
@@ -209,10 +357,38 @@ public long fibonacciArray(int n) {
 }
 ```
 
+```python
+def fibonacci_array(n: int) -> int:
+    if n <= 1:
+        return n
+    v = [0] * (n + 1)
+    v[0] = 0
+    v[1] = 1
+    for i in range(2, n + 1):
+        v[i] = v[i - 1] + v[i - 2]
+    return v[n]
+```
+
+```javascript
+function fibonacciArray(n) {
+  if (n <= 1) return n;
+  const v = new Array(n + 1);
+  v[0] = 0;
+  v[1] = 1;
+  for (let i = 2; i <= n; i++)
+    v[i] = v[i - 1] + v[i - 2];
+  return v[n];
+}
+```
+
+</CodeTabs>
+
 </TabItem>
 <TabItem value="tail" label="Tail recursive: O(n)">
 
 A recursive version that carries the last two values as parameters, so that there is a single recursive call ($a = 1$, $b = 1$, $k = 0$: $O(n)$):
+
+<CodeTabs id="fibonacci-tail-recursive">
 
 ```java
 public long fibonacciTailRecursive(int n) {
@@ -226,6 +402,35 @@ private long tailHelper(long n1, long n2, int n) {
 }
 ```
 
+```python
+def fibonacci_tail_recursive(n: int) -> int:
+    return tail_helper(0, 1, n)
+
+def tail_helper(n1: int, n2: int, n: int) -> int:
+    if n == 0:
+        return n1
+    if n == 1:
+        return n2
+    return tail_helper(n2, n1 + n2, n - 1)
+# Python does not optimize tail calls either: the depth is still n
+```
+
+```javascript
+function fibonacciTailRecursive(n) {
+  return tailHelper(0, 1, n);
+}
+
+function tailHelper(n1, n2, n) {
+  if (n === 0) return n1;
+  if (n === 1) return n2;
+  return tailHelper(n2, n1 + n2, n - 1);
+}
+// the JavaScript standard allows tail call optimization, but Node.js
+// and most browsers do not implement it: the depth is still n
+```
+
+</CodeTabs>
+
 The recursive call is the **last** operation of the method (a *tail call*). Some languages optimize such calls so that they use no extra stack; Java does not, so the recursion depth is still $n$.
 
 </TabItem>
@@ -238,6 +443,8 @@ $$
 $$
 
 So computing $F(n)$ reduces to raising a $2 \times 2$ matrix to the power $n$, and powers can be computed by **divide and conquer**: $M^n = (M^{n/2})^2$ if $n$ is even, and $M^n = M \cdot (M^{(n-1)/2})^2$ if it is odd. Each step halves the exponent: $a = 1$, $b = 2$, $k = 0$, so $O(\log n)$ multiplications. The code repository contains a compact iterative implementation of this idea, `fibonacciLogarithmic`, which processes the bits of $n$:
+
+<CodeTabs id="fibonacci-logarithmic">
 
 ```java
 public long fibonacciLogarithmic(int n) {
@@ -260,6 +467,53 @@ public long fibonacciLogarithmic(int n) {
     return j;
 }
 ```
+
+```python
+def fibonacci_logarithmic(n: int) -> int:
+    if n == 0:
+        return 0
+    i, j, k, h = 1, 0, 0, 1
+    while n > 0:
+        # odd exponent: multiply by the current power
+        if n % 2 == 1:
+            t = j * h
+            j = i * h + j * k + t
+            i = i * k + t
+        # square the current power
+        t = h * h
+        h = 2 * k * h + t
+        k = k * k + t
+        # halve the exponent
+        n = n // 2
+    return j
+# Python integers never overflow: this is exact for any n
+```
+
+```javascript
+// numbers are exact only up to 2^53, that is, up to F(78):
+// beyond that, use BigInt (0n, 1n...) for all the variables
+function fibonacciLogarithmic(n) {
+  if (n === 0) return 0;
+  let i = 1, j = 0, k = 0, h = 1, t;
+  while (n > 0) {
+    // odd exponent: multiply by the current power
+    if (n % 2 === 1) {
+      t = j * h;
+      j = i * h + j * k + t;
+      i = i * k + t;
+    }
+    // square the current power
+    t = h * h;
+    h = 2 * k * h + t;
+    k = k * k + t;
+    // halve the exponent
+    n = Math.floor(n / 2);
+  }
+  return j;
+}
+```
+
+</CodeTabs>
 
 (With `long` values, all versions overflow beyond $F(92)$; the logarithmic algorithm shows its real advantage with `BigInteger` and very large $n$.)
 
@@ -286,6 +540,8 @@ The **greatest common divisor** of two integers $a$ and $b$ is the largest integ
 
 Try every candidate from 1 up to the smaller of the two numbers, and keep the largest that divides both:
 
+<CodeTabs id="gcd-naive">
+
 ```java
 public long naiveGCD(long a, long b) {
     long gcd = 1;
@@ -296,6 +552,27 @@ public long naiveGCD(long a, long b) {
 }
 ```
 
+```python
+def naive_gcd(a: int, b: int) -> int:
+    gcd = 1
+    for d in range(1, min(a, b) + 1):
+        if a % d == 0 and b % d == 0:
+            gcd = d
+    return gcd
+```
+
+```javascript
+function naiveGCD(a, b) {
+  let gcd = 1;
+  for (let d = 1; d <= Math.min(a, b); d++)
+    if (a % d === 0 && b % d === 0)
+      gcd = d;
+  return gcd;
+}
+```
+
+</CodeTabs>
+
 It is correct, and it looks linear, $O(\min(a, b))$. But what is the **size of the input** here? A number $a$ is written with about $\log_{10} a$ digits (or $\log_2 a$ bits). For numbers of 20 digits, the loop would run up to $10^{20}$ times: **exponential in the number of digits**. When the input is a number, the right measure of its size is the number of digits, not its value.
 
 ### Euclid's algorithm
@@ -305,12 +582,30 @@ We can do much better by knowing something about the problem. Euclid's key obser
 - If $b = 0$, then $\gcd(a, b) = a$, and we stop.
 - Otherwise, compute $r = a \bmod b$ and find $\gcd(b, r)$ with the same scheme.
 
+<CodeTabs id="gcd-euclidean-recursive">
+
 ```java
 private long euclidean(long a, long b) {
     if (b == 0) return a;               // base case
     return euclidean(b, a % b);         // one subproblem, much smaller
 }
 ```
+
+```python
+def euclidean(a: int, b: int) -> int:
+    if b == 0:
+        return a                        # base case
+    return euclidean(b, a % b)          # one subproblem, much smaller
+```
+
+```javascript
+function euclidean(a, b) {
+  if (b === 0) return a;              // base case
+  return euclidean(b, a % b);         // one subproblem, much smaller
+}
+```
+
+</CodeTabs>
 
 For example: $\gcd(300, 120) = \gcd(120, 60) = \gcd(60, 0) = 60$. Two divisions, three calls.
 

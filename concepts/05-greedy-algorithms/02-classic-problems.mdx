@@ -42,6 +42,8 @@ We have a disk with a capacity of **880 MB** and want to store **as many files a
 
 Sorted: 50, 100, 350, 370 | 450, 500, 700, 800, 5000. The first four files occupy $50 + 100 + 350 + 370 = 870$ MB; the next one, 450 MB, does not fit, and neither will any larger one. Result: **4 files**.
 
+<CodeTabs id="greedy-file-count">
+
 ```java
 public int maximizeFileCount(int[] files, int diskCapacity) {
     int[] sorted = files.clone();
@@ -57,6 +59,37 @@ public int maximizeFileCount(int[] files, int diskCapacity) {
     return fileCount;
 }
 ```
+
+```python
+def maximize_file_count(files: list[int], disk_capacity: int) -> int:
+    # O(n log n)
+    ordered = sorted(files)
+    used_space, file_count = 0, 0
+    for size in ordered:
+        # no larger file will fit either
+        if used_space + size > disk_capacity:
+            break
+        used_space += size
+        file_count += 1
+    return file_count
+```
+
+```javascript
+function maximizeFileCount(files, diskCapacity) {
+  // O(n log n) (the comparator sorts numbers, not text)
+  const sorted = [...files].sort((a, b) => a - b);
+  let usedSpace = 0, fileCount = 0;
+  for (const size of sorted) {
+    // no larger file will fit either
+    if (usedSpace + size > diskCapacity) break;
+    usedSpace += size;
+    fileCount++;
+  }
+  return fileCount;
+}
+```
+
+</CodeTabs>
 
 This heuristic is **optimal**. Exchange argument: take any optimal selection of $k$ files. If it contains a file that is larger than some file left out, exchanging them keeps $k$ files and does not increase the space used. Repeating the exchange, we reach the $k$ smallest files, which therefore also fit. So the greedy algorithm, which takes as many of the smallest files as fit, stores at least $k$ files.
 
@@ -148,6 +181,8 @@ $x = (1, 1, 1, 0, 0.8)$: total value **164**.
 
 The data is a counterexample showing that the first two heuristics are **not** optimal. The third one, the best **value per weight unit**, is **optimal** for the fractional knapsack. Intuition (exchange argument): if an optimal solution carried some weight of an object with a lower ratio while leaving out part of an object with a higher ratio, replacing that weight with the better object would increase the value. So the best solution uses the highest ratios first, as the greedy algorithm does.
 
+<CodeTabs id="greedy-fractional-knapsack">
+
 ```java
 public float[] fillKnapsack(int maxWeight, int[] weights, int[] values) {
     // sort the objects by decreasing value/weight (O(n log n))
@@ -169,6 +204,50 @@ public float[] fillKnapsack(int maxWeight, int[] weights, int[] values) {
     return solution;
 }
 ```
+
+```python
+def fill_knapsack(max_weight: int, weights: list[int], values: list[int]) -> list[float]:
+    # sort the objects by decreasing value/weight (O(n log n))
+    # ...
+    current_weight = 0
+    for item in items:
+        # the knapsack is full
+        if current_weight == max_weight:
+            break
+        if current_weight + item.weight <= max_weight:
+            # take the whole object
+            solution[item.index] = 1.0
+            current_weight += item.weight
+        else:
+            # a fraction
+            solution[item.index] = (max_weight - current_weight) / item.weight
+            current_weight = max_weight
+    return solution
+```
+
+```javascript
+function fillKnapsack(maxWeight, weights, values) {
+  // sort the objects by decreasing value/weight (O(n log n))
+  // ...
+  let currentWeight = 0;
+  for (const item of items) {
+    // the knapsack is full
+    if (currentWeight === maxWeight) break;
+    if (currentWeight + item.weight <= maxWeight) {
+      // take the whole object
+      solution[item.index] = 1.0;
+      currentWeight += item.weight;
+    } else {
+      // a fraction
+      solution[item.index] = (maxWeight - currentWeight) / item.weight;
+      currentWeight = maxWeight;
+    }
+  }
+  return solution;
+}
+```
+
+</CodeTabs>
 
 The cost is dominated by sorting: $O(n \log n)$.
 
@@ -269,6 +348,8 @@ A greedy algorithm builds the tour step by step, choosing the next square with a
 1. **A simple one:** go to the **first available** square, in a fixed order of the 8 possible moves.
 2. **A more effective one:** go to the square from which there are **fewer possible onward jumps**. This is **Warnsdorff's rule** (1823). The idea is to visit first the squares that are hard to reach (corners and edges), before they become isolated.
 
+<CodeTabs id="greedy-knight-warnsdorff">
+
 ```java
 private int findBestNextMove(int x, int y) {
     int minOnwardJumps = Integer.MAX_VALUE;
@@ -289,6 +370,46 @@ private int findBestNextMove(int x, int y) {
     return bestMove;
 }
 ```
+
+```python
+def _find_best_next_move(self, x: int, y: int) -> int:
+    min_onward_jumps = math.inf
+    best_move = -1
+    # the 8 knight moves
+    for i in range(8):
+        nx, ny = x + DX[i], y + DY[i]
+        # inside the board and not visited
+        if self._is_valid_square(nx, ny):
+            onward = self._count_onward_jumps(nx, ny)
+            if onward < min_onward_jumps:
+                min_onward_jumps = onward
+                best_move = i
+    # -1 if the knight is stuck
+    return best_move
+```
+
+```javascript
+findBestNextMove(x, y) {
+  let minOnwardJumps = Infinity;
+  let bestMove = -1;
+  // the 8 knight moves
+  for (let i = 0; i < 8; i++) {
+    const nx = x + DX[i], ny = y + DY[i];
+    // inside the board and not visited
+    if (this.isValidSquare(nx, ny)) {
+      const onward = this.countOnwardJumps(nx, ny);
+      if (onward < minOnwardJumps) {
+        minOnwardJumps = onward;
+        bestMove = i;
+      }
+    }
+  }
+  // -1 if the knight is stuck
+  return bestMove;
+}
+```
+
+</CodeTabs>
 
 We ran both heuristics of the code repository on an $8 \times 8$ board, starting from **each of the 64 squares**:
 
@@ -399,6 +520,8 @@ The tree has the edges 1-3, 3-6, 6-4, 3-2 and 2-5, with total weight **15**. In 
 
 An implementation with an adjacency matrix keeps, for every node outside the tree, the weight `dist[v]` of its cheapest edge to the tree:
 
+<CodeTabs id="greedy-prim">
+
 ```java
 static final int INF = Integer.MAX_VALUE;
 
@@ -428,6 +551,66 @@ int prim(int[][] w) {
     return total;
 }
 ```
+
+```python
+import math
+
+INF = math.inf
+
+# w[u][v] = 0 if there is no edge
+def prim(w: list[list[int]]) -> int:
+    n = len(w)
+    in_tree = [False] * n
+    # cheapest edge from v to the tree
+    dist = [INF] * n
+    # start at node 0
+    dist[0] = 0
+    total = 0
+    for step in range(n):
+        # greedy choice: the closest node outside the tree
+        u = -1
+        for v in range(n):
+            if not in_tree[v] and dist[v] != INF and (u == -1 or dist[v] < dist[u]):
+                u = v
+        in_tree[u] = True
+        total += dist[u]
+        # update the candidates
+        for v in range(n):
+            if not in_tree[v] and 0 < w[u][v] < dist[v]:
+                dist[v] = w[u][v]
+    return total
+```
+
+```javascript
+const INF = Infinity;
+
+// w[u][v] = 0 if there is no edge
+function prim(w) {
+  const n = w.length;
+  const inTree = new Array(n).fill(false);
+  // cheapest edge from v to the tree
+  const dist = new Array(n).fill(INF);
+  // start at node 0
+  dist[0] = 0;
+  let total = 0;
+  for (let step = 0; step < n; step++) {
+    // greedy choice: the closest node outside the tree
+    let u = -1;
+    for (let v = 0; v < n; v++)
+      if (!inTree[v] && dist[v] !== INF && (u === -1 || dist[v] < dist[u]))
+        u = v;
+    inTree[u] = true;
+    total += dist[u];
+    // update the candidates
+    for (let v = 0; v < n; v++)
+      if (!inTree[v] && w[u][v] > 0 && w[u][v] < dist[v])
+        dist[v] = w[u][v];
+  }
+  return total;
+}
+```
+
+</CodeTabs>
 
 Each of the $n$ steps scans the $n$ nodes twice: $O(n^2)$, which is optimal for dense graphs given as a matrix. With adjacency lists and a priority queue, it costs $O(m \log n)$ for $m$ edges, better for sparse graphs.
 

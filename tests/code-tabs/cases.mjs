@@ -6,7 +6,9 @@
 //   run       `blocks` are joined into a program per language (inside `wrap`,
 //             if given, and with `support`: code the lesson does not show),
 //             followed by `main`, which prints results; the three programs
-//             must print exactly the same text
+//             must print exactly the same text. With `statements: true`, the
+//             blocks are statements that run after `before` (which declares
+//             their variables) and before `main`
 //   sort      a sorting algorithm: `blocks` go inside a class that implements
 //             SortingAlgorithm (plus `extra` methods), and the three versions
 //             must sort the same inputs to the same result
@@ -20,5 +22,8 @@
 
 import {SORTING} from './sorting.mjs';
 import {PRINCIPLES} from './principles.mjs';
+import {DIVIDE_AND_CONQUER} from './divide-and-conquer.mjs';
+import {GREEDY_AND_DP} from './greedy-and-dp.mjs';
+import {BACKTRACKING} from './backtracking.mjs';
 
-export const CASES = {...PRINCIPLES, ...SORTING};
+export const CASES = {...PRINCIPLES, ...SORTING, ...DIVIDE_AND_CONQUER, ...GREEDY_AND_DP, ...BACKTRACKING};

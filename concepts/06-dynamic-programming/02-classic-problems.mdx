@@ -59,12 +59,30 @@ $$
 
 The recurrence translates directly into a recursive method:
 
+<CodeTabs id="combinations-recursive">
+
 ```java
 public long combinationsRecursive(int n, int k) {
     if (k == 0 || k == n) return 1;
     return combinationsRecursive(n - 1, k - 1) + combinationsRecursive(n - 1, k);
 }
 ```
+
+```python
+def combinations_recursive(n: int, k: int) -> int:
+    if k == 0 or k == n:
+        return 1
+    return combinations_recursive(n - 1, k - 1) + combinations_recursive(n - 1, k)
+```
+
+```javascript
+function combinationsRecursive(n, k) {
+  if (k === 0 || k === n) return 1;
+  return combinationsRecursive(n - 1, k - 1) + combinationsRecursive(n - 1, k);
+}
+```
+
+</CodeTabs>
 
 It has the same problem as Fibonacci: the same subproblems are solved many times. Since every call ends in a base case that returns 1, and the result is the sum of those 1s, computing $C(n, k)$ requires $2\,C(n, k) - 1$ calls. We measured it:
 
@@ -78,6 +96,8 @@ It has the same problem as Fibonacci: the same subproblems are solved many times
 ### Dynamic programming: Pascal's triangle
 
 The different subproblems are the values $C(i, j)$ with $0 \le i \le n$ and $0 \le j \le \min(i, k)$. Store them in a table, filled row by row, from top to bottom: each cell is the sum of the cell above and the cell above-left.
+
+<CodeTabs id="combinations-dp">
 
 ```java
 public long combinationsDP(int n, int k) {
@@ -95,6 +115,39 @@ public long combinationsDP(int n, int k) {
     return table[n][k];
 }
 ```
+
+```python
+def combinations_dp(n: int, k: int) -> int:
+    table = [[0] * (k + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        for j in range(min(i, k) + 1):
+            if j == 0 or j == i:
+                # borders of the triangle
+                table[i][j] = 1
+            else:
+                # Pascal's rule
+                table[i][j] = table[i - 1][j - 1] + table[i - 1][j]
+    return table[n][k]
+```
+
+```javascript
+function combinationsDP(n, k) {
+  const table = Array.from({length: n + 1}, () => new Array(k + 1).fill(0));
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= Math.min(i, k); j++) {
+      if (j === 0 || j === i)
+        // borders of the triangle
+        table[i][j] = 1;
+      else
+        // Pascal's rule
+        table[i][j] = table[i - 1][j - 1] + table[i - 1][j];
+    }
+  }
+  return table[n][k];
+}
+```
+
+</CodeTabs>
 
 The first rows of the table (Pascal's triangle):
 
@@ -191,6 +244,8 @@ Solution: objects **2 and 3**, with total weight 10 and value 10.
   <FigKnapsackTable />
 </Figure>
 
+<CodeTabs id="knapsack01-dp">
+
 ```java
 int knapsack01(int maxWeight, int[] weights, int[] values) {
     int n = weights.length;
@@ -207,6 +262,40 @@ int knapsack01(int maxWeight, int[] weights, int[] values) {
     return v[n][maxWeight];
 }
 ```
+
+```python
+def knapsack01(max_weight: int, weights: list[int], values: list[int]) -> int:
+    n = len(weights)
+    # row 0: no objects, all zeros
+    v = [[0] * (max_weight + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(max_weight + 1):
+            # leave object i
+            v[i][j] = v[i - 1][j]
+            # take it, if it fits
+            if weights[i - 1] <= j:
+                v[i][j] = max(v[i][j], v[i - 1][j - weights[i - 1]] + values[i - 1])
+    return v[n][max_weight]
+```
+
+```javascript
+function knapsack01(maxWeight, weights, values) {
+  const n = weights.length;
+  // row 0: no objects, all zeros
+  const v = Array.from({length: n + 1}, () => new Array(maxWeight + 1).fill(0));
+  for (let i = 1; i <= n; i++)
+    for (let j = 0; j <= maxWeight; j++) {
+      // leave object i
+      v[i][j] = v[i - 1][j];
+      // take it, if it fits
+      if (weights[i - 1] <= j)
+        v[i][j] = Math.max(v[i][j], v[i - 1][j - weights[i - 1]] + values[i - 1]);
+    }
+  return v[n][maxWeight];
+}
+```
+
+</CodeTabs>
 
 <details>
   <summary>🧠 <strong>Checkpoint: Fill a table yourself</strong></summary>
@@ -260,6 +349,8 @@ The answer is **3 coins**. To know which ones, walk back from the last cell: if 
   <FigChangeTable />
 </Figure>
 
+<CodeTabs id="change-dp">
+
 ```java
 // coins sorted, coins[0] == 1
 public int change(int amount, int[] coins) {
@@ -279,6 +370,46 @@ public int change(int amount, int[] coins) {
     return c[n - 1][amount];
 }
 ```
+
+```python
+# coins sorted, coins[0] == 1
+def change(amount: int, coins: list[int]) -> int:
+    n = len(coins)
+    c = [[0] * (amount + 1) for _ in range(n)]
+    for j in range(amount + 1):
+        # only coins of value 1
+        c[0][j] = j
+    for i in range(1, n):
+        for j in range(amount + 1):
+            # do not use coins[i]
+            c[i][j] = c[i - 1][j]
+            if j >= coins[i]:
+                # use it once more
+                c[i][j] = min(c[i][j], 1 + c[i][j - coins[i]])
+    return c[n - 1][amount]
+```
+
+```javascript
+// coins sorted, coins[0] == 1
+function change(amount, coins) {
+  const n = coins.length;
+  const c = Array.from({length: n}, () => new Array(amount + 1).fill(0));
+  for (let j = 0; j <= amount; j++)
+    // only coins of value 1
+    c[0][j] = j;
+  for (let i = 1; i < n; i++)
+    for (let j = 0; j <= amount; j++) {
+      // do not use coins[i]
+      c[i][j] = c[i - 1][j];
+      if (j >= coins[i])
+        // use it once more
+        c[i][j] = Math.min(c[i][j], 1 + c[i][j - coins[i]]);
+    }
+  return c[n - 1][amount];
+}
+```
+
+</CodeTabs>
 
 **Complexity.** The table has $n \times (A + 1)$ cells, each filled in $O(1)$: $O(n \cdot A)$ time and memory. As in the knapsack, it is **pseudo-polynomial**: it depends on the value of $A$. Only the previous row is needed, so the memory can be reduced to a single array of $A + 1$ positions.
 
@@ -344,6 +475,8 @@ For example, $C(2, 4) = \min(9, C(2, 3) + C(3, 4)) = \min(9, 2 + 4) = 6$, and th
 
 </details>
 
+<CodeTabs id="river-minimum-costs">
+
 ```java
 public int[][] minimumCosts(int[][] fee) {
     int n = fee.length;
@@ -358,6 +491,36 @@ public int[][] minimumCosts(int[][] fee) {
     return cost;
 }
 ```
+
+```python
+def minimum_costs(fee: list[list[int]]) -> list[list[int]]:
+    n = len(fee)
+    cost = [[0] * n for _ in range(n)]
+    for i in range(n - 2, -1, -1):
+        for j in range(i + 1, n):
+            best = fee[i][j]                        # direct trip
+            for k in range(i + 1, j):               # first stop at k
+                best = min(best, cost[i][k] + cost[k][j])
+            cost[i][j] = best
+    return cost
+```
+
+```javascript
+function minimumCosts(fee) {
+  const n = fee.length;
+  const cost = Array.from({length: n}, () => new Array(n).fill(0));
+  for (let i = n - 2; i >= 0; i--)
+    for (let j = i + 1; j < n; j++) {
+      let best = fee[i][j];                       // direct trip
+      for (let k = i + 1; k < j; k++)             // first stop at k
+        best = Math.min(best, cost[i][k] + cost[k][j]);
+      cost[i][j] = best;
+    }
+  return cost;
+}
+```
+
+</CodeTabs>
 
 **Complexity.** There are about $n^2 / 2$ pairs, and each one tries up to $n$ intermediate docks: $O(n^3)$ time and $O(n^2)$ memory. It is the same idea as Floyd's algorithm ([Floyd, 1962](https://doi.org/10.1145/367766.368168)) for shortest paths between all pairs of nodes of a graph, simplified by the fact that the boats only go downstream.
 

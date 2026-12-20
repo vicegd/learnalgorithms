@@ -67,6 +67,8 @@ The full code of most of these examples, with tests and time measurements, is in
 - **Candidates**: every element not used yet. A boolean array `used` answers "is element $i$ already in the permutation?" in $O(1)$.
 - **Undo**: unmark the element when going back, so it becomes available for other positions.
 
+<CodeTabs id="permutations">
+
 ```java
 int n;              // number of elements
 int[] sol;          // the permutation being built
@@ -85,6 +87,44 @@ void permutations(int level) {
             }
 }
 ```
+
+```python
+n: int                # number of elements
+sol: list[int]        # the permutation being built
+used: list[bool]      # used[i] == True if element i is already in sol
+
+def permutations(self, level: int) -> None:
+    if level == self.n:                      # a complete permutation
+        print(self.sol)
+    else:
+        for i in range(self.n):
+            if not self.used[i]:             # element i is still available
+                self.used[i] = True          # choose
+                self.sol[level] = i
+                self.permutations(level + 1) # explore
+                self.used[i] = False         # unchoose
+```
+
+```javascript
+n;              // number of elements
+sol;            // the permutation being built
+used;           // used[i] === true if element i is already in sol
+
+permutations(level) {
+  if (level === this.n)                    // a complete permutation
+    console.log(`[${this.sol.join(', ')}]`);
+  else
+    for (let i = 0; i < this.n; i++)
+      if (!this.used[i]) {                 // element i is still available
+        this.used[i] = true;               // choose
+        this.sol[level] = i;
+        this.permutations(level + 1);      // explore
+        this.used[i] = false;              // unchoose
+      }
+}
+```
+
+</CodeTabs>
 
 The call is `permutations(0)`. The order of the output follows the order of the loop, so permutations come out in lexicographic order: `0 1 2 3`, `0 1 3 2`, `0 2 1 3`, `0 2 3 1`, ...
 
@@ -121,6 +161,8 @@ The call is `permutations(0)`. The order of the output follows the order of the 
   - **feasibility**: do not take $v_k$ if it would make the sum exceed $c$;
   - **look-ahead**: do not leave $v_k$ out if, without it, even taking *all* the remaining elements could not reach $c$. An array `remaining[k]` with the sum of $v_k, \dots, v_{n-1}$ (computed once at the start) answers this in $O(1)$.
 
+<CodeTabs id="subset-sum">
+
 ```java
 // the numbers (all positive)
 int[] v;
@@ -148,6 +190,61 @@ void subsets(int level, int sum) {
     }
 }
 ```
+
+```python
+# the numbers (all positive)
+v: list[int]
+# the target sum
+c: int
+# taken[k] == True if v[k] is in the current subset
+taken: list[bool]
+# remaining[k] = v[k] + v[k+1] + ... + v[n-1]; remaining[n] = 0
+remaining: list[int]
+
+def subsets(self, level: int, total: int) -> None:
+    # positive numbers: nothing below can also sum c
+    if total == self.c:
+        self.print_subset(level)
+    elif level < len(self.v):
+        # option 1: take v[level]
+        if total + self.v[level] <= self.c:
+            self.taken[level] = True
+            self.subsets(level + 1, total + self.v[level])
+            self.taken[level] = False
+        # option 2: leave it, if c is still reachable
+        if total + self.remaining[level + 1] >= self.c:
+            self.subsets(level + 1, total)
+```
+
+```javascript
+// the numbers (all positive)
+v;
+// the target sum
+c;
+// taken[k] === true if v[k] is in the current subset
+taken;
+// remaining[k] = v[k] + v[k+1] + ... + v[n-1]; remaining[n] = 0
+remaining;
+
+subsets(level, sum) {
+  // positive numbers: nothing below can also sum c
+  if (sum === this.c)
+    this.printSubset(level);
+  else if (level < this.v.length) {
+    // option 1: take v[level]
+    if (sum + this.v[level] <= this.c) {
+      this.taken[level] = true;
+      this.subsets(level + 1, sum + this.v[level]);
+      this.taken[level] = false;
+    }
+    // option 2: leave it, if c is still reachable
+    if (sum + this.remaining[level + 1] >= this.c)
+      this.subsets(level + 1, sum);
+  }
+}
+```
+
+</CodeTabs>
 
 <Figure caption="The pruned search tree for {1, 2, 3, 4, 5} and c = 10. Each node shows the current sum; solid edges take the next number and dashed edges leave it. The search reaches the 3 solutions with 25 calls instead of the 63 nodes of the full tree.">
   <FigSubsetSumTree />
@@ -196,6 +293,8 @@ Square $(i, j)$ is free if and only if `!a[i] && !b[i+j] && !c[i-j+n-1]`. Placin
 <Tabs>
 <TabItem value="first" label="First solution" default>
 
+<CodeTabs id="n-queens-one">
+
 ```java
 void backtracking(int j) {
     if (j == n) {                     // the n queens are placed
@@ -217,8 +316,54 @@ void backtracking(int j) {
 }
 ```
 
+```python
+def backtracking(self, j: int) -> None:
+    if j == self.n:                   # the n queens are placed
+        self.found = True
+        self.print_solution()         # print (or copy) sol now
+    else:
+        n = self.n
+        for i in range(n):
+            if not self.found and not self.a[i] and not self.b[i + j] and not self.c[i - j + n - 1]:
+                self.sol[j] = i           # a queen in column j and row i
+                self.a[i] = True          # row used
+                self.b[i + j] = True      # diagonal i+j used
+                self.c[i - j + n - 1] = True  # diagonal i-j used
+                self.backtracking(j + 1)
+                self.sol[j] = -1          # leave everything as it was
+                self.a[i] = False
+                self.b[i + j] = False
+                self.c[i - j + n - 1] = False
+```
+
+```javascript
+backtracking(j) {
+  const n = this.n;
+  if (j === n) {                    // the n queens are placed
+    this.found = true;
+    this.printSolution();           // print (or copy) sol now
+  } else
+    for (let i = 0; i < n; i++)
+      if (!this.found && !this.a[i] && !this.b[i + j] && !this.c[i - j + n - 1]) {
+        this.sol[j] = i;            // a queen in column j and row i
+        this.a[i] = true;           // row used
+        this.b[i + j] = true;       // diagonal i+j used
+        this.c[i - j + n - 1] = true;  // diagonal i-j used
+        this.backtracking(j + 1);
+        this.sol[j] = -1;           // leave everything as it was
+        this.a[i] = false;
+        this.b[i + j] = false;
+        this.c[i - j + n - 1] = false;
+      }
+}
+```
+
+</CodeTabs>
+
 </TabItem>
 <TabItem value="all" label="All solutions">
+
+<CodeTabs id="n-queens-all">
 
 ```java
 void backtracking(int j) {
@@ -240,6 +385,50 @@ void backtracking(int j) {
             }
 }
 ```
+
+```python
+def backtracking(self, j: int) -> None:
+    if j == self.n:                   # the n queens are placed
+        self.count += 1
+        self.print_solution()
+    else:
+        n = self.n
+        for i in range(n):
+            if not self.a[i] and not self.b[i + j] and not self.c[i - j + n - 1]:
+                self.sol[j] = i
+                self.a[i] = True
+                self.b[i + j] = True
+                self.c[i - j + n - 1] = True
+                self.backtracking(j + 1)
+                self.sol[j] = -1
+                self.a[i] = False
+                self.b[i + j] = False
+                self.c[i - j + n - 1] = False
+```
+
+```javascript
+backtracking(j) {
+  const n = this.n;
+  if (j === n) {                    // the n queens are placed
+    this.count++;
+    this.printSolution();
+  } else
+    for (let i = 0; i < n; i++)
+      if (!this.a[i] && !this.b[i + j] && !this.c[i - j + n - 1]) {
+        this.sol[j] = i;
+        this.a[i] = true;
+        this.b[i + j] = true;
+        this.c[i - j + n - 1] = true;
+        this.backtracking(j + 1);
+        this.sol[j] = -1;
+        this.a[i] = false;
+        this.b[i + j] = false;
+        this.c[i - j + n - 1] = false;
+      }
+}
+```
+
+</CodeTabs>
 
 </TabItem>
 </Tabs>
@@ -274,6 +463,8 @@ There are no solutions for $n = 2$ and $n = 3$. The classic eight queens puzzle 
 
 The board has symmetries: reflecting a solution vertically (row $i$ becomes row $n - 1 - i$) gives another solution. Every solution with the first queen in the **upper half** of the first column has a mirror image with the first queen in the lower half. For even $n$, it is therefore enough to try only the first $n/2$ rows for the first queen and count each solution twice:
 
+<CodeTabs id="n-queens-symmetry">
+
 ```java
 void backtracking(int j) {
     ...
@@ -282,6 +473,25 @@ void backtracking(int j) {
         ...
 }
 ```
+
+```python
+def backtracking(self, j: int) -> None:
+    ...
+    limit = self.n // 2 if j == 0 else self.n     # first column: only the upper half
+    for i in range(limit):
+        ...
+```
+
+```javascript
+backtracking(j) {
+  /* ... */
+  const limit = (j === 0) ? Math.floor(this.n / 2) : this.n;   // first column: only the upper half
+  for (let i = 0; i < limit; i++)
+    /* ... */;
+}
+```
+
+</CodeTabs>
 
 The number of solutions is `2 * count`. (For odd $n$, the middle row of the first column is its own mirror image and must be explored separately, without doubling.) We measured it:
 
@@ -312,6 +522,8 @@ The work is exactly halved. Using also the rotations and the other reflections o
 - **Level**: the step number $i$. The starting square is step 1, so the first recursive call is for step 2, and the tour is complete when step $n^2$ has been placed.
 - **Valid move**: inside the board and not visited.
 
+<CodeTabs id="knight-tour">
+
 ```java
 // place step i, knight at (x, y)
 void backtracking(int i, int x, int y) {
@@ -334,6 +546,55 @@ void backtracking(int i, int x, int y) {
         }
 }
 ```
+
+```python
+# place step i, knight at (x, y)
+def backtracking(self, i: int, x: int, y: int) -> None:
+    n = self.n
+    # all squares visited
+    if i == n * n + 1:
+        self.found = True
+    else:
+        for k in range(8):
+            if self.found:
+                break
+            # target square
+            u = x + self.a[k]
+            v = y + self.b[k]
+            if 0 <= u < n and 0 <= v < n and self.board[u][v] == 0:
+                # mark
+                self.board[u][v] = i
+                self.backtracking(i + 1, u, v)
+                if not self.found:
+                    # unmark, unless we must keep the tour
+                    self.board[u][v] = 0
+```
+
+```javascript
+// place step i, knight at (x, y)
+backtracking(i, x, y) {
+  const n = this.n;
+  // all squares visited
+  if (i === n * n + 1)
+    this.found = true;
+  else
+    for (let k = 0; k < 8 && !this.found; k++) {
+      // target square
+      const u = x + this.a[k];
+      const v = y + this.b[k];
+      if (u >= 0 && u < n && v >= 0 && v < n && this.board[u][v] === 0) {
+        // mark
+        this.board[u][v] = i;
+        this.backtracking(i + 1, u, v);
+        if (!this.found)
+          // unmark, unless we must keep the tour
+          this.board[u][v] = 0;
+      }
+    }
+}
+```
+
+</CodeTabs>
 
 The condition `if (!found)` before unmarking keeps the finished tour on the board. Without it, the board would be empty when the search returns.
 
@@ -373,6 +634,8 @@ This is the general lesson: **the order in which candidates are tried can matter
 - **Candidates**: the $m$ colors.
 - **Feasibility**: color $col$ is valid for vertex $v$ if no neighbor already colored (those with a smaller index) has it.
 
+<CodeTabs id="graph-coloring">
+
 ```java
 boolean[][] adj;      // adjacency matrix
 int m;                // number of colors
@@ -397,6 +660,55 @@ void coloring(int v) {
             }
 }
 ```
+
+```python
+adj: list[list[bool]]   # adjacency matrix
+m: int                  # number of colors
+color: list[int]        # color[v] = color of vertex v (-1 = not colored yet)
+
+def can_paint(self, v: int, col: int) -> bool:
+    for u in range(v):                     # only vertices already colored
+        if self.adj[v][u] and self.color[u] == col:
+            return False
+    return True
+
+def coloring(self, v: int) -> None:
+    if v == self.n:
+        self.print_coloring()
+    else:
+        for col in range(self.m):
+            if self.can_paint(v, col):
+                self.color[v] = col
+                self.coloring(v + 1)
+                self.color[v] = -1
+```
+
+```javascript
+adj;      // adjacency matrix
+m;        // number of colors
+color;    // color[v] = color of vertex v (-1 = not colored yet)
+
+canPaint(v, col) {
+  for (let u = 0; u < v; u++)            // only vertices already colored
+    if (this.adj[v][u] && this.color[u] === col)
+      return false;
+  return true;
+}
+
+coloring(v) {
+  if (v === this.n)
+    this.printColoring();
+  else
+    for (let col = 0; col < this.m; col++)
+      if (this.canPaint(v, col)) {
+        this.color[v] = col;
+        this.coloring(v + 1);
+        this.color[v] = -1;
+      }
+}
+```
+
+</CodeTabs>
 
 **Example.** For a cycle of 5 vertices (each vertex joined to the next, and the last to the first), the algorithm finds **no coloring with 2 colors** (an odd cycle cannot alternate two colors) and **30 colorings with 3 colors**. The first one found is $(0, 1, 0, 1, 2)$.
 
@@ -430,6 +742,8 @@ There are $3! = 6$ possible assignments, with costs 19, 21, 17, 21, 14 and 16. T
 
 **Bound pruning.** All costs are positive, so the cost of a partial assignment can only grow. If the cost so far plus the cost of the next choice already reaches the best complete cost, that branch cannot lead to a better solution and is discarded.
 
+<CodeTabs id="task-assignment">
+
 ```java
 int[][] cost;
 int[] assign, bestAssign;
@@ -455,6 +769,59 @@ void assignTasks(int agent, int costSoFar) {
 }
 ```
 
+```python
+import math
+
+cost: list[list[int]]
+assign: list[int]
+best_assign: list[int]
+task_used: list[bool]
+best_cost = math.inf
+
+def assign_tasks(self, agent: int, cost_so_far: int) -> None:
+    # a complete assignment
+    if agent == self.n:
+        if cost_so_far < self.best_cost:
+            self.best_cost = cost_so_far
+            # copy it: undo would erase it
+            self.best_assign = self.assign.copy()
+    else:
+        for task in range(self.n):
+            if not self.task_used[task] and cost_so_far + self.cost[agent][task] < self.best_cost:
+                self.task_used[task] = True
+                self.assign[agent] = task
+                self.assign_tasks(agent + 1, cost_so_far + self.cost[agent][task])
+                self.task_used[task] = False
+```
+
+```javascript
+cost;
+assign;
+bestAssign;
+taskUsed;
+bestCost = Infinity;
+
+assignTasks(agent, costSoFar) {
+  // a complete assignment
+  if (agent === this.n) {
+    if (costSoFar < this.bestCost) {
+      this.bestCost = costSoFar;
+      // copy it: undo would erase it
+      this.bestAssign = [...this.assign];
+    }
+  } else
+    for (let task = 0; task < this.n; task++)
+      if (!this.taskUsed[task] && costSoFar + this.cost[agent][task] < this.bestCost) {
+        this.taskUsed[task] = true;
+        this.assign[agent] = task;
+        this.assignTasks(agent + 1, costSoFar + this.cost[agent][task]);
+        this.taskUsed[task] = false;
+      }
+}
+```
+
+</CodeTabs>
+
 Without the condition `costSoFar + cost[agent][task] < bestCost`, this is plain exhaustive search over the $n!$ permutations. With it, the savings are huge. On random $n \times n$ matrices with costs between 1 and 99, we measured:
 
 | $n$ | Calls without pruning | Calls with pruning |
@@ -478,6 +845,8 @@ Both versions return the same optimum. The pruning works better when good soluti
 - **Solution vector**: `cell[0..8]`, the cells read row by row. Level $k$ decides the number in cell $k$.
 - **Candidates**: the numbers not used yet, marked in a boolean array, as for permutations.
 - **Feasibility**: after placing a number, every line (row, column or diagonal) whose three cells are already filled must add up to 15. A line is complete when its last cell (in the reading order) has been filled.
+
+<CodeTabs id="magic-square">
 
 ```java
 // rows
@@ -518,6 +887,83 @@ void magic(int k) {
 }
 ```
 
+```python
+# rows
+LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8],
+         # columns
+         [0, 3, 6], [1, 4, 7], [2, 5, 8],
+         # diagonals
+         [0, 4, 8], [2, 4, 6]]
+
+def __init__(self):
+    self.cell = [0] * 9
+    self.used = [False] * 10
+
+# cells 0..filled-1 are filled
+def lines_ok(self, filled: int) -> bool:
+    for l in self.LINES:
+        last = max(l)
+        if last < filled and self.cell[l[0]] + self.cell[l[1]] + self.cell[l[2]] != 15:
+            # a complete line that does not add up
+            return False
+    return True
+
+def magic(self, k: int) -> None:
+    if k == 9:
+        self.print_square()
+        return
+    for v in range(1, 10):
+        if not self.used[v]:
+            self.used[v] = True
+            self.cell[k] = v
+            # prune as soon as a line fails
+            if self.lines_ok(k + 1):
+                self.magic(k + 1)
+            self.used[v] = False
+            self.cell[k] = 0
+```
+
+```javascript
+// rows
+LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8],
+         // columns
+         [0, 3, 6], [1, 4, 7], [2, 5, 8],
+         // diagonals
+         [0, 4, 8], [2, 4, 6]];
+cell = new Array(9).fill(0);
+used = new Array(10).fill(false);
+
+// cells 0..filled-1 are filled
+linesOk(filled) {
+  for (const l of this.LINES) {
+    const last = Math.max(l[0], l[1], l[2]);
+    if (last < filled && this.cell[l[0]] + this.cell[l[1]] + this.cell[l[2]] !== 15)
+      // a complete line that does not add up
+      return false;
+  }
+  return true;
+}
+
+magic(k) {
+  if (k === 9) {
+    this.printSquare();
+    return;
+  }
+  for (let v = 1; v <= 9; v++)
+    if (!this.used[v]) {
+      this.used[v] = true;
+      this.cell[k] = v;
+      // prune as soon as a line fails
+      if (this.linesOk(k + 1))
+        this.magic(k + 1);
+      this.used[v] = false;
+      this.cell[k] = 0;
+    }
+}
+```
+
+</CodeTabs>
+
 It finds the **8** magic squares (the rotations and reflections of `2 7 6 / 9 5 1 / 4 3 8`) after generating **2,378** nodes, while filling all 9 cells before checking would generate 986,410.
 
 **A look-ahead improvement.** When two cells of a line are filled, the third one is determined: it must be $15$ minus their sum. If that number is outside 1 to 9 or already used, the branch can be pruned before filling the third cell. Even better, the candidates of a cell that completes a line can be reduced to that single value.
@@ -534,6 +980,8 @@ It finds the **8** magic squares (the rotations and reflections of `2 7 6 / 9 5 
 - **Constant-time checks**: three boolean tables, `row[r][v]`, `col[c][v]` and `box[b][v]`, say whether the digit $v$ is already in row $r$, column $c$ or box $b = 3 \lfloor r/3 \rfloor + \lfloor c/3 \rfloor$.
 - **Level**: one empty cell. Each level tries the digits that are not in its row, column or box.
 - **Scheme**: first solution (a well-posed Sudoku has exactly one).
+
+<CodeTabs id="sudoku">
 
 ```java
 // 0 = empty
@@ -561,6 +1009,69 @@ boolean solve() {
     return false;
 }
 ```
+
+```python
+def __init__(self):
+    # 0 = empty
+    self.grid = [[0] * 9 for _ in range(9)]
+    self.row = [[False] * 10 for _ in range(9)]
+    self.col = [[False] * 10 for _ in range(9)]
+    self.box = [[False] * 10 for _ in range(9)]
+
+def solve(self) -> bool:
+    r, c = -1, -1
+    # first empty cell
+    for i in range(81):
+        if self.grid[i // 9][i % 9] == 0:
+            r, c = i // 9, i % 9
+            break
+    # no empty cell: solved
+    if r < 0:
+        return True
+    b = (r // 3) * 3 + c // 3
+    for v in range(1, 10):
+        if not self.row[r][v] and not self.col[c][v] and not self.box[b][v]:
+            self.grid[r][c] = v
+            self.row[r][v] = self.col[c][v] = self.box[b][v] = True
+            # first solution: stop
+            if self.solve():
+                return True
+            self.grid[r][c] = 0
+            self.row[r][v] = self.col[c][v] = self.box[b][v] = False
+    # no digit fits: go back
+    return False
+```
+
+```javascript
+// 0 = empty
+grid = Array.from({length: 9}, () => new Array(9).fill(0));
+row = Array.from({length: 9}, () => new Array(10).fill(false));
+col = Array.from({length: 9}, () => new Array(10).fill(false));
+box = Array.from({length: 9}, () => new Array(10).fill(false));
+
+solve() {
+  let r = -1, c = -1;
+  // first empty cell
+  for (let i = 0; i < 81 && r < 0; i++)
+    if (this.grid[Math.floor(i / 9)][i % 9] === 0) { r = Math.floor(i / 9); c = i % 9; }
+  // no empty cell: solved
+  if (r < 0) return true;
+  const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+  for (let v = 1; v <= 9; v++)
+    if (!this.row[r][v] && !this.col[c][v] && !this.box[b][v]) {
+      this.grid[r][c] = v;
+      this.row[r][v] = this.col[c][v] = this.box[b][v] = true;
+      // first solution: stop
+      if (this.solve()) return true;
+      this.grid[r][c] = 0;
+      this.row[r][v] = this.col[c][v] = this.box[b][v] = false;
+    }
+  // no digit fits: go back
+  return false;
+}
+```
+
+</CodeTabs>
 
 Before calling `solve()`, the given digits are written in the grid and marked in the three tables. Here the grid itself is the solution vector, and the undo step (writing 0 again) is skipped once the solution is found, because `solve()` returns as soon as it succeeds.
 

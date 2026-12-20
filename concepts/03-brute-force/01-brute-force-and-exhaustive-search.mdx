@@ -78,6 +78,8 @@ These numbers grow **exponentially** or **factorially**, and that is the real pr
 
 The brute-force algorithm places the pattern at each position of the text, compares character by character, and moves the pattern **one position** to the right as soon as a character does not match:
 
+<CodeTabs id="string-matching-naive">
+
 ```java
 public static int match(String text, String pattern) {
     int n = text.length();
@@ -92,6 +94,36 @@ public static int match(String text, String pattern) {
     return -1;                                   // not found
 }
 ```
+
+```python
+def match(text: str, pattern: str) -> int:
+    n = len(text)
+    m = len(pattern)
+    for i in range(n - m + 1):                   # every possible position
+        j = 0
+        while j < m and text[i + j] == pattern[j]:
+            j += 1
+        if j == m:                               # the whole pattern matched
+            return i
+    return -1                                    # not found
+```
+
+```javascript
+function match(text, pattern) {
+  const n = text.length;
+  const m = pattern.length;
+  for (let i = 0; i <= n - m; i++) {           // every possible position
+    let j = 0;
+    while (j < m && text[i + j] === pattern[j])
+      j++;
+    if (j === m)                               // the whole pattern matched
+      return i;
+  }
+  return -1;                                   // not found
+}
+```
+
+</CodeTabs>
 
 <Figure caption="Naive string matching of ABAC in ABAABABACABA. At each position the pattern is compared character by character; at the first mismatch it moves one position to the right. Here 16 comparisons find the match at position 5.">
   <FigStringMatching />
@@ -121,6 +153,8 @@ The same algorithm is a thousand times slower on the adversarial input. Interest
 
 Exhaustive search generates the $2^n$ subsets. A simple way to enumerate them is to use the bits of an integer from $0$ to $2^n - 1$: bit $i$ set means "object $i$ is in the subset".
 
+<CodeTabs id="knapsack-exhaustive">
+
 ```java
 int bestValue = 0;
 long bestMask = 0;
@@ -140,6 +174,45 @@ for (long mask = 0; mask < (1L << n); mask++) {
     }
 }
 ```
+
+```python
+best_value = 0
+best_mask = 0
+# every subset
+for mask in range(1 << n):
+    weight, value = 0, 0
+    for i in range(n):
+        # object i is in the subset
+        if mask & (1 << i):
+            weight += w[i]
+            value += v[i]
+    # test: valid and better?
+    if weight <= W and value > best_value:
+        best_value = value
+        best_mask = mask
+```
+
+```javascript
+let bestValue = 0;
+let bestMask = 0;
+// every subset (bit operators work on 32 bits: n must be below 31)
+for (let mask = 0; mask < (1 << n); mask++) {
+  let weight = 0, value = 0;
+  for (let i = 0; i < n; i++)
+    // object i is in the subset
+    if ((mask & (1 << i)) !== 0) {
+      weight += w[i];
+      value += v[i];
+    }
+  // test: valid and better?
+  if (weight <= W && value > bestValue) {
+    bestValue = value;
+    bestMask = mask;
+  }
+}
+```
+
+</CodeTabs>
 
 With the instance used in the [dynamic programming](../06-dynamic-programming/02-classic-problems.mdx) lesson (weights 6, 5, 5, values 8, 5, 5 and $W = 10$), the 8 subsets are:
 

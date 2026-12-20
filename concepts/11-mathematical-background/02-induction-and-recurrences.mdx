@@ -69,6 +69,8 @@ The structure of a recursive algorithm matches the structure of an inductive pro
 
 **Example: fast exponentiation.**
 
+<CodeTabs id="power-divide-and-conquer">
+
 ```java
 static long power(long a, int n) {      // computes a^n, n >= 0
     if (n == 0)
@@ -80,6 +82,31 @@ static long power(long a, int n) {      // computes a^n, n >= 0
         return half * half * a;
 }
 ```
+
+```python
+def power(a: int, n: int) -> int:       # computes a^n, n >= 0
+    if n == 0:
+        return 1
+    half = power(a, n // 2)
+    if n % 2 == 0:
+        return half * half
+    else:
+        return half * half * a
+```
+
+```javascript
+function power(a, n) {                  // computes a^n, n >= 0
+  if (n === 0)
+    return 1;
+  const half = power(a, Math.floor(n / 2));
+  if (n % 2 === 0)
+    return half * half;
+  else
+    return half * half * a;
+}
+```
+
+</CodeTabs>
 
 Claim: `power(a, n)` returns $a^n$ for every $n \ge 0$ (ignoring overflow).
 

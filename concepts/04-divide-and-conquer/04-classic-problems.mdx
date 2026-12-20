@@ -33,6 +33,8 @@ This lesson presents some of the most famous divide and conquer algorithms. Two 
 
 Mergesort sorts a vector by dividing it into two halves, sorting each half recursively and **merging** the two sorted halves:
 
+<CodeTabs id="mergesort-dc">
+
 ```java
 void mergesort(int left, int right, int[] elements) {
     if (right > left) {
@@ -48,7 +50,39 @@ void mergesort(int left, int right, int[] elements) {
 }
 ```
 
+```python
+def mergesort(left: int, right: int, elements: list[int]) -> None:
+    if right > left:
+        # index of the middle element
+        center = (right + left) // 2
+        # sort the left half
+        mergesort(left, center, elements)
+        # sort the right half
+        mergesort(center + 1, right, elements)
+        # merge both halves
+        combine(left, center, center + 1, right, elements)
+```
+
+```javascript
+function mergesort(left, right, elements) {
+  if (right > left) {
+    // index of the middle element
+    const center = Math.floor((right + left) / 2);
+    // sort the left half
+    mergesort(left, center, elements);
+    // sort the right half
+    mergesort(center + 1, right, elements);
+    // merge both halves
+    combine(left, center, center + 1, right, elements);
+  }
+}
+```
+
+</CodeTabs>
+
 To **combine** two sorted halves, copy them into two auxiliary arrays, then repeatedly take the smaller of the first remaining elements of both and put it back into the original array; when one of them runs out, copy the rest of the other one:
+
+<CodeTabs id="mergesort-combine">
 
 ```java
 void combine(int x1, int x2, int y1, int y2, int[] elements) {
@@ -68,6 +102,51 @@ void combine(int x1, int x2, int y1, int y2, int[] elements) {
     while (j < sizeY) elements[k++] = y[j++];
 }
 ```
+
+```python
+def combine(x1: int, x2: int, y1: int, y2: int, elements: list[int]) -> None:
+    # copy the left half and the right half
+    x = elements[x1:x2 + 1]
+    y = elements[y1:y2 + 1]
+
+    i, j, k = 0, 0, x1
+    # take the smaller each time
+    while i < len(x) and j < len(y):
+        if x[i] <= y[j]:
+            elements[k] = x[i]
+            i += 1
+        else:
+            elements[k] = y[j]
+            j += 1
+        k += 1
+    # copy the rest
+    while i < len(x):
+        elements[k] = x[i]
+        i += 1
+        k += 1
+    while j < len(y):
+        elements[k] = y[j]
+        j += 1
+        k += 1
+```
+
+```javascript
+function combine(x1, x2, y1, y2, elements) {
+  // copy the left half and the right half
+  const x = elements.slice(x1, x2 + 1);
+  const y = elements.slice(y1, y2 + 1);
+
+  let i = 0, j = 0, k = x1;
+  // take the smaller each time
+  while (i < x.length && j < y.length)
+    elements[k++] = (x[i] <= y[j]) ? x[i++] : y[j++];
+  // copy the rest
+  while (i < x.length) elements[k++] = x[i++];
+  while (j < y.length) elements[k++] = y[j++];
+}
+```
+
+</CodeTabs>
 
 With **4 5 6 1 3 2 7 8**:
 
@@ -127,6 +206,8 @@ Steps 1 and 3 are the same problem with one disc fewer, so they are solved recur
   <FigHanoi />
 </Figure>
 
+<CodeTabs id="hanoi">
+
 ```java
 /** Moves nDiscs from the source rod to the target rod, with the aid of the work rod */
 void move(int nDiscs, char source, char work, char target) {
@@ -143,6 +224,40 @@ void move(int nDiscs, char source, char work, char target) {
     }
 }
 ```
+
+```python
+def move(n_discs: int, source: str, work: str, target: str) -> None:
+    """Moves n_discs from the source rod to the target rod, with the aid of the work rod"""
+    if n_discs == 1:
+        # a single disc: move it directly
+        move_disc(source, target)
+    else:
+        # 1. n-1 discs to the work rod
+        move(n_discs - 1, source, target, work)
+        # 2. the largest disc to the target
+        move_disc(source, target)
+        # 3. n-1 discs on top of it
+        move(n_discs - 1, work, source, target)
+```
+
+```javascript
+/** Moves nDiscs from the source rod to the target rod, with the aid of the work rod */
+function move(nDiscs, source, work, target) {
+  if (nDiscs === 1) {
+    // a single disc: move it directly
+    moveDisc(source, target);
+  } else {
+    // 1. n-1 discs to the work rod
+    move(nDiscs - 1, source, target, work);
+    // 2. the largest disc to the target
+    moveDisc(source, target);
+    // 3. n-1 discs on top of it
+    move(nDiscs - 1, work, source, target);
+  }
+}
+```
+
+</CodeTabs>
 
 With 3 discs on rod A (source), B (work) and C (target), the call `move(3, 'A', 'B', 'C')` produces 7 moves:
 
@@ -222,6 +337,8 @@ $$
 U \cdot V = wy \cdot 10^n + \big[(w + x)(y + z) - wy - xz\big] \cdot 10^{n/2} + xz
 $$
 
+<CodeTabs id="karatsuba">
+
 ```java
 LargeInteger multiply(LargeInteger u, LargeInteger v) {     // n digits each
     if (n == 1) return u * v;                               // one-digit product
@@ -233,6 +350,32 @@ LargeInteger multiply(LargeInteger u, LargeInteger v) {     // n digits each
     return p.shift(n).add(r.subtract(p).subtract(q).shift(n / 2)).add(q);
 }
 ```
+
+```python
+def multiply(u, v):                                  # n digits each
+    if n == 1:
+        return u * v                                 # one-digit product
+    w, x = first_half(u), second_half(u)
+    y, z = first_half(v), second_half(v)
+    p = multiply(w, y)                               # w·y
+    q = multiply(x, z)                               # x·z
+    r = multiply(w + x, y + z)                       # (w+x)·(y+z)
+    return shift(p, n) + shift(r - p - q, n // 2) + q
+```
+
+```javascript
+function multiply(u, v) {                              // n digits each
+  if (n === 1) return u * v;                           // one-digit product
+  const w = firstHalf(u), x = secondHalf(u);
+  const y = firstHalf(v), z = secondHalf(v);
+  const p = multiply(w, y);                            // w·y
+  const q = multiply(x, z);                            // x·z
+  const r = multiply(w + x, y + z);                    // (w+x)·(y+z)
+  return shift(p, n) + shift(r - p - q, n / 2) + q;
+}
+```
+
+</CodeTabs>
 
 <Figure caption="Splitting both numbers into halves. The direct split needs four products of half size and gains nothing; Karatsuba's identity obtains the middle term with a single extra product, three in total.">
   <FigKaratsuba />
@@ -274,6 +417,8 @@ To simplify, consider first $n = 2^k$. The solution can be represented as a tabl
   - each following player of the first half uses the same sequence with a **cyclic shift** of one position;
   - the players of the second half are filled in symmetrically (if $i$ plays $j$ on a day, then $j$ plays $i$ on that day).
 
+<CodeTabs id="tournament-schedule">
+
 ```java
 void schedule(int[][] table, int lower, int upper) {
     // base case: two players
@@ -291,6 +436,42 @@ void schedule(int[][] table, int lower, int upper) {
     }
 }
 ```
+
+```python
+def schedule(table: list[list[int]], lower: int, upper: int) -> None:
+    # base case: two players
+    if upper - lower == 1:
+        table[lower][1] = upper
+        table[upper][1] = lower
+    else:
+        center = (lower + upper) // 2
+        # calendar of the first half
+        schedule(table, lower, center)
+        # calendar of the second half
+        schedule(table, center + 1, upper)
+        # O(n²): the remaining n/2 days
+        complete_cross_matches(table, lower, center, upper)
+```
+
+```javascript
+function schedule(table, lower, upper) {
+  // base case: two players
+  if (upper - lower === 1) {
+    table[lower][1] = upper;
+    table[upper][1] = lower;
+  } else {
+    const center = Math.floor((lower + upper) / 2);
+    // calendar of the first half
+    schedule(table, lower, center);
+    // calendar of the second half
+    schedule(table, center + 1, upper);
+    // O(n²): the remaining n/2 days
+    completeCrossMatches(table, lower, center, upper);
+  }
+}
+```
+
+</CodeTabs>
 
 For $n = 8$, the resulting calendar (each row lists the opponents of a player, day by day) is:
 

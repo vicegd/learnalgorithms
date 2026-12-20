@@ -66,6 +66,8 @@ To apply divide and conquer to a problem, we need three ingredients:
 
 ### The general pseudocode
 
+<CodeTabs id="divide-and-conquer-scheme">
+
 ```java
 SolutionType divideAndConquer(ProblemType problem) {
     if (problem is sufficiently small)
@@ -77,6 +79,29 @@ SolutionType divideAndConquer(ProblemType problem) {
     return combine(subsolutions);                            // combine
 }
 ```
+
+```python
+def divide_and_conquer(problem):
+    if problem is sufficiently small:
+        return solve_trivial_case(problem)                  # base case
+    subproblems = decompose(problem)                        # divide
+    subsolutions = [divide_and_conquer(p) for p in subproblems]   # conquer
+    return combine(subsolutions)                            # combine
+```
+
+```javascript
+function divideAndConquer(problem) {
+  if (problem is sufficiently small)
+    return solveTrivialCase(problem);                    // base case
+  const subproblems = decompose(problem);                // divide
+  const subsolutions = [];
+  for (let i = 0; i < subproblems.length; i++)
+    subsolutions[i] = divideAndConquer(subproblems[i]);  // conquer
+  return combine(subsolutions);                          // combine
+}
+```
+
+</CodeTabs>
 
 Not every algorithm has all the steps explicitly. In binary search, "combining" is trivial: the solution of the only subproblem is the solution of the problem. In Quicksort, all the work is done when dividing (partitioning), and combining does nothing. In Mergesort, dividing is trivial (compute the middle), and the work is done when combining (merging).
 
@@ -124,6 +149,8 @@ Each recursive call occupies a frame on the call stack. A subtraction scheme wit
 
 The sum of the elements of a vector, which we analyzed in the first chapter, can be solved iteratively or with divide and conquer, both by subtraction and by division:
 
+<CodeTabs id="sum-three-ways">
+
 ```java
 // Iterative: O(n) time, O(1) extra memory
 public int sumIterative(int[] v) {
@@ -149,6 +176,59 @@ private int sumByDivision(int left, int right, int[] v) {
     return sumByDivision(left, mid, v) + sumByDivision(mid + 1, right, v);
 }
 ```
+
+```python
+# Iterative: O(n) time, O(1) extra memory
+def sum_iterative(v: list[int]) -> int:
+    accumulator = 0
+    for i in range(len(v)):
+        accumulator += v[i]
+    return accumulator
+
+# Subtraction (a = 1, b = 1): the sum of the elements from position i
+# is v[i] plus the sum of the elements from position i + 1
+def sum_by_subtraction(i: int, v: list[int]) -> int:
+    # base case: no elements
+    if i == len(v):
+        return 0
+    return v[i] + sum_by_subtraction(i + 1, v)
+
+# Division (a = 2, b = 2): the sum of a part is the sum of its two halves
+def sum_by_division(left: int, right: int, v: list[int]) -> int:
+    # base case: one element
+    if left == right:
+        return v[left]
+    mid = left + (right - left) // 2
+    return sum_by_division(left, mid, v) + sum_by_division(mid + 1, right, v)
+```
+
+```javascript
+// Iterative: O(n) time, O(1) extra memory
+function sumIterative(v) {
+  let accumulator = 0;
+  for (let i = 0; i < v.length; i++)
+    accumulator += v[i];
+  return accumulator;
+}
+
+// Subtraction (a = 1, b = 1): the sum of the elements from position i
+// is v[i] plus the sum of the elements from position i + 1
+function sumBySubtraction(i, v) {
+  // base case: no elements
+  if (i === v.length) return 0;
+  return v[i] + sumBySubtraction(i + 1, v);
+}
+
+// Division (a = 2, b = 2): the sum of a part is the sum of its two halves
+function sumByDivision(left, right, v) {
+  // base case: one element
+  if (left === right) return v[left];
+  const mid = left + Math.floor((right - left) / 2);
+  return sumByDivision(left, mid, v) + sumByDivision(mid + 1, right, v);
+}
+```
+
+</CodeTabs>
 
 With **4 5 6 1 3 2 7 8**, the division version computes $(4 + 5) + (6 + 1)$ and $(3 + 2) + (7 + 8)$, then $16 + 20 = 36$:
 

@@ -127,6 +127,8 @@ The minimum is **26,000**, with the order $(A_1 (A_2 A_3)) A_4$. Storing the bes
 
 <span id="sol-non-adjacent-sum"></span>**6.6.** Keep two values while scanning: the best sum that **includes** the current element and the best that **excludes** it. For each element $x$: the new "include" is the old "exclude" plus $x$, and the new "exclude" is the maximum of the old two.
 
+<CodeTabs id="solution-non-adjacent-sum">
+
 ```java
 int include = 0, exclude = 0;
 for (int x : a) {
@@ -136,6 +138,27 @@ for (int x : a) {
 }
 return Math.max(include, exclude);
 ```
+
+```python
+include, exclude = 0, 0
+for x in a:
+    new_include = exclude + x
+    exclude = max(include, exclude)
+    include = new_include
+return max(include, exclude)
+```
+
+```javascript
+let include = 0, exclude = 0;
+for (const x of a) {
+  const newInclude = exclude + x;
+  exclude = Math.max(include, exclude);
+  include = newInclude;
+}
+return Math.max(include, exclude);
+```
+
+</CodeTabs>
 
 The answer is **41**, choosing $7 + 30 + 4$. Note that greedily taking the largest element first (30) and then the largest allowed ones also gives 41 here, but fails in general: in `5 6 5` it takes 6, while the optimum is $5 + 5 = 10$.
 

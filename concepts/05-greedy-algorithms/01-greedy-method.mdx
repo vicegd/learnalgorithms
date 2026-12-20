@@ -82,6 +82,8 @@ Most greedy algorithms can be described with the same elements:
 
 ### General outline
 
+<CodeTabs id="greedy-outline">
+
 ```java
 void greedy(State currentState) {
     while (!isSolution()) {
@@ -94,7 +96,33 @@ void greedy(State currentState) {
 }
 ```
 
+```python
+def greedy(current_state):
+    while not is_solution():
+        if current_state.meets_heuristic():
+            current_state = selected_state          # accept the selected choice
+        else:
+            # discard it and try the next one
+            current_state = current_state.next_state()
+```
+
+```javascript
+function greedy(currentState) {
+  while (!isSolution()) {
+    if (currentState.meetsHeuristic())
+      currentState = selectedState;          // accept the selected choice
+    else
+      // discard it and try the next one
+      currentState = currentState.nextState();
+  }
+}
+```
+
+</CodeTabs>
+
 In more detail, with the elements above:
+
+<CodeTabs id="greedy-scheme">
 
 ```java
 Solution greedy(Set<Candidate> candidates) {
@@ -110,6 +138,34 @@ Solution greedy(Set<Candidate> candidates) {
 }
 ```
 
+```python
+def greedy(candidates: set):
+    solution = empty
+    while candidates and not is_solution(solution):
+        # the heuristic: the most promising one
+        x = select(candidates)
+        candidates.remove(x)                      # never considered again
+        if is_feasible(solution, x):
+            solution.add(x)                       # decisions are never undone
+    return solution if is_solution(solution) else NO_SOLUTION
+```
+
+```javascript
+function greedy(candidates) {               // a Set
+  let solution = empty;
+  while (candidates.size > 0 && !isSolution(solution)) {
+    // the heuristic: the most promising one
+    const x = select(candidates);
+    candidates.delete(x);                   // never considered again
+    if (isFeasible(solution, x))
+      solution.add(x);                      // decisions are never undone
+  }
+  return isSolution(solution) ? solution : NO_SOLUTION;
+}
+```
+
+</CodeTabs>
+
 When the selection function consists of taking the candidates in a fixed order (by size, by value, by ratio...), the algorithm usually starts by **sorting** the candidates, and its complexity is dominated by that sorting: $O(n \log n)$.
 
 ---
@@ -121,6 +177,8 @@ When the selection function consists of taking the candidates in a fixed order (
 For example, to pay **€2.89** with euro coins (€2, €1, 50, 20, 10, 5, 2 and 1 cents), a cashier would naturally give: one €2 coin, one 50-cent coin, one 20-cent coin, one 10-cent coin, one 5-cent coin and two 2-cent coins. Seven coins, which is optimal.
 
 **Heuristic:** take the coin of the **highest value** that does not exceed the amount that remains to be paid.
+
+<CodeTabs id="greedy-coins">
 
 ```java
 // amount in cents, coins in decreasing order
@@ -136,6 +194,38 @@ int[] calculateCoins(int amount, int[] coins) {
     return solution;
 }
 ```
+
+```python
+# amount in cents, coins in decreasing order
+def calculate_coins(amount: int, coins: list[int]) -> list[int]:
+    solution = [0] * len(coins)
+    remaining = amount
+    for i in range(len(coins)):
+        if remaining == 0:
+            break
+        # as many coins of this value as possible
+        solution[i] = remaining // coins[i]
+        remaining = remaining % coins[i]            # what is left to pay
+    # if remaining > 0, there was no solution
+    return solution
+```
+
+```javascript
+// amount in cents, coins in decreasing order
+function calculateCoins(amount, coins) {
+  const solution = new Array(coins.length).fill(0);
+  let remaining = amount;
+  for (let i = 0; i < coins.length && remaining > 0; i++) {
+    // as many coins of this value as possible
+    solution[i] = Math.floor(remaining / coins[i]);
+    remaining = remaining % coins[i];            // what is left to pay
+  }
+  // if remaining > 0, there was no solution
+  return solution;
+}
+```
+
+</CodeTabs>
 
 Taking as many coins as possible of each value at once (with a division and a remainder) is equivalent to taking them one by one, but faster. The complexity is $O(m)$, where $m$ is the number of different coins.
 

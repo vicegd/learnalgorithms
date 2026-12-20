@@ -153,6 +153,8 @@ To apply the formulas, look at the code of the recursive method and answer three
 
 For example, in Mergesort:
 
+<CodeTabs id="mergesort-analysis">
+
 ```java
 public void mergesort(int[] v, int left, int right) {
     // base case: one element, constant time
@@ -168,6 +170,38 @@ public void mergesort(int[] v, int left, int right) {
     }
 }
 ```
+
+```python
+def mergesort(v: list[int], left: int, right: int) -> None:
+    # base case: one element, constant time
+    if left < right:
+        # O(1)
+        center = (left + right) // 2
+        # call 1, on half the elements
+        mergesort(v, left, center)
+        # call 2, on the other half
+        mergesort(v, center + 1, right)
+        # O(n): goes through the n elements once
+        merge(v, left, center, right)
+```
+
+```javascript
+function mergesort(v, left, right) {
+  // base case: one element, constant time
+  if (left < right) {
+    // O(1)
+    const center = Math.floor((left + right) / 2);
+    // call 1, on half the elements
+    mergesort(v, left, center);
+    // call 2, on the other half
+    mergesort(v, center + 1, right);
+    // O(n): goes through the n elements once
+    merge(v, left, center, right);
+  }
+}
+```
+
+</CodeTabs>
 
 Two calls are executed ($a = 2$), each one on half of the elements ($b = 2$, division), and the rest of the work is dominated by the linear merge ($k = 1$). Since $a = 2 = b^k = 2^1$, Mergesort is $O(n \log n)$.
 

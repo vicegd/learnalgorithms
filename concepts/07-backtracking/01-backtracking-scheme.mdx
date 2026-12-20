@@ -152,6 +152,8 @@ The two schemes below are the skeleton of every backtracking algorithm in this c
 
 Use this scheme when **any** valid solution is enough (or when we only need to know whether one exists). A `found` flag stops the exploration as soon as the first solution appears.
 
+<CodeTabs id="backtracking-one-solution">
+
 ```java
 boolean found = false;
 
@@ -173,10 +175,53 @@ void backtracking(State state) {
 }
 ```
 
+```python
+found = False
+
+def solve(self, initial: State) -> None:
+    self.backtracking(initial)
+    if not self.found:
+        print("THERE IS NO SOLUTION")
+
+def backtracking(self, state: State) -> None:
+    if is_solution(state):
+        process(state)          # print it, copy it...
+        self.found = True
+    else:
+        for child in children_of(state):
+            if not self.found and is_valid(child):
+                self.backtracking(child)
+```
+
+```javascript
+found = false;
+
+solve(initial) {
+  this.backtracking(initial);
+  if (!this.found)
+    console.log('THERE IS NO SOLUTION');
+}
+
+backtracking(state) {
+  if (isSolution(state)) {
+    process(state);          // print it, copy it...
+    this.found = true;
+  } else {
+    for (const child of childrenOf(state))
+      if (!this.found && isValid(child))
+        this.backtracking(child);
+  }
+}
+```
+
+</CodeTabs>
+
 </TabItem>
 <TabItem value="all" label="All / best / worst solutions">
 
 Use this scheme when we need **every** solution, their number, or the **best** (or worst) one according to some objective. The search never stops early.
+
+<CodeTabs id="backtracking-all-solutions">
 
 ```java
 int count = 0;
@@ -199,6 +244,48 @@ void backtracking(State state) {
     }
 }
 ```
+
+```python
+count = 0
+
+def solve(self, initial: State) -> None:
+    self.backtracking(initial)
+    if self.count == 0:
+        print("THERE IS NO SOLUTION")
+
+def backtracking(self, state: State) -> None:
+    if is_solution(state):
+        process(state)          # print it, or compare it with the best so far
+        self.count += 1
+    else:                       # see the note below about this 'else'
+        for child in children_of(state):
+            if is_valid(child):
+                self.backtracking(child)
+```
+
+```javascript
+count = 0;
+
+solve(initial) {
+  this.backtracking(initial);
+  if (this.count === 0)
+    console.log('THERE IS NO SOLUTION');
+}
+
+backtracking(state) {
+  if (isSolution(state)) {
+    process(state);          // print it, or compare it with the best so far
+    this.count++;
+  }
+  else {                     // see the note below about this 'else'
+    for (const child of childrenOf(state))
+      if (isValid(child))
+        this.backtracking(child);
+  }
+}
+```
+
+</CodeTabs>
 
 </TabItem>
 </Tabs>
