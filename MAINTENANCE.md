@@ -55,6 +55,12 @@ Code is shown in Java (the language of the course), Python and JavaScript with `
 3. `npm test` checks that every Python and JavaScript version is valid code, and that no block lacks a language (it needs `java` and `python3`; locally, a missing language is skipped). For a real test, add a case to the file of its chapter in `tests/code-tabs/` (see `cases.mjs`): usually a `run` case, whose three programs must print exactly the same.
 4. When the Java code changes, change the other two versions in the same commit: the test will catch most differences, but not changes in comments.
 
+### The Run button
+
+The Python and JavaScript tabs of every block with a `run` or `sort` case have a **Run** button, and the reader can edit the code before running it. It runs the program of the test case, with the code of the block (as written, or as edited) in place of the block: what the reader runs is what `npm test` checks. Everything runs in the reader's browser, in a Web Worker (`static/workers/code-runner.mjs`), and is stopped after 5 seconds (JavaScript) or 10 seconds (Python). Python is [Pyodide](https://pyodide.org), served by the site itself from `/pyodide/`.
+
+`scripts/generate-code-runs.mjs` (run by `npm start` and `npm run build`) writes the programs to `static/code-runs/`, the list of runnable blocks to `src/data/code-runs.json`, and copies Pyodide from `node_modules` to `static/pyodide/`; none of them are in git. To add a Run button to a block, give it a `run` case. To update Pyodide, update the `pyodide` package. Each run is recorded as a `resource_click` event with `kind: 'code_run'` (the block, the language and whether the code was edited).
+
 ## Pages and navigation
 
 ### Add a tool (an interactive page without lessons)

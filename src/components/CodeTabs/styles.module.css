@@ -14,3 +14,77 @@
   padding: 0.35rem 0.85rem;
   font-size: 0.9rem;
 }
+
+/* Run button, editor and output of the Python and JavaScript blocks */
+
+.runnable :global(.theme-code-block) {
+  margin-bottom: 0.5rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.note {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+}
+
+.editor {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--ifm-color-primary);
+  border-radius: var(--ifm-code-border-radius);
+  background: var(--prism-background-color, var(--ifm-pre-background));
+  color: var(--ifm-font-color-base);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: var(--ifm-code-font-size);
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+
+.result {
+  margin-bottom: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-code-border-radius);
+  overflow: hidden;
+}
+
+.resultHeader {
+  padding: 0.3rem 0.75rem;
+  background: var(--ifm-color-emphasis-200);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.output,
+.error {
+  margin: 0;
+  border-radius: 0;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: var(--ifm-code-font-size);
+}
+
+.error {
+  color: var(--ifm-color-danger-darkest);
+  background: var(--ifm-color-danger-contrast-background);
+}
+
+.empty {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-700);
+}

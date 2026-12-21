@@ -5,6 +5,9 @@
 /build
 
 # Generated files
+/static/code-runs
+/static/pyodide
+/src/data/code-runs.json
 .docusaurus
 .cache-loader
 

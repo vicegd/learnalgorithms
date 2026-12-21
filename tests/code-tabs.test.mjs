@@ -17,51 +17,13 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 import {CASES} from './code-tabs/cases.mjs';
+import * as programs from './code-tabs/programs.mjs';
+import {LANGS, extractBlocks} from './code-tabs/programs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const LANGS = ['java', 'python', 'javascript'];
-const CONTENT_DIRS = ['concepts', 'algorithms'];
 
-// ---------------------------------------------------------------- extraction
-
-function mdxFiles(dir) {
-  const out = [];
-  for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...mdxFiles(p));
-    else if (/\.mdx?$/.test(entry.name)) out.push(p);
-  }
-  return out;
-}
-
-function extractBlocks() {
-  const blocks = {};
-  const problems = [];
-  for (const dir of CONTENT_DIRS) {
-    for (const file of mdxFiles(path.join(ROOT, dir))) {
-      const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-      const rel = path.relative(ROOT, file);
-      for (const m of text.matchAll(/<CodeTabs([^>]*)>([\s\S]*?)<\/CodeTabs>/g)) {
-        const id = /id="([^"]+)"/.exec(m[1])?.[1];
-        if (!id) {
-          problems.push(`${rel}: <CodeTabs> without id`);
-          continue;
-        }
-        if (blocks[id]) problems.push(`${rel}: duplicated CodeTabs id "${id}"`);
-        const code = {};
-        for (const c of m[2].matchAll(/^```(\w+)[^\n]*\n([\s\S]*?)\n```$/gm)) code[c[1]] = c[2];
-        for (const lang of LANGS) {
-          if (!code[lang]) problems.push(`${rel}: CodeTabs "${id}" has no ${lang} version`);
-        }
-        blocks[id] = {file: rel, code};
-      }
-    }
-  }
-  return {blocks, problems};
-}
-
-const {blocks: BLOCKS, problems: PROBLEMS} = extractBlocks();
+const {blocks: BLOCKS, problems: PROBLEMS} = extractBlocks(ROOT);
 
 test('every CodeTabs block has an id and the three languages', () => {
   assert.deepEqual(PROBLEMS, []);
@@ -94,20 +56,10 @@ function skipIfMissing(t, lang) {
   return true;
 }
 
-const indent = (code, spaces) =>
-  code
-    .split('\n')
-    .map((l) => (l ? ' '.repeat(spaces) + l : l))
-    .join('\n');
-
 const code = (id, lang) => BLOCKS[id].code[lang];
-
-// Top-level declarations of the support blocks lose `public`, so that all the
-// Java code fits in one file (java Main.java, without a separate compilation).
-const javaSupport = () =>
-  [code('sorting-algorithm-interface', 'java'), code('sorting-util', 'java')]
-    .map((c) => c.replace(/^public\s+/gm, ''))
-    .join('\n\n');
+const sortProgram = (lang, c) => programs.sortProgram(code, lang, c);
+const stressProgram = (lang, variant) => programs.stressProgram(code, lang, variant);
+const runProgram = (lang, c) => programs.runProgram(code, lang, c);
 
 function run(lang, files, input) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codetabs-'));
@@ -163,92 +115,6 @@ function parseOutput(text) {
     .map((l) => (l.trim() ? l.trim().split(/\s+/).map(Number) : []));
 }
 
-// ------------------------------------------------------------ sort programs
-
-function sortProgram(lang, c) {
-  const parts = c.blocks.map((id) => code(id, lang));
-  if (c.extra) parts.push(c.extra[lang].trim());
-  const body = parts.join('\n\n');
-  if (lang === 'java') {
-    return {
-      'Main.java': `import java.io.*;
-import java.util.*;
-
-public class Main {
-    public static void main(String[] args) throws IOException {
-        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
-        int count = Integer.parseInt(in.readLine().trim());
-        SortingAlgorithm algorithm = new Algorithm();
-        StringBuilder out = new StringBuilder();
-        for (int t = 0; t < count; t++) {
-            String line = in.readLine().trim();
-            int[] a = line.isEmpty() ? new int[0]
-                : Arrays.stream(line.split(" ")).mapToInt(Integer::parseInt).toArray();
-            algorithm.sort(a);
-            for (int k = 0; k < a.length; k++) out.append(k > 0 ? " " : "").append(a[k]);
-            out.append('\\n');
-        }
-        System.out.print(out);
-    }
-}
-
-${javaSupport()}
-
-class Algorithm implements SortingAlgorithm {
-${indent(body, 4)}
-}
-`,
-    };
-  }
-  if (lang === 'python') {
-    return {
-      'util.py': code('sorting-util', 'python') + '\n',
-      'main.py': `import sys
-
-import util
-
-${code('sorting-algorithm-interface', 'python')}
-
-
-class Algorithm:
-${indent(body, 4)}
-
-
-lines = sys.stdin.read().split("\\n")
-algorithm: SortingAlgorithm = Algorithm()
-out = []
-for t in range(int(lines[0])):
-    a = [int(x) for x in lines[1 + t].split()]
-    algorithm.sort(a)
-    out.append(" ".join(map(str, a)))
-print("\\n".join(out))
-`,
-    };
-  }
-  return {
-    'main.mjs': `import {readFileSync} from 'node:fs';
-
-${code('sorting-util', 'javascript')}
-
-${code('sorting-algorithm-interface', 'javascript')}
-
-class Algorithm extends SortingAlgorithm {
-${indent(body, 2)}
-}
-
-const lines = readFileSync(0, 'utf8').split('\\n');
-const algorithm = new Algorithm();
-const out = [];
-for (let t = 0; t < Number(lines[0]); t++) {
-  const a = lines[1 + t].trim() ? lines[1 + t].trim().split(' ').map(Number) : [];
-  algorithm.sort(a);
-  out.push(a.join(' '));
-}
-console.log(out.join('\\n'));
-`,
-  };
-}
-
 for (const [id, c] of Object.entries(CASES)) {
   if (c.kind !== 'sort' || !BLOCKS[id]) continue;
   for (const lang of LANGS) {
@@ -264,47 +130,6 @@ for (const [id, c] of Object.entries(CASES)) {
 }
 
 // ------------------------------------------------------------- stress test
-
-const STRESS_ALGORITHMS = {
-  java: {
-    good: 'SortingAlgorithm algorithm = a -> Arrays.sort(a);',
-    bad: 'SortingAlgorithm algorithm = a -> { Arrays.sort(a); if (a.length > 1 && a[0] != a[1]) Util.swap(a, 0, 1); };',
-  },
-  python: {
-    good: 'class Good:\n    def sort(self, a):\n        a.sort()\n\nalgorithm = Good()',
-    bad:
-      'class Bad:\n    def sort(self, a):\n        a.sort()\n        if len(a) > 1 and a[0] != a[1]:\n            a[0], a[1] = a[1], a[0]\n\nalgorithm = Bad()',
-  },
-  javascript: {
-    good: 'const algorithm = {sort: (a) => a.sort((x, y) => x - y)};',
-    bad:
-      'const algorithm = {sort: (a) => { a.sort((x, y) => x - y); if (a.length > 1 && a[0] !== a[1]) Util.swap(a, 0, 1); }};',
-  },
-};
-
-function stressProgram(lang, variant) {
-  const algorithm = STRESS_ALGORITHMS[lang][variant];
-  const snippet = code('sorting-stress-test', lang);
-  if (lang === 'java') {
-    return {
-      'Main.java': `import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-${indent(algorithm, 8)}
-${indent(snippet, 8)}
-    }
-}
-
-${javaSupport()}
-`,
-    };
-  }
-  if (lang === 'python') {
-    return {'main.py': `${algorithm}\n\n${snippet}\n`};
-  }
-  return {'main.mjs': `${code('sorting-util', 'javascript')}\n\n${algorithm}\n\n${snippet}\n`};
-}
 
 if (BLOCKS['sorting-stress-test']) {
   for (const lang of LANGS) {
@@ -373,64 +198,7 @@ print(json.dumps(bad))
 
 // --------------------------------------------------------------- run cases
 
-// A 'run' case joins its blocks into a program per language and appends a
-// `main` (also per language) that prints results. The three programs must
-// print exactly the same text. Java blocks that declare a class, interface or
-// record go outside class Main (without `public`); the rest (static methods)
-// go inside it. JavaScript imports are moved to the top of the file.
-
-const TOP_LEVEL_JAVA = /^(?:public\s+)?(?:final\s+|abstract\s+)?(?:class|interface|record|enum)\b/m;
-
-function runProgram(lang, c) {
-  let blocks = c.blocks.map((id) => code(id, lang));
-  // `wrap` puts the blocks inside a class (or other code) that the lesson does not show
-  if (c.wrap) blocks = [c.wrap[lang](blocks.join('\n\n'))];
-  const support = (c.support && c.support[lang]) || '';
-  let main = c.main[lang].replace(/^\n+|\s+$/g, '');
-  // `statements`: the blocks are statements, not declarations; they run
-  // after `before` (which declares their variables) and before `main`
-  if (c.statements) {
-    main = [c.before?.[lang], ...blocks, main].filter(Boolean).join('\n');
-    blocks = [];
-  }
-  if (lang === 'java') {
-    const inside = [];
-    const outside = [];
-    for (const b of [...blocks, support]) {
-      if (!b) continue;
-      if (TOP_LEVEL_JAVA.test(b.split('\n').find((l) => l.trim() && !l.trim().startsWith('//') && !l.trim().startsWith('@')) || '')) outside.push(b.replace(/^public\s+/m, ''));
-      else inside.push(b);
-    }
-    return {
-      'Main.java': `import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-
-public class Main {
-${indent(inside.join('\n\n'), 4)}
-
-    // main runs on an instance, so that the lesson can use static and instance methods
-    public static void main(String[] args) throws Exception {
-        new Main().run();
-    }
-
-    void run() throws Exception {
-${indent(main, 8)}
-    }
-}
-
-${outside.join('\n\n')}
-`,
-    };
-  }
-  if (lang === 'python') {
-    return {'main.py': `${[...blocks, support].filter(Boolean).join('\n\n\n')}\n\n\n${main}\n`};
-  }
-  const all = [...blocks, support, main].filter(Boolean).join('\n\n');
-  const imports = [...new Set(all.match(/^import .*$/gm) || [])];
-  return {'main.mjs': `${imports.join('\n')}\n\n${all.replace(/^import .*$/gm, '')}\n`};
-}
-
+// The three programs of a 'run' case must print exactly the same text.
 for (const [id, c] of Object.entries(CASES)) {
   if (c.kind !== 'run') continue;
   test(`${id}: Java, Python and JavaScript print the same`, (t) => {
@@ -444,3 +212,43 @@ for (const [id, c] of Object.entries(CASES)) {
     assert.equal(outputs.javascript, outputs.java, 'JavaScript differs from Java');
   });
 }
+
+// ------------------------------------------------------------ Run button
+
+// The "Run" button of the site runs the programs of the cases above, with the
+// code of the block put back in place of a marker (scripts/generate-code-runs.mjs
+// and static/workers/code-runner*.mjs). Putting the code back must give the
+// same programs, and JavaScript must print the same in the page's runner as
+// in Node.js. The sorting cases print a few examples on the site instead of
+// reading stdin: those programs must run too.
+
+test('the Run button runs the tested programs', async (t) => {
+  if (skipIfMissing(t, 'python')) return;
+  const core = await import('../static/workers/code-runner-core.mjs');
+  const normalize = (files) =>
+    Object.fromEntries(Object.entries(files).map(([k, v]) => [k, v.replace(/[ \t]+$/gm, '')]));
+  const done = new Set();
+  for (const c of Object.values(CASES)) {
+    if (c.kind !== 'run' && c.kind !== 'sort') continue;
+    const build = c.kind === 'run' ? programs.runProgram : programs.sortDemoProgram;
+    for (const id of c.blocks) {
+      if (done.has(id)) continue;
+      done.add(id);
+      for (const lang of ['python', 'javascript']) {
+        const marked = build((i, l) => (i === id ? core.MARKER : code(i, l)), lang, c);
+        const inserted = Object.fromEntries(
+          Object.entries(marked).map(([name, text]) => [name, core.insertCode(text, code(id, lang))]),
+        );
+        const expected = build(code, lang, c);
+        assert.deepEqual(normalize(inserted), normalize(expected), `${id} (${lang}): the code is not put back as it was`);
+        if (lang === 'javascript') {
+          const out = core.outputCollector();
+          core.runJavaScript(inserted['main.mjs'], out);
+          assert.equal(out.text.trimEnd(), run('javascript', inserted, '').trimEnd(), `${id}: the page's runner prints something else`);
+        } else if (c.kind === 'sort') {
+          assert.match(run('python', inserted, ''), /^before: \[4, 5, 6, 1, 3, 2, 7, 8\]\nafter:  \[1, 2, 3, 4, 5, 6, 7, 8\]/, id);
+        }
+      }
+    }
+  }
+});
