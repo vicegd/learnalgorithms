@@ -1,0 +1,30 @@
+/* First-visit privacy notice, bottom left (the other notices are at the bottom right and center) */
+.notice {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 320;
+  max-width: min(25rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--ifm-color-primary);
+  background: var(--ifm-background-surface-color);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.text {
+  margin: 0 0 0.6rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
+.link {
+  font-weight: 600;
+}
