@@ -11,6 +11,12 @@ services:
       - "127.0.0.1:${API_HOST_PORT:-8083}:8080"  # only reachable from the server itself
     volumes:
       - api-data:/data
+      # Unix socket of the code runner (runner/README.md); POST /run answers 503 while it is not installed
+      - /run/la-runner:/run/la-runner
+    group_add:
+      - "10002"                      # la-runner-api: the only group that can open the runner socket
+    environment:
+      RUNNER_SOCKET: /run/la-runner/runner.sock
     read_only: true                  # immutable container file system
     tmpfs:
       - /tmp

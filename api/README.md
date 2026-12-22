@@ -46,6 +46,10 @@ docker compose --profile caddy up -d --build
 
 Use the `caddy` profile only if ports 80 and 443 are free; otherwise proxy `127.0.0.1:8080` from the existing web server (`deploy/nginx-api.conf`).
 
+### Code runner
+
+`POST /run` runs the Java code of the lessons (the **Run** button) in a separate, isolated service of the server: see [runner/README.md](runner/README.md). Until it is installed, the endpoint answers 503.
+
 ### Visit statistics
 
 The API counts visitors without cookies. For each request it computes, in memory, an HMAC of the IP address and the browser with a salt that changes every day, and keeps only the first 16 characters: the same visitor counts once per day, and visits cannot be linked across days. The country comes from a local IP-to-country table, and only its two-letter code is kept; the IP address is never stored or logged. Requests from crawlers and monitors are discarded.

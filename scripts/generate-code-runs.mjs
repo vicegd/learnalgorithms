@@ -2,7 +2,7 @@
 // `npm start` and `npm run build`; the outputs are not in git):
 //
 // - static/code-runs/<id>.json: for each block that has a 'run' or 'sort' test
-//   case (tests/code-tabs/cases.mjs), the Python and JavaScript programs of the
+//   case (tests/code-tabs/cases.mjs), the Java, Python and JavaScript programs of the
 //   case, with the code of the block replaced by a marker, and the code of the
 //   block itself. The page puts the code (as written in the lesson, or as
 //   edited by the reader) in place of the marker and runs the program.
@@ -19,8 +19,10 @@ import {extractBlocks, runProgram, sortDemoProgram} from '../tests/code-tabs/pro
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MARKER = '__LEARNALGORITHMS_CODE__';
-const LANGS = ['python', 'javascript'];
-const MAIN = {python: 'main.py', javascript: 'main.mjs'};
+// Java runs on the server (POST /run of the API, see api/runner); the page
+// only needs its programs, which the API reads from here.
+const LANGS = ['java', 'python', 'javascript'];
+const MAIN = {java: 'Main.java', python: 'main.py', javascript: 'main.mjs'};
 
 const {blocks, problems} = extractBlocks(ROOT);
 if (problems.length) {

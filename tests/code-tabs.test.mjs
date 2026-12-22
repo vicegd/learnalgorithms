@@ -217,7 +217,8 @@ for (const [id, c] of Object.entries(CASES)) {
 
 // The "Run" button of the site runs the programs of the cases above, with the
 // code of the block put back in place of a marker (scripts/generate-code-runs.mjs
-// and static/workers/code-runner*.mjs). Putting the code back must give the
+// and static/workers/code-runner*.mjs in the browser; POST /run of the API for
+// Java, which puts the code back in the same way). Putting the code back must give the
 // same programs, and JavaScript must print the same in the page's runner as
 // in Node.js. The sorting cases print a few examples on the site instead of
 // reading stdin: those programs must run too.
@@ -234,7 +235,7 @@ test('the Run button runs the tested programs', async (t) => {
     for (const id of c.blocks) {
       if (done.has(id)) continue;
       done.add(id);
-      for (const lang of ['python', 'javascript']) {
+      for (const lang of LANGS) {
         const marked = build((i, l) => (i === id ? core.MARKER : code(i, l)), lang, c);
         const inserted = Object.fromEntries(
           Object.entries(marked).map(([name, text]) => [name, core.insertCode(text, code(id, lang))]),
@@ -245,8 +246,9 @@ test('the Run button runs the tested programs', async (t) => {
           const out = core.outputCollector();
           core.runJavaScript(inserted['main.mjs'], out);
           assert.equal(out.text.trimEnd(), run('javascript', inserted, '').trimEnd(), `${id}: the page's runner prints something else`);
-        } else if (c.kind === 'sort') {
-          assert.match(run('python', inserted, ''), /^before: \[4, 5, 6, 1, 3, 2, 7, 8\]\nafter:  \[1, 2, 3, 4, 5, 6, 7, 8\]/, id);
+        } else if (c.kind === 'sort' && AVAILABLE[lang]) {
+          // the Java and Python versions of the sorting examples run only here
+          assert.match(run(lang, inserted, ''), /^before: \[4, 5, 6, 1, 3, 2, 7, 8\]\nafter:  \[1, 2, 3, 4, 5, 6, 7, 8\]/, `${id} (${lang})`);
         }
       }
     }

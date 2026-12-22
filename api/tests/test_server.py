@@ -722,3 +722,102 @@ class VisitCountTest(unittest.TestCase):
         self.assertEqual(v["pageViews"], sum(r["views"] for r in st.stats_summary(days=1)["topPages"]))
         self.assertEqual(v["readingMs"], 0)  # the fixture's page_leave events have no duration
         self.assertEqual(v["referrers"], [{"domain": "Direct", "visits": 4}])
+
+
+class RunTest(unittest.TestCase):
+    """POST /run: the reader's code goes into the program of the block and to the runner."""
+
+    TEMPLATE = {
+        "java": {"files": {"Main.java": "public class Main {\n    __LEARNALGORITHMS_CODE__\n    public static void main(String[] a) {}\n}\n"},
+                 "main": "Main.java", "code": "int x;"},
+        "python": {"files": {"main.py": "__LEARNALGORITHMS_CODE__\nprint(f())\n", "util.py": "X = 1\n"},
+                   "main": "main.py", "code": "def f(): return 1"},
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.calls = []
+        cls.answer = (200, {"status": "ok", "exitCode": 0, "output": "42\n", "truncated": False, "seconds": 1.2, "extra": "x"})
+
+        def runner(lang, files):
+            cls.calls.append((lang, files))
+            return cls.answer
+
+        cls.app = server.App(
+            server.Store(os.path.join(cls.tmp.name, "r.db")),
+            code_runs_fetch=lambda block: cls.TEMPLATE if block == "bubble-sort" else None,
+            code_runner=runner,
+        )
+        cls.app_off = server.App(server.Store(os.path.join(cls.tmp.name, "o.db")), code_runs_fetch=lambda b: cls.TEMPLATE)
+        cls.app_off.code_runner = None
+        cls.servers = []
+        for app in (cls.app, cls.app_off):
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(app))
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            cls.servers.append(httpd)
+        cls.base = f"http://127.0.0.1:{cls.servers[0].server_address[1]}"
+        cls.base_off = f"http://127.0.0.1:{cls.servers[1].server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        for httpd in cls.servers:
+            httpd.shutdown()
+            httpd.server_close()
+        cls.app.store.db.close()
+        cls.app_off.store.db.close()
+        cls.tmp.cleanup()
+
+    def run_code(self, body, base=None, origin=ORIGIN, ip="7.7.7.7"):
+        r = urllib.request.Request((base or self.base) + "/run", data=json.dumps(body).encode(), method="POST",
+                                   headers={"Origin": origin, "Content-Type": "application/json", "X-Real-IP": ip,
+                                            "User-Agent": "Mozilla/5.0 test"})
+        try:
+            with urllib.request.urlopen(r) as resp:
+                return resp.status, json.loads(resp.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read() or b"{}")
+
+    def test_runs_the_code_inside_the_program(self):
+        self.calls.clear()
+        status, data = self.run_code({"block": "bubble-sort", "lang": "java", "code": "int y;\nint z;"})
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {"status": "ok", "exitCode": 0, "output": "42\n", "truncated": False, "seconds": 1.2})
+        lang, files = self.calls[-1]
+        self.assertEqual(lang, "java")
+        self.assertEqual(files["Main.java"], "public class Main {\n    int y;\n    int z;\n    public static void main(String[] a) {}\n}\n")
+
+    def test_only_enabled_languages(self):
+        self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "python", "code": "x"})[0], 400)
+        self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "javascript", "code": "x"})[0], 400)
+
+    def test_rejects_bad_requests(self):
+        self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "java", "code": "x"}, origin="https://evil.example")[0], 403)
+        self.assertEqual(self.run_code({"block": "../etc/passwd", "lang": "java", "code": "x"})[0], 400)
+        self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "java", "code": 5})[0], 400)
+        self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "java", "code": "x" * (server.MAX_RUN_CODE + 1)})[0], 400)
+        self.assertEqual(self.run_code({"block": "no-such-block", "lang": "java", "code": "x"})[0], 404)
+
+    def test_runner_not_installed_or_busy(self):
+        self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "java", "code": "x"}, base=self.base_off)[0], 503)
+        old = type(self).answer
+        type(self).answer = (503, {"error": "busy"})
+        try:
+            self.assertEqual(self.run_code({"block": "bubble-sort", "lang": "java", "code": "x"})[0], 503)
+        finally:
+            type(self).answer = old
+
+    def test_rate_limit(self):
+        app = self.app
+        old = app.run_limiter
+        app.run_limiter = server.RateLimiter(2, 3600)
+        try:
+            codes = [self.run_code({"block": "bubble-sort", "lang": "java", "code": "x"}, ip="9.9.9.9")[0] for _ in range(3)]
+        finally:
+            app.run_limiter = old
+        self.assertEqual(codes, [200, 200, 429])
+
+    def test_insert_code_keeps_the_indentation(self):
+        self.assertEqual(server.insert_code("a\n  __LEARNALGORITHMS_CODE__\nb", "x\n\n  y"), "a\n  x\n\n    y\nb")
+        # the code is inserted as text, never as a regular expression replacement
+        self.assertEqual(server.insert_code("__LEARNALGORITHMS_CODE__", r"\1 \g<0>"), r"\1 \g<0>")

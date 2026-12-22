@@ -12,6 +12,7 @@ STRIDE analysis of `api.learnalgorithms.dev`. Reviewed whenever an endpoint is a
 ## Trust boundaries
 
 Browser → HTTPS → reverse proxy (Caddy or nginx) → API container (127.0.0.1:8080) → SQLite volume.
+API container → Unix socket → code runner (host service `la-runner`) → one gVisor container per run (`POST /run`, see `runner/README.md`).
 GitHub calls the webhook endpoint. The IP-to-country table is a local file in the data volume, so no visitor data leaves the server.
 
 ## Threats and mitigations
@@ -39,6 +40,10 @@ GitHub calls the webhook endpoint. The IP-to-country table is a local file in th
 | Denial of service | Starving the other services of the server | Container limited to 0.5 CPU, 256 MB and 100 processes |
 | **E**levation of privilege | Container escape or abuse | Non-root user, read-only file system, all capabilities dropped, `no-new-privileges` |
 | Elevation of privilege | Vulnerable dependencies | No third-party packages; base image updated by Dependabot; CodeQL analysis |
+| Elevation of privilege | Code sent to `POST /run` escaping its sandbox | Each run in a new container with gVisor (user-space kernel), no network, read-only file system, user nobody, no capabilities, `no-new-privileges`; only the code runner can start containers, and the API container cannot reach Docker |
+| Elevation of privilege | Abuse of the runner through the API | The runner listens only on a Unix socket of group `la-runner-api` (only the API container joins it), accepts only `{lang, files}` with fixed images and commands, and validates the file names; the API only sends the code of a known block inside the program published by the site |
+| Denial of service | Code that loops, forks or fills memory, disk or output (`POST /run`) | 256 MB without swap, 1 CPU, 64 processes, 64 files, 8 MB per file, 64 MB `/tmp`, 15 s, 20,000 characters of output; one run at a time with a 20 s queue; 120 runs per hour and IP; 20,000 characters of code |
+| Information disclosure | Code of the readers | Not stored and not logged, by the API or the runner; the run event of the site only says whether the code was edited |
 | Elevation of privilege | Server compromise | SSH keys only, firewall with the needed ports only, fail2ban, automatic security updates |
 
 ## Verification

@@ -453,6 +453,30 @@ paths:
         '403': { description: Origin not allowed }
         '429': { description: Rate limited }
         '503': { description: Badge signing disabled }
+  /run:
+    post:
+      summary: Run the code of a lesson block in the isolated code runner
+      description: >-
+        Puts the code in the program of the block published by the site (code-runs/{block}.json) and runs it
+        in a new gVisor container without network (see api/runner). The code is neither stored nor logged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [block, lang, code]
+              properties:
+                block: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,79}$' }
+                lang: { type: string, enum: [java] }
+                code: { type: string, maxLength: 20000 }
+      responses:
+        '200': { description: 'Result: {status (ok | timeout), exitCode, output, truncated, seconds}' }
+        '400': { description: Invalid block, language or code }
+        '403': { description: Origin not allowed }
+        '404': { description: Unknown block }
+        '429': { description: Rate limited }
+        '503': { description: Code runner busy or not available }
   /questions/status:
     post:
       summary: Status and answers of up to 20 tickets

@@ -2,6 +2,7 @@ import React from 'react';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import RUNNABLE from '@site/src/data/code-runs.json';
+import {SERVER_LANGUAGES} from '@site/src/utils/codeRunner';
 import RunnableCode from './RunnableCode';
 import styles from './styles.module.css';
 
@@ -28,8 +29,8 @@ import styles from './styles.module.css';
  *
  * `id` is a fixed name for the block; `tests/code-tabs.test.mjs` uses it to
  * run the three versions against the same test cases (see `tests/code-tabs/`).
- * The Python and JavaScript versions of the blocks that have a test case get a
- * "Run" button (see RunnableCode and scripts/generate-code-runs.mjs).
+ * The versions of the blocks that have a test case get a "Run" button (see
+ * RunnableCode, src/utils/codeRunner.js and scripts/generate-code-runs.mjs).
  */
 const LANGUAGES = [
   {value: 'java', label: 'Java'},
@@ -45,6 +46,9 @@ function languageOf(child) {
 }
 
 const RUNNABLE_IDS = new Set(RUNNABLE);
+// languages with a Run button: Python and JavaScript always (they run in the
+// browser), Java when the server runner is on
+const RUN_LANGUAGES = new Set(['python', 'javascript', ...SERVER_LANGUAGES]);
 
 export default function CodeTabs({id, children}) {
   const blocks = {};
@@ -58,7 +62,7 @@ export default function CodeTabs({id, children}) {
       <Tabs groupId="code-language" defaultValue="java" className={styles.tabs}>
         {present.map((l) => (
           <TabItem key={l.value} value={l.value} label={l.label}>
-            {l.value !== 'java' && RUNNABLE_IDS.has(id) ? (
+            {RUN_LANGUAGES.has(l.value) && RUNNABLE_IDS.has(id) ? (
               <RunnableCode id={id} lang={l.value}>
                 {blocks[l.value]}
               </RunnableCode>

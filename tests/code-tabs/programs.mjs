@@ -162,6 +162,31 @@ export function sortDemoProgram(code, lang, c) {
   if (c.extra) parts.push(c.extra[lang].trim());
   const body = parts.join('\n\n');
   const examples = JSON.stringify(SORT_EXAMPLES).replace(/,/g, ', ');
+  if (lang === 'java') {
+    const javaExamples = examples.replace(/\[/g, '{').replace(/\]/g, '}');
+    return {
+      'Main.java': `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        SortingAlgorithm algorithm = new Algorithm();
+        for (int[] a : new int[][] ${javaExamples}) {
+            System.out.println("before: " + Arrays.toString(a));
+            algorithm.sort(a);
+            System.out.println("after:  " + Arrays.toString(a));
+            System.out.println();
+        }
+    }
+}
+
+${javaSupport(code)}
+
+class Algorithm implements SortingAlgorithm {
+${indent(body, 4)}
+}
+`,
+    };
+  }
   if (lang === 'python') {
     return {
       'util.py': code('sorting-util', 'python') + '\n',

@@ -1,11 +1,13 @@
 import React, {useRef, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {trackEvent} from '@site/src/telemetry';
+import {RUN_ENDPOINT, SERVER_LANGUAGES} from '@site/src/utils/codeRunner';
 import styles from './styles.module.css';
 
 // Seconds a run may take before the page stops it (for Python, counted once
 // Python is loaded).
 const LIMIT_SECONDS = {javascript: 5, python: 10};
+const SERVER = new Set(SERVER_LANGUAGES);
 
 // The programs of each block (static/code-runs/<id>.json), loaded on demand.
 const programs = new Map();
@@ -40,7 +42,8 @@ function stopWorker(lang) {
 let running = false; // one run at a time in the whole page
 
 /**
- * A Python or JavaScript block with a "Run" button. The program around the
+ * A block with a "Run" button: Python and JavaScript run in a Web Worker of
+ * the page, Java (when it is in SERVER_LANGUAGES) on the server. The program around the
  * block (the calls that print results) is the one used by the tests of the
  * site; the reader can also edit the block before running it.
  */
@@ -72,7 +75,7 @@ export default function RunnableCode({id, lang, children}) {
     if (running) return;
     running = true;
     setResult(null);
-    setStatus(lang === 'python' ? 'loading' : 'running');
+    setStatus(lang === 'python' && !SERVER.has(lang) ? 'loading' : 'running');
     let data;
     try {
       data = await loadProgram(programUrl);
@@ -88,6 +91,10 @@ export default function RunnableCode({id, lang, children}) {
       trackEvent('resource_click', {kind: 'code_run', target: `${id}:${lang}`, edited: code !== null && source !== program.code});
     } catch {
       /* ignore */
+    }
+    if (SERVER.has(lang)) {
+      await runOnServer(source);
+      return;
     }
     const worker = getWorker(lang, workerUrl);
     let timer = null;
@@ -129,12 +136,49 @@ export default function RunnableCode({id, lang, children}) {
     worker.postMessage({lang, files: program.files, main: program.main, code: source});
   }
 
+  // Java runs on the server (POST /run), which answers with the same fields as the worker
+  async function runOnServer(source) {
+    setStatus('running');
+    const started = performance.now();
+    let state = 'error';
+    let payload;
+    try {
+      const response = await fetch(RUN_ENDPOINT, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({block: id, lang, code: source}),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 429) {
+        payload = {error: 'Too many runs from your network. Try again in a while.'};
+      } else if (response.status === 503) {
+        payload = {error: 'The server is busy or not available right now. Try again in a few seconds.'};
+      } else if (!response.ok) {
+        payload = {error: data.error || `The server could not run the code (HTTP ${response.status}).`};
+      } else if (data.status === 'timeout') {
+        state = 'stopped';
+        payload = {output: data.output, truncated: data.truncated, error: 'Stopped after the time limit. Is there an infinite loop, or an input that is too large?'};
+      } else {
+        state = data.exitCode === 0 ? 'done' : 'error';
+        let error = null;
+        if (data.exitCode === 137) error = 'The program was stopped: it used more than 256 MB of memory.';
+        else if (data.exitCode !== 0) error = `The program ended with exit code ${data.exitCode}.`;
+        payload = {output: data.output, truncated: data.truncated, error};
+      }
+    } catch {
+      payload = {error: 'The server could not be reached. Check your connection and try again.'};
+    }
+    running = false;
+    setResult({...payload, seconds: (performance.now() - started) / 1000});
+    setStatus(state);
+  }
+
   function onKeyDown(event) {
     // Tab inserts spaces instead of leaving the editor (Esc, then Tab, leaves it)
     if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       const el = event.target;
-      const spaces = lang === 'python' ? '    ' : '  ';
+      const spaces = lang === 'javascript' ? '  ' : '    ';
       const {selectionStart: s, selectionEnd: e} = el;
       const next = code.slice(0, s) + spaces + code.slice(e);
       setCode(next);
@@ -149,10 +193,10 @@ export default function RunnableCode({id, lang, children}) {
     }
   }
 
-  const label = lang === 'python' ? 'Python' : 'JavaScript';
+  const label = {java: 'Java', python: 'Python', javascript: 'JavaScript'}[lang];
   let statusText = '';
   if (status === 'loading') statusText = 'Loading Python (about 12 MB, only the first time)…';
-  else if (status === 'running') statusText = 'Running…';
+  else if (status === 'running') statusText = SERVER.has(lang) ? 'Running on the server…' : 'Running…';
 
   return (
     <div className={styles.runnable}>
@@ -201,7 +245,7 @@ export default function RunnableCode({id, lang, children}) {
         )}
         <span className={styles.note}>
           {statusText || (code !== null ? 'Ctrl+Enter runs the code. ' : '')}
-          {!statusText && 'Runs in your browser.'}
+          {!statusText && (SERVER.has(lang) ? 'Runs on the learnalgorithms.dev server; the code is not stored.' : 'Runs in your browser.')}
         </span>
       </div>
       <div aria-live="polite">

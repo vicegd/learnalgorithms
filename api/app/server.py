@@ -28,6 +28,8 @@ POST /badges/verify             Checks the signature of a progress badge.
 GET  /admin/questions           Anonymous questions inbox (Bearer token).
 POST /admin/questions/{id}/answer  Answer a question privately; only the holder of the ticket sees it (Bearer token).
 DELETE /admin/questions/{id}    Delete a question (Bearer token).
+POST /run                       Runs the (possibly edited) code of a lesson block in the isolated code
+                                runner (api/runner) and returns its output; the code is not stored.
 GET  /admin/tasks               Teacher's private to-do list; done tasks vanish after 10 days (Bearer token).
 POST /admin/tasks               Create a task, or several with {"tasks": [...]} (Bearer token).
 POST /admin/tasks/{id}          Update a task (Bearer token).
@@ -55,6 +57,7 @@ import bisect
 import csv
 import datetime as dt
 import gzip
+import http.client
 import hashlib
 import hmac
 import io
@@ -65,6 +68,7 @@ import os
 import re
 import secrets
 import smtplib
+import socket
 import sqlite3
 import sys
 import threading
@@ -114,6 +118,10 @@ SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 SMTP_FROM = os.environ.get("SMTP_FROM", "").strip() or SMTP_USER
 NOTIFY_INCLUDE_TEXT = os.environ.get("NOTIFY_INCLUDE_TEXT", "1") == "1"
 NOTIFY_MIN_INTERVAL = int(os.environ.get("NOTIFY_MIN_INTERVAL", "600") or "600")  # seconds between e-mails
+# Code runner (POST /run): Unix socket of api/runner, empty = disabled
+RUNNER_SOCKET = os.environ.get("RUNNER_SOCKET", "").strip()
+RUN_LANGS = {x.strip() for x in os.environ.get("RUN_LANGS", "java").split(",") if x.strip()}
+CODE_RUNS_URL = os.environ.get("CODE_RUNS_URL", "https://learnalgorithms.dev/code-runs/").strip()
 PORT = int(os.environ.get("PORT", "8080"))
 
 MAX_BODY = 4 * 1024             # bytes, public endpoints
@@ -139,6 +147,7 @@ RATE_LIMIT = 60                 # votes per window and IP (a campus may share on
 EVENT_RATE_LIMIT = 1200         # telemetry events per window and IP
 READ_RATE_LIMIT = 600           # read requests per window and IP
 LLM_RATE_LIMIT = 20             # AI report interpretations per window and IP
+RUN_RATE_LIMIT = 120            # code runs per window and IP (a whole class may share one IP)
 RATE_WINDOW = 3600              # seconds
 POPULAR_TTL = 900               # seconds the Matomo answer is cached
 
@@ -1321,6 +1330,87 @@ def verify_github_signature(secret, body, header):
     return hmac.compare_digest(expected, header)
 
 
+# -- code runner ------------------------------------------------------------------
+
+MAX_RUN_CODE = 20_000            # characters of code sent by the reader
+MAX_RUN_BODY = 64 * 1024         # bytes of a POST /run request
+MAX_TEMPLATE = 512 * 1024        # bytes of the programs of one block
+BLOCK_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
+RUN_FILE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}\.(java|py|mjs)$")
+CODE_MARKER = "__LEARNALGORITHMS_CODE__"
+CODE_MARKER_RE = re.compile(r"^([ \t]*)" + CODE_MARKER + r"[ \t]*$", re.M)
+
+
+def insert_code(text, code):
+    """Puts the reader's code in place of the marker line, with its indentation
+    (the same as insertCode in static/workers/code-runner-core.mjs)."""
+    def indent(m):
+        pad = m.group(1)
+        return "\n".join(pad + line if line.strip() else "" for line in code.replace("\r\n", "\n").split("\n"))
+    return CODE_MARKER_RE.sub(lambda m: indent(m), text, count=1)
+
+
+def fetch_code_runs(block):
+    """Programs of a block, as published by the site (static/code-runs/<block>.json)."""
+    try:
+        with urllib.request.urlopen(CODE_RUNS_URL + block + ".json", timeout=5) as resp:
+            body = resp.read(MAX_TEMPLATE + 1)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    if len(body) > MAX_TEMPLATE:
+        raise ValueError("template too large")
+    data = json.loads(body)
+    return data if isinstance(data, dict) else None
+
+
+class TemplateCache:
+    """Programs of the blocks, kept for 10 minutes (1 minute for unknown blocks)."""
+
+    def __init__(self, fetch, ttl=600, missing_ttl=60):
+        self.fetch, self.ttl, self.missing_ttl = fetch, ttl, missing_ttl
+        self.lock = threading.Lock()
+        self.items = {}
+
+    def get(self, block):
+        now = time.monotonic()
+        with self.lock:
+            hit = self.items.get(block)
+            if hit and now - hit[1] < (self.ttl if hit[0] is not None else self.missing_ttl):
+                return hit[0]
+        value = self.fetch(block)
+        with self.lock:
+            if len(self.items) > 1000:
+                self.items.clear()
+            self.items[block] = (value, now)
+        return value
+
+
+class UnixHTTPConnection(http.client.HTTPConnection):
+    def __init__(self, path, timeout):
+        super().__init__("localhost", timeout=timeout)
+        self.unix_path = path
+
+    def connect(self):
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(self.timeout)
+        sock.connect(self.unix_path)
+        self.sock = sock
+
+
+def run_in_runner(lang, files, path=None):
+    """Sends a program to the code runner; returns (http status, response)."""
+    conn = UnixHTTPConnection(path or RUNNER_SOCKET, timeout=60)
+    try:
+        conn.request("POST", "/execute", body=json.dumps({"lang": lang, "files": files}),
+                     headers={"Content-Type": "application/json"})
+        resp = conn.getresponse()
+        return resp.status, json.loads(resp.read(1_000_000) or b"{}")
+    finally:
+        conn.close()
+
+
 class PopularCache:
     def __init__(self, ttl):
         self.ttl = ttl
@@ -1618,7 +1708,7 @@ class QuestionNotifier:
 
 class App:
     def __init__(self, store, popular_fetch=None, llm_interpret=interpret_report_with_llm,
-                 notifier=None, geoip=None):
+                 notifier=None, geoip=None, code_runs_fetch=None, code_runner=None):
         self.store = store
         # Popular lessons come from the site's own visit statistics.
         self.geoip = geoip if geoip is not None else GeoIP.load(GEOIP_CSV)
@@ -1630,6 +1720,10 @@ class App:
         self.event_limiter = RateLimiter(EVENT_RATE_LIMIT, RATE_WINDOW)
         self.read_limiter = RateLimiter(READ_RATE_LIMIT, RATE_WINDOW)
         self.llm_limiter = RateLimiter(LLM_RATE_LIMIT, RATE_WINDOW)
+        self.run_limiter = RateLimiter(RUN_RATE_LIMIT, RATE_WINDOW)
+        self.code_runs = TemplateCache(code_runs_fetch or fetch_code_runs)
+        # None: POST /run answers 503 (the runner is not installed)
+        self.code_runner = code_runner or (run_in_runner if RUNNER_SOCKET else None)
         self.popular = PopularCache(POPULAR_TTL)
         self.popular_fetch = popular_fetch or (lambda: store.popular_lessons(days=7, limit=5))
         self.llm_interpret = llm_interpret
@@ -1953,6 +2047,8 @@ def make_handler(app):
                 return self.post_question_status()
             if path in ("/badges/sign", "/badges/verify"):
                 return self.post_badge(path.rsplit("/", 1)[1])
+            if path == "/run":
+                return self.post_run()
             m = re.match(r"^/admin/questions/(\d+)/answer$", path)
             if m:
                 return self.post_question_answer(int(m.group(1)))
@@ -2024,6 +2120,51 @@ def make_handler(app):
             ticket = app.store.add_question(page.rstrip("/") if page else None, question, day)
             app.notifier.notify(page.rstrip("/") if page else None, question)
             return self.send_json(201, {"status": "saved", "ticket": ticket}, {"Cache-Control": "no-store"})
+
+        def post_run(self):
+            """Runs the code of a block in the isolated runner. Only the code of the block
+            comes from the reader; the rest of the program is the one published by the
+            site. The code is neither stored nor logged."""
+            if self.headers.get("Origin") != ALLOWED_ORIGIN:
+                return self.send_json(403, {"error": "origin not allowed"})
+            if self.rate_limited(app.run_limiter):
+                return
+            data = self.read_json(limit=MAX_RUN_BODY)
+            if data is None:
+                return self.send_json(400, {"error": "invalid request"})
+            block, lang, code = data.get("block"), data.get("lang"), data.get("code")
+            if not isinstance(block, str) or not BLOCK_RE.match(block):
+                return self.send_json(400, {"error": "invalid block"})
+            if lang not in RUN_LANGS:
+                return self.send_json(400, {"error": "invalid lang"})
+            if not isinstance(code, str) or len(code) > MAX_RUN_CODE:
+                return self.send_json(400, {"error": "invalid code"})
+            if app.code_runner is None:
+                return self.send_json(503, {"error": "code runner not available"})
+            try:
+                template = app.code_runs.get(block)
+            except Exception:
+                log.exception("could not read the programs of a block")
+                return self.send_json(503, {"error": "code runner not available"})
+            entry = template.get(lang) if isinstance(template, dict) else None
+            if not isinstance(entry, dict) or not isinstance(entry.get("files"), dict):
+                return self.send_json(404, {"error": "unknown block"})
+            files = {}
+            for name, text in entry["files"].items():
+                if not isinstance(name, str) or not RUN_FILE_RE.match(name) or not isinstance(text, str):
+                    return self.send_json(502, {"error": "invalid program"})
+                files[name] = insert_code(text, code)
+            try:
+                status, result = app.code_runner(lang, files)
+            except (OSError, ValueError, http.client.HTTPException):
+                log.exception("code runner failed")
+                return self.send_json(503, {"error": "code runner not available"})
+            if status == 503:
+                return self.send_json(503, {"error": "busy"}, {"Retry-After": "10"})
+            if status != 200 or not isinstance(result, dict):
+                return self.send_json(502, {"error": "code runner failed"})
+            keep = ("status", "exitCode", "output", "truncated", "seconds")
+            return self.send_json(200, {k: result.get(k) for k in keep}, {"Cache-Control": "no-store"})
 
         def post_badge(self, action):
             """Signs a progress badge, or checks the signature of one (the secret never leaves the server)."""

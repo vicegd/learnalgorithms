@@ -1,0 +1,44 @@
+# systemd unit of the code runner (see README.md). Installed by install.sh.
+[Unit]
+Description=learnalgorithms.dev code runner
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=la-runner
+# the socket belongs to this group, which the API container joins (group_add)
+Group=la-runner-api
+SupplementaryGroups=docker
+RuntimeDirectory=la-runner
+RuntimeDirectoryMode=0750
+# keep the folder when the service restarts: the API container has it mounted
+RuntimeDirectoryPreserve=yes
+Environment=RUNNER_SOCKET=/run/la-runner/runner.sock
+Environment=DOCKER_CONFIG=/run/la-runner/docker-config
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/la-runner/runner.py
+Restart=on-failure
+RestartSec=5
+
+# hardening of the runner process itself
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryMax=192M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
