@@ -3,7 +3,7 @@
    browser: Python is Pyodide (CPython compiled to WebAssembly), served by this
    same site from /pyodide/. The page stops the worker if a run takes too long. */
 
-import {cleanPythonError, insertCode, outputCollector, runJavaScript} from './code-runner-core.mjs';
+import {cleanPythonError, errorLine, insertCode, outputCollector, runJavaScript} from './code-runner-core.mjs';
 
 let pyodidePromise = null;
 
@@ -71,7 +71,7 @@ self.onmessage = async (event) => {
     const message =
       lang === 'python'
         ? cleanPythonError(err && err.message ? err.message : err)
-        : `${(err && err.name) || 'Error'}: ${(err && err.message) || err}`;
+        : `${(err && err.name) || 'Error'}: ${(err && err.message) || err}${errorLine(err) ? ` (main.mjs:${errorLine(err)})` : ''}`;
     self.postMessage({type: 'error', output: out.text, truncated: out.truncated, error: message});
   }
 };

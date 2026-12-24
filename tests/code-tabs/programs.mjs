@@ -298,7 +298,8 @@ export function runProgram(code, lang, c) {
     const outside = [];
     for (const b of [...blocks, support]) {
       if (!b) continue;
-      if (TOP_LEVEL_JAVA.test(b.split('\n').find((l) => l.trim() && !l.trim().startsWith('//') && !l.trim().startsWith('@')) || '')) outside.push(b.replace(/^public\s+/m, ''));
+      // `nested`: a class of the lesson that stays inside class Main
+      if (!c.nested && TOP_LEVEL_JAVA.test(b.split('\n').find((l) => l.trim() && !l.trim().startsWith('//') && !l.trim().startsWith('@')) || '')) outside.push(b.replace(/^public\s+/m, ''));
       else inside.push(b);
     }
     return {

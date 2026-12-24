@@ -1,6 +1,7 @@
 // Test cases of the CodeTabs blocks of the Greedy Algorithms and Dynamic
 // Programming chapters (see cases.mjs).
 
+import {solverCase} from './backtracking.mjs';
 import {callCase, named} from './helpers.mjs';
 
 const RIVER = [
@@ -23,7 +24,6 @@ export const GREEDY_AND_DP = {
     [[5, 5, 5], 4],
     [[], 10],
   ]),
-  'greedy-fractional-knapsack': {kind: 'fragment'},
   'greedy-prim': callCase('greedy-prim', 'prim', [
     [[
       [0, 1, 0, 5, 0, 0],
@@ -69,5 +69,129 @@ export const GREEDY_AND_DP = {
       python: 'for a in [[5, 6, 5], [], [3], [2, 7, 9, 3, 1]]:\n    print(best(a))',
       javascript: 'for (const a of [[5, 6, 5], [], [3], [2, 7, 9, 3, 1]]) console.log(best(a));',
     },
+  },
+};
+
+// The data of the lesson: the best value for a capacity of 100 is 164.
+GREEDY_AND_DP['greedy-fractional-knapsack'] = {
+  kind: 'run',
+  blocks: ['greedy-fractional-knapsack'],
+  support: {
+    java: `static class Item {
+    final int index, weight, value;
+    Item(int index, int weight, int value) { this.index = index; this.weight = weight; this.value = value; }
+}`,
+    python: `class Item:
+    def __init__(self, index, weight, value):
+        self.index, self.weight, self.value = index, weight, value`,
+    javascript: '',
+  },
+  main: {
+    java: `int[] weights = {10, 20, 30, 40, 50}, values = {20, 30, 66, 40, 60};
+float[] solution = fillKnapsack(100, weights, values);
+double total = 0;
+for (int i = 0; i < weights.length; i++) {
+    System.out.println("object " + (i + 1) + ": " + Math.round(100 * solution[i]) + " %");
+    total += solution[i] * values[i];
+}
+System.out.println("value: " + Math.round(total));`,
+    python: `weights, values = [10, 20, 30, 40, 50], [20, 30, 66, 40, 60]
+solution = fill_knapsack(100, weights, values)
+total = 0
+for i in range(len(weights)):
+    print(f"object {i + 1}: {round(100 * solution[i])} %")
+    total += solution[i] * values[i]
+print(f"value: {round(total)}")`,
+    javascript: `const weights = [10, 20, 30, 40, 50], values = [20, 30, 66, 40, 60];
+const solution = fillKnapsack(100, weights, values);
+let total = 0;
+for (let i = 0; i < weights.length; i++) {
+  console.log('object ' + (i + 1) + ': ' + Math.round(100 * solution[i]) + ' %');
+  total += solution[i] * values[i];
+}
+console.log('value: ' + Math.round(total));`,
+  },
+};
+
+// Warnsdorff's heuristic on the 8 x 8 board, from a corner: it prints the tour.
+const KNIGHT = {
+  java: `final int[] DX = {2, 1, -1, -2, -2, -1, 1, 2}, DY = {1, 2, 2, 1, -1, -2, -2, -1};
+final int n = 8;
+final int[][] board = new int[n][n];
+
+private boolean isValidSquare(int x, int y) {
+    return x >= 0 && x < n && y >= 0 && y < n && board[x][y] == 0;
+}
+
+private int countOnwardJumps(int x, int y) {
+    int count = 0;
+    for (int i = 0; i < 8; i++) if (isValidSquare(x + DX[i], y + DY[i])) count++;
+    return count;
+}
+
+void tour() {
+    int x = 0, y = 0, step = 1;
+    board[x][y] = step;
+    for (int i = findBestNextMove(x, y); i >= 0; i = findBestNextMove(x, y)) {
+        x += DX[i];
+        y += DY[i];
+        board[x][y] = ++step;
+    }
+    for (int[] row : board) System.out.println(Arrays.toString(row));
+    System.out.println("squares visited: " + step + " of " + n * n);
+}`,
+  python: `def __init__(self):
+    self.n = 8
+    self.board = [[0] * self.n for _ in range(self.n)]
+
+def _is_valid_square(self, x, y):
+    return 0 <= x < self.n and 0 <= y < self.n and self.board[x][y] == 0
+
+def _count_onward_jumps(self, x, y):
+    return sum(self._is_valid_square(x + DX[i], y + DY[i]) for i in range(8))
+
+def tour(self):
+    x, y, step = 0, 0, 1
+    self.board[x][y] = step
+    while (i := self._find_best_next_move(x, y)) >= 0:
+        x, y, step = x + DX[i], y + DY[i], step + 1
+        self.board[x][y] = step
+    for row in self.board:
+        print(row)
+    print(f"squares visited: {step} of {self.n * self.n}")`,
+  javascript: `n = 8;
+board = Array.from({length: 8}, () => new Array(8).fill(0));
+
+isValidSquare(x, y) {
+  return x >= 0 && x < this.n && y >= 0 && y < this.n && this.board[x][y] === 0;
+}
+
+countOnwardJumps(x, y) {
+  let count = 0;
+  for (let i = 0; i < 8; i++) if (this.isValidSquare(x + DX[i], y + DY[i])) count++;
+  return count;
+}
+
+tour() {
+  let x = 0, y = 0, step = 1;
+  this.board[x][y] = step;
+  for (let i = this.findBestNextMove(x, y); i >= 0; i = this.findBestNextMove(x, y)) {
+    x += DX[i];
+    y += DY[i];
+    this.board[x][y] = ++step;
+  }
+  for (const row of this.board) console.log('[' + row.join(', ') + ']');
+  console.log('squares visited: ' + step + ' of ' + this.n * this.n);
+}`,
+};
+GREEDY_AND_DP['greedy-knight-warnsdorff'] = {
+  ...solverCase(['greedy-knight-warnsdorff'], {
+    extra: KNIGHT,
+    main: {java: 'new Solver().tour();', python: 'Solver().tour()', javascript: 'new Solver().tour();'},
+  }),
+  support: {
+    java: '',
+    python: 'import math\n\nDX, DY = [2, 1, -1, -2, -2, -1, 1, 2], [1, 2, 2, 1, -1, -2, -2, -1]',
+    javascript: 'const DX = [2, 1, -1, -2, -2, -1, 1, 2], DY = [1, 2, 2, 1, -1, -2, -2, -1];',
   },
 };

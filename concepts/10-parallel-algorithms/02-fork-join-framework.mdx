@@ -18,6 +18,13 @@ import FigSumTasks from './img/sum-tasks.svg';
 
 Creating and coordinating threads by hand is laborious and error-prone. Since Java 7, the package `java.util.concurrent` includes the **Fork/Join framework**, designed precisely to execute **divide and conquer** algorithms in parallel, using all the available processors automatically. This lesson explains how it works and how to use it, with the examples of the code repository.
 
+:::info Why this lesson is only in Java
+Fork/Join is a library of Java, so its code has no tabs for other languages. The **ideas** (divide the work, a sequential threshold, combining the results) are the same everywhere; what changes is the tool:
+
+- **Python:** in the usual build of Python, a global lock (the *GIL*) lets only one thread execute Python code at a time, so threads do not speed up calculations. Processes do: `ProcessPoolExecutor`, in `concurrent.futures`, runs tasks on several cores. Each process has its own memory, so the data is copied between them, and a task cannot safely wait for other tasks of the same pool: divide the problem into blocks first, and combine the results at the end.
+- **JavaScript:** a program runs on a single thread. *Web Workers* in the browser and `worker_threads` in Node.js run code on other cores, and they exchange messages instead of sharing variables (except with a `SharedArrayBuffer`). `Promise.all` waits for several tasks, but it does **not** execute calculations in parallel.
+:::
+
 :::note What you will learn in this lesson
 - The general idea of Fork/Join and the five steps of the approach.
 - The main classes: `ForkJoinTask`, `RecursiveAction`, `RecursiveTask` and `ForkJoinPool`, and the methods `fork`, `join`, `invoke` and `invokeAll`.

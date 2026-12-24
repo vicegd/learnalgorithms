@@ -185,8 +185,14 @@ The data is a counterexample showing that the first two heuristics are **not** o
 
 ```java
 public float[] fillKnapsack(int maxWeight, int[] weights, int[] values) {
+    // an Item has the index, the weight and the value of an object
+    List<Item> items = new ArrayList<>();
+    for (int i = 0; i < weights.length; i++)
+        items.add(new Item(i, weights[i], values[i]));
     // sort the objects by decreasing value/weight (O(n log n))
-    ...
+    items.sort(Comparator.comparingDouble((Item item) -> (double) item.value / item.weight).reversed());
+
+    float[] solution = new float[weights.length];
     int currentWeight = 0;
     for (Item item : items) {
         // the knapsack is full
@@ -207,8 +213,12 @@ public float[] fillKnapsack(int maxWeight, int[] weights, int[] values) {
 
 ```python
 def fill_knapsack(max_weight: int, weights: list[int], values: list[int]) -> list[float]:
+    # an Item has the index, the weight and the value of an object
+    items = [Item(i, weights[i], values[i]) for i in range(len(weights))]
     # sort the objects by decreasing value/weight (O(n log n))
-    # ...
+    items.sort(key=lambda item: item.value / item.weight, reverse=True)
+
+    solution = [0.0] * len(weights)
     current_weight = 0
     for item in items:
         # the knapsack is full
@@ -227,8 +237,12 @@ def fill_knapsack(max_weight: int, weights: list[int], values: list[int]) -> lis
 
 ```javascript
 function fillKnapsack(maxWeight, weights, values) {
+  // an item has the index, the weight and the value of an object
+  const items = weights.map((weight, index) => ({index, weight, value: values[index]}));
   // sort the objects by decreasing value/weight (O(n log n))
-  // ...
+  items.sort((a, b) => b.value / b.weight - a.value / a.weight);
+
+  const solution = new Array(weights.length).fill(0);
   let currentWeight = 0;
   for (const item of items) {
     // the knapsack is full

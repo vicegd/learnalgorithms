@@ -196,3 +196,85 @@ Object.assign(DIVIDE_AND_CONQUER, {
     [[1, 1, 1], [1, 1, 1]],
   ]),
 });
+
+Object.assign(DIVIDE_AND_CONQUER, {
+  'mergesort-analysis': {
+    ...sortInPlaceCase(['mergesort-analysis'], {
+      java: 'mergesort(a, 0, a.length - 1)',
+      python: 'mergesort(a, 0, len(a) - 1)',
+      javascript: 'mergesort(a, 0, a.length - 1)',
+    }),
+    support: {
+      java: `void merge(int[] v, int left, int center, int right) {
+    int[] aux = v.clone();
+    int i = left, j = center + 1;
+    for (int k = left; k <= right; k++)
+        v[k] = (j > right || (i <= center && aux[i] <= aux[j])) ? aux[i++] : aux[j++];
+}`,
+      python: `def merge(v, left, center, right):
+    aux = v.copy()
+    i, j = left, center + 1
+    for k in range(left, right + 1):
+        if j > right or (i <= center and aux[i] <= aux[j]):
+            v[k] = aux[i]
+            i += 1
+        else:
+            v[k] = aux[j]
+            j += 1`,
+      javascript: `function merge(v, left, center, right) {
+  const aux = [...v];
+  let i = left, j = center + 1;
+  for (let k = left; k <= right; k++)
+    v[k] = (j > right || (i <= center && aux[i] <= aux[j])) ? aux[i++] : aux[j++];
+}`,
+    },
+  },
+  // the calendar of 8 players: row i, the rivals of player i on days 1 to 7
+  'tournament-schedule': {
+    kind: 'run',
+    blocks: ['tournament-schedule'],
+    support: {
+      java: `void completeCrossMatches(int[][] table, int lower, int center, int upper) {
+    int half = center - lower + 1;
+    for (int i = 0; i < half; i++)
+        for (int d = 0; d < half; d++) {
+            int a = lower + i, b = center + 1 + (i + d) % half;
+            table[a][half + d] = b;
+            table[b][half + d] = a;
+        }
+}`,
+      python: `def complete_cross_matches(table, lower, center, upper):
+    half = center - lower + 1
+    for i in range(half):
+        for d in range(half):
+            a, b = lower + i, center + 1 + (i + d) % half
+            table[a][half + d] = b
+            table[b][half + d] = a`,
+      javascript: `function completeCrossMatches(table, lower, center, upper) {
+  const half = center - lower + 1;
+  for (let i = 0; i < half; i++)
+    for (let d = 0; d < half; d++) {
+      const a = lower + i, b = center + 1 + (i + d) % half;
+      table[a][half + d] = b;
+      table[b][half + d] = a;
+    }
+}`,
+    },
+    main: {
+      java: `int n = 8;
+int[][] table = new int[n + 1][n];
+schedule(table, 1, n);
+for (int i = 1; i <= n; i++)
+    System.out.println("player " + i + ": " + Arrays.toString(Arrays.copyOfRange(table[i], 1, n)));`,
+      python: `n = 8
+table = [[0] * n for _ in range(n + 1)]
+schedule(table, 1, n)
+for i in range(1, n + 1):
+    print(f"player {i}: {table[i][1:]}")`,
+      javascript: `const n = 8;
+const table = Array.from({length: n + 1}, () => new Array(n).fill(0));
+schedule(table, 1, n);
+for (let i = 1; i <= n; i++) console.log('player ' + i + ': [' + table[i].slice(1).join(', ') + ']');`,
+    },
+  },
+});

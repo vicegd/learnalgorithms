@@ -63,6 +63,29 @@ class EtlReportTest(unittest.TestCase):
         self.assertIn("dijkstra", md)
         self.assertIn("Core Web Vitals", md)
 
+    def test_code_runs(self):
+        def run(sid, target, page="/concepts/sorting/bubble-sort", **meta):
+            return {"ts": "2026-12-26T10:00:00+00:00", "day": "2026-12-26", "sessionId": sid, "eventType": "resource_click",
+                    "page": page, "durationMs": None, "scrollPct": None, "meta": {"kind": "code_run", "target": target, **meta}}
+        events = [
+            run("s1", "bubble-sort:java", edited=False, outcome="done"),
+            run("s1", "bubble-sort:java", edited=True, outcome="error"),
+            run("s2", "hanoi:python", page="/concepts/divide-and-conquer/classic-problems", edited=True, outcome="stopped"),
+            run("s2", "hanoi:python", page="/concepts/divide-and-conquer/classic-problems", edited=False),  # old event
+            {**run("s3", "x"), "meta": {"kind": "proof"}},
+            {**run("s4", "x"), "eventType": "page_view", "meta": {}},
+        ]
+        report = etl_report.transform(events)
+        cr = report["codeRuns"]
+        self.assertEqual((cr["runs"], cr["edited"], cr["errors"], cr["stopped"]), (4, 2, 1, 1))
+        self.assertEqual((cr["editedPct"], cr["sessions"], cr["sessionsPct"], cr["sessionsEditing"]), (50.0, 2, 50.0, 2))
+        self.assertEqual([r["language"] for r in cr["byLanguage"]], ["java", "python"])
+        self.assertEqual(cr["byBlock"][0], {"block": "bubble-sort", "runs": 2, "edited": 1, "errors": 1, "stopped": 0})
+        md = etl_report.render_markdown(report)
+        self.assertIn("## Code Run in the Lessons", md)
+        self.assertIn("| Java | 2 | 1 | 1 | 0 |", md)
+        self.assertNotIn("## Code Run in the Lessons", etl_report.render_markdown(etl_report.transform(events[-2:])))
+
     def test_extract_from_sqlite(self):
         with tempfile.TemporaryDirectory() as tmp:
             db_path = os.path.join(tmp, "test.db")

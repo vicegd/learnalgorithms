@@ -410,6 +410,51 @@ def analyze_questions(questions):
     }
 
 
+def analyze_code_runs(events):
+    """Runs of the code of the lessons (the Run button): resource_click events with
+    kind code_run and target "<block>:<language>"."""
+    def empty():
+        return {"runs": 0, "edited": 0, "errors": 0, "stopped": 0}
+
+    total, langs, pages, blocks = empty(), defaultdict(empty), defaultdict(empty), defaultdict(empty)
+    sessions, editors, all_sessions = set(), set(), set()
+    for e in events:
+        sid = e.get("sessionId")
+        if sid:
+            all_sessions.add(sid)
+        meta = e.get("meta") or {}
+        if e.get("eventType") != "resource_click" or meta.get("kind") != "code_run":
+            continue
+        block, _, lang = str(meta.get("target") or "").rpartition(":")
+        edited = meta.get("edited") in (True, 1, "true")
+        # events before 25 December 2026 have no outcome
+        outcome = meta.get("outcome")
+        for row in (total, langs[lang or "unknown"], pages[e.get("page") or "unknown"], blocks[block or "unknown"]):
+            row["runs"] += 1
+            row["edited"] += edited
+            row["errors"] += outcome == "error"
+            row["stopped"] += outcome == "stopped"
+        if sid:
+            sessions.add(sid)
+            if edited:
+                editors.add(sid)
+
+    def table(rows, key, limit=None):
+        ordered = sorted(rows.items(), key=lambda kv: (-kv[1]["runs"], kv[0]))
+        return [{key: k, **v} for k, v in ordered[:limit]]
+
+    return {
+        **total,
+        "editedPct": round(100 * total["edited"] / total["runs"], 1) if total["runs"] else None,
+        "sessions": len(sessions),
+        "sessionsPct": round(100 * len(sessions) / len(all_sessions), 1) if all_sessions else None,
+        "sessionsEditing": len(editors),
+        "byLanguage": table(langs, "language"),
+        "byPage": table(pages, "page", 20),
+        "byBlock": table(blocks, "block", 20),
+    }
+
+
 def transform(events, feedback=None, issues=None, popular=None, survey=None, questions=None, bot_hits=None):
     sessions = set()
     days = set()
@@ -553,6 +598,7 @@ def transform(events, feedback=None, issues=None, popular=None, survey=None, que
         "visits": analyze_visits(events, bot_hits=bot_hits),
         "reviewLater": analyze_later(events),
         "tools": analyze_tools(events),
+        "codeRuns": analyze_code_runs(events),
         "questions": analyze_questions(questions),
         "totals": {
             "events": len(events),
@@ -679,6 +725,23 @@ def render_markdown(report):
             f"- **My study:** {tl['exports']} exports, {sum(tl['imports'].values())} imports, {tl['deletes']} deletions",
             f"- **Knowledge graph selections:** {tl['graphSelections']} · **benchmark runs:** {tl['benchmarkRuns']}",
         ])
+
+    cr = report.get("codeRuns") or {}
+    if cr.get("runs"):
+        names = {"java": "Java", "python": "Python", "javascript": "JavaScript"}
+        lines.extend([
+            "", "## Code Run in the Lessons", "",
+            f"- **Runs:** {cr['runs']} · **with edited code:** {cr['edited']} ({cr['editedPct']}%)"
+            f" · **ended in an error:** {cr['errors']} · **stopped (time limit):** {cr['stopped']}",
+            f"- **Sessions that ran code:** {cr['sessions']} ({cr['sessionsPct']}% of all sessions)"
+            f" · **that edited it:** {cr['sessionsEditing']}",
+        ])
+        for title, key, rows in (("Language", "language", cr["byLanguage"]), ("Page", "page", cr["byPage"]),
+                                 ("Block", "block", cr["byBlock"])):
+            lines.extend(["", f"| {title} | Runs | Edited | Errors | Stopped |", "| :--- | ---: | ---: | ---: | ---: |"])
+            for r in rows:
+                name = names.get(r[key], r[key]) if key == "language" else f"`{r[key]}`"
+                lines.append(f"| {name} | {r['runs']} | {r['edited']} | {r['errors']} | {r['stopped']} |")
 
     qs = report.get("questions") or {}
     if qs.get("total"):

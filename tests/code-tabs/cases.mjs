@@ -8,7 +8,10 @@
 //             followed by `main`, which prints results; the three programs
 //             must print exactly the same text. With `statements: true`, the
 //             blocks are statements that run after `before` (which declares
-//             their variables) and before `main`
+//             their variables) and before `main`. When the languages must
+//             not print the same, `expected` gives the output of each one, and
+//             `match` a pattern for the three (random data, times). `nested`
+//             keeps a class of the lesson inside class Main in Java
 //   sort      a sorting algorithm: `blocks` go inside a class that implements
 //             SortingAlgorithm (plus `extra` methods), and the three versions
 //             must sort the same inputs to the same result

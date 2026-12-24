@@ -10,7 +10,7 @@ const ind = (code, n) => code.split('\n').map((l) => (l ? ' '.repeat(n) + l : l)
  * `extra` members (the helper methods the lesson does not show) and a `main`
  * that creates a Solver, sets its fields and runs it.
  */
-function solverCase(blocks, {extra, main}) {
+export function solverCase(blocks, {extra, main}) {
   return {
     kind: 'run',
     blocks,

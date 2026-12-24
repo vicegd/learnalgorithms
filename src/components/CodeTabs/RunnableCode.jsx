@@ -2,6 +2,7 @@ import React, {useRef, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {trackEvent} from '@site/src/telemetry';
 import {RUN_ENDPOINT, SERVER_LANGUAGES} from '@site/src/utils/codeRunner';
+import {mapErrorLines} from '@site/static/workers/code-runner-core.mjs';
 import styles from './styles.module.css';
 
 // Seconds a run may take before the page stops it (for Python, counted once
@@ -52,7 +53,7 @@ export default function RunnableCode({id, lang, children}) {
   const workerUrl = useBaseUrl('/workers/code-runner.mjs');
   const [original, setOriginal] = useState(null); // the code of the lesson
   const [code, setCode] = useState(null); // the code being edited (null: not editing)
-  const [status, setStatus] = useState('idle'); // idle | loading | running | done | error | stopped
+  const [status, setStatus] = useState('idle'); // idle | loading | running | done | error | stopped | unavailable
   const [result, setResult] = useState(null); // {output, error, truncated, seconds}
   const editorRef = useRef(null);
 
@@ -87,13 +88,28 @@ export default function RunnableCode({id, lang, children}) {
     }
     const program = data[lang];
     const source = code !== null ? code : program.code;
-    try {
-      trackEvent('resource_click', {kind: 'code_run', target: `${id}:${lang}`, edited: code !== null && source !== program.code});
-    } catch {
-      /* ignore */
-    }
+    // every run ends here: the lines of the errors, the event and the result
+    const end = (state, payload, seconds) => {
+      running = false;
+      const template = program.files[program.main];
+      const failed = state === 'error';
+      try {
+        trackEvent('resource_click', {
+          kind: 'code_run', target: `${id}:${lang}`, edited: source !== program.code, outcome: state,
+        });
+      } catch {
+        /* ignore */
+      }
+      setResult({
+        ...payload,
+        output: failed && lang === 'java' ? mapErrorLines(payload.output, template, source) : payload.output,
+        error: mapErrorLines(payload.error, template, source),
+        seconds,
+      });
+      setStatus(state);
+    };
     if (SERVER.has(lang)) {
-      await runOnServer(source);
+      await runOnServer(source, end);
       return;
     }
     const worker = getWorker(lang, workerUrl);
@@ -103,9 +119,7 @@ export default function RunnableCode({id, lang, children}) {
       clearTimeout(timer);
       worker.onmessage = null;
       worker.onerror = null;
-      running = false;
-      setResult({...payload, seconds: started ? (performance.now() - started) / 1000 : null});
-      setStatus(state);
+      end(state, payload, started ? (performance.now() - started) / 1000 : null);
     };
     const startClock = () => {
       started = performance.now();
@@ -131,16 +145,16 @@ export default function RunnableCode({id, lang, children}) {
     };
     worker.onerror = (event) => {
       stopWorker(lang);
-      finish('error', {error: (event && event.message) || 'The code could not be run in this browser.'});
+      finish('unavailable', {error: (event && event.message) || 'The code could not be run in this browser.'});
     };
     worker.postMessage({lang, files: program.files, main: program.main, code: source});
   }
 
   // Java runs on the server (POST /run), which answers with the same fields as the worker
-  async function runOnServer(source) {
+  async function runOnServer(source, end) {
     setStatus('running');
     const started = performance.now();
-    let state = 'error';
+    let state = 'unavailable'; // the service failed, not the reader's code
     let payload;
     try {
       const response = await fetch(RUN_ENDPOINT, {
@@ -168,9 +182,7 @@ export default function RunnableCode({id, lang, children}) {
     } catch {
       payload = {error: 'The server could not be reached. Check your connection and try again.'};
     }
-    running = false;
-    setResult({...payload, seconds: (performance.now() - started) / 1000});
-    setStatus(state);
+    end(state, payload, (performance.now() - started) / 1000);
   }
 
   function onKeyDown(event) {
@@ -252,7 +264,7 @@ export default function RunnableCode({id, lang, children}) {
         {result && (
           <div className={styles.result}>
             <div className={styles.resultHeader}>
-              Output{edited && status !== 'error' ? ' (edited code)' : ''}
+              Output{edited && status === 'done' ? ' (edited code)' : ''}
               {result.seconds != null && status === 'done' ? ` · ${result.seconds < 0.1 ? '< 0.1' : result.seconds.toFixed(1)} s` : ''}
             </div>
             {result.output ? <pre className={styles.output}>{result.output}</pre> : null}

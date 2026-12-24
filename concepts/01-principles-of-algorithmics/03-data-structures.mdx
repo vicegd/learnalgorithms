@@ -25,7 +25,7 @@ Algorithms require an adequate **representation of the data** to achieve efficie
 - The difference between an **abstract data type** (what operations are offered) and a **data structure** (how they are implemented).
 - The primitive types of Java and their limits, and the strengths and weaknesses of arrays.
 - The main interfaces and implementations of the **Java Collections Framework**, the cost of their operations and how they behave in practice.
-- How these structures map to C# (.NET) and Python.
+- How these structures map to C# (.NET), Python and JavaScript.
 - The basic vocabulary of **graphs** and **trees**, which will appear throughout the course.
 :::
 
@@ -402,18 +402,25 @@ Maps are one of the most useful tools for designing efficient algorithms. For ex
 
 The same abstract data types exist in most languages, often with different names:
 
-| Java | C# (.NET) | Python |
-| :--- | :--- | :--- |
-| `ArrayList<E>` | `List<T>` | `list` |
-| `LinkedList<E>` | `LinkedList<T>` | (not in the standard library) |
-| `ArrayDeque<E>` as a stack / queue | `Stack<T>` / `Queue<T>` | `collections.deque` |
-| `PriorityQueue<E>` | `PriorityQueue<TElement, TPriority>` | `heapq` module |
-| `HashSet<E>` | `HashSet<T>` | `set` |
-| `TreeSet<E>` | `SortedSet<T>` | (not in the standard library) |
-| `HashMap<K, V>` | `Dictionary<TKey, TValue>` | `dict` (keeps insertion order) |
-| `TreeMap<K, V>` | `SortedDictionary<TKey, TValue>` | (not in the standard library) |
+| Java | C# (.NET) | Python | JavaScript |
+| :--- | :--- | :--- | :--- |
+| `ArrayList<E>` | `List<T>` | `list` | `Array` |
+| `LinkedList<E>` | `LinkedList<T>` | (not in the standard library) | (not in the language) |
+| `ArrayDeque<E>` as a stack / queue | `Stack<T>` / `Queue<T>` | `collections.deque` | `Array` with `push` and `pop` as a stack; no efficient queue |
+| `PriorityQueue<E>` | `PriorityQueue<TElement, TPriority>` | `heapq` module | (not in the language) |
+| `HashSet<E>` | `HashSet<T>` | `set` | `Set` (keeps insertion order) |
+| `TreeSet<E>` | `SortedSet<T>` | (not in the standard library) | (not in the language) |
+| `HashMap<K, V>` | `Dictionary<TKey, TValue>` | `dict` (keeps insertion order) | `Map` (keeps insertion order) |
+| `TreeMap<K, V>` | `SortedDictionary<TKey, TValue>` | (not in the standard library) | (not in the language) |
 
 The names change, but the trade-offs remain the same: dynamic arrays for positional access, hash tables for fast membership, balanced trees for sorted data and heaps for priorities.
+
+:::tip If you program in Python or JavaScript
+- **A Python `list` and a JavaScript `Array` are dynamic arrays**, not linked lists: `pop()` at the end is cheap, but `pop(0)` in Python and, in general, `shift()` in JavaScript move all the other elements. For a queue, use `collections.deque` in Python; in JavaScript, keep the index of the first element instead of removing it.
+- **Testing membership has the same trap as in Java:** `x in some_list` and `array.includes(x)` are linear, while `x in some_set` and `set.has(x)` are constant on average.
+- **`heapq` works on a plain list** (`heappush`, `heappop`) and, like `PriorityQueue`, always gives the smallest element first. JavaScript has no heap, so it must be written or taken from a library.
+- **Integers differ.** Python integers never overflow; a JavaScript `Number` is exact only up to $2^{53} - 1$, and beyond that you need `BigInt`.
+:::
 
 ---
 

@@ -198,7 +198,8 @@ print(json.dumps(bad))
 
 // --------------------------------------------------------------- run cases
 
-// The three programs of a 'run' case must print exactly the same text.
+// The three programs of a 'run' case must print exactly the same text, unless
+// the case says otherwise (`expected`, `match`).
 for (const [id, c] of Object.entries(CASES)) {
   if (c.kind !== 'run') continue;
   test(`${id}: Java, Python and JavaScript print the same`, (t) => {
@@ -208,6 +209,14 @@ for (const [id, c] of Object.entries(CASES)) {
       outputs[lang] = run(lang, runProgram(lang, c), '').replace(/\r\n/g, '\n').trimEnd();
     }
     assert.notEqual(outputs.java, '', 'the Java program printed nothing');
+    if (c.expected) {
+      assert.deepEqual(outputs, c.expected);
+      return;
+    }
+    if (c.match) {
+      for (const lang of LANGS) assert.match(outputs[lang], c.match, lang);
+      return;
+    }
     assert.equal(outputs.python, outputs.java, 'Python differs from Java');
     assert.equal(outputs.javascript, outputs.java, 'JavaScript differs from Java');
   });
@@ -245,12 +254,51 @@ test('the Run button runs the tested programs', async (t) => {
         if (lang === 'javascript') {
           const out = core.outputCollector();
           core.runJavaScript(inserted['main.mjs'], out);
-          assert.equal(out.text.trimEnd(), run('javascript', inserted, '').trimEnd(), `${id}: the page's runner prints something else`);
+          if (c.match) assert.match(out.text.trimEnd(), c.match, id);
+          else assert.equal(out.text.trimEnd(), run('javascript', inserted, '').trimEnd(), `${id}: the page's runner prints something else`);
         } else if (c.kind === 'sort' && AVAILABLE[lang]) {
           // the Java and Python versions of the sorting examples run only here
           assert.match(run(lang, inserted, ''), /^before: \[4, 5, 6, 1, 3, 2, 7, 8\]\nafter:  \[1, 2, 3, 4, 5, 6, 7, 8\]/, `${id} (${lang})`);
         }
       }
     }
+  }
+});
+
+// ---------------------------------------------------------- lines of errors
+
+test('the errors of a run point to the lines of the block', async (t) => {
+  const core = await import('../static/workers/code-runner-core.mjs');
+  const c = CASES.hanoi;
+  // what the page shows for `source` in place of the block
+  const message = (lang, source) => {
+    const main = {java: 'Main.java', python: 'main.py', javascript: 'main.mjs'}[lang];
+    const template = programs.runProgram((i, l) => (i === 'hanoi' ? core.MARKER : code(i, l)), lang, c)[main];
+    const program = core.insertCode(template, source);
+    if (lang === 'javascript') {
+      try {
+        core.runJavaScript(program, core.outputCollector());
+      } catch (err) {
+        return core.mapErrorLines(`${err.name}: ${err.message} (main.mjs:${core.errorLine(err)})`, template, source);
+      }
+      return '';
+    }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codetabs-'));
+    fs.writeFileSync(path.join(dir, main), program);
+    const r = spawnSync(COMMANDS[lang], [main], {cwd: dir, encoding: 'utf8'});
+    fs.rmSync(dir, {recursive: true, force: true});
+    return core.mapErrorLines(r.stderr.replaceAll(dir + path.sep, ''), template, source);
+  };
+  assert.equal(message('javascript', 'function move() {\n  const x = 1;\n  return y;\n}'), 'ReferenceError: y is not defined (line 3)');
+  assert.equal(message('javascript', '// nothing'), 'ReferenceError: move is not defined (outside this block)');
+  if (!skipIfMissing(t, 'python')) {
+    const py = message('python', 'def move(*args):\n    x = 1\n    return y\n');
+    assert.match(py, /^ {2}line 3, in move$/m);
+    assert.match(py, /^ {2}In the code outside this block, in <module>$/m);
+    assert.match(message('python', 'def move(*args)\n    pass'), /^ {2}line 1$/m);
+  }
+  if (!skipIfMissing(t, 'java')) {
+    assert.match(message('java', 'void move(int n, char a, char b, char c) {\n    int x = "a";\n}'), /^line 2: error: incompatible types/m);
+    assert.match(message('java', 'void move(int n, char a, char b, char c) {\n\n    int x = 1 / 0;\n}'), /at Main\.move\(line 3\)/);
   }
 });

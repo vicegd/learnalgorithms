@@ -62,7 +62,9 @@ The tabs of every block with a `run` or `sort` case have a **Run** button, and t
 - **Python and JavaScript** run in the reader's browser, in a Web Worker (`static/workers/code-runner.mjs`), stopped after 5 seconds (JavaScript) or 10 seconds (Python). Python is [Pyodide](https://pyodide.org), served by the site itself from `/pyodide/`.
 - **Java** runs on the server: `POST /run` of the API passes it to the isolated code runner (`api/runner/README.md`). The button appears only when `'java'` is in `SERVER_LANGUAGES` (`src/utils/codeRunner.js`); add it once the runner is installed, together with a sentence on the privacy page.
 
-`scripts/generate-code-runs.mjs` (run by `npm start` and `npm run build`) writes the programs to `static/code-runs/` (the API reads the Java ones from there), the list of runnable blocks to `src/data/code-runs.json`, and copies Pyodide from `node_modules` to `static/pyodide/`; none of them are in git. To add a Run button to a block, give it a `run` case. To update Pyodide, update the `pyodide` package. Each run is recorded as a `resource_click` event with `kind: 'code_run'` (the block, the language and whether the code was edited).
+`scripts/generate-code-runs.mjs` (run by `npm start` and `npm run build`) writes the programs to `static/code-runs/` (the API reads the Java ones from there), the list of runnable blocks to `src/data/code-runs.json`, and copies Pyodide from `node_modules` to `static/pyodide/`; none of them are in git. To add a Run button to a block, give it a `run` case. To update Pyodide, update the `pyodide` package. Each run is recorded as a `resource_click` event with `kind: 'code_run'` (the block, the language, whether the code was edited and how the run ended), which the teaching report summarizes in "Code Run in the Lessons".
+
+When the three programs must not print the same (an overflow that only exists in Java, random data, times), the case says it with `expected` or `match`; see `cases.mjs`. The line numbers of the errors are those of the whole program: `mapErrorLines` (`static/workers/code-runner-core.mjs`) turns them into lines of the block.
 
 ## Pages and navigation
 
