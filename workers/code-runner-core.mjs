@@ -84,3 +84,34 @@ export function cleanPythonError(message) {
   }
   return kept.join('\n').trim();
 }
+
+/**
+ * Line of the program (the text given to runJavaScript) where a JavaScript
+ * error happened, or null: browsers only give it in the stack, each in its way.
+ */
+export function errorLine(err) {
+  // Chrome, Edge and Node.js: "<anonymous>:12:5"; Firefox: "> Function:12:5"
+  const m = /(?:<anonymous>|> Function):(\d+):\d+/.exec(String((err && err.stack) || ''));
+  // the function that wraps the program adds 3 lines before it
+  return m && Number(m[1]) > 3 ? Number(m[1]) - 3 : null;
+}
+
+/**
+ * Rewrites the positions of an error message, which count the lines of the
+ * whole program, as lines of the block that the reader sees. `template` is the
+ * main file with the marker and `code` the code that was put in its place.
+ */
+export function mapErrorLines(text, template, code) {
+  const before = template.split('\n').findIndex((line) => line.trim() === MARKER);
+  if (before < 0 || !text) return text;
+  const count = code.replace(/\r\n/g, '\n').split('\n').length;
+  const where = (n) => {
+    const line = Number(n) - before;
+    return line >= 1 && line <= count ? `line ${line}` : null;
+  };
+  const outside = 'outside this block';
+  return text
+    .replace(/File "main\.py", line (\d+)/g, (_, n) => where(n) || `In the code ${outside}`)
+    .replace(/\bMain\.java:(\d+)(: (?:error|warning):)?/g, (_, n, kind) => (where(n) || outside) + (kind || ''))
+    .replace(/\bmain\.mjs:(\d+)/g, (_, n) => where(n) || outside);
+}
