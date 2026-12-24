@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 580 220" width="580" height="220" role="img">
+  <title>factorial(3) calls factorial(2), then factorial(1) and factorial(0); the results come back in the opposite order</title>
+  <text class="t-s t-b" x="170" y="18" text-anchor="middle" dominant-baseline="central">going down</text>
+  <text class="t-s t-b" x="450" y="18" text-anchor="middle" dominant-baseline="central">coming back</text>
+  <rect class="box" x="14" y="40" width="116" height="32" rx="3"/>
+  <text class="t-m" x="72.0" y="56.0" text-anchor="middle" dominant-baseline="central">factorial(3)</text>
+  <text class="t-xs" x="140" y="56" text-anchor="start" dominant-baseline="central">waits for factorial(2)</text>
+  <rect class="box" x="344" y="40" width="116" height="32" rx="3"/>
+  <text class="t-m" x="402.0" y="56.0" text-anchor="middle" dominant-baseline="central">factorial(3)</text>
+  <text class="t-xs t-m" x="472" y="56" text-anchor="start" dominant-baseline="central">3 · 2 = 6</text>
+  <line class="ln" x1="72" y1="72" x2="72.0" y2="79.0"/>
+  <polygon class="ah" points="72,86 75.5,79.0 68.5,79.0"/>
+  <line class="ln" x1="402" y1="86" x2="402.0" y2="79.0"/>
+  <polygon class="ah" points="402,72 398.5,79.0 405.5,79.0"/>
+  <rect class="box" x="14" y="86" width="116" height="32" rx="3"/>
+  <text class="t-m" x="72.0" y="102.0" text-anchor="middle" dominant-baseline="central">factorial(2)</text>
+  <text class="t-xs" x="140" y="102" text-anchor="start" dominant-baseline="central">waits for factorial(1)</text>
+  <rect class="box" x="344" y="86" width="116" height="32" rx="3"/>
+  <text class="t-m" x="402.0" y="102.0" text-anchor="middle" dominant-baseline="central">factorial(2)</text>
+  <text class="t-xs t-m" x="472" y="102" text-anchor="start" dominant-baseline="central">2 · 1 = 2</text>
+  <line class="ln" x1="72" y1="118" x2="72.0" y2="125.0"/>
+  <polygon class="ah" points="72,132 75.5,125.0 68.5,125.0"/>
+  <line class="ln" x1="402" y1="132" x2="402.0" y2="125.0"/>
+  <polygon class="ah" points="402,118 398.5,125.0 405.5,125.0"/>
+  <rect class="box" x="14" y="132" width="116" height="32" rx="3"/>
+  <text class="t-m" x="72.0" y="148.0" text-anchor="middle" dominant-baseline="central">factorial(1)</text>
+  <text class="t-xs" x="140" y="148" text-anchor="start" dominant-baseline="central">waits for factorial(0)</text>
+  <rect class="box" x="344" y="132" width="116" height="32" rx="3"/>
+  <text class="t-m" x="402.0" y="148.0" text-anchor="middle" dominant-baseline="central">factorial(1)</text>
+  <text class="t-xs t-m" x="472" y="148" text-anchor="start" dominant-baseline="central">1 · 1 = 1</text>
+  <line class="ln" x1="72" y1="164" x2="72.0" y2="171.0"/>
+  <polygon class="ah" points="72,178 75.5,171.0 68.5,171.0"/>
+  <line class="ln" x1="402" y1="178" x2="402.0" y2="171.0"/>
+  <polygon class="ah" points="402,164 398.5,171.0 405.5,171.0"/>
+  <rect class="box-hl" x="14" y="178" width="116" height="32" rx="3"/>
+  <text class="t-m" x="72.0" y="194.0" text-anchor="middle" dominant-baseline="central">factorial(0)</text>
+  <text class="t-xs" x="140" y="194" text-anchor="start" dominant-baseline="central">base case</text>
+  <rect class="box-hl" x="344" y="178" width="116" height="32" rx="3"/>
+  <text class="t-m" x="402.0" y="194.0" text-anchor="middle" dominant-baseline="central">factorial(0)</text>
+  <text class="t-xs t-m" x="472" y="194" text-anchor="start" dominant-baseline="central">returns 1</text>
+</svg>

@@ -1,6 +1,6 @@
 ---
 title: Induction, Correctness and Recurrences
-sidebar_position: 2
+sidebar_position: 5
 tags: [Mathematics, Induction, Correctness, Loop Invariants, Recurrences, Reference]
 prerequisites:
   - /concepts/mathematical-background/sums-and-logarithms
@@ -173,7 +173,7 @@ For 10 disks, $2^{10} - 1 = 1023$ moves, which is exactly what the recursive sol
 
 ### The recursion tree
 
-Draw the calls as a tree, write the non-recursive work at each node, add each level, and add the levels. This is how the formulas of the [division scheme](../04-divide-and-conquer/02-analysis.mdx) are derived: the levels form a geometric series, and the ratio decides which part of the tree dominates (see [geometric series](./01-sums-and-logarithms.mdx#geometric-series)).
+Draw the calls as a tree, write the non-recursive work at each node, add each level, and add the levels. This is how the formulas of the [division scheme](../04-divide-and-conquer/02-analysis.mdx) are derived: the levels form a geometric series, and the ratio decides which part of the tree dominates (see [geometric series](./04-sums-and-logarithms.mdx#geometric-series)).
 
 The tree also works when the formulas do not. Consider an algorithm that splits its input into **unequal** parts, one third and two thirds:
 

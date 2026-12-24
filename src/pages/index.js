@@ -10,6 +10,29 @@ import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgres
 
 const CHAPTERS = [
   {
+    accentClass: styles.accentTeal,
+    icon: <Icon name="layers" size={30} />,
+    eyebrow: 'Part 0 · Chapter 0',
+    title: 'Before You Start',
+    topics: [
+      { label: "Reading code", to: '/concepts/before-you-start/reading-code' },
+      { label: "Recursion", to: '/concepts/before-you-start/recursion' },
+      { label: "Arrays and lists", to: '/concepts/before-you-start/arrays-and-linked-lists' },
+      { label: "Stacks and queues", to: '/concepts/before-you-start/stacks-and-queues' },
+      { label: "Hash tables", to: '/concepts/before-you-start/hash-tables' },
+      { label: "Trees", to: '/concepts/before-you-start/trees' },
+      { label: "Heaps", to: '/concepts/before-you-start/heaps' },
+      { label: "Graphs", to: '/concepts/before-you-start/graphs' },
+      { label: "Union-find", to: '/concepts/before-you-start/disjoint-sets' },
+      { label: "Choosing a structure", to: '/concepts/before-you-start/choosing-a-structure' },
+      { label: "Summary", to: '/concepts/before-you-start/summary' },
+      { label: "Exercises", to: '/concepts/before-you-start/exercises' },
+      { label: "References", to: '/concepts/before-you-start/references' },
+    ],
+    cta: '13 lessons',
+    to: '/concepts/before-you-start',
+  },
+  {
     accentClass: styles.accentPurple,
     icon: <Icon name="bulb" size={30} />,
     eyebrow: 'Part I · Chapter 1',
@@ -17,7 +40,7 @@ const CHAPTERS = [
     topics: [
       { label: "Algorithmic thinking", to: '/concepts/principles-of-algorithmics/algorithmic-thinking' },
       { label: "Pairwise product", to: '/concepts/principles-of-algorithmics/case-study-pairwise' },
-      { label: "Data structures", to: '/concepts/principles-of-algorithmics/data-structures' },
+      { label: "Data structures in Java", to: '/concepts/principles-of-algorithmics/data-structures' },
       { label: "Measuring efficiency", to: '/concepts/principles-of-algorithmics/measuring-efficiency' },
       { label: "Complexity analysis", to: '/concepts/principles-of-algorithmics/complexity-analysis' },
       { label: "Big O", to: '/concepts/principles-of-algorithmics/asymptotic-notation' },
@@ -214,6 +237,9 @@ const CHAPTERS = [
     eyebrow: 'Appendix A',
     title: 'Mathematical Background',
     topics: [
+      { label: "Numbers and functions", to: '/concepts/mathematical-background/numbers-and-functions' },
+      { label: "Logic and sets", to: '/concepts/mathematical-background/logic-and-sets' },
+      { label: "Counting and probability", to: '/concepts/mathematical-background/counting-and-probability' },
       { label: "Sums", to: '/concepts/mathematical-background/sums-and-logarithms#arithmetic-series' },
       { label: "Logarithms", to: '/concepts/mathematical-background/sums-and-logarithms#logarithms' },
       { label: "Stirling", to: '/concepts/mathematical-background/sums-and-logarithms#factorials-and-stirlings-formula' },
@@ -224,7 +250,7 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/mathematical-background/exercises' },
       { label: "References", to: '/concepts/mathematical-background/references' },
     ],
-    cta: '5 lessons',
+    cta: '8 lessons',
     to: '/concepts/mathematical-background',
   },
 ];

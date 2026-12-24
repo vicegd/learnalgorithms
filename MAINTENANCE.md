@@ -38,7 +38,7 @@ The number (`n`) is only the visible text. `npm run check` fails if an id is rep
 2. One `chapter(...)` line in `sidebars.js`: label with its number, folder and slug.
 3. Its card in `CHAPTERS` of `src/pages/index.js` (eyebrow "Part … · Chapter N", title, topics and `to: '/concepts/<slug>'`), and its icon and accent in `src/components/Icon.jsx`.
 4. Its section in `concepts/00-index.mdx`.
-5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 1 to 10 and calls folder 11 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `09-synthesis`, "Choosing a Technique").
+5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 0 to 10 and calls folder 11 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `09-synthesis`, "Choosing a Technique").
 6. Text that mentions the chapter number ("Chapter 10 summary…") in the descriptions of its pages, and the visible numbers of its exercises (`5.3.` and `n="5.3"`); their ids do not change.
 7. The README (content tree).
 

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 580 230" width="580" height="230" role="img">
+  <title>A queue in an array of four positions: after two elements leave, the new ones reuse the free positions at the start</title>
+  <text class="t-xs t-mut" x="331" y="16" text-anchor="middle" dominant-baseline="central">0</text>
+  <text class="t-xs t-mut" x="395" y="16" text-anchor="middle" dominant-baseline="central">1</text>
+  <text class="t-xs t-mut" x="459" y="16" text-anchor="middle" dominant-baseline="central">2</text>
+  <text class="t-xs t-mut" x="523" y="16" text-anchor="middle" dominant-baseline="central">3</text>
+  <text class="t-s" x="20" y="45" text-anchor="start" dominant-baseline="central">enqueue 10, 20, 30, 40</text>
+  <rect class="box-hl" x="300" y="28" width="62" height="34" rx="3"/>
+  <text class="t-m" x="331.0" y="45.0" text-anchor="middle" dominant-baseline="central">10</text>
+  <rect class="box" x="364" y="28" width="62" height="34" rx="3"/>
+  <text class="t-m" x="395.0" y="45.0" text-anchor="middle" dominant-baseline="central">20</text>
+  <rect class="box" x="428" y="28" width="62" height="34" rx="3"/>
+  <text class="t-m" x="459.0" y="45.0" text-anchor="middle" dominant-baseline="central">30</text>
+  <rect class="box" x="492" y="28" width="62" height="34" rx="3"/>
+  <text class="t-m" x="523.0" y="45.0" text-anchor="middle" dominant-baseline="central">40</text>
+  <text class="t-xs t-hl" x="331" y="74" text-anchor="middle" dominant-baseline="central">front</text>
+  <text class="t-s" x="20" y="115" text-anchor="start" dominant-baseline="central">dequeue twice (10, 20)</text>
+  <rect class="box-soft" x="300" y="98" width="62" height="34" rx="3"/>
+  <rect class="box-soft" x="364" y="98" width="62" height="34" rx="3"/>
+  <rect class="box-hl" x="428" y="98" width="62" height="34" rx="3"/>
+  <text class="t-m" x="459.0" y="115.0" text-anchor="middle" dominant-baseline="central">30</text>
+  <rect class="box" x="492" y="98" width="62" height="34" rx="3"/>
+  <text class="t-m" x="523.0" y="115.0" text-anchor="middle" dominant-baseline="central">40</text>
+  <text class="t-xs t-hl" x="459" y="144" text-anchor="middle" dominant-baseline="central">front</text>
+  <text class="t-xs t-mut" x="331" y="144" text-anchor="middle" dominant-baseline="central">next free</text>
+  <text class="t-s" x="20" y="185" text-anchor="start" dominant-baseline="central">enqueue 50, 60</text>
+  <rect class="box" x="300" y="168" width="62" height="34" rx="3"/>
+  <text class="t-m" x="331.0" y="185.0" text-anchor="middle" dominant-baseline="central">50</text>
+  <rect class="box" x="364" y="168" width="62" height="34" rx="3"/>
+  <text class="t-m" x="395.0" y="185.0" text-anchor="middle" dominant-baseline="central">60</text>
+  <rect class="box-hl" x="428" y="168" width="62" height="34" rx="3"/>
+  <text class="t-m" x="459.0" y="185.0" text-anchor="middle" dominant-baseline="central">30</text>
+  <rect class="box" x="492" y="168" width="62" height="34" rx="3"/>
+  <text class="t-m" x="523.0" y="185.0" text-anchor="middle" dominant-baseline="central">40</text>
+  <text class="t-xs t-hl" x="459" y="214" text-anchor="middle" dominant-baseline="central">front</text>
+</svg>

@@ -1,0 +1,201 @@
+---
+title: Reading the Code of the Course
+sidebar_label: Reading Code
+sidebar_position: 1
+tags: [Foundations, Programming, Variables, Loops, Functions, References]
+description: "The few pieces of programming the course uses (variables, conditions, loops, functions, arrays and references), and how to follow a program by hand."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigReferences from './img/references.svg';
+
+# Reading the Code of the Course
+
+An algorithm is an idea, and the same idea can be written in any language. The course shows its code in Java, Python and JavaScript, but it uses only a small part of each: the part that almost every language shares. This lesson reviews it. If you have written small programs in any language, you will recognize everything here.
+
+:::note What you will learn in this lesson
+- The six pieces that all the programs of the course are made of.
+- How to **trace** a program: follow it by hand, step by step.
+- The small differences between languages that change the result of an algorithm.
+- Why two variables can refer to the **same** data.
+:::
+
+---
+
+## Six pieces
+
+| Piece | What it does |
+| :--- | :--- |
+| **Variable** | A name for a value. The value can change: `i = i + 1` means "the new `i` is the old one plus 1", not an equation. |
+| **Condition** | Chooses between two paths: `if` this is true, do one thing; `else`, another. |
+| **Loop** | Repeats some instructions: `for` when we know what to go through, `while` to repeat as long as a condition is true. |
+| **Array** | A row of values with numbered positions, **starting at 0**. An array of 5 elements has positions 0 to 4. |
+| **Function** | A piece of program with a name. It receives data (its *parameters*) and gives back a result (`return`). |
+| **Class** | Groups some data with the functions that work on it. The course uses it to build data structures. |
+
+This function uses five of them. It finds the largest value of an array: it keeps the best one seen so far, and replaces it whenever a larger one appears.
+
+<CodeTabs id="largest-value">
+
+```java showLineNumbers
+int largest(int[] values) {
+    int best = values[0];
+    for (int i = 1; i < values.length; i++) {
+        if (values[i] > best)
+            best = values[i];
+    }
+    return best;
+}
+```
+
+```python showLineNumbers
+def largest(values: list[int]) -> int:
+    best = values[0]
+    for i in range(1, len(values)):
+        if values[i] > best:
+            best = values[i]
+    return best
+```
+
+```javascript showLineNumbers
+function largest(values) {
+  let best = values[0];
+  for (let i = 1; i < values.length; i++) {
+    if (values[i] > best)
+      best = values[i];
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+Press **Run** to execute it, or **Edit** to change it first. Most of the programs of the course work this way, and you cannot break anything.
+
+---
+
+## Tracing: be the computer
+
+The best way to understand a program is to **trace** it: take a small example, write a column for each variable, and add a row for each step. With `values = [4, 9, 2, 11]`:
+
+| `i` | `values[i]` | Is it larger than `best`? | `best` afterwards |
+| :---: | :---: | :---: | :---: |
+| (before the loop) | | | 4 |
+| 1 | 9 | yes | 9 |
+| 2 | 2 | no | 9 |
+| 3 | 11 | yes | 11 |
+
+The loop ends because the next `i` would be 4, and the last position is 3. The function returns 11.
+
+Tracing is slow, and that is its value: you see what the program **does**, not what you believe it does. Use it with every algorithm you find hard, always with small examples, and try the unusual ones: an array with one element, all the values equal, the largest one at the start.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: One small change</strong></summary>
+
+  **Question:** What happens if the first line is `best = 0` instead of `best = values[0]`? Find an array for which the result is wrong.
+
+  **Answer:** It works while some value is positive. With `[-5, -2, -8]` no value is larger than 0, so the function returns 0, which is not even in the array.
+
+</details>
+
+---
+
+## The same idea, different details
+
+The three versions of a program follow the same steps. These are the details that change:
+
+| | Java | Python | JavaScript |
+| :--- | :--- | :--- | :--- |
+| Where a block starts and ends | `{ }` | indentation | `{ }` |
+| Length of an array | `a.length` | `len(a)` | `a.length` |
+| And, or, not | `&&`, <code>&#124;&#124;</code>, `!` | `and`, `or`, `not` | `&&`, <code>&#124;&#124;</code>, `!` |
+| "No value" | `null` | `None` | `null` |
+| Integer division, 7 by 2 | `7 / 2` is 3 | `7 // 2` is 3 | `Math.floor(7 / 2)` is 3 |
+| Remainder, 7 by 2 | `7 % 2` is 1 | `7 % 2` is 1 | `7 % 2` is 1 |
+| Are they equal? | `==` for numbers, `equals` for objects | `==` | `===` |
+
+**Integer division** deserves attention, because the course uses it constantly to find the middle of something. In Python and JavaScript, `7 / 2` is 3.5, and 3.5 is not a position of an array.
+
+The **remainder** (`%`) also appears often. `n % 2` tells whether `n` is even, `n % 10` is its last digit, and `i % n` always falls between 0 and `n - 1` when `i` is not negative.
+
+---
+
+## Two names for the same thing
+
+A variable with a number holds the number. A variable with an array or an object holds a **reference**: an arrow to the place where the data is. Copying the variable copies the arrow, not the data.
+
+<Figure caption="After b = a there are two arrows to one array: a change made through b is also seen through a. A real copy is a second array.">
+  <FigReferences />
+</Figure>
+
+<CodeTabs id="reference-or-copy">
+
+```java showLineNumbers
+int[] a = {1, 2, 3};
+int[] b = a;            // another name for the same array
+int[] c = a.clone();    // a real copy
+b[0] = 99;
+```
+
+```python showLineNumbers
+a = [1, 2, 3]
+b = a           # another name for the same list
+c = a.copy()    # a real copy
+b[0] = 99
+```
+
+```javascript showLineNumbers
+const a = [1, 2, 3];
+const b = a;         // another name for the same array
+const c = [...a];    // a real copy
+b[0] = 99;
+```
+
+</CodeTabs>
+
+At the end, `a` is `[99, 2, 3]` although we never wrote to it directly, and `c` is still `[1, 2, 3]`.
+
+This is useful: a sorting function can reorder an array it receives, without copying it. It is also a source of errors, for example when a program saves "the best solution so far" and keeps only an arrow to something that goes on changing.
+
+:::warning Common mistakes
+
+- **Going one position too far.** The last position of an array with `n` elements is `n - 1`.
+- **Confusing the position and the value.** `i` is where; `values[i]` is what.
+- **Dividing without thinking about the remainder.** Decide whether you need 3.5 or 3.
+- **Saving a reference when you need a copy.**
+
+:::
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Trace.</strong> <code>x = 1</code>, and then <code>x = 2 * x</code> is repeated while <code>x &lt; 20</code>. What is the final value of <code>x</code>?</summary>
+
+32. The values are 1, 2, 4, 8, 16 and 32. With 16 the condition is still true, so it is doubled once more.
+
+</details>
+
+<details>
+<summary><strong>2. Position.</strong> How would you change <code>largest</code> to return the position of the largest value instead of the value?</summary>
+
+Keep the position: start with `best = 0`, compare `values[i] > values[best]`, and save `best = i`.
+
+</details>
+
+<details>
+<summary><strong>3. Swap.</strong> Why does <code>a = b</code> followed by <code>b = a</code> not exchange two variables?</summary>
+
+After the first instruction the old value of `a` is lost, and both hold the value of `b`. It has to be saved first in a third variable: `t = a`, `a = b`, `b = t`.
+
+</details>
+
+---
+
+## Key ideas
+
+- The programs of the course use variables, conditions, loops, arrays, functions and a few classes. The language is a detail.
+- **Trace** by hand, with small examples, whatever you do not understand.
+- Positions start at **0**, and the middle of an array needs an **integer** division.
+- Arrays and objects are handled through **references**: assigning does not copy.

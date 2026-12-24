@@ -2,7 +2,7 @@
 sidebar_position: 0
 title: Course Overview
 slug: /
-description: "Overview of the lessons: foundations, sorting, design paradigms, parallel algorithms, and mathematical background."
+description: "Overview of the lessons: data structures from scratch, foundations, sorting, design paradigms, parallel algorithms, and mathematical background."
 ---
 
 import CourseStructuredData from '@site/src/components/CourseStructuredData';
@@ -13,15 +13,15 @@ import CourseStructuredData from '@site/src/components/CourseStructuredData';
 
 These lessons cover the theory of **algorithmics**: how to measure the cost of an algorithm, how to analyze it before running it, and the main strategies for designing efficient algorithms. Every lesson is self-contained: you can read them in order as a course, or jump to any topic as a reference.
 
-The code of the examples is shown in **Java, Python and JavaScript**: choose a language in the tabs above any example, and the site remembers your choice. Java is the reference language: the measurements of the lessons were taken with the Java versions, and the code repository [vicegd/algorithms](https://github.com/vicegd/algorithms) has the complete Java code of the examples, with tests and time measurements. A few lessons whose subject is Java itself (its collections and the Fork/Join framework) show only Java.
+The code of the examples is shown in **Java, Python and JavaScript**: choose a language in the tabs above any example, and the site remembers your choice. Java is the reference language: the measurements of the lessons were taken with the Java versions, and the code repository [vicegd/algorithms](https://github.com/vicegd/algorithms) has the complete Java code of the examples, with tests and time measurements. The lessons whose subject is Java itself (its collections and the Fork/Join framework) show only Java.
 
 ## How the lessons work
 
 - Every claim about running times has been **measured**, and every example has been **executed**. Where a lesson gives a number of operations or a time, it is a real measurement, not an estimate.
 - Every numbered lesson opens with its **estimated reading time**, **prerequisites**, and a **"What you will learn"** objectives box, includes expandable **`🧠 Checkpoint`** questions inline throughout the text (open them to see the answer), and closes with a **Summary** (or **Key ideas**), **Practice** prompts (or **Self-check**, intentionally provided **without written solutions** to encourage independent work), and **Related lessons** computed automatically by content similarity (TF-IDF).
 - Chapters end with a **summary**, an **exercises** page (with solutions grouped at the end), a **proofs** page (for chapters with formal correctness and complexity proofs), and a **references** page (matching textbook chapters, original papers, and online resources).
-- Mathematical notation is kept to what is needed: sums, logarithms and the asymptotic notation introduced in chapter 1. The mathematics behind it is explained in [Appendix A](./11-mathematical-background/01-sums-and-logarithms.mdx).
-- The course is organized in **parts**: foundations, problem domains, design techniques and execution models. Every chapter follows the same structure so new chapters can be added to any part.
+- Mathematical notation is kept to what is needed: sums, logarithms and the asymptotic notation introduced in chapter 1. The mathematics behind it is explained from the beginning in [Appendix A](./11-mathematical-background/01-numbers-and-functions.mdx).
+- The course is organized in **parts**: what you need before you start, foundations, problem domains, design techniques and execution models. Every chapter follows the same structure so new chapters can be added to any part.
 
 ## Interactive study tools
 
@@ -34,6 +34,26 @@ The code of the examples is shown in **Java, Python and JavaScript**: choose a l
 - **Audio narration (`🔊 Listen to lesson`):** listen to any lesson directly in the browser with spoken math formulas, segment seek controls, and adjustable speed (`0.75×`–`1.5×`).
 - **Typo-tolerant search & offline PWA:** press `Ctrl+K` (or `/`) from any page to search the entire course (tolerant to typos), and install the site to your mobile or desktop home screen for offline reading of visited lessons.
 
+## Part 0. Before You Start
+
+### 0. Before You Start
+
+What you need before studying algorithms, from scratch and whatever your programming language. If you already know these topics, start with chapter 1 and come back when you need one of them.
+
+1. [Reading the Code of the Course](./00-before-you-start/01-reading-code.mdx): variables, loops, functions and references, and how to follow a program by hand.
+2. [Recursion from Scratch](./00-before-you-start/02-recursion.mdx): base case, call stack, and how to trust a recursive call.
+3. [Arrays and Linked Lists](./00-before-you-start/03-arrays-and-linked-lists.mdx): consecutive positions or nodes joined by references.
+4. [Stacks, Queues and Deques](./00-before-you-start/04-stacks-and-queues.mdx): the last to arrive, or the one that has been waiting longest.
+5. [Hash Tables: Sets and Maps](./00-before-you-start/05-hash-tables.mdx): finding without searching.
+6. [Trees and Search Trees](./00-before-you-start/06-trees.mdx): vocabulary, traversals, and why balance matters.
+7. [Heaps and Priority Queues](./00-before-you-start/07-heaps.mdx): the smallest element, again and again.
+8. [Graphs and How to Explore Them](./00-before-you-start/08-graphs.mdx): representation, breadth-first and depth-first search.
+9. [Disjoint Sets: Union-Find](./00-before-you-start/09-disjoint-sets.mdx): groups that merge.
+10. [Choosing a Data Structure](./00-before-you-start/10-choosing-a-structure.mdx): three questions, and all the costs in one table.
+11. [Summary](./00-before-you-start/summary.mdx): the whole chapter on one page.
+12. [Exercises](./00-before-you-start/11-exercises.mdx): 14 exercises, with solutions.
+13. [References](./00-before-you-start/references.mdx): textbooks and online resources.
+
 ## Part I. Foundations
 
 ### 1. Principles of Algorithmics
@@ -42,7 +62,7 @@ What an algorithm is, and the tools to measure and analyze its cost.
 
 1. [Algorithmic Thinking](./01-principles-of-algorithmics/01-algorithmic-thinking.mdx): what an algorithm is, where the word comes from, and why we study algorithm design.
 2. [Case Study: Maximum Pairwise Product](./01-principles-of-algorithmics/02-case-study-pairwise.mdx): one problem solved in several ways, from quadratic to linear.
-3. [Data Structures](./01-principles-of-algorithmics/03-data-structures.mdx): arrays, the Java collections, graphs and trees.
+3. [Data Structures in Java](./01-principles-of-algorithmics/03-data-structures.mdx): the primitive types and the Java collections, with their equivalents in other languages.
 4. [Measuring Efficiency](./01-principles-of-algorithmics/04-measuring-efficiency.mdx): how to take reliable time measurements, and their limits.
 5. [Complexity Analysis](./01-principles-of-algorithmics/05-complexity-analysis.mdx): counting operations; best, worst and average case.
 6. [Asymptotic Notation](./01-principles-of-algorithmics/06-asymptotic-notation.mdx): big O, Omega and Theta.
@@ -151,14 +171,17 @@ One of the most studied problems in computing.
 
 A reference for the mathematics used in the chapters, with the reasons behind each fact.
 
-1. [Sums, Logarithms and Factorials](./11-mathematical-background/01-sums-and-logarithms.mdx): arithmetic, geometric and harmonic series, logarithm rules, Stirling's formula.
-2. [Induction, Correctness and Recurrences](./11-mathematical-background/02-induction-and-recurrences.mdx): induction, loop invariants, and four ways to solve recurrences.
-3. [Summary](./11-mathematical-background/summary.mdx): the key ideas and an overview table of the chapter.
-4. [Exercises](./11-mathematical-background/03-exercises.mdx): 12 exercises, with solutions.
-5. [References](./11-mathematical-background/references.mdx): readings and mathematical references.
+1. [Numbers, Powers and Functions](./11-mathematical-background/01-numbers-and-functions.mdx): the starting point: reading formulas, powers, rounding, remainders and graphs.
+2. [Logic, Sets and Proofs](./11-mathematical-background/02-logic-and-sets.mdx): conditions, implications, "for all" and "there exists", and how to prove or refute.
+3. [Counting and Basic Probability](./11-mathematical-background/03-counting-and-probability.mdx): permutations, subsets, combinations and averages.
+4. [Sums, Logarithms and Factorials](./11-mathematical-background/04-sums-and-logarithms.mdx): arithmetic, geometric and harmonic series, logarithm rules, Stirling's formula.
+5. [Induction, Correctness and Recurrences](./11-mathematical-background/05-induction-and-recurrences.mdx): induction, loop invariants, and four ways to solve recurrences.
+6. [Summary](./11-mathematical-background/summary.mdx): the key ideas and an overview table of the chapter.
+7. [Exercises](./11-mathematical-background/06-exercises.mdx): 17 exercises, with solutions.
+8. [References](./11-mathematical-background/references.mdx): readings and mathematical references.
 
 The [Glossary](./glossary.mdx) collects the main terms of the course, each with a short definition and a link to the lesson where it is explained.
 
 ## Suggested order
 
-Chapters 1 and 2 are the base for everything else: read them first and in order. The design techniques of Part III can then be read in order, since each one compares itself with the previous ones: brute force is the reference, and backtracking and branch and bound refine it. The lesson [Comparing the Design Techniques](./09-synthesis/01-choosing-a-technique.mdx) closes Part III by comparing all of them on the same problems. Parallel algorithms (chapter 9) only need divide and conquer, so they can be read right after chapter 4. Appendix A is a reference: consult it whenever a lesson relies on a sum, a logarithm or a recurrence, or read it alongside chapter 1.
+If you are new to programming, or have not studied data structures, begin with Part 0: it assumes only that you have written some small programs. Chapters 1 and 2 are the base for everything else: read them first and in order. The design techniques of Part III can then be read in order, since each one compares itself with the previous ones: brute force is the reference, and backtracking and branch and bound refine it. The lesson [Comparing the Design Techniques](./09-synthesis/01-choosing-a-technique.mdx) closes Part III by comparing all of them on the same problems. Parallel algorithms (chapter 10) only need divide and conquer, so they can be read right after chapter 4. Appendix A is a reference: consult it whenever a lesson relies on a sum, a logarithm or a recurrence, or read it alongside chapter 1.

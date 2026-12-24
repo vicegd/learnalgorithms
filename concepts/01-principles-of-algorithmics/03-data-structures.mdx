@@ -1,32 +1,28 @@
 ---
-title: Data Structures
+title: Data Structures in Java
 sidebar_position: 3
-tags: [Foundations, Data Structures, Java Collections, Graphs, Trees]
+tags: [Foundations, Data Structures, Java Collections]
 prerequisites:
   - /concepts/principles-of-algorithmics/algorithmic-thinking
-description: "Arrays, the Java Collections Framework, maps, graphs, and trees, and how data structure choices determine algorithmic cost."
+  - /concepts/before-you-start/choosing-a-structure
+description: "The primitive types and the collections of Java: what each class offers, how it behaves, what it costs, and its equivalents in C#, Python and JavaScript."
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import FigArrayVsList from './img/array-vs-list.svg';
-import FigGraphRepresentations from './img/graph-representations.svg';
-import FigTreeVocabulary from './img/tree-vocabulary.svg';
-import FigBstBalance from './img/bst-balance.svg';
 
-# Data Structures: The Other Half of Every Program
+# Data Structures in Java
 
 In the previous lessons we saw that the efficiency of a solution depends on the strategy we choose. It also depends, just as much, on **how the data is organized in memory**. The maximum pairwise product already gave us a hint: the same algorithm used several times more memory with a `List<Integer>` than with an `int[]`.
 
-Algorithms require an adequate **representation of the data** to achieve efficient results. Such representations, together with the operations allowed on them, are called **data structures**. Most current programming languages offer a very similar set of them, so what you learn here with Java transfers almost directly to other languages.
+Algorithms require an adequate **representation of the data** to achieve efficient results. Such representations, together with the operations allowed on them, are called **data structures**. The ideas behind them, which are the same in every language, are explained in [chapter 0](../00-before-you-start/03-arrays-and-linked-lists.mdx): arrays, lists, stacks, queues, hash tables, trees, heaps and graphs. This lesson shows the ones that **Java** offers ready to use, because it is the reference language of the course. If you work in Python or JavaScript, the table of [equivalents](#equivalents-in-other-languages) tells you what to look for.
 
 :::note What you will learn in this lesson
 - Why data structures remain essential even though computers keep getting faster.
 - The difference between an **abstract data type** (what operations are offered) and a **data structure** (how they are implemented).
-- The primitive types of Java and their limits, and the strengths and weaknesses of arrays.
+- The primitive types of Java and their limits.
 - The main interfaces and implementations of the **Java Collections Framework**, the cost of their operations and how they behave in practice.
 - How these structures map to C# (.NET), Python and JavaScript.
-- The basic vocabulary of **graphs** and **trees**, which will appear throughout the course.
 :::
 
 ---
@@ -76,28 +72,6 @@ Two practical consequences, both relevant for algorithms:
 
 - **Integer overflow is silent**, as we saw in the case study: if a result does not fit, it wraps around without warning.
 - **Real numbers are approximate.** `float` and `double` store binary approximations, so `0.1 + 0.2 == 0.3` is `false` in Java. Never compare real numbers with `==`; compare their difference with a small tolerance, and never use them for money.
-
----
-
-## Arrays
-
-The **array** is the most fundamental data structure: a fixed number of elements of the same type stored in **consecutive memory positions**. It exists in virtually every programming language.
-
-Because elements are contiguous and all have the same size, the address of element $i$ can be computed directly as *start address + i × element size*. That is why accessing any position takes the **same time** regardless of the size of the array, a property called **random access** (or constant-time access).
-
-<Figure caption="An array and a linked list with the same elements. The array computes the address of any element directly; the list must follow the references one by one, but inserting a node only requires changing two references.">
-  <FigArrayVsList />
-</Figure>
-
-Arrays also have important limitations:
-
-- **Fixed size.** You cannot resize an array once created; growing it means creating a larger one and copying everything.
-- **Homogeneous elements.** All elements must have the same type.
-- **Positional access only.** Elements are accessed by their index; finding an element by its value requires inspecting the array (unless it is sorted, as you will see with binary search).
-- **Costly insertions and deletions.** Inserting or removing an element in the middle requires shifting all the elements after it.
-- **No higher-level operations.** Arrays do not directly provide sets (without duplicates), stacks, queues, priority queues or dictionaries.
-
-These limitations are exactly what the collection libraries of modern languages solve.
 
 ---
 
@@ -424,89 +398,12 @@ The names change, but the trade-offs remain the same: dynamic arrays for positio
 
 ---
 
-## Graphs
-
-Many problems in this course are naturally modelled as **graphs**: road networks, social networks, dependencies between tasks, states of a game...
-
-A **graph** is a set of **vertices** (or nodes) connected by a set of **edges** (or arcs). Formally, a graph is a pair $G = \langle V, E \rangle$, where $V$ is a set of vertices and $E$ is a set of edges, each connecting two vertices.
-
-- In a **directed graph**, edges have a direction: an edge from $u$ to $v$ does not imply an edge from $v$ to $u$ (for example, one-way streets, or "follows" in a social network).
-- In an **undirected graph**, edges have no direction (for example, two-way roads, or friendship).
-- In a **weighted graph**, each edge has an associated value: a distance, a cost, a time...
-
-A sequence of consecutive edges forms a **path**. A path that starts and ends at the same node is a **cycle**. A graph is **connected** if there is a path between every pair of nodes.
-
-### Representing a graph
-
-The two classical representations have different costs, which is another example of how the data structure affects the algorithm:
-
-- **Adjacency matrix:** a $|V| \times |V|$ matrix where cell $(u, v)$ indicates whether there is an edge (or its weight). Checking whether two vertices are connected is immediate, but the memory grows with $|V|^2$, even if the graph has few edges.
-- **Adjacency lists:** for each vertex, a list of its neighbours. The memory grows with $|V| + |E|$, which is much better for **sparse** graphs (few edges), and traversing the neighbours of a vertex is efficient. Checking whether a specific edge exists, however, requires searching a list.
-
-<Figure caption="The same undirected graph stored as an adjacency matrix (every pair of nodes has a cell) and as adjacency lists (each node keeps only its neighbors).">
-  <FigGraphRepresentations />
-</Figure>
-
-### Some algorithms on graphs
-
-Some of the classic graph algorithms that you may meet are:
-
-- **Shortest paths:** breadth-first search (for unweighted graphs), Dijkstra's algorithm (non-negative weights), the Bellman-Ford algorithm (which allows negative weights) and the Floyd-Warshall algorithm (shortest paths between all pairs of nodes).
-- **Minimum spanning trees** (connecting all nodes with the minimum total weight): Prim's and Kruskal's algorithms.
-
----
-
-## Trees
-
-A **tree** consists of a set of nodes and a set of edges connecting pairs of nodes that form a **hierarchical** structure. It has the following features:
-
-- It has a distinguished node called the **root**.
-- Every node $c$ except the root is connected by an edge to exactly one node $p$: $p$ is the **parent** of $c$, and $c$ is one of the **children** of $p$.
-- There is **exactly one path** from the root to each node.
-- The number of edges traversed along a path is its **length**.
-
-Some additional vocabulary: nodes without children are **leaves**; the **depth** of a node is the length of the path from the root to it; and the **height** of the tree is the maximum depth of its nodes. A tree is a special case of a graph: a connected graph without cycles.
-
-<Figure caption="Tree vocabulary. Node 1 is the root, nodes 4, 6 and 7 are leaves, and the height of the tree is 3, the depth of its deepest node.">
-  <FigTreeVocabulary />
-</Figure>
-
-### Some types of trees
-
-- **Binary trees**, where each node has at most two children:
-  - **Perfectly balanced trees**, where, for every node, the number of nodes in its left and right subtrees differ by at most one.
-  - **Binary search trees**, where every node is greater than all the nodes of its left subtree and smaller than all the nodes of its right subtree, which allows searching by following a single path from the root. Variants include **balanced** search trees (such as AVL and red-black trees, used by `TreeSet` and `TreeMap`), **optimal** trees (built according to the frequency with which each key is searched) and **splay** trees (which move recently accessed elements towards the root).
-  - **Expression trees**, which represent arithmetic expressions: operators in internal nodes, operands in the leaves.
-  - **Binary heaps**, where every node is smaller than (or equal to) its children, so the minimum is always at the root. They are the structure behind `PriorityQueue`.
-- **Multiway trees**, where nodes can have many children, such as **B-trees**, widely used in databases and file systems because they minimize disk accesses.
-
-<Figure caption="The same seven keys in two binary search trees. Inserted in a good order they form a balanced tree of height 2; inserted in sorted order they form a chain of height 6, no better than a list.">
-  <FigBstBalance />
-</Figure>
-
-:::info Why balance matters
-In a search tree, the cost of an operation depends on the **height** of the tree. A balanced tree with $n$ nodes has a height of about $\log_2 n$: about 20 levels for a million elements. A degenerate tree (for example, one built by inserting already sorted keys into a plain binary search tree) can have height $n$, and then it is no better than a linked list. Keeping the tree balanced is what makes `TreeSet` and `TreeMap` efficient.
-:::
-
-:::warning Common mistakes
-
-- **Choosing a collection without looking at the operations you use most.** `contains` is linear in a `List` and constant on average in a `HashSet`.
-- **Comparing objects with `==`.** It compares references; use `equals` (and keep `hashCode` consistent with it).
-- **Removing elements from a collection inside a for-each loop over it.** It throws `ConcurrentModificationException`; use an iterator's `remove` or `removeIf`.
-- **Using `float` or `double` for exact quantities.** Real numbers are approximate; use integers or `BigDecimal`.
-
-:::
-
----
-
 ## Summary
 
 - Data structures and algorithms are designed together: the same algorithm can be fast or slow depending on how the data is organized.
 - An **abstract data type** defines operations; a **data structure** implements them. In Java: interfaces and classes.
 - Primitive types have fixed limits: integers overflow silently and real numbers are approximate.
-- Arrays offer constant-time access by position but have a fixed size and expensive insertions in the middle.
 - The Java Collections Framework provides lists, queues, deques, sets and maps with different cost profiles. Choose according to the operations you perform most often.
-- Graphs and trees model relationships and hierarchies, and their representation affects the cost of the algorithms that use them.
 
 ---
 

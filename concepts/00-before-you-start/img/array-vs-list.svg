@@ -18,7 +18,7 @@
   <text class="t-xs t-mut t-m" x="264.0" y="88.0" text-anchor="middle" dominant-baseline="central">1016</text>
   <text class="t-xs" x="26.0" y="88.0" text-anchor="middle" dominant-baseline="central"></text>
   <text class="t-s t-m" x="306.0" y="50.0" text-anchor="start" dominant-baseline="central">address of element i = start + 4 · i</text>
-  <text class="t-xs t-hl" x="306.0" y="70.0" text-anchor="start" dominant-baseline="central">element 2 → 1000 + 8 = 1008: one step, O(1)</text>
+  <text class="t-xs t-hl" x="306.0" y="70.0" text-anchor="start" dominant-baseline="central">element 2 → 1000 + 8 = 1008: one step</text>
   <text class="t-s t-b" x="20.0" y="140.0" text-anchor="start" dominant-baseline="central">Linked list: nodes scattered in memory, joined by references</text>
   <rect class="box" x="30.0" y="170.0" width="44.0" height="34.0" rx="4"/>
   <text class="t-m" x="52.0" y="187.0" text-anchor="middle" dominant-baseline="central">12</text>
@@ -49,6 +49,6 @@
   <rect class="box-soft" x="586.0" y="170.0" width="26.0" height="34.0" rx="4"/>
   <text class="t-s t-mut" x="599.0" y="187.0" text-anchor="middle" dominant-baseline="central">∅</text>
   <text class="t-xs t-mut" x="30.0" y="158.0" text-anchor="start" dominant-baseline="central">head</text>
-  <text class="t-xs t-ac" x="308.0" y="222.0" text-anchor="middle" dominant-baseline="central">to reach element 2, follow 2 references: O(i)</text>
+  <text class="t-xs t-ac" x="308.0" y="222.0" text-anchor="middle" dominant-baseline="central">to reach element 2, follow 2 references</text>
   <text class="t-xs t-mut" x="330.0" y="270.0" text-anchor="middle" dominant-baseline="central">array: direct access, costly insertions · list: sequential access, cheap insertions once there</text>
 </svg>

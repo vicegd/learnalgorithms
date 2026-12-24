@@ -1,0 +1,269 @@
+---
+title: Arrays and Linked Lists
+sidebar_position: 3
+tags: [Data Structures, Array, Dynamic Array, Linked List, Matrix]
+prerequisites:
+  - /concepts/before-you-start/reading-code
+description: "The two basic ways to store a sequence: consecutive positions or linked nodes. What each one does fast, what it does slowly, and why arrays can grow."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigArrayVsList from './img/array-vs-list.svg';
+
+# Arrays and Linked Lists
+
+There are two basic ways to keep a sequence of elements in memory: put them **side by side**, or scatter them and make each one say **where the next one is**. Almost every other data structure is built on one of these two ideas, or on both.
+
+:::note What you will learn in this lesson
+- Why an array reaches any position in the same time.
+- Why inserting in the middle is slow, and what a linked list does about it.
+- How an array of fixed size can hold a list that grows.
+- How to choose between the two.
+:::
+
+## How we will talk about cost
+
+The [first chapter](../01-principles-of-algorithmics/06-asymptotic-notation.mdx) gives a precise notation for the cost of an operation. Until then, three expressions are enough. With `n` elements, an operation can be:
+
+- **constant**: it takes the same time whatever `n` is;
+- **logarithmic**: doubling `n` adds only one more step;
+- **linear**, or proportional to `n`: twice as many elements take twice as long.
+
+With a million elements, that is about 1, 20 and 1,000,000 steps.
+
+---
+
+## Side by side: the array
+
+An **array** stores its elements in consecutive positions of memory, all of the same size. To find the element `i`, the computer does not search for it: it **calculates** where it is, as you do with house number 40 on a street of equal houses. The cost is constant.
+
+<Figure caption="An array and a linked list with the same elements. The array computes the address of any element directly; the list has to follow the references one by one, but inserting a node only changes two references.">
+  <FigArrayVsList />
+</Figure>
+
+The price is paid when inserting or removing in the middle, because the elements must stay together. To insert at a position, all the elements from there on move one place to the right:
+
+<CodeTabs id="array-insert">
+
+```java showLineNumbers
+// the first `size` positions are in use, and there is free space
+void insert(int[] values, int size, int position, int value) {
+    for (int i = size; i > position; i--)
+        values[i] = values[i - 1];
+    values[position] = value;
+}
+```
+
+```python showLineNumbers
+# the first `size` positions are in use, and there is free space
+def insert(values: list, size: int, position: int, value: int) -> None:
+    for i in range(size, position, -1):
+        values[i] = values[i - 1]
+    values[position] = value
+```
+
+```javascript showLineNumbers
+// the first `size` positions are in use, and there is free space
+function insert(values, size, position, value) {
+  for (let i = size; i > position; i--)
+    values[i] = values[i - 1];
+  values[position] = value;
+}
+```
+
+</CodeTabs>
+
+At the end nothing moves; at the beginning, everything does. The cost is linear in the worst case.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Why backwards?</strong></summary>
+
+  **Question:** The loop goes from the end towards `position`. What would happen going forwards, from `position` to the end?
+
+  **Answer:** Each element would be overwritten before being moved. With `[1, 2, 3, _]`, inserting at 0, the 1 would be copied over the 2, then over the 3, and so on: the result would be full of ones.
+
+</details>
+
+### A list that grows
+
+An array has a fixed size, but the lists of most languages accept as many elements as you want. Inside, they are arrays: when the array is full, the list creates a larger one, copies everything and goes on. This is a **dynamic array**.
+
+The important decision is **how much larger**. Suppose that we add a million elements one by one:
+
+| When it is full... | Elements copied in total |
+| :--- | ---: |
+| add 10 positions | about 50,000,000,000 |
+| double the size | about 1,000,000 |
+
+Doubling, some additions are slow, but they become rarer and rarer, and the average is about one copy per element. We say that the cost is **amortized** constant: one operation may be expensive, but a long sequence of them is cheap.
+
+---
+
+## Scattered: the linked list
+
+A **linked list** is made of **nodes**. Each one holds a value and a reference to the next node; the last one refers to nothing. We only need to know the first, the **head**.
+
+<CodeTabs id="simple-linked-list">
+
+```java showLineNumbers
+class Node {
+    int value;
+    Node next;
+
+    Node(int value, Node next) {
+        this.value = value;
+        this.next = next;
+    }
+}
+
+class SimpleList {
+    Node head = null;
+
+    void addFirst(int value) {
+        head = new Node(value, head);
+    }
+
+    boolean contains(int value) {
+        Node node = head;
+        while (node != null) {
+            if (node.value == value) return true;
+            node = node.next;    // follow the arrow
+        }
+        return false;
+    }
+
+    // inserts after a node that we already have
+    void insertAfter(Node node, int value) {
+        node.next = new Node(value, node.next);
+    }
+}
+```
+
+```python showLineNumbers
+class Node:
+    def __init__(self, value, next_node):
+        self.value = value
+        self.next = next_node
+
+
+class SimpleList:
+    def __init__(self):
+        self.head = None
+
+    def add_first(self, value):
+        self.head = Node(value, self.head)
+
+    def contains(self, value):
+        node = self.head
+        while node is not None:
+            if node.value == value:
+                return True
+            node = node.next    # follow the arrow
+        return False
+
+    # inserts after a node that we already have
+    def insert_after(self, node, value):
+        node.next = Node(value, node.next)
+```
+
+```javascript showLineNumbers
+class Node {
+  constructor(value, next) {
+    this.value = value;
+    this.next = next;
+  }
+}
+
+class SimpleList {
+  head = null;
+
+  addFirst(value) {
+    this.head = new Node(value, this.head);
+  }
+
+  contains(value) {
+    let node = this.head;
+    while (node !== null) {
+      if (node.value === value) return true;
+      node = node.next;    // follow the arrow
+    }
+    return false;
+  }
+
+  // inserts after a node that we already have
+  insertAfter(node, value) {
+    node.next = new Node(value, node.next);
+  }
+}
+```
+
+</CodeTabs>
+
+Inserting creates one node and changes one arrow. No other element moves, so the cost is constant... **if we already have the place**. Getting to the element number 1,000 means following 1,000 arrows, because there is no way to calculate where it is.
+
+In a **doubly linked** list each node also refers to the previous one. It uses more memory, and in exchange it can be read in both directions and a node can remove itself.
+
+---
+
+## Comparing them
+
+| Operation | Array | Linked list |
+| :--- | :--- | :--- |
+| Read the element `i` | constant | linear |
+| Search for a value | linear | linear |
+| Insert or remove at the beginning | linear | constant |
+| Add at the end | amortized constant | constant, if we keep a reference to the last node |
+| Insert in the middle, already there | linear | constant |
+| Extra memory | some free positions | one or two references per element |
+
+In practice, arrays win more often than the table suggests. Processors read consecutive memory much faster than scattered memory, so even linear operations are quick with a few hundred elements. **Use an array unless you have a reason not to.** Linked lists are useful as a **part** of other structures, such as the [hash tables](./05-hash-tables.mdx) of a later lesson.
+
+---
+
+## Two dimensions: matrices
+
+A **matrix** is a table with rows and columns: a chessboard, an image, or the tables of [dynamic programming](../06-dynamic-programming/01-dynamic-programming-method.mdx). It is written as an array of rows, so `m[r][c]` is the element at row `r` and column `c`.
+
+A matrix of `n` rows and `n` columns has `n × n` elements: just going through one with 10,000 rows and 10,000 columns takes a hundred million steps.
+
+:::warning Common mistakes
+
+- **Losing the rest of a linked list.** Changing `node.next` before saving or reusing the old reference leaves the other nodes unreachable.
+- **Asking a linked list for each position in a loop.** Each request starts again from the head: what looks linear becomes quadratic.
+- **Reading before the first or after the last position.** Java and Python report an error; JavaScript silently returns `undefined`, and Python accepts `-1` as "the last one".
+
+:::
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Remove.</strong> How do you remove the element at position <code>p</code> of an array, and what does it cost?</summary>
+
+Move the elements from `p + 1` on one position to the left, this time from left to right, and reduce the size by 1. It is linear in the worst case. If the order does not matter, there is a constant way: copy the **last** element to position `p`.
+
+</details>
+
+<details>
+<summary><strong>2. Middle.</strong> How would you find the middle node of a linked list, without knowing its length and going through it only once?</summary>
+
+With two references that start together: one advances one node each time, the other two. When the fast one reaches the end, the slow one is in the middle.
+
+</details>
+
+<details>
+<summary><strong>3. Choose.</strong> A program receives a million measurements, adds each one at the end, and then reads many of them at random. Array or linked list?</summary>
+
+An array: adding at the end is constant on average, and reading at random is constant. The list would need up to a million steps for each reading.
+
+</details>
+
+---
+
+## Key ideas
+
+- An **array** calculates where each element is: constant access, but inserting means moving elements.
+- A **linked list** follows arrows: inserting is constant once you are there, but getting there is linear.
+- **Doubling** the size makes adding to an array constant on average (**amortized**).
+- By default, use an array.

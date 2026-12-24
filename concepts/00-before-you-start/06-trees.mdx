@@ -1,0 +1,295 @@
+---
+title: Trees and Search Trees
+sidebar_label: Trees
+sidebar_position: 6
+tags: [Data Structures, Tree, Binary Search Tree, Traversal, Recursion]
+prerequisites:
+  - /concepts/before-you-start/recursion
+  - /concepts/before-you-start/arrays-and-linked-lists
+description: "The vocabulary of trees, the three ways to visit a binary tree, binary search trees, and why they must be balanced."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigTreeVocabulary from './img/tree-vocabulary.svg';
+import FigBstBalance from './img/bst-balance.svg';
+
+# Trees and Search Trees
+
+A folder contains folders, which contain more folders. A decision opens other decisions. A species comes from another one. All of them have the same shape: a beginning that **branches**. That shape is a **tree**, and it appears throughout the course in two ways: as a structure to keep data, and as the drawing of what an algorithm does, such as the calls of a [recursive function](./02-recursion.mdx).
+
+:::note What you will learn in this lesson
+- The vocabulary of trees.
+- How to visit all the nodes of a tree with a very short recursive function.
+- How a **binary search tree** finds an element by discarding whole branches.
+- Why the shape of the tree decides how fast it is.
+:::
+
+---
+
+## Vocabulary
+
+A tree is made of **nodes** joined by **edges**. In computing it is drawn upside down, with the root at the top:
+
+<Figure caption="Node 1 is the root; nodes 4, 6 and 7 are leaves. The height is 3, the depth of the deepest node.">
+  <FigTreeVocabulary />
+</Figure>
+
+- The **root** is the only node without a **parent**. Every other node has exactly one.
+- The nodes that hang from another are its **children**. A node without children is a **leaf**.
+- The **depth** of a node is the number of edges from the root to it. The **height** of the tree is the largest depth.
+- Each node is the root of a smaller tree, its **subtree**. This is why trees and recursion get along so well.
+
+In a **binary tree** each node has at most two children, called *left* and *right*.
+
+### How many nodes fit?
+
+Level 0 has 1 node, level 1 has up to 2, level 2 up to 4: each level can have twice as many as the previous one. A binary tree of height $h$ has at most $2^{h+1} - 1$ nodes. Read the other way round, it is the most important fact of this lesson: **a million elements fit in a tree of height 19**. Many nodes, few levels.
+
+---
+
+## Visiting a tree
+
+To visit all the nodes of a binary tree, use its recursive definition: a tree is a root and two smaller trees. There are three moments at which the root can be visited:
+
+- **Preorder:** the root, then the left subtree, then the right one.
+- **Inorder:** the left subtree, the root, the right one.
+- **Postorder:** the two subtrees, and the root at the end.
+
+For a tree with root 40, children 20 and 60, and the children 10 and 30 under 20: preorder gives 40, 20, 10, 30, 60; inorder, 10, 20, 30, 40, 60; and postorder, 10, 30, 20, 60, 40.
+
+Postorder is the right one when a node needs the results of its children. For example, the size of a folder is known only after adding up the sizes of the ones inside.
+
+---
+
+## Binary search trees
+
+Inorder returned the numbers sorted. It was not a coincidence: that tree follows a rule.
+
+> In a **binary search tree**, all the elements to the left of a node are smaller than it, and all the ones to its right are larger.
+
+To search for a value, compare it with the root. If it is smaller, it can only be on the left; if it is larger, only on the right. Each comparison goes down one level and discards the whole other branch. To insert, search for the value and add it at the place where it should have been.
+
+<CodeTabs id="binary-search-tree">
+
+```java showLineNumbers
+class Node {
+    int value;
+    Node left, right;
+    Node(int value) { this.value = value; }
+}
+
+class SearchTree {
+    Node root = null;
+
+    boolean contains(int value) {
+        Node node = root;
+        while (node != null) {
+            if (value == node.value) return true;
+            node = value < node.value ? node.left : node.right;
+        }
+        return false;
+    }
+
+    void add(int value) {
+        root = add(root, value);
+    }
+
+    // adds to the subtree of `node` and returns its root
+    private Node add(Node node, int value) {
+        if (node == null) return new Node(value);
+        if (value < node.value) node.left = add(node.left, value);
+        else if (value > node.value) node.right = add(node.right, value);
+        return node;    // a repeated value changes nothing
+    }
+
+    // appends the values of the subtree in order
+    void inOrder(Node node, List<Integer> result) {
+        if (node == null) return;
+        inOrder(node.left, result);
+        result.add(node.value);
+        inOrder(node.right, result);
+    }
+
+    // height of the subtree: -1 if it is empty
+    int height(Node node) {
+        if (node == null) return -1;
+        return 1 + Math.max(height(node.left), height(node.right));
+    }
+}
+```
+
+```python showLineNumbers
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+class SearchTree:
+    def __init__(self):
+        self.root = None
+
+    def contains(self, value):
+        node = self.root
+        while node is not None:
+            if value == node.value:
+                return True
+            node = node.left if value < node.value else node.right
+        return False
+
+    def add(self, value):
+        self.root = self._add(self.root, value)
+
+    # adds to the subtree of `node` and returns its root
+    def _add(self, node, value):
+        if node is None:
+            return Node(value)
+        if value < node.value:
+            node.left = self._add(node.left, value)
+        elif value > node.value:
+            node.right = self._add(node.right, value)
+        return node    # a repeated value changes nothing
+
+    # appends the values of the subtree in order
+    def in_order(self, node, result):
+        if node is None:
+            return
+        self.in_order(node.left, result)
+        result.append(node.value)
+        self.in_order(node.right, result)
+
+    # height of the subtree: -1 if it is empty
+    def height(self, node):
+        if node is None:
+            return -1
+        return 1 + max(self.height(node.left), self.height(node.right))
+```
+
+```javascript showLineNumbers
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+  }
+}
+
+class SearchTree {
+  root = null;
+
+  contains(value) {
+    let node = this.root;
+    while (node !== null) {
+      if (value === node.value) return true;
+      node = value < node.value ? node.left : node.right;
+    }
+    return false;
+  }
+
+  add(value) {
+    this.root = this.addTo(this.root, value);
+  }
+
+  // adds to the subtree of `node` and returns its root
+  addTo(node, value) {
+    if (node === null) return new Node(value);
+    if (value < node.value) node.left = this.addTo(node.left, value);
+    else if (value > node.value) node.right = this.addTo(node.right, value);
+    return node;    // a repeated value changes nothing
+  }
+
+  // appends the values of the subtree in order
+  inOrder(node, result) {
+    if (node === null) return;
+    this.inOrder(node.left, result);
+    result.push(node.value);
+    this.inOrder(node.right, result);
+  }
+
+  // height of the subtree: -1 if it is empty
+  height(node) {
+    if (node === null) return -1;
+    return 1 + Math.max(this.height(node.left), this.height(node.right));
+  }
+}
+```
+
+</CodeTabs>
+
+Look at `height`: the height of a tree is 1 plus the largest of the heights of its subtrees. Most functions on trees are like this one: a base case for the empty tree, and one line that combines the results of the two sides.
+
+---
+
+## The shape matters
+
+Searching costs as many steps as levels, so everything depends on the height. And the height depends on the **order** in which the elements arrive:
+
+<Figure caption="The same seven elements in two search trees. On the left they arrived in a good order; on the right, already sorted: each one hangs from the previous one, and the tree is a linked list.">
+  <FigBstBalance />
+</Figure>
+
+With a million elements, a well-shaped tree needs about 20 comparisons; the degenerate one, up to a million.
+
+**Balanced trees** avoid the problem: after each insertion they check the shape and, if one side has grown too much, they reorganize a few nodes. *AVL* and *red-black* trees do it in different ways, and both guarantee a logarithmic height. You will not need to program them in this course; it is enough to know what they guarantee.
+
+| Operation | Balanced tree | Degenerate tree |
+| :--- | :--- | :--- |
+| Search, add, remove | logarithmic | linear |
+| Smallest or largest element | logarithmic | linear |
+| All the elements in order | linear | linear |
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Tree or hash table?</strong></summary>
+
+  **Question:** A hash table searches in constant time and a balanced tree in logarithmic time. When is the tree better?
+
+  **Answer:** When the **order** matters: the smallest element, the elements between two values, the next one after a given value, or all of them sorted. A hash table cannot answer any of these questions without looking at everything.
+
+</details>
+
+:::info In your language
+**Java** has balanced trees in `TreeSet` and `TreeMap`, **C++** in `std::set` and `std::map`, and **C#** in `SortedSet` and `SortedDictionary`. The standard libraries of **Python** and **JavaScript** have none: a common alternative is to keep a sorted array, in which searching is fast but inserting is linear.
+:::
+
+:::warning Common mistakes
+
+- **Checking only the children.** In a search tree **all** the elements of the left subtree must be smaller than the node, not just its left child.
+- **Forgetting the empty tree** as the base case.
+- **Adding sorted data to a tree that does not balance itself.**
+
+:::
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Insert.</strong> Insert 50, 30, 70, 60, 80, 65 in an empty search tree. What is its height, and which are the leaves?</summary>
+
+The root is 50, with 30 and 70 below; 60 and 80 hang from 70, and 65 is the right child of 60. The height is 3, and the leaves are 30, 65 and 80.
+
+</details>
+
+<details>
+<summary><strong>2. Levels.</strong> What is the smallest possible height of a binary tree with 100 nodes?</summary>
+
+6. A tree of height 5 has at most $2^6 - 1 = 63$ nodes, and one of height 6, up to 127.
+
+</details>
+
+<details>
+<summary><strong>3. Count.</strong> Write in words a recursive function that counts the nodes of a tree.</summary>
+
+If the tree is empty, 0. Otherwise, 1 plus the nodes of the left subtree plus the nodes of the right one.
+
+</details>
+
+---
+
+## Key ideas
+
+- A tree has a **root**, and each other node has exactly **one parent**. Each node is the root of a subtree.
+- Most operations on trees are short **recursive** functions.
+- A **binary search tree** discards a branch with each comparison, and its inorder traversal is sorted.
+- The cost depends on the **height**: logarithmic if the tree is balanced, linear if it degenerates.

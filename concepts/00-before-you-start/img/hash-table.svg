@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 520 312" width="520" height="312" role="img">
+  <title>A hash table with seven positions, each with the list of its elements; 24 and 10 share position 3</title>
+  <text class="t-s t-b" x="20" y="20" text-anchor="start" dominant-baseline="central">position = value mod 7</text>
+  <text class="t-xs t-mut" x="34" y="53" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect class="box-soft" x="50" y="38" width="46" height="30" rx="3"/>
+  <text class="t-xs t-mut" x="34" y="91" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-soft" x="50" y="76" width="46" height="30" rx="3"/>
+  <line class="ln" x1="96" y1="91" x2="119.0" y2="91.0"/>
+  <polygon class="ah" points="126,91 119.0,87.5 119.0,94.5"/>
+  <rect class="box" x="126" y="76" width="46" height="30" rx="3"/>
+  <text class="t-m" x="149.0" y="91.0" text-anchor="middle" dominant-baseline="central">15</text>
+  <text class="t-xs t-mut" x="34" y="129" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-soft" x="50" y="114" width="46" height="30" rx="3"/>
+  <text class="t-xs t-mut" x="34" y="167" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-hl" x="50" y="152" width="46" height="30" rx="3"/>
+  <line class="ln" x1="96" y1="167" x2="119.0" y2="167.0"/>
+  <polygon class="ah" points="126,167 119.0,163.5 119.0,170.5"/>
+  <rect class="box" x="126" y="152" width="46" height="30" rx="3"/>
+  <text class="t-m" x="149.0" y="167.0" text-anchor="middle" dominant-baseline="central">24</text>
+  <line class="ln" x1="172" y1="167" x2="195.0" y2="167.0"/>
+  <polygon class="ah" points="202,167 195.0,163.5 195.0,170.5"/>
+  <rect class="box-hl" x="202" y="152" width="46" height="30" rx="3"/>
+  <text class="t-m" x="225.0" y="167.0" text-anchor="middle" dominant-baseline="central">10</text>
+  <text class="t-xs t-mut" x="34" y="205" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-soft" x="50" y="190" width="46" height="30" rx="3"/>
+  <text class="t-xs t-mut" x="34" y="243" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box-soft" x="50" y="228" width="46" height="30" rx="3"/>
+  <line class="ln" x1="96" y1="243" x2="119.0" y2="243.0"/>
+  <polygon class="ah" points="126,243 119.0,239.5 119.0,246.5"/>
+  <rect class="box" x="126" y="228" width="46" height="30" rx="3"/>
+  <text class="t-m" x="149.0" y="243.0" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="ln" x1="172" y1="243" x2="195.0" y2="243.0"/>
+  <polygon class="ah" points="202,243 195.0,239.5 195.0,246.5"/>
+  <rect class="box" x="202" y="228" width="46" height="30" rx="3"/>
+  <text class="t-m" x="225.0" y="243.0" text-anchor="middle" dominant-baseline="central">40</text>
+  <text class="t-xs t-mut" x="34" y="281" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box-soft" x="50" y="266" width="46" height="30" rx="3"/>
+  <line class="ln" x1="96" y1="281" x2="119.0" y2="281.0"/>
+  <polygon class="ah" points="126,281 119.0,277.5 119.0,284.5"/>
+  <rect class="box" x="126" y="266" width="46" height="30" rx="3"/>
+  <text class="t-m" x="149.0" y="281.0" text-anchor="middle" dominant-baseline="central">27</text>
+  <text class="t-xs" x="300" y="145" text-anchor="start" dominant-baseline="central">24 mod 7 = 3 and 10 mod 7 = 3:</text>
+  <text class="t-xs" x="300" y="163" text-anchor="start" dominant-baseline="central">a collision, solved with a list</text>
+</svg>

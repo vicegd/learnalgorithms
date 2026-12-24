@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 600 226" width="600" height="226" role="img">
+  <title>The six orders of A, B and C as the leaves of a tree</title>
+  <circle class="ah" cx="280" cy="20" r="5"/>
+  <line class="ln" x1="280" y1="20" x2="100" y2="63"/>
+  <circle class="box" cx="100" cy="80" r="17"/>
+  <text class="t-m" x="100" y="80" text-anchor="middle" dominant-baseline="central">A</text>
+  <line class="ln" x1="100" y1="97" x2="58" y2="133"/>
+  <circle class="box" cx="58" cy="150" r="17"/>
+  <text class="t-m" x="58" y="150" text-anchor="middle" dominant-baseline="central">B</text>
+  <line class="ln" x1="58" y1="167" x2="58" y2="193"/>
+  <text class="t-m t-hl" x="58" y="206" text-anchor="middle" dominant-baseline="central">ABC</text>
+  <line class="ln" x1="100" y1="97" x2="142" y2="133"/>
+  <circle class="box" cx="142" cy="150" r="17"/>
+  <text class="t-m" x="142" y="150" text-anchor="middle" dominant-baseline="central">C</text>
+  <line class="ln" x1="142" y1="167" x2="142" y2="193"/>
+  <text class="t-m t-hl" x="142" y="206" text-anchor="middle" dominant-baseline="central">ACB</text>
+  <line class="ln" x1="280" y1="20" x2="280" y2="63"/>
+  <circle class="box" cx="280" cy="80" r="17"/>
+  <text class="t-m" x="280" y="80" text-anchor="middle" dominant-baseline="central">B</text>
+  <line class="ln" x1="280" y1="97" x2="238" y2="133"/>
+  <circle class="box" cx="238" cy="150" r="17"/>
+  <text class="t-m" x="238" y="150" text-anchor="middle" dominant-baseline="central">A</text>
+  <line class="ln" x1="238" y1="167" x2="238" y2="193"/>
+  <text class="t-m t-hl" x="238" y="206" text-anchor="middle" dominant-baseline="central">BAC</text>
+  <line class="ln" x1="280" y1="97" x2="322" y2="133"/>
+  <circle class="box" cx="322" cy="150" r="17"/>
+  <text class="t-m" x="322" y="150" text-anchor="middle" dominant-baseline="central">C</text>
+  <line class="ln" x1="322" y1="167" x2="322" y2="193"/>
+  <text class="t-m t-hl" x="322" y="206" text-anchor="middle" dominant-baseline="central">BCA</text>
+  <line class="ln" x1="280" y1="20" x2="460" y2="63"/>
+  <circle class="box" cx="460" cy="80" r="17"/>
+  <text class="t-m" x="460" y="80" text-anchor="middle" dominant-baseline="central">C</text>
+  <line class="ln" x1="460" y1="97" x2="418" y2="133"/>
+  <circle class="box" cx="418" cy="150" r="17"/>
+  <text class="t-m" x="418" y="150" text-anchor="middle" dominant-baseline="central">A</text>
+  <line class="ln" x1="418" y1="167" x2="418" y2="193"/>
+  <text class="t-m t-hl" x="418" y="206" text-anchor="middle" dominant-baseline="central">CAB</text>
+  <line class="ln" x1="460" y1="97" x2="502" y2="133"/>
+  <circle class="box" cx="502" cy="150" r="17"/>
+  <text class="t-m" x="502" y="150" text-anchor="middle" dominant-baseline="central">B</text>
+  <line class="ln" x1="502" y1="167" x2="502" y2="193"/>
+  <text class="t-m t-hl" x="502" y="206" text-anchor="middle" dominant-baseline="central">CBA</text>
+  <text class="t-xs t-mut" x="560" y="80" text-anchor="middle" dominant-baseline="central">3 options</text>
+  <text class="t-xs t-mut" x="560" y="150" text-anchor="middle" dominant-baseline="central">× 2</text>
+  <text class="t-xs t-mut" x="560" y="206" text-anchor="middle" dominant-baseline="central">× 1 = 6</text>
+</svg>

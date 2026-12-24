@@ -226,6 +226,19 @@ const RULES = [
   ['glossary', 'glossary'],
   ['references', 'book'],
   ['proofs', 'stairs'],
+  ['reading-code', 'book'],
+  ['/recursion', 'loop'],
+  ['arrays-and-linked-lists', 'grid'],
+  ['stacks-and-queues', 'layers'],
+  ['hash-tables', 'grid'],
+  ['/trees', 'tree'],
+  ['/heaps', 'tree'],
+  ['/graphs', 'split'],
+  ['disjoint-sets', 'puzzle'],
+  ['choosing-a-structure', 'signpost'],
+  ['numbers-and-functions', 'curve'],
+  ['logic-and-sets', 'puzzle'],
+  ['counting-and-probability', 'chart'],
   ['algorithmic-thinking', 'bulb'],
   ['case-study-pairwise', 'puzzle'],
   ['data-structures', 'layers'],
@@ -254,6 +267,7 @@ const RULES = [
   ['sums-and-logarithms', 'sigma'],
   ['induction', 'stairs'],
   // chapters
+  ['before-you-start', 'layers'],
   ['principles-of-algorithmics', 'bulb'],
   ['sorting', 'bars'],
   ['mathematical-background', 'sigma'],
@@ -270,6 +284,7 @@ export function iconForUrl(url = '', fallback = 'book') {
 
 /* One accent color per group of chapters, matching the home page cards. */
 const ACCENTS = [
+  ['before-you-start', '#0d9488'],
   ['principles-of-algorithmics', '#8b5cf6'],
   ['/sorting', '#3b82f6'],
   ['brute-force', '#2e8555'],

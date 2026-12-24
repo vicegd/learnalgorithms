@@ -31,6 +31,8 @@ Each chapter contains:
 All lessons live in `concepts/` and are served under `/concepts`.
 
 ```
+Part 0. Before You Start
+    0. Before You Start
 Part I. Foundations
     1. Principles of Algorithmics
 Part II. Problem Domains

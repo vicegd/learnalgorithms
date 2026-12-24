@@ -1,7 +1,7 @@
 ---
 title: "Summary: Mathematical Background"
 sidebar_label: Summary
-sidebar_position: 2.5
+sidebar_position: 5.5
 tags: [Summary, Sums, Logarithms, Recurrences]
 description: "Appendix A summary: summation formulas, logarithms, factorials, induction, and recurrence methods."
 ---
@@ -12,9 +12,26 @@ Everything on one page, to review the appendix or to look up a formula.
 
 <ChapterVideo chapter="mathematical-background" />
 
+## Numbers, logic and counting
+
+From [Numbers, Powers and Functions](./01-numbers-and-functions.mdx), [Logic, Sets and Proofs](./02-logic-and-sets.mdx) and [Counting and Basic Probability](./03-counting-and-probability.mdx):
+
+| Result | Formula |
+| :--- | :--- |
+| Product of powers | $a^b \cdot a^c = a^{b+c}$, $(a^b)^c = a^{bc}$ |
+| Division with remainder | $a = b \cdot \lfloor a/b \rfloor + (a \bmod b)$ |
+| Orders of $n$ elements | $n!$ |
+| Subsets of $n$ elements | $2^n$ |
+| Pairs of $n$ elements | $\binom{n}{2} = \frac{n(n-1)}{2}$ |
+| Expected value | $E = \sum \text{value} \cdot \text{probability}$ |
+
+- An implication is equivalent to its **contrapositive**, not to its converse.
+- One **counterexample** refutes a statement; examples never prove it.
+- The average of a sum is the sum of the averages.
+
 ## Sums, logarithms and factorials
 
-From [Sums, Logarithms and Factorials](./01-sums-and-logarithms.mdx):
+From [Sums, Logarithms and Factorials](./04-sums-and-logarithms.mdx):
 
 | Result | Formula |
 | :--- | :--- |
@@ -31,7 +48,7 @@ From [Sums, Logarithms and Factorials](./01-sums-and-logarithms.mdx):
 
 ## Induction, correctness and recurrences
 
-From [Induction, Correctness and Recurrences](./02-induction-and-recurrences.mdx):
+From [Induction, Correctness and Recurrences](./05-induction-and-recurrences.mdx):
 
 - **Induction**: base case plus inductive step. **Strong induction** may assume all smaller cases, which fits divide and conquer.
 - A recursive algorithm is correct if its **base cases** are correct, its **combination** is correct assuming the recursive calls are, and every call **reaches** a base case.

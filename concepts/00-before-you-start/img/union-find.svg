@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 560 232" width="560" height="232" role="img">
+  <title>Trees in which each node points to its parent, before and after joining two groups</title>
+  <text class="t-s t-b" x="140" y="18" text-anchor="middle" dominant-baseline="central">two groups</text>
+  <text class="t-s t-b" x="450" y="18" text-anchor="middle" dominant-baseline="central">after union(3, 5)</text>
+  <line class="ln" x1="44.2" y1="115.7" x2="67.0" y2="80.2"/>
+  <polygon class="ah" points="70.8,74.3 64.1,78.3 70.0,82.1"/>
+  <line class="ln" x1="80.0" y1="113.0" x2="80.0" y2="84.0"/>
+  <polygon class="ah" points="80.0,77.0 76.5,84.0 83.5,84.0"/>
+  <line class="ln" x1="115.8" y1="115.7" x2="93.0" y2="80.2"/>
+  <polygon class="ah" points="89.2,74.3 90.0,82.1 95.9,78.3"/>
+  <line class="ln" x1="215.0" y1="113.0" x2="215.0" y2="84.0"/>
+  <polygon class="ah" points="215.0,77.0 211.5,84.0 218.5,84.0"/>
+  <circle class="box-hl" cx="80" cy="60" r="17"/>
+  <text class="t-m" x="80" y="60" text-anchor="middle" dominant-baseline="central">0</text>
+  <circle class="box" cx="35" cy="130" r="17"/>
+  <text class="t-m" x="35" y="130" text-anchor="middle" dominant-baseline="central">1</text>
+  <circle class="box" cx="80" cy="130" r="17"/>
+  <text class="t-m" x="80" y="130" text-anchor="middle" dominant-baseline="central">2</text>
+  <circle class="box" cx="125" cy="130" r="17"/>
+  <text class="t-m" x="125" y="130" text-anchor="middle" dominant-baseline="central">3</text>
+  <circle class="box-hl" cx="215" cy="60" r="17"/>
+  <text class="t-m" x="215" y="60" text-anchor="middle" dominant-baseline="central">4</text>
+  <circle class="box" cx="215" cy="130" r="17"/>
+  <text class="t-m" x="215" y="130" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="ln" x1="354.2" y1="115.7" x2="377.0" y2="80.2"/>
+  <polygon class="ah" points="380.8,74.3 374.1,78.3 380.0,82.1"/>
+  <line class="ln" x1="390.0" y1="113.0" x2="390.0" y2="84.0"/>
+  <polygon class="ah" points="390.0,77.0 386.5,84.0 393.5,84.0"/>
+  <line class="ln" x1="425.8" y1="115.7" x2="403.0" y2="80.2"/>
+  <polygon class="ah" points="399.2,74.3 400.0,82.1 405.9,78.3"/>
+  <line class="ln" x1="490.0" y1="183.0" x2="490.0" y2="154.0"/>
+  <polygon class="ah" points="490.0,147.0 486.5,154.0 493.5,154.0"/>
+  <line class="ln" x1="476.1" y1="120.3" x2="409.6" y2="73.7"/>
+  <polygon class="ah" points="403.9,69.7 407.6,76.6 411.6,70.9"/>
+  <circle class="box-hl" cx="390" cy="60" r="17"/>
+  <text class="t-m" x="390" y="60" text-anchor="middle" dominant-baseline="central">0</text>
+  <circle class="box" cx="345" cy="130" r="17"/>
+  <text class="t-m" x="345" y="130" text-anchor="middle" dominant-baseline="central">1</text>
+  <circle class="box" cx="390" cy="130" r="17"/>
+  <text class="t-m" x="390" y="130" text-anchor="middle" dominant-baseline="central">2</text>
+  <circle class="box" cx="435" cy="130" r="17"/>
+  <text class="t-m" x="435" y="130" text-anchor="middle" dominant-baseline="central">3</text>
+  <circle class="box" cx="490" cy="130" r="17"/>
+  <text class="t-m" x="490" y="130" text-anchor="middle" dominant-baseline="central">4</text>
+  <circle class="box" cx="490" cy="200" r="17"/>
+  <text class="t-m" x="490" y="200" text-anchor="middle" dominant-baseline="central">5</text>
+</svg>

@@ -43,9 +43,13 @@ export {TOOLS};
 const sidebars = {
   tutorialSidebar: [
     'index',
+    part('Part 0. Before You Start', [
+      chapter('0. Before You Start', '00-before-you-start', '/before-you-start',
+        'What you need before studying algorithms, from scratch and whatever your programming language: reading code, recursion, and the data structures behind every algorithm, from arrays to heaps, graphs and disjoint sets.'),
+    ]),
     part('Part I. Foundations', [
       chapter('1. Principles of Algorithmics', '01-principles-of-algorithmics', '/principles-of-algorithmics',
-        'What an algorithm is and how to specify it, the data structures that support efficient processing, and the tools to measure and analyze the cost of algorithms: empirical measurement, counting operations, asymptotic notation, growth rates and loop analysis, applied to the maximum pairwise product and to searching.'),
+        'What an algorithm is and how to specify it, the data structures that Java offers, and the tools to measure and analyze the cost of algorithms: empirical measurement, counting operations, asymptotic notation, growth rates and loop analysis, applied to the maximum pairwise product and to searching.'),
     ]),
     part('Part II. Problem Domains', [
       chapter('2. Sorting', '02-sorting', '/sorting',
@@ -73,7 +77,7 @@ const sidebars = {
     ]),
     part('Appendices', [
       chapter('A. Mathematical Background', '11-mathematical-background', '/mathematical-background',
-        'The mathematics used throughout the course, with explanations of where each fact comes from: sums, logarithms and factorials; mathematical induction, proofs of correctness and loop invariants; and the methods to solve recurrences.'),
+        'The mathematics used throughout the course, from the beginning and with explanations of where each fact comes from: powers and functions; logic, sets and proofs; counting and probability; sums, logarithms and factorials; mathematical induction, proofs of correctness and loop invariants; and the methods to solve recurrences.'),
       'glossary',
     ]),
     part('Tools', TOOLS),

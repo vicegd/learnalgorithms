@@ -1,0 +1,46 @@
+---
+title: "Summary: Before You Start"
+sidebar_label: Summary
+sidebar_position: 10.5
+tags: [Summary, Data Structures, Recursion]
+description: "Chapter 0 summary: reading code, recursion, and the data structures of the course with their costs."
+---
+
+# Summary: Before You Start
+
+Everything on one page. If you can explain each line in your own words, you are ready for [chapter 1](../01-principles-of-algorithmics/01-algorithmic-thinking.mdx).
+
+## Reading code and recursion
+
+- Programs are made of variables, conditions, loops, arrays and functions. **Trace** by hand the ones you do not understand ([Reading Code](./01-reading-code.mdx)).
+- Arrays start at position **0**, and are handled through **references**: assigning does not copy.
+- A **recursive** function has a base case and a call with a smaller problem. The waiting calls are kept in the **call stack** ([Recursion](./02-recursion.mdx)).
+- One recursive call gives a line of calls; two give a **tree**.
+
+## The structures
+
+| Structure | Idea | Use it for |
+| :--- | :--- | :--- |
+| [Array](./03-arrays-and-linked-lists.mdx) | Consecutive positions, calculated | Reading by position; the default choice |
+| [Linked list](./03-arrays-and-linked-lists.mdx) | Nodes joined by references | Inserting without moving; as a part of other structures |
+| [Stack](./04-stacks-and-queues.mdx) | Last in, first out | Undoing, nesting, exploring in depth |
+| [Queue](./04-stacks-and-queues.mdx) | First in, first out | Turns, exploring by levels |
+| [Hash table](./05-hash-tables.mdx) | The position is calculated from the element | "Is it inside?", counting, remembering |
+| [Search tree](./06-trees.mdx) | Smaller to the left, larger to the right | Elements in order, with changes |
+| [Heap](./07-heaps.mdx) | Each parent before its children | The smallest, again and again |
+| [Graph](./08-graphs.mdx) | Nodes and edges | Anything with connections |
+| [Union-find](./09-disjoint-sets.mdx) | Trees that point upwards | Groups that merge |
+
+## Three kinds of cost
+
+| Cost | With a million elements | Examples |
+| :--- | ---: | :--- |
+| Constant | 1 step | Reading an array, `push`, `pop`; a hash table, on average |
+| Logarithmic | about 20 steps | Balanced trees, adding to a heap |
+| Linear | 1,000,000 steps | Searching in a list, inserting at the beginning of an array |
+
+[Chapter 1](../01-principles-of-algorithmics/06-asymptotic-notation.mdx) gives them their usual names, $O(1)$, $O(\log n)$ and $O(n)$, and adds the ones that are missing.
+
+## Which one do I choose?
+
+Look for the operation that your program **repeats** the most, and choose the structure in which it is fast. If two operations matter, combine two structures ([Choosing a Data Structure](./10-choosing-a-structure.mdx)).

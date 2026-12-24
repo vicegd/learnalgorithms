@@ -1,0 +1,181 @@
+---
+title: Logic, Sets and Proofs
+sidebar_position: 2
+tags: [Mathematics, Logic, Sets, Proofs, Quantifiers, Reference]
+prerequisites:
+  - /concepts/mathematical-background/numbers-and-functions
+description: "How to read and write precise statements: conditions, implications, quantifiers and sets, and the ways to prove that something is true or false."
+---
+
+# Logic, Sets and Proofs
+
+To say that an algorithm is correct is to say that it works **for every** input. No number of tests can show that, because there are always more inputs. We need statements that leave no doubt about what they mean, and arguments that cover all the cases at once. This lesson introduces both.
+
+:::note What you will learn in this lesson
+- How to combine conditions, and how to **negate** them without mistakes.
+- What an **implication** says, and what it does not say.
+- The symbols $\forall$ and $\exists$, and the notation of **sets**.
+- Four ways to prove something, and the only one needed to refute it.
+:::
+
+***
+
+## Conditions
+
+A **proposition** is a statement that is either true or false: "7 is prime", "the array is sorted". Propositions are combined as in the `if` of a program:
+
+| Mathematics | Program | True when... |
+| :---: | :---: | :--- |
+| $\lnot p$ | not | $p$ is false |
+| $p \land q$ | and | both are true |
+| $p \lor q$ | or | at least one is true; also when **both** are |
+
+To negate a combination, "and" becomes "or", and the other way round. These are **De Morgan's laws**:
+
+$$
+\lnot (p \land q) = \lnot p \lor \lnot q \qquad \lnot (p \lor q) = \lnot p \land \lnot q
+$$
+
+You use them whenever you write a loop. If the loop must **stop** when `i == n` **or** `a[i] == x`, it must **continue** while `i != n` **and** `a[i] != x`.
+
+***
+
+## If... then
+
+"If $p$, then $q$", written $p \Rightarrow q$, promises that whenever $p$ is true, $q$ is true as well. It says **nothing** about what happens when $p$ is false.
+
+"If it rains, the street gets wet." From this statement:
+
+| Statement | Form | Does it follow? |
+| :--- | :--- | :--- |
+| If the street is not wet, it has not rained | $\lnot q \Rightarrow \lnot p$, the **contrapositive** | **Yes**, it is equivalent |
+| If the street is wet, it has rained | $q \Rightarrow p$, the **converse** | **No**: someone may have washed it |
+| If it does not rain, the street does not get wet | $\lnot p \Rightarrow \lnot q$ | **No**, for the same reason |
+
+When both directions are true we write $p \Leftrightarrow q$ and say "**if and only if**": a number is even if and only if its last digit is even.
+
+***
+
+## For all, there exists
+
+Two symbols save many words:
+
+- $\forall x$: "**for all** $x$";
+- $\exists x$: "**there exists** at least one $x$ such that...".
+
+"The array $a$ of $n$ elements is sorted" can be written as
+
+$$
+\forall i \in \{0, \dots, n - 2\}: \; a[i] \le a[i + 1]
+$$
+
+**The order matters.** "For every person there is another who is their mother" is true; "there is a person who is the mother of everyone" is not.
+
+To **negate**, exchange the symbols: the opposite of "all are positive" is not "none is positive", but "**there is at least one** that is not positive". An array is therefore **not** sorted if there exists some $i$ with $a[i] \gt a[i+1]$, and a program that checks it can stop as soon as it finds one.
+
+***
+
+## Sets
+
+A **set** is a collection of elements without order or repetitions, written between braces: $A = \{2, 3, 5\}$.
+
+| Notation | Meaning | With $A = \{2, 3, 5\}$ and $B = \{3, 4\}$ |
+| :---: | :--- | :--- |
+| $x \in A$ | $x$ is in $A$ | $3 \in A$, $4 \notin A$ |
+| $A \subseteq C$ | all the elements of $A$ are in $C$ | $\{2, 5\} \subseteq A$ |
+| $A \cup B$ | union: in one or the other | $\{2, 3, 4, 5\}$ |
+| $A \cap B$ | intersection: in both | $\{3\}$ |
+| $A \setminus B$ | difference: in $A$ but not in $B$ | $\{2, 5\}$ |
+| $\lvert A \rvert$ | how many elements it has | 3 |
+| $\emptyset$ | the empty set | $\lvert \emptyset \rvert = 0$ |
+
+A set can also be described by a condition: $\{x \in \mathbb{N} \mid x \text{ is even}\}$ is read "the natural numbers $x$ **such that** $x$ is even". The notation $O(f)$ of the course is also a set: the functions that do not grow faster than $f$.
+
+$\mathbb{N}$ are the natural numbers (0, 1, 2...), $\mathbb{Z}$ the integers and $\mathbb{R}$ the real numbers.
+
+***
+
+## Proving
+
+A proof is an argument in which each step follows from the previous ones. There are few basic forms.
+
+**Direct.** Start from what is known and arrive at what we want. *The sum of two even numbers is even:* if $a = 2k$ and $b = 2m$, then $a + b = 2(k + m)$, which is even.
+
+**By contrapositive.** Instead of $p \Rightarrow q$, prove $\lnot q \Rightarrow \lnot p$. *If $n^2$ is even, $n$ is even:* it is easier to see that if $n$ is odd, $n = 2k + 1$, then $n^2 = 4k^2 + 4k + 1$ is odd.
+
+**By contradiction.** Suppose that the statement is false and arrive at something impossible. *There is no largest whole number:* if there were one, $M$, then $M + 1$ would be larger, and $M$ would not be the largest.
+
+This form appears often with greedy algorithms: we suppose that there is a better solution than the one of the algorithm, and we discover that it cannot exist.
+
+**By induction.** To prove something for all the natural numbers, prove the first case, and that each case implies the next one. It is the most important in the course, and it has [its own lesson](./05-induction-and-recurrences.mdx).
+
+### Refuting is easier
+
+"Every prime number is odd" is false, and a single example proves it: 2. A **counterexample** is enough to bring down any statement with "for all".
+
+The two sides are not symmetrical:
+
+- a million favorable examples do **not** prove that a statement is true;
+- **one** unfavorable example proves that it is false.
+
+This is why testing a program can show that it has errors, but not that it has none.
+
+<details>
+<summary>🧠 <strong>Checkpoint: Find the counterexample</strong></summary>
+
+**Question:** "To pay an amount with the fewest coins, always take the largest one that fits." Is it true with coins of 1, 3 and 4?
+
+**Answer:** No. To pay 6, the rule takes 4 + 1 + 1, three coins, but 3 + 3 uses only two. One amount is enough to refute the rule.
+
+</details>
+
+***
+
+## Self-check
+
+Try to answer before opening each solution.
+
+<details>
+<summary><strong>1. Negate.</strong> Write the negation of "all the students have passed some exam".</summary>
+
+"There is some student who has not passed any exam". Each symbol changes: "all" becomes "there is", and "some" becomes "none".
+
+</details>
+
+<details>
+<summary><strong>2. Loop.</strong> A loop runs while <code>x &gt; 0 and y != x</code>. What do we know when it ends?</summary>
+
+The negation of its condition: `x <= 0` **or** `y == x`, and perhaps both.
+
+</details>
+
+<details>
+<summary><strong>3. Implication.</strong> "If an array has one element, it is sorted." An array is sorted. Does it have one element?</summary>
+
+It cannot be deduced: that is the converse. What does follow is the contrapositive: if an array is **not** sorted, it does not have exactly one element.
+
+</details>
+
+<details>
+<summary><strong>4. Subsets.</strong> List all the subsets of $\{a, b, c\}$.</summary>
+
+$\emptyset$, $\{a\}$, $\{b\}$, $\{c\}$, $\{a, b\}$, $\{a, c\}$, $\{b, c\}$ and $\{a, b, c\}$: 8 in total. The [next lesson](./03-counting-and-probability.mdx) explains why it is $2^3$.
+
+</details>
+
+:::warning Common mistakes
+
+- **Reading an implication backwards.** $p \Rightarrow q$ does not say that $q \Rightarrow p$.
+- **Negating "all" with "none".** The opposite is "not all".
+- **Proving with examples.** They help to understand and to refute, never to prove something about infinitely many cases.
+
+:::
+
+***
+
+## Key ideas
+
+- When negating, "and" and "or" are exchanged, and so are $\forall$ and $\exists$.
+- An implication is equivalent to its **contrapositive**, not to its converse.
+- **Sets** give a short notation for "all the elements that satisfy...".
+- One **counterexample** refutes; proving requires an argument for all the cases.

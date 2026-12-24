@@ -1,0 +1,156 @@
+---
+title: Numbers, Powers and Functions
+sidebar_label: Numbers and Functions
+sidebar_position: 1
+tags: [Mathematics, Powers, Functions, Modulo, Reference]
+description: "The starting point: reading formulas, powers and roots, floors and ceilings, division with remainder, and how to read the graph of a function."
+---
+
+import FigGrowth from './img/growth.svg';
+
+# Numbers, Powers and Functions
+
+This is the starting point of the appendix, for anyone who has not used mathematics for a while. Nothing here goes beyond secondary school, but everything appears in the course. If the self-check at the end is easy for you, go directly to the [next lesson](./02-logic-and-sets.mdx).
+
+:::note What you will learn in this lesson
+- How to read a formula without fear.
+- The rules of **powers** and **roots**, and why powers of 2 are everywhere.
+- **Floors**, **ceilings** and **remainders**: whole numbers when a division is not exact.
+- What a **function** is, and how to compare two of them on a graph.
+:::
+
+***
+
+## Letters instead of numbers
+
+In a formula, a letter stands for any number. In the course some letters always mean the same thing: $n$ is the **size of the problem** (how many elements there are), $i$, $j$ and $k$ are positions or counters, and $T(n)$ is the time needed by a problem of size $n$.
+
+The multiplication sign is usually omitted: $2n$ is $2 \cdot n$, and $n(n+1)$ is $n \cdot (n + 1)$. When a formula looks difficult, **replace the letters with small numbers**. For $\frac{n(n-1)}{2}$, with $n = 4$: $\frac{4 \cdot 3}{2} = 6$.
+
+The symbols of comparison are $\lt$ (less than), $\le$ (less than or equal), $\ne$ (different) and $\approx$ (approximately equal).
+
+***
+
+## Powers
+
+$a^b$ is $a$ multiplied by itself $b$ times: $2^5 = 2 \cdot 2 \cdot 2 \cdot 2 \cdot 2 = 32$. All the rules come from counting how many factors there are:
+
+| Rule | Example | Why |
+| :--- | :--- | :--- |
+| $a^b \cdot a^c = a^{b+c}$ | $2^3 \cdot 2^4 = 2^7$ | 3 factors and 4 more are 7 |
+| $a^b / a^c = a^{b-c}$ | $2^7 / 2^4 = 2^3$ | 4 of the 7 factors cancel |
+| $(a^b)^c = a^{b \cdot c}$ | $(2^3)^4 = 2^{12}$ | 4 groups of 3 factors |
+| $a^0 = 1$ | $5^0 = 1$ | $a^b / a^b = a^{b-b}$ |
+| $a^{-b} = 1 / a^b$ | $2^{-3} = 1/8$ | $a^0 / a^b$ |
+
+Be careful with what is **not** a rule: $2^3 + 2^4$ is $8 + 16 = 24$, not $2^7$.
+
+### Powers of 2
+
+Computers store information in *bits*, which have two values, so $k$ bits can represent $2^k$ different things. It is useful to know some by heart: $2^{10} = 1{,}024$, which is about a thousand. Then $2^{20}$ is about a million, and $2^{30}$, about a billion.
+
+They grow by **doubling**, and doubling is faster than it seems: folding a sheet of paper 0.1 mm thick 42 times would give a thickness of about 440,000 km, more than the distance to the Moon.
+
+### Roots
+
+The square root undoes the square: $\sqrt{n}$ is the number that multiplied by itself gives $n$. It is also a power, $\sqrt{n} = n^{1/2}$, because $n^{1/2} \cdot n^{1/2} = n^1$.
+
+It appears, for example, when checking whether a number is prime: it is enough to try the divisors up to $\sqrt{n}$. If $n = a \cdot b$, the two factors cannot both be larger than $\sqrt{n}$, because their product would be larger than $n$.
+
+***
+
+## Whole numbers only
+
+An array cannot be divided into two halves of 3.5 elements. Two symbols say how to round:
+
+- the **floor** $\lfloor x \rfloor$ rounds **down**: $\lfloor 3.7 \rfloor = 3$;
+- the **ceiling** $\lceil x \rceil$ rounds **up**: $\lceil 3.2 \rceil = 4$.
+
+An array with 7 elements is divided into parts of $\lfloor 7/2 \rfloor = 3$ and $\lceil 7/2 \rceil = 4$. The two parts always add up to the total: $\lfloor n/2 \rfloor + \lceil n/2 \rceil = n$.
+
+### Division with remainder
+
+Dividing 17 by 5 gives 3, and 2 are left over: $17 = 5 \cdot 3 + 2$. In general, for $b \gt 0$,
+
+$$
+a = b \cdot q + r \qquad \text{with } 0 \le r \lt b
+$$
+
+The quotient is $q = \lfloor a / b \rfloor$, and the remainder is written $a \bmod b$. It works like a clock: 15 hours after 10 o'clock it is $(10 + 15) \bmod 12 = 1$ o'clock.
+
+What makes it so useful is that the result is always between $0$ and $b - 1$. This is how a [hash table](../00-before-you-start/05-hash-tables.mdx) turns any number into a valid position.
+
+***
+
+## Functions
+
+A **function** is a rule that gives a result for each input. If $f(n) = n^2 + 1$, then $f(3) = 10$. In the course, the input is almost always the size of a problem, and the result is a number of steps.
+
+We do not normally care about the exact value, but about **how it grows**. These are the functions that appear the most:
+
+| $n$ | $\log_2 n$ | $n$ | $n \log_2 n$ | $n^2$ | $2^n$ |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 3.3 | 10 | 33 | 100 | 1,024 |
+| 100 | 6.6 | 100 | 664 | 10,000 | $1.3 \times 10^{30}$ |
+| 1,000 | 10.0 | 1,000 | 9,966 | 1,000,000 | $1.1 \times 10^{301}$ |
+
+(The logarithm $\log_2 n$ says how many times $n$ can be divided by 2 until reaching 1. It has [its own section](./04-sums-and-logarithms.mdx#logarithms).)
+
+<Figure caption="Two functions for small values of n. The line 10n starts above, but the curve of n² overtakes it at n = 10 and never comes back: for large sizes, what matters is the shape, not the start.">
+  <FigGrowth />
+</Figure>
+
+To compare $10n$ with $n^2$, find where they are equal: $10n = n^2$ when $n = 10$. Before that point $n^2$ is smaller; after it, always larger. The factor 10 only **delays** the crossing. This idea is the basis of [asymptotic notation](../01-principles-of-algorithmics/06-asymptotic-notation.mdx).
+
+A function is **increasing** if a larger input never gives a smaller result. The functions that measure costs usually are: more data does not take less work.
+
+***
+
+## Self-check
+
+Try to answer before opening each solution.
+
+<details>
+<summary><strong>1. Powers.</strong> Simplify $2^{n+1} - 2^n$.</summary>
+
+$2^{n+1} = 2 \cdot 2^n$, so the difference is $2 \cdot 2^n - 2^n = 2^n$.
+
+</details>
+
+<details>
+<summary><strong>2. Rounding.</strong> 25 students travel in cars of 4. How many cars are needed, and how many of them are full?</summary>
+
+$\lceil 25/4 \rceil = 7$ cars, of which $\lfloor 25/4 \rfloor = 6$ are full. The last one carries $25 \bmod 4 = 1$ student.
+
+</details>
+
+<details>
+<summary><strong>3. Days.</strong> Today is Wednesday. What day will it be in 100 days?</summary>
+
+$100 \bmod 7 = 2$: two days after Wednesday, Friday.
+
+</details>
+
+<details>
+<summary><strong>4. Crossing.</strong> From what size is $n^2$ larger than $50n + 600$?</summary>
+
+They are equal when $n^2 - 50n - 600 = (n - 60)(n + 10) = 0$, that is, at $n = 60$. From $n = 61$ on, $n^2$ is larger.
+
+</details>
+
+:::warning Common mistakes
+
+- **Adding exponents in a sum.** $2^3 + 2^4 \ne 2^7$: the rule is for products.
+- **Confusing $2^n$ and $n^2$.** For $n = 100$, one has 31 digits and the other is 10,000.
+- **Distributing a root or a square over a sum.** $(a + b)^2 = a^2 + 2ab + b^2$, and $\sqrt{a + b}$ is not $\sqrt{a} + \sqrt{b}$.
+
+:::
+
+***
+
+## Key ideas
+
+- When a formula is not clear, **try it with small numbers**.
+- Multiplying powers **adds** the exponents; $2^{10}$ is about a thousand.
+- $\lfloor x \rfloor$ rounds down, $\lceil x \rceil$ rounds up, and $a \bmod b$ is always between $0$ and $b - 1$.
+- To compare functions, look at what happens when $n$ is **large**.

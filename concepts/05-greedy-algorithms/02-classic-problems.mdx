@@ -5,7 +5,8 @@ sidebar_position: 2
 tags: [Greedy, Knapsack, Scheduling, Knight's Tour, Graph Coloring]
 prerequisites:
   - /concepts/greedy-algorithms/greedy-method
-  - /concepts/principles-of-algorithmics/data-structures
+  - /concepts/before-you-start/heaps
+  - /concepts/before-you-start/disjoint-sets
 description: "Classic greedy problems: files on a disk, fractional vs. 0/1 knapsack, diligent plumber, knight tour, task assignment, graph coloring, Prim, and Kruskal."
 ---
 
@@ -645,7 +646,7 @@ Kruskal's algorithm looks at the **edges** in increasing order of weight, and ac
 | 1-4 (5) | **reject**: 1 and 4 are already connected (1-3-6-4) |
 | 2-3 (5) | accept: joins the tree of 2-5 with the rest. Five edges: stop |
 
-The result is a different tree (1-3, 4-6, 2-5, 3-6, 2-3) with the **same total weight, 15**: when several edges have the same weight, there may be several minimum spanning trees. To check quickly whether an edge forms a cycle, Kruskal's algorithm uses a **union-find** (disjoint sets) structure, which keeps the current trees as sets: an edge is rejected if both ends are in the same set. Sorting the edges dominates the cost: $O(m \log m)$.
+The result is a different tree (1-3, 4-6, 2-5, 3-6, 2-3) with the **same total weight, 15**: when several edges have the same weight, there may be several minimum spanning trees. To check quickly whether an edge forms a cycle, Kruskal's algorithm uses a [**union-find**](../00-before-you-start/09-disjoint-sets.mdx) (disjoint sets) structure, which keeps the current trees as sets: an edge is rejected if both ends are in the same set. Sorting the edges dominates the cost: $O(m \log m)$.
 
 <Figure caption="The trees found by Prim (left, starting at node 1) and Kruskal (right). The numbers #1 to #5 give the order in which each edge is added. The trees differ in one edge but both weigh 15; Kruskal rejects 1-4 because nodes 1 and 4 are already connected.">
   <FigMst />
