@@ -205,6 +205,9 @@ for (const c of chapters) {
     if (p.slug === 'exercises') for (const m of p.text.matchAll(/<\/span>\*\*(\w+)\.\d+|\bn="(\w+)\.\d+"/g)) if ((m[1] || m[2]) !== number) fail(`${p.file}: exercise numbered ${m[1] || m[2]}.x in chapter ${number}.`);
   }
 }
+// Numbers of lessons written by hand get old when a lesson is added or split: the home page counts them, and the exercises do not say it.
+for (const p of course) if (p.slug === 'exercises' && /\b(two|three|four|five|six|seven|eight|nine|\d+) lessons\b/.test(p.text)) fail(`${p.file}: it says how many lessons there are; write only "the lessons".`);
+if (/['"`]\d+ lessons/.test(read('src/pages/index.js'))) fail('Home page: a number of lessons is written by hand.');
 lessons.forEach((p, i) => {
   for (const m of p.text.matchAll(/\[(next|previous) lesson\]\(\.\/([^)#]+)/g)) {
     const real = lessons[i + (m[1] === 'next' ? 1 : -1)];

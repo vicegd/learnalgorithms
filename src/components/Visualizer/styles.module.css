@@ -118,3 +118,12 @@
 .slide { transition: transform 0.25s ease; }
 .wrong { --c: var(--dg-bad-bg); --b: var(--dg-bad); }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+
+/* Comfortable to touch */
+@media (max-width: 640px), (pointer: coarse) {
+  .pill, .controls :global(.button), .kinds :global(.button), .own :global(.button), .fields :global(.button) { min-height: 2.75rem; }
+  .groups { gap: 0 0.4rem; }
+  .groups button { min-height: 2.75rem; min-width: 2.75rem; padding: 0.4rem 0.5rem; }
+  .speed select, .select { min-height: 2.75rem; }
+  .slider, .size input { height: 2.75rem; }
+}

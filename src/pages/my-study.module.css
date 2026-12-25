@@ -234,7 +234,7 @@
   font-weight: 600;
 }
 
-/* Two columns side by side; right stack stays visible when expanding chapters on the left. */
+/* Two columns: the progress by chapter on the left; suggestions, badge and data on the right. */
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -256,15 +256,13 @@
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-content: start;
 }
 
-@media (min-width: 801px) {
-  .stack {
-    position: sticky;
-    top: calc(var(--ifm-navbar-height) + 1rem);
-  }
+.data > section {
+  margin-bottom: 0;
 }
 
 .recs {

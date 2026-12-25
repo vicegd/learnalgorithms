@@ -17,7 +17,9 @@
 .queen { font-size: 22px; fill: var(--dg-hl); }
 
 .options { display: grid; gap: 0.5rem; margin: 0.4rem 0 0.9rem; }
-.option { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 10px; cursor: pointer; background: var(--ifm-background-surface-color); overflow-wrap: anywhere; }
+.option { position: relative; display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 10px; cursor: pointer; background: var(--ifm-background-surface-color); overflow-wrap: anywhere; }
+/* Without this, moving the mouse a little while pressing selects the text, and the option is not chosen */
+.option:not(.locked) { user-select: none; }
 .option:hover { border-color: var(--ifm-color-primary); }
 .option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .option:focus-within { outline: 2px solid var(--ifm-color-primary); outline-offset: 2px; }
@@ -61,3 +63,6 @@
   .numberForm input { border: 0; border-bottom: 1px solid #000; border-radius: 0; color: transparent; }
   .code :global(.tabs) { display: none; }
 }
+
+/* Comfortable to touch */
+@media (max-width: 640px), (pointer: coarse) { .option { min-height: 2.75rem; } }

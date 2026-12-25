@@ -16,7 +16,7 @@ export default function LessonMeta({minutes, prerequisites}) {
   return (
     <div className={styles.meta}>
       <span className={styles.item}>
-        <span aria-hidden="true">⏱</span> {minutes} min read
+        <svg className={styles.clock} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5" /><path d="M12 8.5V13l3 2M9.5 1.5h5" /></svg> {minutes} min read
       </span>
       {prereqs.length > 0 && (
         <span className={styles.item}>

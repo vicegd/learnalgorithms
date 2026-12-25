@@ -128,6 +128,7 @@ export default function BenchmarkPage() {
   const [wasmError, setWasmError] = useState('');
 
   const [cores, setCores] = useState(4);
+  const [detected, setDetected] = useState(false); // unknown until the page runs in the browser
   const [primeLimit, setPrimeLimit] = useState(2000000);
   const [seqFraction, setSeqFraction] = useState(10); // % sequential for Amdahl's Law
   const [hpcRunning, setHpcRunning] = useState(false);
@@ -137,6 +138,7 @@ export default function BenchmarkPage() {
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) {
       setCores(Math.max(2, Math.min(16, navigator.hardwareConcurrency)));
+      setDetected(true);
     }
   }, []);
 
@@ -309,7 +311,7 @@ export default function BenchmarkPage() {
             <div>
               <h2 className={styles.cardTitle}>2. Multi-Core Parallelism (HPC) vs. Amdahl’s Law</h2>
               <p className={styles.cardHint}>
-                Counts prime numbers up to <code>N</code> in parallel across <code>1..{cores}</code> concurrent Web Workers (detected <strong>{cores}</strong> logical CPU cores on this device) and compares empirical speedup <code>S(p)</code> and efficiency <code>E(p)</code> with Amdahl’s Law.{' '}
+                Counts prime numbers up to <code>N</code> in parallel with one or more concurrent Web Workers{detected ? <> (up to <strong>{cores}</strong>, the logical CPU cores found on this device)</> : ' (as many as the logical CPU cores of this device)'} and compares empirical speedup <code>S(p)</code> and efficiency <code>E(p)</code> with Amdahl’s Law.{' '}
                 <Link to="/concepts/parallel-algorithms/parallel-performance">Chapter 13 →</Link>
               </p>
             </div>
@@ -350,7 +352,7 @@ export default function BenchmarkPage() {
               className={styles.primaryBtn}
               disabled={hpcRunning}
               onClick={handleRunHpc}>
-              {hpcRunning ? 'Benchmarking cores…' : `▶ Run Parallel Benchmark (1..${cores} workers)`}
+              {hpcRunning ? 'Benchmarking cores…' : `▶ Run Parallel Benchmark${detected ? ` (1..${cores} workers)` : ''}`}
             </button>
           </div>
 

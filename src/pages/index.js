@@ -24,7 +24,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/first-steps/exercises' },
       { label: "References", to: '/concepts/first-steps/references' },
     ],
-    cta: '5 lessons and exercises',
     to: '/concepts/first-steps',
   },
   {
@@ -44,7 +43,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/trees-and-graphs/exercises' },
       { label: "References", to: '/concepts/trees-and-graphs/references' },
     ],
-    cta: '6 lessons and exercises',
     to: '/concepts/trees-and-graphs',
   },
   {
@@ -62,7 +60,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/principles-of-algorithmics/proofs' },
       { label: "References", to: '/concepts/principles-of-algorithmics/references' },
     ],
-    cta: '3 lessons and exercises',
     to: '/concepts/principles-of-algorithmics',
   },
   {
@@ -83,7 +80,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/analysis-of-algorithms/proofs' },
       { label: "References", to: '/concepts/analysis-of-algorithms/references' },
     ],
-    cta: '7 lessons and exercises',
     to: '/concepts/analysis-of-algorithms',
   },
   {
@@ -106,7 +102,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/sorting/proofs' },
       { label: "References", to: '/concepts/sorting/references' },
     ],
-    cta: '9 lessons and exercises',
     to: '/concepts/sorting',
   },
   {
@@ -126,7 +121,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/brute-force/exercises' },
       { label: "References", to: '/concepts/brute-force/references' },
     ],
-    cta: '2 lessons and exercises',
     to: '/concepts/brute-force',
   },
   {
@@ -150,7 +144,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/divide-and-conquer/proofs' },
       { label: "References", to: '/concepts/divide-and-conquer/references' },
     ],
-    cta: '6 lessons and exercises',
     to: '/concepts/divide-and-conquer',
   },
   {
@@ -172,7 +165,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/greedy-algorithms/proofs' },
       { label: "References", to: '/concepts/greedy-algorithms/references' },
     ],
-    cta: '4 lessons and exercises',
     to: '/concepts/greedy-algorithms',
   },
   {
@@ -194,7 +186,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/dynamic-programming/proofs' },
       { label: "References", to: '/concepts/dynamic-programming/references' },
     ],
-    cta: '4 lessons and exercises',
     to: '/concepts/dynamic-programming',
   },
   {
@@ -216,7 +207,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/backtracking/proofs' },
       { label: "References", to: '/concepts/backtracking/references' },
     ],
-    cta: '3 lessons and exercises',
     to: '/concepts/backtracking',
   },
   {
@@ -237,7 +227,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/branch-and-bound/proofs' },
       { label: "References", to: '/concepts/branch-and-bound/references' },
     ],
-    cta: '2 lessons and exercises',
     to: '/concepts/branch-and-bound',
   },
   {
@@ -255,7 +244,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/synthesis/exercises' },
       { label: "References", to: '/concepts/synthesis/references' },
     ],
-    cta: '2 lessons and exercises',
     to: '/concepts/synthesis',
   },
   {
@@ -274,7 +262,6 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/parallel-algorithms/proofs' },
       { label: "References", to: '/concepts/parallel-algorithms/references' },
     ],
-    cta: '3 lessons and exercises',
     to: '/concepts/parallel-algorithms',
   },
   {
@@ -294,7 +281,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/large-data-and-online-decisions/exercises' },
       { label: "References", to: '/concepts/large-data-and-online-decisions/references' },
     ],
-    cta: '3 lessons and exercises',
     to: '/concepts/large-data-and-online-decisions',
   },
   {
@@ -313,7 +299,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/advanced-data-structures/exercises' },
       { label: "References", to: '/concepts/advanced-data-structures/references' },
     ],
-    cta: '4 lessons and exercises',
     to: '/concepts/advanced-data-structures',
   },
   {
@@ -333,7 +318,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/graphs-text-and-geometry/exercises' },
       { label: "References", to: '/concepts/graphs-text-and-geometry/references' },
     ],
-    cta: '4 lessons and exercises',
     to: '/concepts/graphs-text-and-geometry',
   },
   {
@@ -352,7 +336,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/randomness-and-approximation/exercises' },
       { label: "References", to: '/concepts/randomness-and-approximation/references' },
     ],
-    cta: '3 lessons and exercises',
     to: '/concepts/randomness-and-approximation',
   },
   {
@@ -374,7 +357,6 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/mathematical-background/exercises' },
       { label: "References", to: '/concepts/mathematical-background/references' },
     ],
-    cta: '5 lessons and exercises',
     to: '/concepts/mathematical-background',
   },
 ];
@@ -508,6 +490,7 @@ export default function Home() {
             <SectionCard
               key={chapter.title}
               {...chapter}
+              cta={`${total} lessons and exercises`}
               progress={{ completed, total }}
             />
           ))}

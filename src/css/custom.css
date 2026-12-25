@@ -611,3 +611,8 @@ main p a:hover,
 /* Outline buttons for deleting: readable in both themes */
 .button--outline.button--danger { --ifm-button-color: #c81e26; --ifm-button-border-color: #c81e26; }
 [data-theme='dark'] .button--outline.button--danger { --ifm-button-color: #ff7b80; --ifm-button-border-color: #ff7b80; }
+
+/* "On this page", on phones: comfortable to touch */
+.theme-doc-toc-mobile > button {
+  min-height: 2.75rem;
+}

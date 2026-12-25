@@ -116,7 +116,6 @@ function splitIntoChunks(text) {
 }
 
 export default function ListenButton() {
-  const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | playing | paused
   const [rateIdx, setRateIdx] = useState(1);
   const [chunkIdx, setChunkIdx] = useState(0);
@@ -128,7 +127,6 @@ export default function ListenButton() {
   const seqRef = useRef(0);
 
   useEffect(() => {
-    setSupported(typeof window !== 'undefined' && 'speechSynthesis' in window);
     return () => {
       seqRef.current += 1;
       clearTimeout(watchdog.current);
@@ -137,8 +135,6 @@ export default function ListenButton() {
       }
     };
   }, []);
-
-  if (!supported) return null;
 
   function speakAt(idx, rate) {
     const chunks = chunksRef.current;
@@ -181,6 +177,10 @@ export default function ListenButton() {
   function handleTogglePlay() {
     const synth = window.speechSynthesis;
     if (status === 'idle') {
+      if (!synth) {
+        setFailed(true);
+        return;
+      }
       setFailed(false);
       const chunks = splitIntoChunks(extractReadableText());
       if (!chunks.length) return;

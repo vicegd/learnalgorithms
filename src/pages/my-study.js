@@ -634,10 +634,10 @@ export default function MyStudy() {
           <div className={styles.stack}>
             <NextSection data={data} concepts={concepts} />
             <BadgeSection badge={badge} />
+            <div id="your-data" className={styles.data}>
+              <DataSection data={data} concepts={concepts} onChange={refresh} />
+            </div>
           </div>
-        </div>
-        <div id="your-data">
-          <DataSection data={data} concepts={concepts} onChange={refresh} />
         </div>
       </main>
     </Layout>
