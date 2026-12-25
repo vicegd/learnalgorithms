@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunklearnalgorithms=globalThis.webpackChunklearnalgorithms||[]).push([[8121],{8070(a){a.exports=JSON.parse('{"tags":[{"label":"News","permalink":"/blog/tags/news","description":"Changes and new content of learnalgorithms.dev.","count":1}]}')}}]);

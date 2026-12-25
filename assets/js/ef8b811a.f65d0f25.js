@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunklearnalgorithms=globalThis.webpackChunklearnalgorithms||[]).push([[8947],{6600(a){a.exports=JSON.parse('{"authors":[{"name":"Vicente Garc\xeda D\xedaz","title":"Professor at the University of Oviedo and author of learnalgorithms.dev","url":"https://www.vicentegarciadiaz.com","key":"vicente","page":null,"count":1}]}')}}]);

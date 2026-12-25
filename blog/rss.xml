@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    <channel>
+        <title>learnalgorithms.dev</title>
+        <link>https://learnalgorithms.dev/blog</link>
+        <description>learnalgorithms.dev Blog</description>
+        <lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+        <generator>https://github.com/jpmonette/feed</generator>
+        <language>en</language>
+        <copyright>Vicente García Díaz</copyright>
+        <item>
+            <title><![CDATA[The course now starts from scratch]]></title>
+            <link>https://learnalgorithms.dev/blog/starting-from-scratch</link>
+            <guid>https://learnalgorithms.dev/blog/starting-from-scratch</guid>
+            <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Two new chapters for readers who have never studied recursion or data structures, code that runs in the page, and a clearer order for the first chapters.]]></description>
+            <content:encoded><![CDATA[<p>Any programmer should be able to start this course and understand it to the end. Until now, the lessons took recursion and the usual data structures for granted. The new <strong>Part 0</strong> explains them from the beginning, whatever your programming language.</p>
+<!-- -->
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-is-new">What is new<a href="https://learnalgorithms.dev/blog/starting-from-scratch#what-is-new" class="hash-link" aria-label="Direct link to What is new" title="Direct link to What is new" translate="no">​</a></h2>
+<ul>
+<li class=""><strong><a class="" href="https://learnalgorithms.dev/concepts/first-steps">First Steps</a></strong>: how to read the code of the course, recursion, arrays, linked lists, stacks, queues and hash tables.</li>
+<li class=""><strong><a class="" href="https://learnalgorithms.dev/concepts/trees-and-graphs">Trees and Graphs</a></strong>: search trees, heaps, graphs, disjoint sets, and how to choose a structure.</li>
+<li class=""><strong>Three languages</strong>: the examples can be read in Java, Python and JavaScript. Choose a tab, and the whole site remembers it.</li>
+<li class=""><strong>A Run button</strong>: many examples can be edited and run without leaving the page.</li>
+<li class=""><strong>More <a class="" href="https://learnalgorithms.dev/flashcards">flashcards</a></strong>: every block of the course now has cards on its main ideas, and not only on complexities.</li>
+<li class=""><strong>Java code with tests</strong>: the structures of Part 0 are also in the <a href="https://github.com/vicegd/algorithms" target="_blank" rel="noopener noreferrer" class="">code repository</a>.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="a-clearer-order">A clearer order<a href="https://learnalgorithms.dev/blog/starting-from-scratch#a-clearer-order" class="hash-link" aria-label="Direct link to A clearer order" title="Direct link to A clearer order" translate="no">​</a></h2>
+<p>The first chapter was too long, so it is now two: <a class="" href="https://learnalgorithms.dev/concepts/principles-of-algorithmics">Principles of Algorithmics</a>, about what an algorithm is and how a first solution becomes a good one, and <a class="" href="https://learnalgorithms.dev/concepts/analysis-of-algorithms">Analysis of Algorithms</a>, about measuring and calculating its cost. The numbers of the following chapters have changed. The old links still work, and the progress saved in your browser is kept.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-to-start">Where to start<a href="https://learnalgorithms.dev/blog/starting-from-scratch#where-to-start" class="hash-link" aria-label="Direct link to Where to start" title="Direct link to Where to start" translate="no">​</a></h2>
+<p>If you have never studied data structures, start with <a class="" href="https://learnalgorithms.dev/concepts/first-steps/reading-code">Reading the Code of the Course</a>. If you already know them, go directly to <a class="" href="https://learnalgorithms.dev/concepts/principles-of-algorithmics/algorithmic-thinking">Algorithmic Thinking</a>, and come back when you need something.</p>
+<p>If you find an error, or something that could be explained better, please <a class="" href="https://learnalgorithms.dev/ask">tell me</a>.</p>]]></content:encoded>
+            <category>News</category>
+        </item>
+    </channel>
+</rss>
