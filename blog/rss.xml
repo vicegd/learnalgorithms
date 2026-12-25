@@ -14,13 +14,14 @@
             <link>https://learnalgorithms.dev/blog/starting-from-scratch</link>
             <guid>https://learnalgorithms.dev/blog/starting-from-scratch</guid>
             <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Two new chapters for readers who have never studied recursion or data structures, code that runs in the page, and a clearer order for the first chapters.]]></description>
+            <description><![CDATA[New chapters for readers who have never studied recursion or data structures, code that runs in the page, and a clearer order for the first chapters.]]></description>
             <content:encoded><![CDATA[<p>Any programmer should be able to start this course and understand it to the end. Until now, the lessons took recursion and the usual data structures for granted. The new <strong>Part 0</strong> explains them from the beginning, whatever your programming language.</p>
 <!-- -->
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-is-new">What is new<a href="https://learnalgorithms.dev/blog/starting-from-scratch#what-is-new" class="hash-link" aria-label="Direct link to What is new" title="Direct link to What is new" translate="no">​</a></h2>
 <ul>
 <li class=""><strong><a class="" href="https://learnalgorithms.dev/concepts/first-steps">First Steps</a></strong>: how to read the code of the course, recursion, arrays, linked lists, stacks, queues and hash tables.</li>
 <li class=""><strong><a class="" href="https://learnalgorithms.dev/concepts/trees-and-graphs">Trees and Graphs</a></strong>: search trees, heaps, graphs, disjoint sets, and how to choose a structure.</li>
+<li class=""><strong>More topics</strong>: <a class="" href="https://learnalgorithms.dev/concepts/greedy-algorithms/shortest-paths">shortest paths</a> with Dijkstra, Bellman-Ford and Floyd-Warshall, <a class="" href="https://learnalgorithms.dev/concepts/sorting/shellsort-and-heapsort">Heapsort</a>, <a class="" href="https://learnalgorithms.dev/concepts/sorting/sorting-without-comparisons">sorting in linear time</a>, and the <a class="" href="https://learnalgorithms.dev/concepts/synthesis/hard-problems">hard problems</a>: P, NP and what to do with them.</li>
 <li class=""><strong>Three languages</strong>: the examples can be read in Java, Python and JavaScript. Choose a tab, and the whole site remembers it.</li>
 <li class=""><strong>A Run button</strong>: many examples can be edited and run without leaving the page.</li>
 <li class=""><strong>More <a class="" href="https://learnalgorithms.dev/flashcards">flashcards</a></strong>: every block of the course now has cards on its main ideas, and not only on complexities.</li>
@@ -32,6 +33,28 @@
 <p>If you have never studied data structures, start with <a class="" href="https://learnalgorithms.dev/concepts/first-steps/reading-code">Reading the Code of the Course</a>. If you already know them, go directly to <a class="" href="https://learnalgorithms.dev/concepts/principles-of-algorithmics/algorithmic-thinking">Algorithmic Thinking</a>, and come back when you need something.</p>
 <p>If you find an error, or something that could be explained better, please <a class="" href="https://learnalgorithms.dev/ask">tell me</a>.</p>]]></content:encoded>
             <category>News</category>
+        </item>
+        <item>
+            <title><![CDATA[Why this site]]></title>
+            <link>https://learnalgorithms.dev/blog/why-this-site</link>
+            <guid>https://learnalgorithms.dev/blog/why-this-site</guid>
+            <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Why I am writing a free course on algorithms, who it is for, and what it tries to do differently.]]></description>
+            <content:encoded><![CDATA[<p>I have been teaching algorithms for about fourteen years. Every year, the same ideas are the hard ones: recursion, recurrences, divide and conquer, the tables of dynamic programming, branch and bound. And every year I think that a slide is not enough to explain them.</p>
+<!-- -->
+<p>A slide reminds you of something that somebody has explained to you. It does not explain it. For that you need examples, drawings, mistakes, and somebody who tells you <strong>why</strong>, and not only how. This site is my attempt to write all that down.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-i-want-it-to-be">What I want it to be<a href="https://learnalgorithms.dev/blog/why-this-site#what-i-want-it-to-be" class="hash-link" aria-label="Direct link to What I want it to be" title="Direct link to What I want it to be" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Explained from the idea to the proof.</strong> First the intuition, then the algorithm step by step, and at the end the proof, for those who want it.</li>
+<li class=""><strong>Checked.</strong> The examples have been executed and the times have been measured. If a lesson says that one algorithm is 300 times faster than another, I have seen it.</li>
+<li class=""><strong>Honest about what fails.</strong> Counterexamples teach as much as examples, so there are many.</li>
+<li class=""><strong>Free, and without accounts.</strong> Your progress stays in your browser.</li>
+</ul>
+<p>It started from my course at the University of Oviedo, but it does not have to end there. If you are learning on your own, it is also for you.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="a-living-text">A living text<a href="https://learnalgorithms.dev/blog/why-this-site#a-living-text" class="hash-link" aria-label="Direct link to A living text" title="Direct link to A living text" translate="no">​</a></h2>
+<p>It will never be finished. I will correct it, extend it and change it whenever I find a better way of explaining something, and I will write here about the changes that matter, and from time to time about teaching.</p>
+<p>If something is not clear, it is probably not your fault. <a class="" href="https://learnalgorithms.dev/ask">Tell me</a>, and I will try to explain it better.</p>]]></content:encoded>
+            <category>Teaching</category>
         </item>
     </channel>
 </rss>

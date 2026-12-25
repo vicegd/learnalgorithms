@@ -1,1 +1,0 @@
-"use strict";(globalThis.webpackChunklearnalgorithms=globalThis.webpackChunklearnalgorithms||[]).push([[7472],{5513(s){s.exports=JSON.parse('{"title":"All posts","items":[{"title":"The course now starts from scratch","permalink":"/blog/starting-from-scratch","unlisted":false,"date":"2026-12-25T00:00:00.000Z"}]}')}}]);
