@@ -41,13 +41,12 @@ const TOOLS = [
 
 const PARTICIPATE = [
   {to: '/ask', label: 'Ask a question', text: 'Ask the author privately and anonymously.'},
-  {to: '/about#contact', label: 'Contact', text: 'Write an email to the author about anything else.'},
   {to: '/survey', label: 'Course survey', text: 'End-of-course survey for students of Algorithmics.'},
   {href: 'https://github.com/vicegd/learnalgorithms/issues/new/choose', label: 'Report an issue', text: 'Report an error or suggest an improvement on GitHub.'},
 ];
 
 const ABOUT = [
-  {to: '/about', label: 'About', text: 'What the site is, who makes it and how to cite it.'},
+  {to: '/about', label: 'About', text: 'What the site is, who makes it, how to contact the author and how to cite it.'},
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
   {to: '/blog', label: 'Blog', text: 'News of the site and notes on teaching algorithms.'},
   {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
