@@ -5,7 +5,7 @@ STRIDE analysis of `api.learnalgorithms.dev`. Reviewed whenever an endpoint is a
 ## Assets
 
 - Integrity of the feedback votes, comments, and anonymous telemetry events.
-- Secrets: GitHub webhook secret, admin token, badge secret, survey code.
+- Secrets: GitHub webhook secret, admin token, badge secret, survey code, key of the e-mail provider.
 - Availability of the API, and of the other services hosted on the same server.
 - Privacy of the visitors: no personal data may be collected.
 
@@ -14,6 +14,7 @@ STRIDE analysis of `api.learnalgorithms.dev`. Reviewed whenever an endpoint is a
 Browser → HTTPS → reverse proxy (Caddy or nginx) → API container (127.0.0.1:8080) → SQLite volume.
 API container → Unix socket → code runner (host service `la-runner`) → one gVisor container per run (`POST /run`, see `runner/README.md`).
 GitHub calls the webhook endpoint. The IP-to-country table is a local file in the data volume, so no visitor data leaves the server.
+API container → STARTTLS → e-mail provider (Resend), only to tell the teacher that there are new questions: the lesson and a link to the panel, never the text of the question (`NOTIFY_INCLUDE_TEXT=0`).
 
 ## Threats and mitigations
 

@@ -17,6 +17,7 @@ Find the rows of what has changed, and review what they say. **Auto** is checked
 | **A page or a tool** | Site map, visits accepted by the API | Tools menu, "Interactive study tools" of the overview, `about.md`, README, and `privacy.md` if it keeps or sends something |
 | **The contact address** (hello@learnalgorithms.dev) | — | `about.md`, `license.md`, `LICENSE`, `privacy.md`, `security.txt`, `SECURITY.md`, README |
 | **Data in the browser** | Keys used and exported | "My study", the transfer to another device, `privacy.md` |
+| **An external service or a key of the server** | — | `api/README.md`, `.env.example`, `THREAT-MODEL.md`, `privacy.md` if it receives data of the readers, and the roadmap (lines, evidence and keys) |
 | **The API** | Copy of the specification, `/api-docs`, `api/README.md`, `.env.example`, events | `THREAT-MODEL.md`, `privacy.md`, and **updating the server** (see below) |
 | **Java code** | — | In the repository `vicegd/algorithms`: test, README list, CHANGELOG, version of the `pom.xml`; and its link in the lesson (`RepoCode`) |
 | **Numbers written in a text** (how many questions, algorithms…) | Number of exercises in the overview | Avoid them: they get old. If one is needed, search for it after each change |
@@ -33,7 +34,10 @@ Find the rows of what has changed, and review what they say. **Auto** is checked
 1. Read the course overview, `about.md`, the README, the home page and the site map from beginning to end: do they still describe the site?
 2. If `api/` has changed, update the server: `git pull` and `docker compose up -d --build`, with a copy of the database before; then `GET /health`, and run a Java example on the site.
 3. If the news matters to the readers, a post in the blog.
-4. The private roadmap (`/admin/roadmap`): a new entry in its record of changes, and the pending tasks.
+4. The private roadmap (`/admin/roadmap`), **whole**, not only its record of changes. Its texts are copied into official reports, so they must be true:
+   - the table of technologies (section 2) and the long texts with their evidence (section 3): does the change belong to one of the lines, or make one of them false?
+   - the keys of the server (section 6), the state of the commitments (section 7.1), the record of changes and the pending tasks (section 9);
+   - `scripts/check-roadmap.py`, run on the server, finds files, pages and numbers that no longer match.
 5. The videos of the chapters that have changed.
 
 ## Lessons and chapters
