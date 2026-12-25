@@ -85,7 +85,7 @@ function ProgressSection({data, concepts}) {
   const completed = concepts.filter((c) => c.chapter && done.has(normalizePermalink(c.url))).length;
 
   return (
-    <Section title="Progress" action={<span className={styles.headStat}>{completed} / {total} lessons</span>}>
+    <Section title="Progress" action={<span className={styles.headStat}>{completed} / {total} pages</span>}>
       <ul className={styles.chapters}>
         {chapters.map(([chapter, lessons]) => {
           const n = lessons.filter((l) => done.has(normalizePermalink(l.url))).length;
@@ -100,7 +100,7 @@ function ProgressSection({data, concepts}) {
                   <span className={styles.chapterCount}>{n}/{lessons.length}</span>
                 </summary>
                 {pending.length === 0 ? (
-                  <p className={styles.muted}>All lessons completed. ✓</p>
+                  <p className={styles.muted}>All its pages completed. ✓</p>
                 ) : (
                   <ul className={styles.pending}>
                     {pending.map((l) => (
@@ -113,7 +113,7 @@ function ProgressSection({data, concepts}) {
           );
         })}
       </ul>
-      <p className={styles.muted}>Open a chapter to see the lessons you have not completed yet.</p>
+      <p className={styles.muted}>Open a chapter to see the pages you have not completed yet. The count includes the lessons and also the summaries, exercises, proofs and references; the <Link to="/knowledge-graph">Dependency Map</Link> counts only the lessons.</p>
     </Section>
   );
 }

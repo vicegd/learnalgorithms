@@ -28,7 +28,7 @@ function lessonRank(url) {
 }
 
 const TOOLS = [
-  {to: '/benchmarks', label: 'Benchmarks', text: 'Run sorting algorithms in your browser and compare their times.'},
+  {to: '/benchmarks', label: 'Benchmarks', text: 'Compare JavaScript with WebAssembly, and measure the speedup of several cores, in your browser.'},
   {to: '/cheat-sheet', label: 'Big-O cheat sheet', text: 'Complexities of every algorithm in the course, with filters.'},
   {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
   {to: '/knowledge-graph', label: 'Dependency map', text: 'How the lessons depend on each other.'},
