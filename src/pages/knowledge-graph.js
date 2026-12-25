@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import {usePluginData} from '@docusaurus/useGlobalData';
-import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
+import {isLessonUrl, normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
 import styles from './knowledge-graph.module.css';
 import {trackEvent} from '@site/src/telemetry';
 
@@ -13,10 +13,6 @@ function chapterRank(chapter) {
   if (m) return Number(m[1]);
   if (/^[A-Z]\./.test(chapter)) return 100 + chapter.charCodeAt(0);
   return 1000;
-}
-
-function isLessonUrl(url) {
-  return !/\/(exercises|proofs|references|summary)$/.test(url);
 }
 
 export default function KnowledgeGraphPage() {

@@ -10,7 +10,7 @@ import {trackEvent} from '@site/src/telemetry';
 import Link from '@docusaurus/Link';
 import {useHistory} from '@docusaurus/router';
 import {usePluginData} from '@docusaurus/useGlobalData';
-import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
+import {isLessonUrl, computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
 import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
 import {CHANGED_EVENT, refreshQuestions} from '@site/src/utils/questions';
 import {recommendNextLessons} from '@site/src/utils/recommender';
@@ -40,7 +40,7 @@ function plural(n, one, many = `${one}s`) {
 
 function describe(s) {
   return [
-    plural(s.lessons, 'completed lesson'),
+    plural(s.lessons, 'completed page'),
     plural(s.days, 'study day'),
     plural(s.later, 'section in Review later', 'sections in Review later'),
     plural(s.flashcards, 'flashcard'),
@@ -79,20 +79,12 @@ function Section({title, children, action}) {
 
 function ProgressSection({data, concepts}) {
   const done = useMemo(() => new Set(data.completedLessons.map(normalizePermalink)), [data]);
-  const chapters = useMemo(() => {
-    const map = new Map();
-    for (const c of concepts) {
-      if (!c.chapter) continue;
-      if (!map.has(c.chapter)) map.set(c.chapter, []);
-      map.get(c.chapter).push(c);
-    }
-    return [...map.entries()].sort((a, b) => chapterRank(a[0]) - chapterRank(b[0]));
-  }, [concepts]);
-  const total = concepts.filter((c) => c.chapter).length;
-  const completed = concepts.filter((c) => c.chapter && done.has(normalizePermalink(c.url))).length;
+  const chapters = useMemo(() => groupChapters(concepts), [concepts]);
+  const total = concepts.filter((c) => c.chapter && isLessonUrl(c.url)).length;
+  const completed = concepts.filter((c) => c.chapter && isLessonUrl(c.url) && done.has(normalizePermalink(c.url))).length;
 
   return (
-    <Section title="Progress" action={<span className={styles.headStat}>{completed} / {total} pages</span>}>
+    <Section title="Progress" action={<span className={styles.headStat}>{completed} / {total} lessons</span>}>
       <ul className={styles.chapters}>
         {chapters.map(([chapter, lessons]) => {
           const n = lessons.filter((l) => done.has(normalizePermalink(l.url))).length;
@@ -107,7 +99,7 @@ function ProgressSection({data, concepts}) {
                   <span className={styles.chapterCount}>{n}/{lessons.length}</span>
                 </summary>
                 {pending.length === 0 ? (
-                  <p className={styles.muted}>All its pages completed. ✓</p>
+                  <p className={styles.muted}>All its lessons completed. ✓</p>
                 ) : (
                   <ul className={styles.pending}>
                     {pending.map((l) => (
@@ -120,7 +112,7 @@ function ProgressSection({data, concepts}) {
           );
         })}
       </ul>
-      <p className={styles.muted}>Open a chapter to see the pages you have not completed yet. The count includes the lessons and also the summaries, exercises, proofs and references; the <Link to="/knowledge-graph">Dependency Map</Link> counts only the lessons.</p>
+      <p className={styles.muted}>Open a chapter to see the lessons you have not completed yet. Summaries, exercises, proofs and references do not count here.</p>
     </Section>
   );
 }
@@ -296,7 +288,7 @@ function QuestionsSection({data}) {
 function groupChapters(concepts) {
   const map = new Map();
   for (const c of concepts) {
-    if (!c.chapter) continue;
+    if (!c.chapter || !isLessonUrl(c.url)) continue;
     if (!map.has(c.chapter)) map.set(c.chapter, []);
     map.get(c.chapter).push(c);
   }
@@ -343,7 +335,7 @@ function download(content, filename, mime) {
 /** The progress summary that a badge (and the signature of an export) carries. */
 function progressSummary(data, concepts) {
   const done = new Set(data.completedLessons.map(normalizePermalink));
-  const lessons = concepts.filter((c) => c.chapter);
+  const lessons = concepts.filter((c) => c.chapter && isLessonUrl(c.url));
   const completed = lessons.filter((c) => done.has(normalizePermalink(c.url)));
   const mastered = groupChapters(concepts)
     .filter(([, ls]) => ls.every((l) => done.has(normalizePermalink(l.url)))).length;

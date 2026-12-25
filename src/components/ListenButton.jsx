@@ -121,6 +121,8 @@ export default function ListenButton() {
   const [rateIdx, setRateIdx] = useState(1);
   const [chunkIdx, setChunkIdx] = useState(0);
   const [totalChunks, setTotalChunks] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const watchdog = useRef(null);
   const chunksRef = useRef([]);
   const rateRef = useRef(RATES[1]);
   const seqRef = useRef(0);
@@ -129,6 +131,7 @@ export default function ListenButton() {
     setSupported(typeof window !== 'undefined' && 'speechSynthesis' in window);
     return () => {
       seqRef.current += 1;
+      clearTimeout(watchdog.current);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -159,22 +162,33 @@ export default function ListenButton() {
         setChunkIdx(0);
       }
     };
-    utter.onerror = () => {
+    const fail = () => {
       if (seqRef.current !== mySeq) return;
+      seqRef.current += 1;
+      clearTimeout(watchdog.current);
+      synth.cancel();
       setStatus('idle');
+      setFailed(true);
     };
+    utter.onstart = () => clearTimeout(watchdog.current);
+    utter.onerror = fail;
     synth.speak(utter);
+    // some browsers without voices neither speak nor report an error
+    clearTimeout(watchdog.current);
+    watchdog.current = setTimeout(() => { if (!synth.speaking || !synth.getVoices().length) fail(); }, 4000);
   }
 
   function handleTogglePlay() {
     const synth = window.speechSynthesis;
     if (status === 'idle') {
+      setFailed(false);
       const chunks = splitIntoChunks(extractReadableText());
       if (!chunks.length) return;
       chunksRef.current = chunks;
       setTotalChunks(chunks.length);
       speakAt(0, rateRef.current);
     } else if (status === 'playing') {
+      clearTimeout(watchdog.current);
       synth.pause();
       setStatus('paused');
     } else if (status === 'paused') {
@@ -185,6 +199,7 @@ export default function ListenButton() {
 
   function handleStop() {
     seqRef.current += 1;
+    clearTimeout(watchdog.current);
     window.speechSynthesis.cancel();
     setStatus('idle');
     setChunkIdx(0);
@@ -219,6 +234,7 @@ export default function ListenButton() {
         aria-pressed={status === 'playing'}>
         {status === 'playing' ? '⏸ Pause' : status === 'paused' ? '▶ Resume' : '🔊 Listen to lesson'}
       </button>
+      <span role="status" className={styles.message}>{failed ? 'This browser has no voice to read the lesson aloud.' : ''}</span>
       {status !== 'idle' && (
         <>
           <button

@@ -108,6 +108,27 @@ const GROUPS = [
       },
       {
         method: 'POST',
+        path: '/run',
+        summary: 'Run the Java code of a lesson block',
+        auth: 'Origin: learnalgorithms.dev',
+        details:
+          'Puts the code (up to 20,000 characters) in the program that the site publishes for that block, and runs it in a new isolated container: gVisor, no network, 256 MB of memory and 15 seconds, including compilation. The code is neither stored nor logged. Python and JavaScript run in the browser and do not use this endpoint. Up to 120 runs per hour and IP.',
+        payload: `{
+  "block": "quicksort",
+  "lang": "java",
+  "code": "void quicksort(int[] a) { ... }"
+}`,
+        responses: [
+          '200 OK — {"status":"ok","exitCode":0,"output":"...","truncated":false,"seconds":1.9}',
+          '400 Bad Request — invalid block, language or code',
+          '403 Forbidden',
+          '404 Not Found — unknown block',
+          '429 Too Many Requests',
+          '503 Service Unavailable — runner busy or not available',
+        ],
+      },
+      {
+        method: 'POST',
         path: '/questions',
         summary: 'Ask an anonymous private question',
         auth: 'Origin: learnalgorithms.dev',

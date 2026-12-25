@@ -78,7 +78,12 @@
 .rejected { --c: var(--dg-bad-bg); --b: var(--dg-bad); text-decoration: line-through; }
 
 /* Tables */
-.tableWrap { position: relative; overflow-x: auto; margin-bottom: 0.6rem; }
+.tableBox { position: relative; margin-bottom: 0.6rem; }
+.tableWrap { position: relative; overflow-x: auto; }
+.tableBox::before, .tableBox::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1.4rem; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.tableBox::before { left: 0; background: linear-gradient(to right, rgb(0 0 0 / 28%), transparent); }
+.tableBox::after { right: 0; background: linear-gradient(to left, rgb(0 0 0 / 28%), transparent); }
+.tableBox.moreLeft::before, .tableBox.moreRight::after { opacity: 1; }
 .table { display: table; margin: 0 auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .table th, .table td { min-width: 2.1rem; height: 2rem; padding: 0.15rem 0.35rem; text-align: center; border: 1px solid var(--ifm-color-emphasis-300); background: var(--c, var(--ifm-background-surface-color)); white-space: nowrap; }
 .table th { background: var(--ifm-color-emphasis-100); font-weight: 600; font-size: 0.88rem; }

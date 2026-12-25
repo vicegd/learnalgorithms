@@ -1,4 +1,4 @@
-/* First-visit privacy notice, bottom left (the other notices are at the bottom right and center) */
+/* First-visit privacy notice: a low bar on wide screens, a small card on phones */
 .notice {
   position: fixed;
   left: 1rem;
@@ -27,4 +27,24 @@
 
 .link {
   font-weight: 600;
+}
+
+@media (min-width: 997px) {
+  .notice {
+    right: 1rem;
+    max-width: 62rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .text {
+    margin: 0;
+  }
+
+  .actions {
+    flex-shrink: 0;
+  }
 }

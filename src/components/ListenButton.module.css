@@ -58,3 +58,8 @@
   min-width: 2.8rem;
   text-align: center;
 }
+
+.message {
+  font-size: 0.82rem;
+  color: var(--ifm-color-emphasis-700);
+}

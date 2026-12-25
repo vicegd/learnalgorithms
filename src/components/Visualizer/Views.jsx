@@ -1,5 +1,5 @@
 /** How each kind of frame is drawn. The colors are in styles.module.css, and mean the same in all of them. */
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
 import styles from './styles.module.css';
 
@@ -97,7 +97,22 @@ export function TableView({rows, columns, corner, frame}) {
     const cell = wrap.current?.querySelector(`tbody tr td:nth-child(${column + 2})`);
     if (cell) wrap.current.scrollLeft = cell.offsetLeft - wrap.current.clientWidth / 2;
   }, [column]);
+  // a shadow on each side where there is more table to see
+  const [more, setMore] = useState({left: false, right: false});
+  useEffect(() => {
+    const el = wrap.current;
+    const look = () => {
+      const left = el.scrollLeft > 4;
+      const right = el.scrollWidth - el.clientWidth - el.scrollLeft > 4;
+      setMore((m) => (m.left === left && m.right === right ? m : {left, right}));
+    };
+    look();
+    el.addEventListener('scroll', look, {passive: true});
+    window.addEventListener('resize', look);
+    return () => { el.removeEventListener('scroll', look); window.removeEventListener('resize', look); };
+  }, [columns.length]);
   return (
+    <div className={clsx(styles.tableBox, more.left && styles.moreLeft, more.right && styles.moreRight)}>
     <div ref={wrap} className={styles.tableWrap} tabIndex={0} role="group" aria-label="Table">
       <table className={styles.table}>
         <thead><tr>{corner ? <th scope="col" className={styles.corner}>{corner}</th> : <td />}{columns.map((c, j) => <th key={j} scope="col">{c}</th>)}</tr></thead>
@@ -107,6 +122,7 @@ export function TableView({rows, columns, corner, frame}) {
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

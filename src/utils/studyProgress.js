@@ -5,6 +5,11 @@ const STORAGE_KEY = 'learnalgorithms:completed-lessons:v1';
 const DAYS_KEY = 'learnalgorithms:study-days:v1';
 const CHANGE_EVENT = 'learnalgorithms:progress-changed';
 
+/** Summaries, exercises, proofs and references can be marked as completed, but do not count as lessons. */
+export function isLessonUrl(url) {
+  return !/\/(exercises|proofs|references|summary)$/.test(normalizePermalink(url));
+}
+
 export function normalizePermalink(permalink) {
   if (!permalink) return '';
   const withoutHash = permalink.split('#')[0];

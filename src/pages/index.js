@@ -6,7 +6,7 @@ import {usePluginData} from '@docusaurus/useGlobalData';
 import Layout from '@theme/Layout';
 import styles from './index.module.css';
 import Icon from '@site/src/components/Icon';
-import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
+import {isLessonUrl,normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgress';
 
 const CHAPTERS = [
   {
@@ -395,7 +395,7 @@ function Intro({totalCompleted, totalLessons}) {
   return (
     <header className={styles.intro}>
       <p className={styles.heroEyebrow}>learnalgorithms.dev</p>
-      <h1 className={styles.introTitle}>Algorithmics, from intuition to proof</h1>
+      <h1 className={styles.introTitle}>Algorithms, from intuition to proof</h1>
       <p className={styles.introText}>
         A complete, free course on the design and analysis of algorithms: how to measure their cost,
         how to analyze it before running a single line, and the main strategies to design efficient
@@ -486,7 +486,7 @@ function getChapterLessons(chapterTo, concepts) {
 export default function Home() {
   const { siteConfig } = useDocusaurusContext();
   const siteData = usePluginData('docusaurus-plugin-site-data');
-  const concepts = siteData?.concepts || [];
+  const concepts = (siteData?.concepts || []).filter((c) => isLessonUrl(c.url));
   const { isCompleted } = useStudyProgress();
   const showAlgorithms = siteConfig.customFields?.showAlgorithms !== false;
 

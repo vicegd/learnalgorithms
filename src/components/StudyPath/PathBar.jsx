@@ -1,5 +1,5 @@
 /** The bar that guides the reader from one step of a study path to the next. */
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useHistory, useLocation} from '@docusaurus/router';
 import Link from '@docusaurus/Link';
 import {usePluginData} from '@docusaurus/useGlobalData';
@@ -25,6 +25,21 @@ export default function PathBar() {
     return () => { off(); window.removeEventListener(LATER_EVENT, sync); };
   }, []);
 
+  // room at the end of the page, so that the bar never hides the last buttons
+  const watcher = useRef(null);
+  const barRef = useCallback((bar) => {
+    watcher.current?.disconnect();
+    watcher.current = null;
+    document.body.style.paddingBottom = '';
+    if (!bar) return;
+    const fit = () => { document.body.style.paddingBottom = `${bar.offsetHeight + 32}px`; };
+    fit();
+    if ('ResizeObserver' in window) {
+      watcher.current = new ResizeObserver(fit);
+      watcher.current.observe(bar);
+    }
+  }, []);
+
   // these pages already show the same; and only one bar at a time
   if (!state?.active || reviewing || ['/study-paths', '/my-study'].includes(normalizePermalink(pathname))) return null;
   const path = STUDY_PATHS.find((p) => p.id === state.active);
@@ -44,7 +59,7 @@ export default function PathBar() {
   };
 
   return (
-    <div className={styles.bar} role="region" aria-label={`Study path: ${path.title}`}>
+    <div ref={barRef} className={styles.bar} role="region" aria-label={`Study path: ${path.title}`}>
       <Link to={`/study-paths#${path.id}`} className={styles.name}><span aria-hidden="true">{path.icon}</span> {path.title}</Link>
       <span className={styles.count}>Step {at + 1} of {total}</span>
       {here ? null : <Link to={url} className={styles.back}>Go to: {title}</Link>}
