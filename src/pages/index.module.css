@@ -166,7 +166,7 @@
 .accentGreen .cardTopic {
   background: rgba(46, 133, 85, 0.07);
   border-color: rgba(46, 133, 85, 0.3);
-  color: #2e8555;
+  color: #29784c;
 }
 
 .cardFooter {
@@ -185,9 +185,9 @@
   text-decoration: none;
 }
 
-.accentGreen  .cardLink { color: #2e8555; }
-.accentBlue   .cardLink { color: #3b82f6; }
-.accentPurple .cardLink { color: #8b5cf6; }
+.accentGreen  .cardLink { color: #29784c; }
+.accentBlue   .cardLink { color: #2563eb; }
+.accentPurple .cardLink { color: #7a48f0; }
 
 .cardComingSoon {
   font-size: 0.85rem;
@@ -198,8 +198,8 @@
 
 .accentOrange { border-top-color: #ea580c; }
 .accentTeal   { border-top-color: #0d9488; }
-.accentOrange .cardLink { color: #ea580c; }
-.accentTeal   .cardLink { color: #0d9488; }
+.accentOrange .cardLink { color: #c2410c; }
+.accentTeal   .cardLink { color: #0b7a70; }
 
 .accentBlue .cardTopic {
   background: rgba(59, 130, 246, 0.07);

@@ -7,14 +7,13 @@
   border-radius: 999px;
   border: 1px dashed var(--ifm-color-emphasis-400);
   background: transparent;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--ifm-color-emphasis-600);
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.6;
   vertical-align: middle;
   cursor: pointer;
-  opacity: 0.45;
-  transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, color 0.15s;
 }
 
 /* Faint until the heading is hovered or focused; always clear on touch screens and when marked. */
@@ -107,7 +106,7 @@
 .reviewPrimary {
   border: 1px solid var(--ifm-color-primary);
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--la-on-primary);
 }
 
 .reviewSecondary {
@@ -186,7 +185,7 @@
   border-radius: 8px;
   border: 1px solid var(--ifm-color-primary);
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--la-on-primary);
   font-weight: 700;
   cursor: pointer;
 }

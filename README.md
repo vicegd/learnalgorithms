@@ -122,6 +122,7 @@ python -m unittest discover -s api/tests -v
 │   ├── pages/                   # Home page and tools: cheat sheet, flashcards, dependency map, benchmarks, practice, visualizer, study paths,
 │   │                            # about, ask a question, my study, read later, survey, stats, API docs, license, privacy, research, site map
 │   ├── practice/                # Generators of the practice questions, and traces of the sorting algorithms
+│   ├── visual/                  # Steps of the other algorithms of the visualizer
 │   ├── plugins/                 # Custom remark and Docusaurus plugins
 │   ├── theme/                   # Swizzled/wrapped theme components (progress, feedback, sidebar, TOC)
 │   ├── utils/                   # Shared client utilities (study progress, review, recommender, NLP…)

@@ -56,6 +56,10 @@ In the example, from A:
 | D (4) | 0 | 3 | 1 | **4** | 7 | E goes down from 9 to 7 |
 | E (7) | 0 | 3 | 1 | 4 | **7** | |
 
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=dijkstra) shows this example step by step, and Dijkstra on other graphs.
+:::
+
 ### Why is it never wrong?
 
 When we choose C, its distance is 1, the smallest of all the pending ones. Could there be a shorter path to C that we have not seen yet? It would have to leave the chosen nodes through another pending node, and all of those are already at distance 1 or more. As the rest of the path cannot **subtract** anything, that path cannot be shorter. So the choice is final, and this is why a greedy algorithm is enough.

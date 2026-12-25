@@ -7,13 +7,16 @@
  
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
+  /* 4.8:1 or more on white and on the light greys of the site (WCAG AA) */
+  --ifm-color-primary: #29784c;
+  --ifm-color-primary-dark: #256c44;
+  --ifm-color-primary-darker: #226540;
   --ifm-color-primary-darkest: #205d3b;
   --ifm-color-primary-light: #33925d;
   --ifm-color-primary-lighter: #359962;
   --ifm-color-primary-lightest: #3cad6e;
+  --ifm-color-emphasis-600: #626a74;
+  --la-on-primary: #fff; /* text on a background of the primary color */
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
   --ifm-navbar-background-color: #0f1e14;
@@ -65,6 +68,8 @@
   --ifm-color-primary-light: #6be0a0;
   --ifm-color-primary-lighter: #8ee6b3;
   --ifm-color-primary-lightest: #b5f0ce;
+  --ifm-color-emphasis-600: var(--ifm-color-gray-500);
+  --la-on-primary: #0c1f15;
   --docusaurus-highlighted-code-line-bg: rgba(60, 173, 110, 0.22);
 }
 
@@ -371,7 +376,8 @@ svg.dg .ln-strong { stroke: var(--dg-fg); stroke-width: 2.2; fill: none; }
 
 .la-footer-credit a {
   color: #8ee6b3;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .la-footer-credit a:hover {
@@ -585,3 +591,23 @@ article {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ── Links inside a text: underlined, so that they do not depend on the color ── */
+main p a:not([class*='button'], [class*='tag'], [class*='Btn'], [class*='pill' i], [class*='mark' i]),
+main li a:not([class]),
+main li a[class=''],
+.theme-doc-markdown li a[class=''],
+.theme-doc-markdown td a[class=''] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.2em;
+}
+main p a:hover,
+.theme-doc-markdown li a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Outline buttons for deleting: readable in both themes */
+.button--outline.button--danger { --ifm-button-color: #c81e26; --ifm-button-border-color: #c81e26; }
+[data-theme='dark'] .button--outline.button--danger { --ifm-button-color: #ff7b80; --ifm-button-border-color: #ff7b80; }

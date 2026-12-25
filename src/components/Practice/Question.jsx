@@ -28,7 +28,7 @@ function Table({table}) {
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
-        <thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+        <thead><tr>{head.map((h, i) => (h === '' ? <td key={i} /> : <th key={i} scope="col">{h}</th>))}</tr></thead>
         <tbody>
           {rows.map((r, y) => (
             <tr key={y}>

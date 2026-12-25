@@ -20,7 +20,7 @@ export const STUDY_PATHS = [
     id: 'complexity', title: 'Calculating complexities', icon: '📈',
     goal: 'You want to look at a piece of code, with loops or with recursion, and know how much it costs.',
     steps: [
-      'mathematical-background/sums-and-logarithms', 'analysis-of-algorithms/complexity-analysis', 'analysis-of-algorithms/asymptotic-notation', 'analysis-of-algorithms/growth-rates',
+      'mathematical-background/sums-and-logarithms', {to: '/practice?topic=maths', label: 'Practice: sums, logarithms and counting'}, 'analysis-of-algorithms/complexity-analysis', 'analysis-of-algorithms/asymptotic-notation', 'analysis-of-algorithms/growth-rates',
       'analysis-of-algorithms/complexity-of-loops', 'analysis-of-algorithms/searching-case-studies', 'analysis-of-algorithms/exercises',
       {to: '/practice?topic=analysis', label: 'Practice: analysis and complexity'},
       'first-steps/recursion', 'divide-and-conquer/divide-and-conquer-scheme', 'divide-and-conquer/analysis', 'divide-and-conquer/maximum-subarray',

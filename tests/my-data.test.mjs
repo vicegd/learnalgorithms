@@ -66,7 +66,7 @@ test('damaged entries are dropped instead of breaking the site', () => {
     flashcards: {a: {box: 9, due: '2026-12-01'}, b: {box: 1, due: '2026-12-01'}},
     questions: [{ticket: 'bad'}],
   });
-  assert.deepEqual(summarize(d), {lessons: 1, days: 1, later: 1, flashcards: 1, questions: 0, practice: 0});
+  assert.deepEqual(summarize(d), {lessons: 1, days: 1, later: 1, flashcards: 1, questions: 0, practice: 0, paths: 0});
 });
 
 test('an export can be imported only if its data match the signed digest', async () => {
@@ -123,4 +123,14 @@ test('data without practice keep the same digest as before it existed', async ()
   assert.equal('practice' in sanitizeData(A), false);
   assert.equal(await digestData(A), await digestData({...A, practice: {}}));
   assert.deepEqual(Object.keys(sanitizeData(A)), ['completedLessons', 'studyDays', 'later', 'flashcards', 'questions']);
+});
+
+test('the study path travels too: the most advanced step wins', async () => {
+  const a = {...A, studyPath: {active: 'graphs', at: {graphs: 4, exam: 1}}};
+  const b = {...B, studyPath: {active: 'exam', at: {exam: 6, 'from-scratch': 2}}};
+  assert.deepEqual(parseExport(JSON.stringify(buildExport(a))).studyPath, {active: 'graphs', at: {exam: 1, graphs: 4}});
+  assert.deepEqual(mergeData(a, b).studyPath, {active: 'graphs', at: {exam: 6, 'from-scratch': 2, graphs: 4}});
+  assert.equal(mergeData(A, b).studyPath.active, 'exam');
+  assert.deepEqual(sanitizeData({studyPath: {active: 'x', at: {graphs: -1, 'B!': 2}}}).studyPath, undefined);
+  assert.equal(await digestData(A), await digestData({...A, studyPath: {active: null, at: {}}}));
 });

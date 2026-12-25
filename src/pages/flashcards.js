@@ -1181,7 +1181,7 @@ export default function FlashcardsPage() {
               </span>
               <span>{pct}%</span>
             </div>
-            <div className={styles.progressTrack} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className={styles.progressTrack} role="progressbar" aria-label="Cards mastered" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
               <div className={styles.progressFill} style={{width: `${pct}%`}} />
             </div>
             <div className={styles.boxRow} aria-label="Cards in each Leitner box">
@@ -1314,8 +1314,7 @@ export default function FlashcardsPage() {
                   setFlipped((f) => !f);
                 }
               }}
-              aria-pressed={flipped}
-              aria-label={flipped ? 'Card answer shown. Click to flip back.' : 'Card question shown. Click to reveal answer.'}>
+              aria-live="polite">
               <div className={styles.cardTop}>
                 <span className={styles.badge}>{currentCard.paradigm}</span>
                 <span className={styles.sideLabel}>{flipped ? 'Answer' : 'Question'}</span>

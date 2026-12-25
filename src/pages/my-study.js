@@ -8,6 +8,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Layout from '@theme/Layout';
 import {trackEvent} from '@site/src/telemetry';
 import Link from '@docusaurus/Link';
+import {useHistory} from '@docusaurus/router';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import {computeStreak, normalizePermalink} from '@site/src/utils/studyProgress';
 import {MAX_BOX, isDue, todayIso} from '@site/src/utils/leitner';
@@ -17,6 +18,8 @@ import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/sr
 import {
   buildExport, checkExportSignature, deleteAll, digestData, emptyData, mergeData, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
+import {STUDY_PATHS, stepUrl} from '@site/src/data/studyPaths';
+import {forgetPath, goToStep, sanitizePath, writePath} from '@site/src/utils/studyPath';
 import {byTopic} from '@site/src/practice/engine';
 import {MAX_QR, linkFor, pack, takeIncoming, unpack} from '@site/src/utils/transfer';
 import styles from './my-study.module.css';
@@ -43,6 +46,7 @@ function describe(s) {
     plural(s.flashcards, 'flashcard'),
     plural(s.questions, 'question'),
     plural(s.practice, 'practice answer'),
+    ...(s.paths ? [plural(s.paths, 'study path')] : []),
   ].join(', ');
 }
 
@@ -200,6 +204,34 @@ function FlashcardsSection({data}) {
           </p>
         </>
       )}
+    </Section>
+  );
+}
+
+function PathSection({data, concepts}) {
+  const history = useHistory();
+  const state = sanitizePath(data.studyPath);
+  const open = STUDY_PATHS.filter((p) => state.at[p.id] !== undefined && state.at[p.id] < p.steps.length)
+    .sort((a, b) => (b.id === state.active) - (a.id === state.active));
+  const finished = STUDY_PATHS.filter((p) => state.at[p.id] === p.steps.length);
+  const title = (step) => (typeof step === 'string' ? concepts.find((c) => normalizePermalink(c.url) === stepUrl(step))?.title || step : step.label);
+  return (
+    <Section title="Study path" action={<Link to="/study-paths">{open.length ? 'Change or add →' : 'All the paths →'}</Link>}>
+      {open.length === 0 ? (
+        <p className={styles.muted}>You are not following any path. If you have a goal, such as an exam or an interview, <Link to="/study-paths">choose one</Link>, and it will guide you step by step.</p>
+      ) : open.map((p) => {
+        const at = state.at[p.id];
+        return (
+          <div key={p.id} className={styles.path}>
+            <p><span aria-hidden="true">{p.icon}</span> <strong>{p.title}</strong> · step {at + 1} of {p.steps.length}</p>
+            <div className={styles.pathTrack} aria-hidden="true"><span style={{width: `${(100 * at) / p.steps.length}%`}} /></div>
+            <button type="button" className={`button button--sm ${p.id === open[0].id ? 'button--primary' : 'button--secondary'}`}
+              onClick={() => { writePath(goToStep(state, p.id, at)); history.push(stepUrl(p.steps[at])); }}>Continue: {title(p.steps[at])}</button>{' '}
+            <button type="button" className="button button--sm button--link" onClick={() => writePath(forgetPath(state, p.id))} aria-label={`Remove the path ${p.title}`}>Remove</button>
+          </div>
+        );
+      })}
+      {finished.length ? <p className={styles.muted}>Finished: {finished.map((p) => p.title).join(', ')} 🎉</p> : null}
     </Section>
   );
 }
@@ -398,7 +430,7 @@ function DataSection({data, concepts, onChange}) {
       setLink({url, qr});
       trackEvent('data_export');
     } catch {
-      setMessage({ok: false, text: 'Your browser cannot create the link. Use Export instead, and import the file on the other device.'});
+      setMessage({ok: false, text: 'Your browser cannot create the link. Download a copy instead, and restore it on the other device.'});
     }
   };
 
@@ -407,7 +439,7 @@ function DataSection({data, concepts, onChange}) {
       await navigator.clipboard.writeText(link.url);
       setMessage({ok: true, text: 'Link copied. Open it on the other device.'});
     } catch {
-      setMessage({ok: false, text: 'Your browser did not allow copying the link. Use Export instead.'});
+      setMessage({ok: false, text: 'Your browser did not allow copying the link. Download a copy instead, and restore it on the other device.'});
     }
   };
 
@@ -452,7 +484,7 @@ function DataSection({data, concepts, onChange}) {
     a.remove();
     URL.revokeObjectURL(url);
     trackEvent('data_export');
-    setMessage({ok: true, text: 'File downloaded. Keep it, or open this page on the other computer and import it.'});
+    setMessage({ok: true, text: 'Copy downloaded. To recover your data, here or in another browser, open this page and choose “Restore a copy”.'});
   };
 
   const readFile = async (event) => {
@@ -472,7 +504,7 @@ function DataSection({data, concepts, onChange}) {
     try {
       writeAll(mode === 'merge' ? mergeData(data, pending) : pending);
       trackEvent('data_import', {mode});
-      setMessage({ok: true, text: mode === 'merge' ? 'Imported and added to your data.' : 'Imported: your data was replaced.'});
+      setMessage({ok: true, text: mode === 'merge' ? 'Added to what was here.' : 'Done: this browser has only what was in the copy.'});
     } catch {
       setMessage({ok: false, text: 'Your browser did not allow saving the data (private mode or storage full).'});
     }
@@ -491,18 +523,22 @@ function DataSection({data, concepts, onChange}) {
   return (
     <Section title="Your data">
       <span ref={box} />
-      <p>
-        You have: {describe(summarize(data))}. Export it to keep a copy or to continue on another
-        computer or browser. The copy is signed by the site, so one edited by hand cannot be imported.
-      </p>
-      <div className={styles.actions}>
-        <button type="button" className="button button--primary" onClick={createLink}>📱 Continue on another device</button>
-        <button type="button" className="button button--secondary" onClick={exportFile}>⬇ Export</button>
-        <button type="button" className="button button--secondary" onClick={() => fileRef.current && fileRef.current.click()}>
-          ⬆ Import…
-        </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={readFile} />
-        <button type="button" className="button button--outline button--danger" onClick={() => setConfirmDelete(true)}>Delete everything…</button>
+      <p>You have: {describe(summarize(data))}.</p>
+      <div className={styles.ways}>
+        <div>
+          <h3>To another device</h3>
+          <p>Go on studying on your phone, or on another computer, with a QR code or a link.</p>
+          <button type="button" className="button button--primary" onClick={createLink}>📱 Continue on another device</button>
+        </div>
+        <div>
+          <h3>A copy in a file</h3>
+          <p>Keep a copy in case you clean the browser or change computer. It is signed, so one edited by hand is not accepted.</p>
+          <div className={styles.actions}>
+            <button type="button" className="button button--secondary" onClick={exportFile}>⬇ Download a copy</button>
+            <button type="button" className="button button--secondary" onClick={() => fileRef.current && fileRef.current.click()}>⬆ Restore a copy…</button>
+            <input ref={fileRef} type="file" accept="application/json,.json" aria-label="File with the copy" hidden onChange={readFile} />
+          </div>
+        </div>
       </div>
 
       {link ? (
@@ -539,17 +575,19 @@ function DataSection({data, concepts, onChange}) {
             </label>
           </fieldset>
           <div className={styles.actions}>
-            <button type="button" className="button button--primary" onClick={applyImport}>Import</button>
+            <button type="button" className="button button--primary" onClick={applyImport}>{mode === 'merge' ? 'Add it' : 'Replace it'}</button>
             <button type="button" className="button button--secondary" onClick={() => setPending(null)}>Cancel</button>
           </div>
         </div>
       ) : null}
 
+      {message ? <p className={message.ok ? styles.ok : styles.error} role="status">{message.text}</p> : null}
+      <p className={styles.deleteRow}><button type="button" className="button button--sm button--outline button--danger" onClick={() => setConfirmDelete(true)}>Delete everything…</button></p>
       {confirmDelete ? (
         <div className={styles.confirm}>
           <p>
-            This deletes your progress, study days, Review later list, flashcards, practice results and
-            question codes from this browser. It cannot be undone: export a copy first if you may need it.
+            This deletes your progress, study days, Review later list, flashcards, practice results, study paths and
+            question codes from this browser. It cannot be undone: download a copy first if you may need it.
           </p>
           <div className={styles.actions}>
             <button type="button" className="button button--danger" onClick={applyDelete}>Delete everything</button>
@@ -558,7 +596,6 @@ function DataSection({data, concepts, onChange}) {
         </div>
       ) : null}
 
-      {message ? <p className={message.ok ? styles.ok : styles.error} role="status">{message.text}</p> : null}
     </Section>
   );
 }
@@ -593,6 +630,7 @@ export default function MyStudy() {
         </p>
         <div className={styles.summary}>
           <DaysSection data={data} />
+          <PathSection data={data} concepts={concepts} />
           <FlashcardsSection data={data} />
           <PracticeSection data={data} />
           <LaterSection data={data} />

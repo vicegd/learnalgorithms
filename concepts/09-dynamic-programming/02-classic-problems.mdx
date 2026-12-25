@@ -230,6 +230,10 @@ Some cells, step by step:
 
 The optimal value is **10**, better than the 8 of the greedy algorithm.
 
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=knapsack) fills this table cell by cell, and then walks it back. You can also try your own objects.
+:::
+
 ### Recovering the objects
 
 The table gives the optimal **value**. To know **which objects** to take, trace back from $V(n, W)$: if $V(i, j) \ne V(i-1, j)$, object $i$ was taken, so continue from $V(i-1, j - w_i)$; otherwise, it was not, so continue from $V(i-1, j)$.
@@ -342,6 +346,10 @@ With coins of 1, 4, 5 and 12 and $A = 15$, the table has one row per coin value 
 | up to 4 | 0 | 1 | 2 | 3 | 1 | 2 | 3 | 4 | 2 | 3 | 4 | 5 | 3 | 4 | 5 | 6 |
 | up to 5 | 0 | 1 | 2 | 3 | 1 | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | **3** |
 | up to 12 | 0 | 1 | 2 | 3 | 1 | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 1 | 2 | 3 | **3** |
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=change) fills this table cell by cell, and then walks it back. You can also try other coins.
+:::
 
 The answer is **3 coins**. To know which ones, walk back from the last cell: if a cell equals the one above it, the coin of its row was not needed, so move up; otherwise one coin of its row was used, so subtract its value and move left. From $C(4, 15) = C(3, 15) = 3$ we move up, and in row "up to 5" we take three coins of 5: **5 + 5 + 5**. The greedy algorithm would take 12 + 1 + 1 + 1, four coins.
 
@@ -548,6 +556,10 @@ $$
 
 If the last characters match, they are part of the LCS; otherwise, one of them is not, and we keep the best of discarding either one. The table has $(|a| + 1) \times (|b| + 1)$ cells: $O(|a| \cdot |b|)$. The `diff` tool that compares versions of a file is based on this idea, applied to lines instead of characters.
 
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=lcs) fills the table of these two words, or of yours, and recovers the letters.
+:::
+
 <ProofLink to="/concepts/dynamic-programming/proofs#the-lcs-recurrence-is-correct" title="The LCS recurrence is correct" />
 
 ### Edit distance
@@ -573,6 +585,10 @@ with $D(i, 0) = i$ and $D(0, j) = j$. The complete table for `KITTEN` (rows) and
 | T | 4 | 4 | 3 | 2 | 1 | 2 | 3 | 4 |
 | E | 5 | 5 | 4 | 3 | 2 | 2 | 3 | 4 |
 | N | 6 | 6 | 5 | 4 | 3 | 3 | 2 | **3** |
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=edit) fills this table step by step, and finds the three changes. Try it with your own words.
+:::
 
 Spelling correctors use it to suggest the closest dictionary words, and bioinformatics uses weighted variants to align DNA sequences.
 

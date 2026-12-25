@@ -136,8 +136,8 @@ function ExamSetup({topics, setTopics, open}) {
       <section className={styles.card}>
         <h2>I have a code</h2>
         <p>The same code always gives the same exam, so a class or a group of friends can do it at the same time and compare.</p>
-        <form className={styles.codeForm} onSubmit={(e) => { e.preventDefault(); if (readExamCode(code)) open(readExamCode(code).code); else setError('That code is not valid. It looks like this: 7FF-10-K3QX8.'); }}>
-          <label><span>Exam code</span><input type="text" value={code} placeholder="7FF-10-K3QX8" autoComplete="off" onChange={(e) => { setCode(e.target.value); setError(''); }} /></label>
+        <form className={styles.codeForm} onSubmit={(e) => { e.preventDefault(); if (readExamCode(code)) open(readExamCode(code).code); else setError('That code is not valid. It looks like this: FFF-10-K3QX8.'); }}>
+          <label><span>Exam code</span><input type="text" value={code} placeholder="FFF-10-K3QX8" autoComplete="off" onChange={(e) => { setCode(e.target.value); setError(''); }} /></label>
           <button type="submit" className="button button--secondary">Open it</button>
         </form>
         {error ? <p className={styles.error} role="alert">{error}</p> : null}

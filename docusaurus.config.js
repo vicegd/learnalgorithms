@@ -23,6 +23,35 @@ import {HEAD_SCRIPT as IMPORT_SCRIPT} from './src/utils/transfer.js';
 const SHOW_ALGORITHMS = false;
 const SHOW_NAV_SECTIONS = false;
 
+// The colors of the code themes that do not reach a contrast of 4.5:1 (WCAG AA)
+const READABLE = {
+  'hsl(230, 4%, 64%)': '#6b6d75', // light: comments
+  'hsl(221, 87%, 60%)': '#2f64d6', // light: functions
+  'hsl(35, 99%, 36%)': '#8f5400', // light: classes and numbers
+  'hsl(119, 34%, 47%)': '#3a7d39', // light: strings
+  'hsl(5, 74%, 59%)': '#c22f1f', // light: properties
+  'hsl(198, 99%, 37%)': '#0070a0', // light: urls
+  'hsl(220, 10%, 40%)': '#8f97a5', // dark: comments
+};
+const readable = (theme) => ({
+  ...theme,
+  styles: theme.styles.map((s) => ({...s, style: {...s.style, ...(READABLE[s.style.color] ? {color: READABLE[s.style.color]} : {})}})),
+});
+
+/** Fonts as files: inlined in the CSS (Webpack's default below 10 kB), every page had to wait for those of KaTeX. */
+const pluginFontFiles = () => ({
+  name: 'font-files',
+  configureWebpack(config) {
+    const visit = (rule) => {
+      if (!rule || typeof rule !== 'object') return;
+      if (rule.test && /woff/.test(String(rule.test))) for (const u of [rule, ...[].concat(rule.use || [])]) if (u.options && 'limit' in u.options) u.options.limit = 512;
+      [].concat(rule.oneOf || [], rule.rules || []).forEach(visit);
+    };
+    config.module.rules.forEach(visit);
+    return {};
+  },
+});
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'learnalgorithms.dev',
@@ -196,8 +225,8 @@ const config = {
         ].join(''),
       },
       prism: {
-        theme: prismThemes.oneLight,
-        darkTheme: prismThemes.oneDark,
+        theme: readable(prismThemes.oneLight),
+        darkTheme: readable(prismThemes.oneDark),
         additionalLanguages: ['java', 'bash', 'latex'],
         magicComments: [
           {
@@ -209,7 +238,7 @@ const config = {
       },
     }),
 
-  clientModules: ['./src/telemetry.js', './src/pwa.js'],
+  clientModules: ['./src/telemetry.js', './src/pwa.js', './src/scrollFocus.js'],
 
   headTags: [
     // Site name for search engines (shown above the result instead of the bare domain)
@@ -288,6 +317,7 @@ const config = {
   plugins: [
     [pluginSiteData, {includeAlgorithms: SHOW_ALGORITHMS}],
     pluginLocalSearch,
+    pluginFontFiles,
     // Old addresses of the lessons that have changed chapter
     [
       '@docusaurus/plugin-client-redirects',

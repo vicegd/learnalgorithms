@@ -215,6 +215,7 @@ export const knapsackCell = {
         text: `0/1 knapsack. The weights are **${row(w)}** and the values **${row(v)}**. The cell of row i and column j is the best value with the first i objects and capacity j. What goes in the cell marked with ?`,
         table: partial(t, i, j, ['0', '1', '2', '3'], t[0].map((_, z) => z), 'i \\ j'),
         ...number(t[i][j]),
+        visual: {algorithm: 'knapsack', data: [w.join('.'), v.join('.'), W]},
         explanation: `Leave object ${i}: V(${i - 1}, ${j}) = ${leave}. Take it: V(${i - 1}, ${j} − ${w[i - 1]}) + ${v[i - 1]} = ${t[i - 1][j - w[i - 1]]} + ${v[i - 1]} = ${take}. The larger one: ${t[i][j]}.`,
       };
     }
@@ -235,6 +236,7 @@ export const changeCell = {
         text: `Paying with the fewest coins, with coins of **${row(coins)}**, as many as needed. Each row can use its coin and those of the rows above, and each column is an amount. What goes in the cell marked with ?`,
         table: partial(t, i, j, coins.map((c) => `coin ${c}`), t[0].map((_, z) => z), ''),
         ...number(t[i][j]),
+        visual: {algorithm: 'change', data: [coins.join('.'), A]},
         explanation: `Without the coin of ${coins[i]}: ${without}, the cell above. Using it once: 1 + the cell ${coins[i]} positions to the left, 1 + ${t[i][j - coins[i]]} = ${using}. The smaller one: ${t[i][j]}.`,
       };
     }
@@ -263,6 +265,7 @@ const stringCell = (id, title, table, text, explain) => ({
       text: text(a, b),
       table: partial(t, i, j, ['–', ...a], ['–', ...b], ''),
       ...number(t[i][j]),
+      visual: {algorithm: id.replace('-cell', ''), data: [a, b]},
       explanation: explain(t, a[i - 1], b[j - 1], i, j),
     };
   },

@@ -170,7 +170,7 @@ test('an exam code gives always the same exam, with the topics asked for', () =>
     for (const t of topics) assert.ok(a.questions.some((q) => q.topic === t));
   }
   for (const t of TOPICS) assert.equal(makeExam(newExamCode([t.id], 10)).questions.length, 10, t.id);
-  for (const bad of ['', 'x', '0-10-ABCDE', '7FF-11-ABCDE', 'FFF-10-ABCDE', '7FF-10-ABCD0']) assert.equal(readExamCode(bad), null, bad);
+  for (const bad of ['', 'x', '0-10-ABCDE', '7FF-11-ABCDE', '1FFF-10-ABCDE', '7FF-10-ABCD0']) assert.equal(readExamCode(bad), null, bad);
 });
 
 test('results: added, summed by topic, and cleaned when damaged', () => {

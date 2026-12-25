@@ -91,7 +91,7 @@
   padding: 0.38rem 0.85rem;
   border-radius: 8px;
   background: var(--ifm-color-primary);
-  color: #ffffff !important;
+  color: var(--la-on-primary) !important;
   font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none !important;

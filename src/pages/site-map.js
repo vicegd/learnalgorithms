@@ -32,11 +32,11 @@ const TOOLS = [
   {to: '/cheat-sheet', label: 'Big-O cheat sheet', text: 'Complexities of every algorithm in the course, with filters.'},
   {to: '/knowledge-graph', label: 'Dependency map', text: 'How the lessons depend on each other.'},
   {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
-  {to: '/my-study', label: 'My study', text: 'Your progress, practice, flashcards and questions; take them to another device.'},
+  {to: '/my-study', label: 'My study', text: 'Your progress, study path, practice, flashcards and questions; take them to another device.'},
   {to: '/practice', label: 'Practice', text: 'Questions that are new every time and corrected at once, and exams that can be shared with a code.'},
   {to: '/later', label: 'Review later', text: 'The sections you marked to come back to.'},
-  {to: '/visualizer', label: 'Sorting visualizer', text: 'The sorting algorithms step by step, with your own data.'},
   {to: '/study-paths', label: 'Study paths', text: 'Ways of going through the course with a goal: from scratch, interviews, an exam…'},
+  {to: '/visualizer', label: 'Visualizer', text: 'Sorting, graphs, dynamic programming tables and n-queens, step by step, with your own data.'},
 ];
 
 const PARTICIPATE = [
@@ -66,7 +66,7 @@ const GROUPS = [
 function Overview() {
   const xs = [40, 195, 350, 505];
   return (
-    <svg className={styles.overview} viewBox="0 0 680 216" role="img" aria-labelledby="overview-title">
+    <svg className={styles.overview} viewBox="0 0 680 216" role="group" aria-labelledby="overview-title">
       <title id="overview-title">Overview of the site map: lessons, study tools, ask and take part, and about the site.</title>
       <a href="/">
         <rect className={styles.home} x="250" y="10" width="180" height="44" rx="8" />

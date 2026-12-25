@@ -88,13 +88,17 @@ When the three programs must not print the same (an overflow that only exists in
 
 The questions of `/practice` are made in the browser by `src/practice/`. Each type is an object `{id, topic, title, lesson, make(rng)}`:
 
-1. Write it in the file of its area (`analysis.js`, `structures.js`, `sorting.js`, `techniques.js`), or add a statement to the lists of `bank.js`. Exported generators are found by themselves.
+1. Write it in the file of its area (`analysis.js`, `structures.js`, `sorting.js`, `techniques.js`, `maths.js`), or add a statement to the lists of `bank.js`. Exported generators are found by themselves.
 2. Calculate the answer with the algorithm of the lesson (same tie-breaking, same rounding), never by hand. Each wrong option should come from a real mistake, and say which one in `why`.
 3. `npm test` checks every type with hundreds of seeds: one right answer, different options, links that exist. If there is another way of calculating the answer, add it to `tests/practice.test.mjs`.
 
 The page of a lesson, or of a summary, offers questions at its end if it is in `src/data/lessonPractice.js`: use only what has already been explained there.
 
 Changing a generator changes the questions of the exam codes already created: the page warns about it. The traces of `sorting.js` also feed `/visualizer`.
+
+The other algorithms of the visualizer are recorded in `src/visual/` (`graphs.js`, `tables.js`, `queens.js`), starting with the example of their lesson, and drawn by `src/components/Visualizer/`. If the example of a lesson changes, change it there too: `tests/visualizer.test.mjs` compares the results. The lessons link to `/visualizer?algorithm=…`.
+
+The topics of the exam codes are positions in `TOPICS`: add new ones at the end.
 
 The study paths are in `src/data/studyPaths.js`; the test checks that every step exists and that the prerequisites go first.
 

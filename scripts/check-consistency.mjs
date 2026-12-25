@@ -91,6 +91,7 @@ const USERS = {
   flashcards: 'src/pages/flashcards.js',
   questions: 'src/utils/questions.js',
   practice: 'src/utils/practiceStats.js',
+  studyPath: 'src/utils/studyPath.js',
 };
 for (const [field, file] of Object.entries(USERS)) {
   const m = keysSource.match(new RegExp(`${field}: '([^']+)'`));

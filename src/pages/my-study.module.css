@@ -307,3 +307,15 @@
   width: 100%;
   height: auto;
 }
+
+.path + .path { margin-top: 1rem; }
+.path p { margin-bottom: 0.4rem; }
+.path :global(.button) { white-space: normal; text-align: left; }
+.pathTrack { height: 7px; margin-bottom: 0.7rem; border-radius: 999px; background: var(--ifm-color-emphasis-200); overflow: hidden; }
+.pathTrack span { display: block; height: 100%; background: var(--ifm-color-primary); }
+
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
+.ways > div { padding: 0.9rem 1rem 1rem; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 10px; }
+.ways h3 { font-size: 1.02rem; margin-bottom: 0.3rem; }
+.ways p { font-size: 0.93rem; margin-bottom: 0.7rem; }
+.deleteRow { margin: 1rem 0 0; }

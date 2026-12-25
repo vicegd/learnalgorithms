@@ -9,7 +9,7 @@
   background: var(--ifm-background-surface-color); color: var(--ifm-font-color-base); font: inherit; font-size: 0.92rem; width: 100%; }
 .formRow .input { width: auto; }
 .primary, .secondary { padding: 0.4rem 0.9rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
-.primary { border: 1px solid var(--ifm-color-primary); background: var(--ifm-color-primary); color: #fff; }
+.primary { border: 1px solid var(--ifm-color-primary); background: var(--ifm-color-primary); color: var(--la-on-primary); }
 .secondary { border: 1px solid var(--ifm-color-emphasis-400); background: var(--ifm-background-surface-color); color: var(--ifm-font-color-base); }
 .error { color: var(--ifm-color-danger-darkest); }
 .tableWrap { overflow-x: auto; }

@@ -119,13 +119,13 @@
 .progressBtnDone {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 .progressBtnDone:hover {
   background: var(--ifm-color-primary-dark);
   border-color: var(--ifm-color-primary-dark);
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 .progressIcon {

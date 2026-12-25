@@ -149,11 +149,11 @@
 .filterBtnActive {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 .filterBtnActive:hover {
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 /* ── Compare panel ── */

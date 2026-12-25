@@ -94,7 +94,7 @@
 .pillActive {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 .toolRow {
@@ -161,7 +161,7 @@
 .statusPillMasteredActive {
   background: var(--ifm-color-primary);
   border-color: var(--ifm-color-primary);
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 .cardCounter {
@@ -402,7 +402,7 @@
 .masterBtn {
   border: 1px solid var(--ifm-color-primary);
   background: var(--ifm-color-primary);
-  color: #ffffff;
+  color: var(--la-on-primary);
 }
 
 .masterBtn:hover {
@@ -483,3 +483,11 @@
   font-size: 0.82rem;
   color: var(--ifm-color-emphasis-800);
 }
+
+[data-theme='dark'] .statusPillReview,
+[data-theme='dark'] .reviewBtn { color: #fbbf6b; }
+[data-theme='dark'] .statusPillMastered { color: var(--ifm-color-primary-light); }
+.statusPillReviewActive,
+[data-theme='dark'] .statusPillReviewActive { background: #b45309; color: #fff; }
+[data-theme='dark'] .statusPillMasteredActive { color: var(--la-on-primary); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

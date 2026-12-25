@@ -1,20 +1,46 @@
 /**
- * /visualizer — the sorting algorithms of the course, step by step. The steps
- * come from src/practice/sorting.js, the same traces that make the questions of
- * /practice. Address: /visualizer?algorithm=insertion&data=5-2-9
+ * /visualizer — algorithms of the course, step by step. The steps are recorded
+ * by src/practice/sorting.js (also used by /practice) and src/visual/, and drawn
+ * by src/components/Visualizer. Address: /visualizer?algorithm=insertion&data=5-2-9
  */
 import React, {useEffect, useMemo, useState} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import {ALGORITHMS} from '@site/src/practice/sorting';
-import styles from './visualizer.module.css';
+import {ALGORITHMS as SORTING} from '@site/src/practice/sorting';
+import {GRAPHS, GRAPH_ALGORITHMS, randomGraph} from '@site/src/visual/graphs';
+import {MAX_WORD, TABLE_ALGORITHMS, readCoins, readKnapsack, readWords} from '@site/src/visual/tables';
+import {SIZES, queens} from '@site/src/visual/queens';
+import Player from '@site/src/components/Visualizer/Player';
+import {Bars, BoardView, GraphView, Legend, TableView} from '@site/src/components/Visualizer/Views';
+import styles from '@site/src/components/Visualizer/styles.module.css';
+
+const QUEENS = {queens: {name: 'N-queens', idea: 'Places a queen in each column. If there is no safe row, goes back and moves the previous one.', lesson: '/concepts/backtracking/classic-problems#n-queens'}};
+const GROUPS = [
+  {id: 'sorting', label: 'Sorting', list: SORTING},
+  {id: 'graphs', label: 'Graphs', list: GRAPH_ALGORITHMS},
+  {id: 'tables', label: 'Dynamic programming', list: TABLE_ALGORITHMS},
+  {id: 'board', label: 'Backtracking', list: QUEENS},
+];
+const groupOf = (name) => GROUPS.find((g) => Object.hasOwn(g.list, name));
+
+function Tips({children, topic}) {
+  return (
+    <section className={styles.card}>
+      <h2>Try this</h2>
+      <ul>{children}<li>Then check yourself with the <Link to={`/practice?topic=${topic}`}>questions of this topic</Link>.</li></ul>
+      <p className={styles.muted}>Shortcuts: <kbd>←</kbd> and <kbd>→</kbd> move one step, and <kbd>Space</kbd> plays and pauses.</p>
+    </section>
+  );
+}
+
+const Heading = ({algorithm}) => <p className={styles.idea}>{algorithm.idea} <Link to={algorithm.lesson}>Read the lesson →</Link></p>;
+
+// -- Sorting --------------------------------------------------------------------
 
 const MIN = 2;
 const MAX = 20;
-const SPEEDS = [['Slow', 1500], ['Normal', 700], ['Fast', 250], ['Very fast', 70]];
 const START = [14, 5, 11, 3, 18, 9, 7, 16, 2, 12];
-
 const random = (n) => {
   const pool = Array.from({length: 20}, (_, i) => i + 1);
   for (let i = pool.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
@@ -35,142 +61,218 @@ function readData(text) {
   return parts.map(Number);
 }
 
-function Bars({frame, max}) {
-  const n = frame.a.length;
-  const role = (i) => {
-    if (frame.swap?.includes(i)) return 'swap';
-    if (frame.compare?.includes(i)) return 'compare';
-    if (frame.key === i) return 'key';
-    if (frame.sorted.includes(i)) return 'sorted';
-    if (frame.range && (i < frame.range[0] || i > frame.range[1])) return 'out';
-    return 'rest';
-  };
+function SortingPanel({name, initial}) {
+  const [data, setData] = useState(readData(initial) || START);
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const algorithm = SORTING[name];
+  const frames = useMemo(() => algorithm.run(data), [algorithm, data]);
+  const max = Math.max(1, ...data);
+  const start = (next) => { setData(next); setError(''); };
+  const jump = name === 'quick' ? null : {label: {merge: 'Next merge', shell: 'Next gap'}[name] || 'Next pass', find: (f) => f.pass !== undefined || f.merged};
   return (
-    <div className={styles.bars} style={{'--n': n}} role="img" aria-label={`Array: ${frame.a.join(', ')}`}>
-      {frame.a.map((x, i) => (
-        <div key={i} className={clsx(styles.column, styles[role(i)])}>
-          <span className={styles.bar} style={{height: `${(100 * x) / max}%`}} />
-          <span className={styles.value}>{x}</span>
+    <>
+      <section className={styles.card} aria-label={algorithm.name}>
+        <Heading algorithm={algorithm} />
+        <Player frames={frames} jump={jump} counters={[['Comparisons', 'comparisons'], ['Writes in the array', 'writes']]}>{(frame) => <Bars frame={frame} max={max} />}</Player>
+        <Legend items={[['compare', 'being compared'], ['swap', 'just exchanged'], ['key', {quick: 'pivot', selection: 'smallest so far', heap: 'parent'}[name] || 'current element'], ['sorted', 'in its final place']]} />
+      </section>
+      <section className={styles.card} aria-label="Data">
+        <h2>The data</h2>
+        <div className={styles.kinds}>
+          {Object.entries(KINDS).map(([id, [label, make]]) => <button key={id} type="button" className="button button--secondary button--sm" onClick={() => start(make(data.length))}>{label}</button>)}
         </div>
-      ))}
-    </div>
+        <label className={styles.size}>Elements: <strong>{data.length}</strong>
+          <input type="range" min="4" max={MAX} value={Math.max(4, data.length)} onChange={(e) => start(random(Number(e.target.value)))} />
+        </label>
+        <form className={styles.own} onSubmit={(e) => { e.preventDefault(); const d = readData(text); if (d) start(d); else setError(`Write between ${MIN} and ${MAX} whole numbers from 0 to 99.`); }}>
+          <label><span>Your own numbers</span><input type="text" value={text} placeholder="4 7 1 3 9" onChange={(e) => { setText(e.target.value); setError(''); }} /></label>
+          <button type="submit" className="button button--secondary">Use them</button>
+        </form>
+        {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      </section>
+      <Tips topic="sorting">
+        <li>With the array <strong>already sorted</strong>, compare the comparisons of Insertion Sort and of Selection Sort.</li>
+        <li>With the array <strong>in reverse</strong>, compare the writes of Selection Sort and of Bubble Sort. An exchange counts as two writes.</li>
+        <li>In Shellsort, look at how far the elements travel with the first gap.</li>
+      </Tips>
+    </>
   );
 }
 
+// -- Graphs -----------------------------------------------------------------------
+
+const GRAPH_LEGEND = {
+  bfs: [['key', 'being attended to'], ['swap', 'in the queue'], ['sorted', 'finished']],
+  dfs: [['key', 'current call'], ['swap', 'call waiting'], ['sorted', 'finished']],
+  topological: [['key', 'being done'], ['swap', 'ready'], ['sorted', 'done']],
+  dijkstra: [['key', 'chosen now'], ['swap', 'provisional distance'], ['sorted', 'final distance']],
+  prim: [['key', 'just added'], ['sorted', 'in the tree']],
+  kruskal: [['key', 'ends of the edge'], ['sorted', 'in some tree']],
+};
+const GRAPH_TIPS = {
+  bfs: [<>Before each step, say which node will leave the queue.</>, <>Do the same graph with <strong>depth-first search</strong>: which one reaches the farthest node first?</>],
+  dfs: [<>Start at another node: the order changes, and so does the longest chain of calls.</>, <>Do the same graph with <strong>breadth-first search</strong>, and compare the marked edges.</>],
+  topological: [<>Look for the moments with several tasks in the queue: they could be done at the same time, or in another order.</>],
+  dijkstra: [<>Before each step, say which node will be chosen: the smallest number that is not final yet.</>, <>Look for a node whose distance goes down twice.</>],
+  prim: [<>Start at another node: the edges are chosen in another order, but the cost is the same.</>, <>Do the same graph with <strong>Kruskal</strong>, and compare the order.</>],
+  kruskal: [<>Before each step, say if the edge will be accepted or rejected.</>, <>Do the same graph with <strong>Prim</strong>: the total is the same.</>],
+};
+
+function GraphPanel({name, custom, setCustom}) {
+  const algorithm = GRAPH_ALGORITHMS[name];
+  const kind = `${algorithm.directed ? 'd' : 'u'}${algorithm.weighted ? 'w' : ''}`;
+  const graph = custom[kind] || GRAPHS[algorithm.graph];
+  const [start, setStart] = useState(0);
+  const from = Math.min(start, graph.nodes.length - 1);
+  const frames = useMemo(() => algorithm.run(graph, algorithm.start ? from : 0), [algorithm, graph, from]);
+  return (
+    <>
+      <section className={styles.card} aria-label={algorithm.name}>
+        <Heading algorithm={algorithm} />
+        <Player frames={frames}>{(frame) => <GraphView graph={graph} frame={frame} />}</Player>
+        <Legend items={GRAPH_LEGEND[name]} />
+      </section>
+      <section className={styles.card} aria-label="Data">
+        <h2>The graph</h2>
+        <div className={styles.kinds}>
+          <button type="button" className="button button--secondary button--sm" onClick={() => { setCustom({...custom, [kind]: randomGraph(algorithm)}); setStart(0); }}>Another graph</button>
+          <button type="button" className="button button--secondary button--sm" disabled={!custom[kind]} onClick={() => { setCustom({...custom, [kind]: null}); setStart(0); }}>The one of the lesson</button>
+          {algorithm.start ? (
+            <label>Start at{' '}
+              <select className={styles.select} value={from} onChange={(e) => setStart(Number(e.target.value))}>{graph.nodes.map((n, i) => <option key={i} value={i}>{n.label}</option>)}</select>
+            </label>
+          ) : null}
+        </div>
+        <p className={styles.muted}>When there are several options, the algorithm takes the first node in order.</p>
+      </section>
+      <Tips topic={['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}>{GRAPH_TIPS[name].map((t, i) => <li key={i}>{t}</li>)}</Tips>
+    </>
+  );
+}
+
+// -- Dynamic programming --------------------------------------------------------------
+
+const FIELDS = {
+  knapsack: {names: ['Weights', 'Values', 'Capacity'], show: (d) => [d.weights.join(' '), d.values.join(' '), d.capacity], read: readKnapsack, error: 'Write up to 5 weights, a value for each one, and a capacity from 1 to 15.'},
+  change: {names: ['Coins', 'Amount'], show: (d) => [d.coins.join(' '), d.amount], read: readCoins, error: 'Write up to 5 coins, and an amount from 1 to 15. The coin of 1 is always included, so that every amount can be paid.'},
+  lcs: {names: ['First word', 'Second word'], show: (d) => [d.a, d.b], read: readWords, error: `Write two words of up to ${MAX_WORD} letters.`},
+  edit: {names: ['First word', 'Second word'], show: (d) => [d.a, d.b], read: readWords, error: `Write two words of up to ${MAX_WORD} letters.`},
+};
+const TABLE_TIPS = {
+  knapsack: [<>Before each step, look at the two blue cells and say the result.</>, <>In the walk back, an object is taken when its value is <strong>different</strong> from the one above.</>],
+  change: [<>Try the coins 1 3 4 and the amount 6: always taking the largest coin gives 3 coins. How many does the table need?</>, <>Compare it with the knapsack: here, one of the two cells is in the <strong>same row</strong>.</>],
+  lcs: [<>The number grows only in the diagonals of equal letters.</>, <>Try two words with the same letters in the opposite order, such as STOP and POTS.</>],
+  edit: [<>Try your name and a friend’s.</>, <>Along a diagonal, a number that does not change is a letter that is kept.</>],
+};
+
+/** Address: ?data=SUN-SNOW, or 3.4.5-5.6.7-8 (weights, values and capacity). */
+const readFields = (fields, text) => (text ? fields.read(...text.split('-').map((x) => x.replaceAll('.', ' '))) : null);
+
+function TablePanel({name, initial}) {
+  const algorithm = TABLE_ALGORITHMS[name];
+  const fields = FIELDS[name];
+  const [data, setData] = useState(() => readFields(fields, initial) || algorithm.data);
+  const [values, setValues] = useState(() => fields.show(data).map(String));
+  const [error, setError] = useState('');
+  const frames = useMemo(() => algorithm.run(data), [algorithm, data]);
+  const submit = (e) => {
+    e.preventDefault();
+    const d = fields.read(...values);
+    if (d) { setData(d); setValues(fields.show(d).map(String)); setError(''); } else setError(fields.error);
+  };
+  return (
+    <>
+      <section className={styles.card} aria-label={algorithm.name}>
+        <Heading algorithm={algorithm} />
+        <Player frames={frames} jump={{label: 'Walk back', find: (f) => f.path.length > 0}}>
+          {(frame) => <TableView rows={algorithm.rows(data)} columns={algorithm.columns(data)} corner={algorithm.corner} frame={frame} />}
+        </Player>
+        <Legend items={[['key', 'current cell'], ['compare', 'cells it looks at'], ['sorted', 'the one it keeps, or the way back']]} />
+      </section>
+      <section className={styles.card} aria-label="Data">
+        <h2>The data</h2>
+        <form className={styles.fields} onSubmit={submit}>
+          {fields.names.map((label, i) => (
+            <label key={label}><span>{label}</span><input type="text" autoComplete="off" value={values[i]} onChange={(e) => { setValues(values.map((v, k) => (k === i ? e.target.value : v))); setError(''); }} /></label>
+          ))}
+          <button type="submit" className="button button--secondary">Use them</button>
+        </form>
+        {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      </section>
+      <Tips topic="dp">{TABLE_TIPS[name].map((t, i) => <li key={i}>{t}</li>)}</Tips>
+    </>
+  );
+}
+
+// -- Backtracking -----------------------------------------------------------------------
+
+function QueensPanel() {
+  const [n, setN] = useState(4);
+  const frames = useMemo(() => queens(n), [n]);
+  return (
+    <>
+      <section className={styles.card} aria-label="N-queens">
+        <Heading algorithm={QUEENS.queens} />
+        <Player frames={frames} jump={{label: 'Next step back', find: (f) => f.back}} counters={[['Squares checked', 'checks'], ['Nodes of the tree', 'nodes'], ['Steps back', 'backs']]}>{(frame) => <BoardView n={n} frame={frame} />}</Player>
+        <p className={styles.muted}>In red, the squares of the next column that are attacked.</p>
+      </section>
+      <section className={styles.card} aria-label="Data">
+        <h2>The board</h2>
+        <div className={styles.kinds}>{SIZES.map((s) => <button key={s} type="button" className={clsx('button button--sm', s === n ? 'button--primary' : 'button--secondary')} aria-pressed={s === n} onClick={() => setN(s)}>{s} × {s}</button>)}</div>
+        <p className={styles.muted}>Columns and rows are numbered from 0, as in the lesson, and it stops at the first solution.</p>
+      </section>
+      <Tips topic="backtracking">
+        <li>With 4 queens, find the two moments when a whole column is attacked.</li>
+        <li>With 3 there is no solution. How many nodes does it take to be sure?</li>
+        <li>6 queens need more steps back than 7. A larger board is not always harder.</li>
+      </Tips>
+    </>
+  );
+}
+
+// -- Page ------------------------------------------------------------------------------------
+
 export default function VisualizerPage() {
   const [name, setName] = useState('insertion');
-  const [data, setData] = useState(START);
-  const [size, setSize] = useState(START.length);
-  const [text, setText] = useState('');
-  const [error, setError] = useState('');
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [delay, setDelay] = useState(700);
+  const [initial, setInitial] = useState(null);
+  const [custom, setCustom] = useState({}); // random graphs, shared by the algorithms of the same kind
+  const group = groupOf(name);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (Object.hasOwn(ALGORITHMS, params.get('algorithm'))) setName(params.get('algorithm'));
-    const given = readData(params.get('data'));
-    if (given) { setData(given); setSize(given.length); }
+    const read = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (groupOf(params.get('algorithm'))) setName(params.get('algorithm'));
+      setInitial(params.get('data'));
+    };
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
   }, []);
 
-  const frames = useMemo(() => ALGORITHMS[name].run(data), [name, data]);
-  const at = Math.min(step, frames.length - 1);
-  const frame = frames[at];
-  const last = at === frames.length - 1;
-  const max = Math.max(1, ...data);
-  const algorithm = ALGORITHMS[name];
-
-  useEffect(() => {
-    if (!playing) return undefined;
-    if (last) { setPlaying(false); return undefined; }
-    const t = setTimeout(() => setStep(at + 1), delay);
-    return () => clearTimeout(t);
-  }, [playing, at, last, delay]);
-
-  const start = (next) => { setData(next); setSize(next.length); setStep(0); setPlaying(false); setError(''); };
-  const go = (to) => { setPlaying(false); setStep(Math.max(0, Math.min(frames.length - 1, to))); };
-  const nextPass = () => { const i = frames.findIndex((f, k) => k > at && (f.pass !== undefined || f.merged)); go(i === -1 ? frames.length - 1 : i); };
-  const choose = (id) => { setName(id); setStep(0); setPlaying(false); };
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A', 'SUMMARY'].includes(e.target.tagName)) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
-      if (e.key === ' ') { e.preventDefault(); if (last) setStep(0); setPlaying((p) => !p); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  const choose = (id) => {
+    setName(id);
+    if (groupOf(id) !== group || group.id !== 'sorting') setInitial(null);
+    window.history.replaceState(null, '', `/visualizer?algorithm=${id}`);
+  };
 
   return (
-    <Layout title="Sorting visualizer" description="See the sorting algorithms of the course step by step, forwards and backwards, with your own data: Bubble Sort, Insertion Sort, Selection Sort, Shellsort, Heapsort, Mergesort and Quicksort.">
+    <Layout title="Visualizer" description="See the algorithms of the course step by step, forwards and backwards, with your own data: sorting, breadth-first and depth-first search, Dijkstra, Prim, Kruskal, dynamic programming tables and n-queens.">
       <main className={styles.main}>
-        <h1>Sorting visualizer</h1>
-        <p className={styles.intro}>The algorithms of the <Link to="/concepts/sorting">sorting chapter</Link>, step by step. Before each step, try to say what will happen.</p>
-
-        <div className={styles.pills} role="group" aria-label="Algorithm">
-          {Object.entries(ALGORITHMS).map(([id, a]) => (
-            <button key={id} type="button" className={clsx(styles.pill, id === name && styles.pillOn)} aria-pressed={id === name} onClick={() => choose(id)}>{a.name}</button>
-          ))}
+        <h1>Visualizer</h1>
+        <p className={styles.intro}>The algorithms of the course, step by step, with the example of the lesson or with your own data. Before each step, try to say what will happen.</p>
+        <div className={styles.groups} role="group" aria-label="Kind of algorithm">
+          {GROUPS.map((g) => <button key={g.id} type="button" className={clsx(g === group && styles.groupOn)} aria-pressed={g === group} onClick={() => { if (g !== group) choose(Object.keys(g.list)[0]); }}>{g.label}</button>)}
         </div>
-
-        <section className={styles.card} aria-label={algorithm.name}>
-          <p className={styles.idea}>{algorithm.idea} <Link to={algorithm.lesson}>Read the lesson →</Link></p>
-          <Bars frame={frame} max={max} />
-          <p className={styles.text} aria-live={playing ? 'off' : 'polite'}>{frame.text}</p>
-          <input type="range" className={styles.slider} min="0" max={frames.length - 1} value={at} aria-label="Step" aria-valuetext={`Step ${at} of ${frames.length - 1}`} onChange={(e) => go(Number(e.target.value))} />
-          <div className={styles.controls}>
-            <button type="button" className="button button--secondary button--sm" onClick={() => go(0)} disabled={at === 0} aria-label="To the start">⏮</button>
-            <button type="button" className="button button--secondary button--sm" onClick={() => go(at - 1)} disabled={at === 0}>← Back</button>
-            <button type="button" className="button button--primary button--sm" onClick={() => { if (last) setStep(0); setPlaying(!playing); }}>{playing ? '⏸ Pause' : last ? '↻ Again' : '▶ Play'}</button>
-            <button type="button" className="button button--secondary button--sm" onClick={() => go(at + 1)} disabled={last}>Step →</button>
-            <button type="button" className="button button--secondary button--sm" onClick={nextPass} disabled={last}>{name === 'merge' ? 'Next merge' : name === 'quick' ? 'To the end' : name === 'shell' ? 'Next gap' : 'Next pass'}</button>
-            <label className={styles.speed}>Speed{' '}
-              <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>{SPEEDS.map(([l, d]) => <option key={d} value={d}>{l}</option>)}</select>
-            </label>
+        {Object.keys(group.list).length > 1 ? (
+          <div className={styles.pills} role="group" aria-label="Algorithm">
+            {Object.entries(group.list).map(([id, a]) => <button key={id} type="button" className={clsx(styles.pill, id === name && styles.pillOn)} aria-pressed={id === name} onClick={() => choose(id)}>{a.name}</button>)}
           </div>
-          <dl className={styles.counters}>
-            <div><dt>Step</dt><dd>{at} / {frames.length - 1}</dd></div>
-            <div><dt>Comparisons</dt><dd>{frame.comparisons} / {frames.at(-1).comparisons}</dd></div>
-            <div><dt>Writes in the array</dt><dd>{frame.writes} / {frames.at(-1).writes}</dd></div>
-          </dl>
-          <ul className={styles.legend}>
-            <li className={styles.compare}><i />being compared</li>
-            <li className={styles.swap}><i />just exchanged</li>
-            <li className={styles.key}><i />{{quick: 'pivot', selection: 'smallest so far', heap: 'parent'}[name] || 'current element'}</li>
-            <li className={styles.sorted}><i />in its final place</li>
-          </ul>
-        </section>
-
-        <section className={styles.card} aria-label="Data">
-          <h2>The data</h2>
-          <div className={styles.kinds}>
-            {Object.entries(KINDS).map(([id, [label, make]]) => (
-              <button key={id} type="button" className="button button--secondary button--sm" onClick={() => start(make(size))}>{label}</button>
-            ))}
-          </div>
-          <label className={styles.size}>Elements: <strong>{size}</strong>
-            <input type="range" min="4" max={MAX} value={Math.max(4, size)} onChange={(e) => start(random(Number(e.target.value)))} />
-          </label>
-          <form className={styles.own} onSubmit={(e) => { e.preventDefault(); const d = readData(text); if (d) start(d); else setError(`Write between ${MIN} and ${MAX} whole numbers from 0 to 99.`); }}>
-            <label><span>Your own numbers</span><input type="text" inputMode="text" value={text} placeholder="4 7 1 3 9" onChange={(e) => { setText(e.target.value); setError(''); }} /></label>
-            <button type="submit" className="button button--secondary">Use them</button>
-          </form>
-          {error ? <p className={styles.error} role="alert">{error}</p> : null}
-        </section>
-
-        <section className={styles.card}>
-          <h2>Try this</h2>
-          <ul>
-            <li>With the array <strong>already sorted</strong>, compare the comparisons of Insertion Sort and of Selection Sort.</li>
-            <li>With the array <strong>in reverse</strong>, compare the writes of Selection Sort and of Bubble Sort.</li>
-            <li>In Shellsort, look at how far the elements travel with the first gap.</li>
-            <li>Then check yourself with the <Link to="/practice?topic=sorting">questions on sorting</Link>.</li>
-          </ul>
-          <p className={styles.muted}>Writes count each time that a position of the array is given a value: an exchange is two. Shortcuts: <kbd>←</kbd> and <kbd>→</kbd> move one step, and <kbd>Space</kbd> plays and pauses.</p>
-        </section>
+        ) : null}
+        {group.id === 'sorting' ? <SortingPanel key={initial || ''} name={name} initial={initial} /> : null}
+        {group.id === 'graphs' ? <GraphPanel key={GRAPH_ALGORITHMS[name].graph} name={name} custom={custom} setCustom={setCustom} /> : null}
+        {group.id === 'tables' ? <TablePanel key={`${name} ${initial || ''}`} name={name} initial={initial} /> : null}
+        {group.id === 'board' ? <QueensPanel /> : null}
       </main>
     </Layout>
   );

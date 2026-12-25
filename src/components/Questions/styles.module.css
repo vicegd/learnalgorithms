@@ -59,7 +59,7 @@
 .primaryButton {
   border: 1px solid var(--ifm-color-primary);
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--la-on-primary);
 }
 
 .primaryButton:disabled,

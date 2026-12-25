@@ -11,10 +11,11 @@ import * as analysis from './analysis.js';
 import * as structures from './structures.js';
 import * as sorting from './sorting.js';
 import * as techniques from './techniques.js';
+import * as maths from './maths.js';
 import {TRAP_GENERATORS, hardProblems, technique} from './bank.js';
 import {makeRandom} from './random.js';
 
-/** Topics, in the order of the course. */
+/** Topics, in the order of the course. The codes of the exams depend on their positions: add new ones at the end. */
 export const TOPICS = [
   {id: 'basics', label: 'Recursion and data structures'},
   {id: 'analysis', label: 'Analysis and complexity'},
@@ -27,12 +28,13 @@ export const TOPICS = [
   {id: 'bnb', label: 'Branch and bound'},
   {id: 'choosing', label: 'Choosing a technique'},
   {id: 'parallel', label: 'Parallel algorithms'},
+  {id: 'maths', label: 'Mathematics'},
 ];
 
 const isGenerator = (x) => x && typeof x === 'object' && typeof x.make === 'function';
 const order = Object.fromEntries(TOPICS.map((t, i) => [t.id, i]));
 export const GENERATORS = [
-  ...[analysis, structures, sorting, techniques].flatMap((m) => Object.values(m).filter(isGenerator)),
+  ...[analysis, structures, sorting, techniques, maths].flatMap((m) => Object.values(m).filter(isGenerator)),
   technique, hardProblems, ...TRAP_GENERATORS,
 ].sort((a, b) => order[a.topic] - order[b.topic]);
 
@@ -84,7 +86,7 @@ export function nextType(topics, stats, recent, random = Math.random) {
 
 export const EXAM_SIZES = [5, 10, 15, 20];
 
-/** The code of an exam carries its topics, its size and its seed: "7FF-10-K3QX8". */
+/** The code of an exam carries its topics, its size and its seed: "FFF-10-K3QX8". */
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export function newExamCode(topics, size, random = Math.random) {
   const mask = TOPICS.reduce((m, t, i) => (topics.includes(t.id) ? m | (1 << i) : m), 0);

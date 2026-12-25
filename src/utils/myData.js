@@ -22,26 +22,36 @@ export const KEYS = {
   flashcards: 'la.flashcards.leitner:v1',
   questions: 'learnalgorithms:questions:v1',
   practice: 'learnalgorithms:practice:v1',
+  studyPath: 'learnalgorithms:study-path:v1',
 };
 
 /** Events that the rest of the site listens to, to refresh after an import. */
-const EVENTS = ['learnalgorithms:progress-changed', 'la:later-changed', 'la:questions-changed'];
+const EVENTS = ['learnalgorithms:progress-changed', 'la:later-changed', 'la:questions-changed', 'la:study-path-changed'];
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TICKET_RE = /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;
 const MAX_QUESTIONS = 20;
 
 export function emptyData() {
-  return {completedLessons: [], studyDays: [], later: [], flashcards: {}, questions: [], practice: {}};
+  return {completedLessons: [], studyDays: [], later: [], flashcards: {}, questions: [], practice: {}, studyPath: {active: null, at: {}}};
 }
 
 const isString = (x) => typeof x === 'string';
+
+/** Steps of the study paths. It does not depend on the paths that exist now, so that the signature of an export is valid after changing them. */
+function sanitizeSteps(raw) {
+  const at = Object.fromEntries(Object.entries(raw?.at && typeof raw.at === 'object' ? raw.at : {})
+    .filter(([id, n]) => /^[a-z-]{1,30}$/.test(id) && Number.isInteger(n) && n >= 0 && n < 100)
+    .sort(([a], [b]) => (a < b ? -1 : 1)).slice(0, 20));
+  return {active: isString(raw?.active) && raw.active in at ? raw.active : null, at};
+}
 
 /** Keeps only well-formed entries, so a damaged or edited file cannot break the site. */
 export function sanitizeData(raw) {
   const d = raw && typeof raw === 'object' ? raw : {};
   const list = (x) => (Array.isArray(x) ? x : []);
   const practice = sanitizeStats(d.practice);
+  const studyPath = sanitizeSteps(d.studyPath);
   return {
     completedLessons: [...new Set(list(d.completedLessons).filter((p) => isString(p) && p.startsWith('/')))],
     studyDays: [...new Set(list(d.studyDays).filter((x) => isString(x) && DAY_RE.test(x)))].sort(),
@@ -50,6 +60,7 @@ export function sanitizeData(raw) {
     questions: list(d.questions).filter((q) => q && isString(q.ticket) && TICKET_RE.test(q.ticket)),
     // only when there is something, so that the signature of older exports is still valid
     ...(Object.keys(practice).length ? {practice} : {}),
+    ...(Object.keys(studyPath.at).length ? {studyPath} : {}),
   };
 }
 
@@ -121,6 +132,13 @@ function mergePractice(a = {}, b = {}) {
   return out;
 }
 
+/** The most advanced step of each study path; the one being followed here, or, if there is none, the imported one. */
+function mergeSteps(a, b) {
+  const at = {...a?.at};
+  for (const [id, n] of Object.entries(b?.at || {})) at[id] = Math.max(at[id] ?? 0, n);
+  return {active: a?.active || b?.active || null, at};
+}
+
 const answered = (q) => q && q.status === 'answered';
 
 /** Adds the imported data to the current data, without losing anything from either. */
@@ -153,6 +171,7 @@ export function mergeData(current, incoming) {
     flashcards,
     questions,
     practice: mergePractice(a.practice, b.practice),
+    studyPath: mergeSteps(a.studyPath, b.studyPath),
   });
 }
 
@@ -166,6 +185,7 @@ export function summarize(data) {
     flashcards: Object.keys(d.flashcards).length,
     questions: d.questions.length,
     practice: Object.values(d.practice || {}).reduce((n, s) => n + s.total, 0),
+    paths: Object.keys(d.studyPath?.at || {}).length,
   };
 }
 
@@ -192,6 +212,7 @@ export function readAll() {
     flashcards: readJson(KEYS.flashcards, {}),
     questions: readJson(KEYS.questions, []),
     practice: readJson(KEYS.practice, {}),
+    studyPath: readJson(KEYS.studyPath, {}),
   });
 }
 

@@ -55,7 +55,7 @@
   border-radius: 8px;
   border: 1px solid var(--ifm-color-primary);
   background: var(--ifm-color-primary);
-  color: #ffffff !important;
+  color: var(--la-on-primary) !important;
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none !important;

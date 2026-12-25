@@ -13,4 +13,6 @@
 .path li { margin-bottom: 0.25rem; }
 .done a { color: var(--ifm-color-emphasis-700); }
 .check { color: var(--dg-hl-t); font-weight: 700; }
-.finished { font-weight: 600; margin: 0 !important; }
+.active { border-color: var(--ifm-color-primary); box-shadow: 0 0 0 1px var(--ifm-color-primary); }
+.current { font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

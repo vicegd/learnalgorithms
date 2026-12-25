@@ -68,7 +68,7 @@
   padding: 0.22rem 0.75rem;
   border-radius: 999px;
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--la-on-primary);
 }
 
 .caption {
@@ -119,7 +119,7 @@
   align-items: center;
   justify-content: center;
   background: var(--ifm-color-primary);
-  color: #fff;
+  color: var(--la-on-primary);
   padding-left: 4px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   transition: transform 0.15s ease;

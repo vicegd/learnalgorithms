@@ -43,4 +43,8 @@ export const LESSON_PRACTICE = {
   [`${C}synthesis/summary`]: ['technique', 'hard-problems'],
   [`${C}parallel-algorithms/parallel-performance`]: ['amdahl', 'efficiency'],
   [`${C}parallel-algorithms/summary`]: ['amdahl', 'efficiency', 'trap-parallel'],
+  [`${C}mathematical-background/numbers-and-functions`]: ['remainders'],
+  [`${C}mathematical-background/counting-and-probability`]: ['counting', 'expected'],
+  [`${C}mathematical-background/sums-and-logarithms`]: ['sums', 'logarithms'],
+  [`${C}mathematical-background/summary`]: ['remainders', 'counting', 'expected', 'sums', 'logarithms'],
 };

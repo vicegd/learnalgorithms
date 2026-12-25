@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import {STUDY_PATHS, stepUrl} from '../src/data/studyPaths.js';
+import {forgetPath, goToStep, sanitizePath} from '../src/utils/studyPath.js';
 import {TOPICS} from '../src/practice/engine.js';
 
 const pages = new Map();
@@ -27,4 +28,18 @@ test('every step of the study paths exists, and prerequisites go first', () => {
       for (const need of needs) assert.ok(urls.indexOf(need) < i, `${path.id}: ${need} should go before ${url}`);
     }
   }
+});
+
+test('the step of a path is kept, and damaged data do not break it', () => {
+  const [a, b] = STUDY_PATHS;
+  let state = sanitizePath(null);
+  assert.deepEqual(state, {active: null, at: {}});
+  state = goToStep(state, a.id, 0);
+  state = goToStep(state, b.id, 3);
+  assert.deepEqual(state, {active: b.id, at: {[a.id]: 0, [b.id]: 3}});
+  assert.deepEqual(forgetPath(state, b.id), {active: null, at: {[a.id]: 0}});
+  assert.deepEqual(forgetPath(state, a.id), {active: b.id, at: {[b.id]: 3}});
+  state = goToStep(state, a.id, a.steps.length); // finished: there is nothing to follow
+  assert.deepEqual(state, {active: null, at: {[a.id]: a.steps.length, [b.id]: 3}});
+  assert.deepEqual(sanitizePath({active: 'x', at: {[a.id]: -1, [b.id]: 999, x: 2}}), {active: null, at: {[b.id]: b.steps.length}});
 });
