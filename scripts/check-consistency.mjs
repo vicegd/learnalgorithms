@@ -147,8 +147,118 @@ for (const f of files('concepts').filter((f) => /exercises\.mdx$/.test(f))) {
   }
 }
 
+// 8. Lessons: front matter, order and prerequisites; the course overview lists every page of every
+//    chapter, in the order of the sidebar, with its title and its number of exercises; the summary
+//    links to every lesson; "next lesson" and "previous lesson" are really the next and the previous.
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const IS_AUX = /^(exercises|proofs|references|summary)$/;
+const course = [];
+for (const c of chapters) {
+  const pages = fs.readdirSync(path.join(ROOT, 'concepts', c.dir)).filter((f) => f.endsWith('.mdx')).map((name) => {
+    const text = read(`concepts/${c.dir}/${name}`);
+    const head = (text.match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+    const field = (k) => (head.match(new RegExp(`^${k}: *"?(.*?)"?$`, 'm')) || [])[1];
+    const slug = name.replace(/^\d+-|\.mdx$/g, '');
+    return {
+      name, text, slug, chapter: c, file: `concepts/${c.dir}/${name}`, url: `/concepts${c.slug}/${slug}`, aux: IS_AUX.test(slug),
+      title: field('title'), label: field('sidebar_label'), description: field('description'), position: Number(field('sidebar_position')),
+      prerequisites: [...head.matchAll(/^ {2}- (\/concepts\S+)/gm)].map((m) => m[1]),
+    };
+  }).sort((a, b) => a.position - b.position);
+  course.push(...pages);
+}
+const byUrl = new Map(course.map((p, i) => [p.url, {...p, i}]));
+const lessons = course.filter((p) => !p.aux);
+const overview = read('concepts/00-index.mdx');
+for (const p of course) {
+  if (!p.title || !p.description || Number.isNaN(p.position)) fail(`${p.file}: title, description or sidebar_position is missing.`);
+  const own = p.name.match(/^(\d+)-/);
+  if (own && Number(own[1]) !== p.position) fail(`${p.file}: its number and its sidebar_position (${p.position}) are different.`);
+  for (const q of p.prerequisites) {
+    const before = byUrl.get(q);
+    if (!before) fail(`${p.file}: prerequisite ${q} does not exist.`);
+    else if (before.i > byUrl.get(p.url).i && before.chapter.dir !== '20-mathematical-background') fail(`${p.file}: prerequisite ${q} comes later in the course.`);
+  }
+}
+for (const c of chapters) {
+  const pages = course.filter((p) => p.chapter === c);
+  const listed = [...overview.matchAll(new RegExp(`^(\\d+)\\. \\[([^\\]]+)\\]\\(\\./${c.dir}/([^)]+)\\)(.*)$`, 'gm'))];
+  if (listed.map((m) => m[3]).join() !== pages.map((p) => p.name).join()) {
+    fail(`Course overview, ${c.label}: the list is not the one of the sidebar.\n    sidebar:  ${pages.map((p) => p.name).join(', ')}\n    overview: ${listed.map((m) => m[3]).join(', ')}`);
+  }
+  listed.forEach((m, i) => {
+    const p = pages.find((x) => x.name === m[3]);
+    if (Number(m[1]) !== i + 1) fail(`Course overview, ${c.label}: item ${m[2]} should be number ${i + 1}.`);
+    if (!p) return;
+    if (![p.title, p.label, (p.title || '').split(':')[0]].includes(m[2])) fail(`Course overview: "${m[2]}" is not the title of ${p.file} (${p.title}).`);
+    if (p.slug === 'exercises') {
+      const n = (p.text.match(/id="ex-/g) || []).length;
+      const said = (m[4].match(/(\w+) exercises/) || [])[1];
+      if (said !== String(n) && said !== NUMBERS[n]) fail(`Course overview, ${c.label}: it says "${said} exercises", and there are ${n}.`);
+    }
+  });
+  const summary = pages.find((p) => p.slug === 'summary');
+  for (const p of pages) if (!p.aux && !summary.text.includes(p.name)) fail(`${summary.file} has no link to the lesson ${p.name}.`);
+  const number = c.label.match(/^(\w+)\./)[1];
+  for (const p of pages) {
+    for (const m of (p.description || '').matchAll(/^(?:Chapter|Appendix) (\w+) summary/g)) if (m[1] !== number) fail(`${p.file}: the description says chapter ${m[1]}, and it is ${number}.`);
+    if (p.slug === 'exercises') for (const m of p.text.matchAll(/<\/span>\*\*(\w+)\.\d+|\bn="(\w+)\.\d+"/g)) if ((m[1] || m[2]) !== number) fail(`${p.file}: exercise numbered ${m[1] || m[2]}.x in chapter ${number}.`);
+  }
+}
+lessons.forEach((p, i) => {
+  for (const m of p.text.matchAll(/\[(next|previous) lesson\]\(\.\/([^)#]+)/g)) {
+    const real = lessons[i + (m[1] === 'next' ? 1 : -1)];
+    if (!real || real.name !== m[2]) fail(`${p.file}: the ${m[1]} lesson is ${real ? real.file : 'none'}, not ${m[2]}.`);
+  }
+});
+for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) {
+  for (const m of read(f).matchAll(/\[[Cc]hapter (\d+)\]\([^)]*?\/?(\d\d)-[a-z-]+\//g)) {
+    if (Number(m[1]) !== Number(m[2])) fail(`${f}: a link says "chapter ${m[1]}", and goes to chapter ${Number(m[2])}.`);
+  }
+}
+
+// 9. The chapters of the README, and the pages in the site map.
+for (const c of chapters) if (!read('README.md').includes(`    ${c.label}\n`)) fail(`README: the chapter "${c.label}" is not in its content tree.`);
+const siteMap = read('src/pages/site-map.js');
+const HIDDEN = ['index', 'admin', 'site-map', 'stats']; // not listed on purpose
+const publicPages = fs.readdirSync(path.join(ROOT, 'src/pages')).filter((f) => /\.(jsx?|mdx?)$/.test(f)).map((f) => f.replace(/\.\w+$/, ''));
+for (const p of publicPages) if (!HIDDEN.includes(p) && !siteMap.includes(`'/${p}'`)) fail(`Site map: the page /${p} is missing.`);
+
+// 10. API: visits to every page and every type of event are accepted; its endpoints and settings are documented.
+const server = read('api/app/server.py');
+const pageRe = new RegExp([...server.match(/TELEMETRY_PAGE_RE = re\.compile\(\n([\s\S]*?)\n\)/)[1].matchAll(/r"(.*)"/g)].map((m) => m[1]).join(''));
+for (const p of publicPages) if (!['index', 'admin'].includes(p) && !pageRe.test(`/${p}`)) fail(`API: TELEMETRY_PAGE_RE rejects the visits to /${p}.`);
+for (const p of ['/blog', '/blog/a-post', '/blog/tags/news', '/concepts/tags/graph', '/concepts/glossary']) if (!pageRe.test(p)) fail(`API: TELEMETRY_PAGE_RE rejects the visits to ${p}.`);
+for (const p of course) if (!pageRe.test(p.url)) fail(`API: TELEMETRY_PAGE_RE rejects the visits to ${p.url}.`);
+const allowedEvents = server.match(/ALLOWED_EVENT_TYPES = frozenset\(\{([\s\S]*?)\}\)/)[1];
+const spec = read('static/openapi.yaml');
+for (const f of scanned.filter((x) => /^src.*\.jsx?$/.test(x))) {
+  for (const m of read(f).matchAll(/trackEvent\(\s*'(\w+)'/g)) if (!allowedEvents.includes(`"${m[1]}"`)) fail(`${f}: the API rejects the event "${m[1]}" (ALLOWED_EVENT_TYPES).`);
+}
+for (const m of allowedEvents.matchAll(/"(\w+)"/g)) if (!spec.includes(m[1])) fail(`openapi.yaml: the event "${m[1]}" is missing.`);
+const endpoints = [...spec.matchAll(/^ {2}(\/\S+):$/gm)].map((m) => m[1]);
+const apiDocs = read('src/pages/api-docs.js');
+const apiReadme = read('api/README.md');
+for (const e of endpoints) {
+  if (!server.slice(0, 5000).includes(e)) fail(`server.py: the endpoint ${e} is not in the list at the top.`);
+  if (!e.startsWith('/admin') && !apiDocs.includes(`path: '${e}'`)) fail(`/api-docs: the public endpoint ${e} is missing.`);
+  if (!e.startsWith('/admin') && !apiReadme.includes(e)) fail(`api/README.md: the public endpoint ${e} is missing.`);
+}
+const envExample = read('api/.env.example');
+for (const m of server.matchAll(/os\.environ\.get\("(\w+)"/g)) if (!envExample.includes(m[1])) fail(`api/.env.example: the setting ${m[1]} is missing.`);
+
+// 11. The Java files that the lessons link to exist (only when the repository vicegd/algorithms is next to this one).
+const JAVA = path.resolve(ROOT, '../algorithms/src/topics');
+if (fs.existsSync(JAVA)) {
+  for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) {
+    for (const m of read(f).matchAll(/<RepoCode files=\{\[([\s\S]*?)\]\}/g)) {
+      for (const [, x] of m[1].matchAll(/'([^']+)'/g)) if (!fs.existsSync(path.join(JAVA, x))) fail(`${f}: ${x} is not in the repository algorithms.`);
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`Consistency check failed (${problems.length}):\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`Consistency check passed: ${chapters.length} chapters, ${TOOLS.length} tools, footer, site map, API spec, storage keys, retired names, ${exerciseCount} exercises.`);
+console.log(`Consistency check passed: ${chapters.length} chapters, ${TOOLS.length} tools, footer, site map, API spec, storage keys, retired names, ${exerciseCount} exercises, ${lessons.length} lessons (order, overview, summaries, prerequisites), ${publicPages.length} pages, ${endpoints.length} endpoints.`);

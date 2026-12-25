@@ -14,6 +14,7 @@ Public endpoints (only accepted from the website's origin, except the webhook):
 | `POST /survey` | Anonymous end-of-course survey; requires the shared course code (`SURVEY_CODE`) |
 | `POST /questions` | Anonymous private question; returns a one-time ticket |
 | `POST /questions/status` | Status and answers of up to 20 tickets |
+| `POST /run` | Run the Java code of a lesson block in the isolated code runner (`runner/README.md`); the code is not stored |
 | `POST /badges/sign`, `POST /badges/verify` | Sign a progress badge with a server-side secret (`BADGE_SECRET`), or check its signature |
 | `POST /webhooks/github` | GitHub `issues` events, verified with HMAC-SHA256 |
 

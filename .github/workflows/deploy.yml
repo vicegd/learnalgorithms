@@ -32,6 +32,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:a11y
+      - run: npm run check:links
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:

@@ -261,6 +261,8 @@ We solved 200 random solvable 8-puzzles with four strategies:
 
 The three strategies that include $g$ always find the shortest solution, and the better the heuristic, the fewer boards they expand. The last one expands fewer boards still, but its solutions are almost three times longer than necessary: in 194 of the 200 puzzles it returned a non-optimal solution, in one case with 142 extra moves. Forgetting $g$ turns branch and bound into a greedy search.
 
+<RepoCode files={['branchandbound/eightpuzzle/EightPuzzle.java', 'branchandbound/eightpuzzle/HeuristicType.java']} />
+
 ***
 
 ## Rectangle placement

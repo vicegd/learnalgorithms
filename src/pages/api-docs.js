@@ -129,6 +129,25 @@ const GROUPS = [
       },
       {
         method: 'POST',
+        path: '/badges/sign',
+        summary: 'Sign a progress badge, or a copy of the study data',
+        auth: 'Origin: learnalgorithms.dev',
+        details:
+          'Receives the list of completed lessons, some counts and a digest of the rest, and returns their HMAC-SHA256 signature. Nothing is stored. The signature proves that the file has not been changed since, not that the lessons were really studied.',
+        payload: `{ "payload": { ... } }`,
+        responses: ['200 OK — {"algorithm":"HMAC-SHA256","signature":"..."}', '400 Bad Request', '403 Forbidden', '429 Too Many Requests', '503 Service Unavailable — signing disabled'],
+      },
+      {
+        method: 'POST',
+        path: '/badges/verify',
+        summary: 'Check the signature of a badge or of a copy of the study data',
+        auth: 'Origin: learnalgorithms.dev',
+        details: 'Receives the data and the signature, and says whether its signature is valid. Nothing is stored.',
+        payload: `{ "payload": { ... }, "signature": "..." }`,
+        responses: ['200 OK — {"valid":true}', '400 Bad Request', '403 Forbidden', '429 Too Many Requests', '503 Service Unavailable — signing disabled'],
+      },
+      {
+        method: 'POST',
         path: '/questions',
         summary: 'Ask an anonymous private question',
         auth: 'Origin: learnalgorithms.dev',

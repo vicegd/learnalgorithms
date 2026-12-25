@@ -11,14 +11,16 @@ POST /feedback                  "Was this page helpful?" vote, with an optional 
 GET  /feedback/summary?page=... Aggregated votes of one page.
 POST /survey                    Anonymous course satisfaction survey (1-5 ratings + optional comment);
                                 requires the shared course code (SURVEY_CODE).
-GET  /popular                   Most read lessons of the last 7 days (from Matomo).
+GET  /popular                   Most read lessons of the last 7 days (from the site's own visit statistics).
 POST /events                    Anonymous student/usage telemetry events.
 POST /webhooks/github           GitHub "issues" events, verified with HMAC-SHA256.
 GET  /admin/feedback            Latest votes and comments (Bearer token).
+GET  /admin/issues              Latest events of GitHub issues (Bearer token).
 GET  /admin/survey              Aggregated course satisfaction survey results (Bearer token).
 GET  /admin/stats               Aggregated telemetry for teaching innovation (Bearer token).
 GET  /admin/events              Raw anonymized telemetry events in JSON or CSV (Bearer token).
 GET  /admin/report              ETL teaching report & Core Web Vitals in JSON or Markdown (Bearer token).
+GET  /admin/report/history      Saved reports; /admin/report/history/{id} is one of them (Bearer token).
 GET  /admin/metrics             Prometheus-format observability metrics (Bearer token).
 POST /admin/report/interpret    AI-assisted pedagogical interpretation of the ETL report (Bearer token).
 POST /questions                 Anonymous private question; returns a one-time ticket.
@@ -45,7 +47,7 @@ Security
 * Rate limiting per IP, keyed by a salted hash that rotates every day.
   IP addresses are never stored or logged.
 * Bot protection without captchas: a honeypot field and a minimum time on page.
-* Secrets (Matomo token, webhook secret, admin token) only in environment
+* Secrets (webhook secret, admin token, signing key) only in environment
   variables; tokens compared in constant time.
 * Restrictive security headers on every response.
 * Anonymous questions: no IP, account or contact data; only a SHA-256 hash of
@@ -149,7 +151,7 @@ READ_RATE_LIMIT = 600           # read requests per window and IP
 LLM_RATE_LIMIT = 20             # AI report interpretations per window and IP
 RUN_RATE_LIMIT = 120            # code runs per window and IP (a whole class may share one IP)
 RATE_WINDOW = 3600              # seconds
-POPULAR_TTL = 900               # seconds the Matomo answer is cached
+POPULAR_TTL = 900               # seconds the answer is cached
 
 PAGE_RE = re.compile(r"^/concepts(/[a-z0-9][a-z0-9-]{0,80}){1,3}/?$")
 TELEMETRY_PAGE_RE = re.compile(
@@ -1822,8 +1824,8 @@ def make_handler(app):
             if url.path == "/popular":
                 try:
                     data = app.popular.get(app.popular_fetch)
-                except Exception:  # Matomo down: degrade gracefully
-                    log.exception("popular: Matomo request failed")
+                except Exception:  # degrade gracefully: the home page works without it
+                    log.exception("popular: query failed")
                     data = []
                 return self.send_json(200, {"pages": data}, {"Cache-Control": "public, max-age=300"})
             md = re.match(r"^/admin/docs/([a-z0-9-]+)(?:/versions/(\d+))?$", url.path)

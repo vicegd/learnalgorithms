@@ -19,8 +19,8 @@ function chapterRank(chapter) {
   return 1000;
 }
 
-/** Within a chapter: numbered lessons first, then the summary, proofs and references. */
-const TAIL = ['summary', 'proofs', 'references'];
+/** Within a chapter: the lessons first, then the summary, exercises, proofs and references. */
+const TAIL = ['summary', 'exercises', 'proofs', 'references'];
 function lessonRank(url) {
   const slug = url.split('/').pop();
   const i = TAIL.indexOf(slug);
@@ -36,7 +36,7 @@ const TOOLS = [
   {to: '/practice', label: 'Practice', text: 'Questions that are new every time and corrected at once, and exams that can be shared with a code.'},
   {to: '/later', label: 'Review later', text: 'The sections you marked to come back to.'},
   {to: '/study-paths', label: 'Study paths', text: 'Ways of going through the course with a goal: from scratch, interviews, an exam…'},
-  {to: '/visualizer', label: 'Visualizer', text: 'Sorting, graphs, dynamic programming tables and n-queens, step by step, with your own data.'},
+  {to: '/visualizer', label: 'Visualizer', text: 'Sorting, graphs, dynamic programming tables, n-queens, searching in text and B-trees, step by step, with your own data.'},
 ];
 
 const PARTICIPATE = [

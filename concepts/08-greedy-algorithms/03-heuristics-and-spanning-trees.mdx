@@ -136,6 +136,8 @@ Two natural greedy heuristics:
 
 Both are fast, $O(n^2)$, since each assignment scans a row or a column. Are they optimal? Try a few small matrices by hand: you will find out whether choosing the cheapest option for the first agents can force the last ones into very expensive tasks. We will come back to this problem in the backtracking and branch and bound chapters, which find the optimal assignment.
 
+<RepoCode files={['greedy/agents/AgentsTasks.java']} />
+
 ---
 
 ## Graph Coloring
@@ -345,7 +347,7 @@ The [visualizer](/visualizer?algorithm=kruskal) shows which edges are accepted a
 
 For some important problems, a well-chosen greedy algorithm is provably optimal. Several of them are classics (the proof for Huffman coding is in the textbooks of the [references](./references.mdx)):
 
-- **Dijkstra's algorithm** ([Dijkstra, 1959](https://doi.org/10.1007/BF01386390)) finds the shortest paths from one node to all the others in a graph with non-negative weights, by repeatedly fixing the closest node not yet fixed. It is the subject of the [next lesson](./04-shortest-paths.mdx).
+- **Dijkstra's algorithm** ([Dijkstra, 1959](https://doi.org/10.1007/BF01386390)) finds the shortest paths from one node to all the others in a graph with non-negative weights, by repeatedly fixing the closest node not yet fixed. It has [its own lesson](./04-shortest-paths.mdx).
 - **Prim's algorithm** and **Kruskal's algorithm** find a **minimum spanning tree**, as seen in the [previous section](#minimum-spanning-trees-prim-and-kruskal).
 - **Huffman coding** ([Huffman, 1952](https://doi.org/10.1109/JRPROC.1952.273898)) builds an optimal prefix code for data compression, by repeatedly merging the two least frequent symbols. Its origin is a good story: see [The Story Behind Huffman Coding](./huffman-story.mdx).
 - **Activity selection**: to accept as many compatible activities as possible, choose again and again the one that **ends first**, as in the [meeting room](./02-classic-problems.mdx#the-meeting-room).

@@ -1,8 +1,39 @@
 # Maintenance guide
 
-Several parts of the site repeat the same names or depend on each other. This guide lists, for the changes that happen most often, every place that has to be updated. `npm run check` (also run on every deploy) fails if some of these places get out of sync; the build fails if an internal link is broken; and `npm run check:a11y`, run on the built site, fails on basic accessibility problems (images without alt text, links without text, more than one `h1`, skipped heading levels, duplicated ids).
+Several parts of the site repeat the same names or depend on each other. This guide lists, for the changes that happen most often, every place that has to be updated. Three commands find most of the mistakes, and all of them run on every deploy: `npm run check` (places that must say the same), `npm run check:links` (every link, and every section of a link, on the built site) and `npm run check:a11y` (images without alt text, links without text, more than one `h1`, skipped heading levels, duplicated ids, on the built site).
 
-After any change: search the repository for the old name or path (it must not appear anywhere), run `npm run check` and `npm test`, and look at the result on the published site.
+When something gets out of sync and no command notices, fix it and **add the check** to `scripts/check-consistency.mjs`; if a command cannot see it, add it to the table below.
+
+## Checklist: what to review after a change
+
+Find the rows of what has changed, and review what they say. **Auto** is checked by a command, which fails with a message; **by hand** is what no command can see.
+
+| Change | Auto (`check`, `test`, `build`, `check:links`) | By hand |
+| :--- | :--- | :--- |
+| **A lesson** is added, split, moved or renamed | Its number and position; the course overview (order, titles, number of exercises); links from its summary; prerequisites; "next lesson" and "previous lesson"; every link and section | The introduction and "What you will learn"; the card of the chapter on the home page (`index.js`); study paths; questions at the end of the lesson (`lessonPractice.js`); icon; `movedPages.js` (pages and sections); the description of the chapter in `sidebars.js` |
+| **New content** in a lesson (an algorithm, a concept) | The code in the three languages; Java files that are linked | Cheat sheet, flashcards, glossary, practice questions, visualizer, summary, exercises, and references with the original paper |
+| **The example** of a lesson changes | The results that the tests compare | The figure, the trace, the text around it, the visualizer, and the exercises that use it |
+| **A chapter** | Sidebar, home page, folder, overview, README, exercise numbers | The text of `about.md`, the home page and the README that lists what the course covers; `chapterLabel()`; the visible numbers in the text ("chapter 14") |
+| **A page or a tool** | Site map, visits accepted by the API | Tools menu, "Interactive study tools" of the overview, `about.md`, README, and `privacy.md` if it keeps or sends something |
+| **Data in the browser** | Keys used and exported | "My study", the transfer to another device, `privacy.md` |
+| **The API** | Copy of the specification, `/api-docs`, `api/README.md`, `.env.example`, events | `THREAT-MODEL.md`, `privacy.md`, and **updating the server** (see below) |
+| **Java code** | — | In the repository `vicegd/algorithms`: test, README list, CHANGELOG, version of the `pom.xml`; and its link in the lesson (`RepoCode`) |
+| **Numbers written in a text** (how many questions, algorithms…) | Number of exercises in the overview | Avoid them: they get old. If one is needed, search for it after each change |
+
+### After every change
+
+1. `npm run check`, `npm test`, `npm run build`, `npm run check:a11y` and `npm run check:links`. With `vicegd/algorithms` cloned next to this repository, `check` also verifies the links to the Java files.
+2. Search the repository for the old name or path: it must not appear anywhere.
+3. Look at the changed pages, also on a narrow screen (390 px) and in dark mode.
+4. After the deploy, look at the published site, which takes a few minutes and may still show the old version for a while.
+
+### After a large change
+
+1. Read the course overview, `about.md`, the README, the home page and the site map from beginning to end: do they still describe the site?
+2. If `api/` has changed, update the server: `git pull` and `docker compose up -d --build`, with a copy of the database before; then `GET /health`, and run a Java example on the site.
+3. If the news matters to the readers, a post in the blog.
+4. The private roadmap (`/admin/roadmap`): a new entry in its record of changes, and the pending tasks.
+5. The videos of the chapters that have changed.
 
 ## Lessons and chapters
 
@@ -15,7 +46,7 @@ After any change: search the repository for the old name or path (it must not ap
 ### Add a lesson
 
 1. Create the file in the chapter folder with the next number. Front matter: `title`, `description`, `tags` and `prerequisites` (the Dependency Map and the recommendations use them).
-2. Add it to the chapter list in `concepts/00-index.mdx`.
+2. Add it to the chapter list in `concepts/00-index.mdx`, and link to it from the `summary.mdx` of the chapter.
 3. If it is a key lesson, add it to the topics of its chapter card in `src/pages/index.js`.
 
 ### Add an exercise
@@ -42,7 +73,7 @@ The number (`n`) is only the visible text. `npm run check` fails if an id is rep
 6. Text that mentions the chapter number ("Chapter 13 summary…") in the descriptions of its pages, and the visible numbers of its exercises (`5.3.` and `n="5.3"`); their ids do not change.
 7. The README (content tree).
 
-The site map, the Dependency Map, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
+The list of lessons of the site map, the Dependency Map, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
 
 ### Move a lesson to another chapter
 

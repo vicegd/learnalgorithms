@@ -20,9 +20,15 @@ Each chapter contains:
 - A **summary** page to review the chapter, and **exercises** with solutions.
 - A header in every lesson with its **reading time** and the lessons to **read first**.
 - **References** and, for each classic algorithm, a link to its **original publication**.
-- **Code** for every algorithm in the [vicegd/algorithms](https://github.com/vicegd/algorithms) repository.
+- **Code** in Java, Python and JavaScript, which the reader can edit and run in the page, and Java implementations with tests in the [vicegd/algorithms](https://github.com/vicegd/algorithms) repository.
+
+And for the whole course:
+
+- **Practice** (`/practice`): questions that are new every time and corrected at once, and exams that are shared with a code.
+- **Visualizer** (`/visualizer`): the algorithms step by step, with the reader's own data.
+- **Study paths** (`/study-paths`), **flashcards** with spaced repetition (`/flashcards`), a **dependency map** of the lessons (`/knowledge-graph`) and **benchmarks** (`/benchmarks`).
 - **Big-O Cheat Sheet** (`/cheat-sheet`): interactive complexity comparison table with search, paradigm and property filters (*Stable*, *In-place*, *Optimal*), column sorting, and side-by-side comparison.
-- **Local study progress**: mark lessons as completed in `localStorage`, reflected with checkmarks in the sidebar and progress bars on the home page.
+- **My study** (`/my-study`): the progress of the reader, kept only in the browser, which can be taken to another device with a link or a QR code.
 
 ---
 
@@ -143,7 +149,7 @@ python -m unittest discover -s api/tests -v
 
 ### Maintenance
 
-[MAINTENANCE.md](MAINTENANCE.md) lists every place to update for common changes (lessons, chapters, pages, tools, browser data, API, brand). `npm run check` verifies that those places are in sync; it runs on every deploy.
+[MAINTENANCE.md](MAINTENANCE.md) lists every place to update for common changes (lessons, chapters, pages, tools, browser data, API, brand). `npm run check` verifies that those places are in sync, and `npm run check:links`, the links of the built site; both run on every deploy.
 
 Number prefixes in folder and file names set the order and are removed from the URLs.
 
@@ -151,7 +157,7 @@ Number prefixes in folder and file names set the order and are removed from the 
 
 ## Deployment
 
-Every push to `main` runs the consistency check and the tests, builds the site, checks its accessibility and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes about two minutes.
+Every push to `main` runs the consistency check and the tests, builds the site, checks its accessibility and its links, and publishes it to the `gh-pages` branch, served at [https://learnalgorithms.dev](https://learnalgorithms.dev). It takes a few minutes.
 
 ---
 
