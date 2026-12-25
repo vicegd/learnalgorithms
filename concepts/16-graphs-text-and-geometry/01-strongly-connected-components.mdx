@@ -197,7 +197,7 @@ With the graph of the figure, the nodes finish in the order 7, 6, 2, 5, 4, 3, 1,
 
 Everything depends on one fact: **if there is an edge from component A to component B, the last node to finish in A finishes after all those of B**. There are two cases:
 
-- The search enters **A** first. Then, before the first node of A finishes, it has gone through everything it can reach, including the whole of B. So that node finishes after all of B.
+- The search enters **A** first. Before the node by which it entered finishes, it has gone through everything it can reach, including the whole of B. So that node of A finishes after all of B.
 - It enters **B** first. From B there is no way back to A (they would be the same component). So all of B finishes before A has even been visited.
 
 So the last node to finish of all belongs to a component A that **no other** one points to. With the edges reversed, no edge leaves A towards other components: the search from that node visits exactly A. We cross it out, and the same argument works with what is left. $\blacksquare$
