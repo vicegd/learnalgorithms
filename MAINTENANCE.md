@@ -39,7 +39,6 @@ Find the rows of what has changed, and review what they say. **Auto** is checked
    - the keys of the server (section 6), the state of the commitments (section 7.1), the decisions and the pending tasks (section 9);
    - it describes what the site **is** and what is planned, not its history, which is in Git. Do not add a list of changes, and remove what is no longer true instead of explaining that it has changed;
    - `scripts/check-roadmap.py`, run on the server, finds files, pages and numbers that no longer match.
-5. The videos of the chapters that have changed.
 
 ## Lessons and chapters
 

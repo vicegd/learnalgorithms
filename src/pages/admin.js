@@ -6,7 +6,6 @@ import MarkdownView from '@site/src/components/MarkdownView';
 import QuestionsInbox from '@site/src/components/Questions/QuestionsInbox';
 import useLessonTitles from '@site/src/components/Questions/useLessonTitles';
 import {AbTestsSection, SummaryView, ToolsSection, ViewNav, VIEWS, VisitorsSection} from '@site/src/components/AdminViews';
-import {CHAPTER_VIDEOS} from '@site/src/data/chapterVideos';
 import styles from './admin.module.css';
 
 const API_BASE = 'https://api.learnalgorithms.dev';
@@ -885,11 +884,9 @@ export default function AdminDashboardPage() {
                           {(stats.videos || []).map((r) => (
                             <tr key={r.target}>
                               <td className={styles.mono}>
-                                {CHAPTER_VIDEOS[r.target] ? (
-                                  <a href={`/concepts/${r.target}/summary`} target="_blank" rel="noreferrer">{CHAPTER_VIDEOS[r.target].title.replace("Video summary: ", "")}</a>
-                                ) : (
+                                {/^[\w-]{11}$/.test(r.target) ? (
                                   <a href={`https://www.youtube.com/watch?v=${r.target}`} target="_blank" rel="noreferrer">YouTube {r.target}</a>
-                                )}
+                                ) : r.target}
                               </td>
                               <td>{r.plays}</td>
                               <td>{r.youtube}</td>

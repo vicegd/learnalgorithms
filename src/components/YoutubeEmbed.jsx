@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
-import {extractYoutubeId} from '@site/src/data/chapterVideos';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import {trackEvent} from '@site/src/telemetry';
-import styles from './ChapterVideo.module.css';
+import styles from './YoutubeEmbed.module.css';
 
 function PlayIcon({size = 30}) {
   return (
@@ -11,11 +11,21 @@ function PlayIcon({size = 30}) {
   );
 }
 
+/** Extract an 11-character YouTube video ID from a URL or bare ID. */
+function extractYoutubeId(value) {
+  const m = String(value || '').trim().match(
+    /^(?:https:\/\/(?:youtu\.be\/|www\.youtube\.com\/watch\?v=))?([a-zA-Z0-9_-]{11})(?:[?&].*)?$/,
+  );
+  return m ? m[1] : null;
+}
+
 /**
- * Privacy-first YouTube video embed for external/illustrative videos inside lessons.
- * Loads youtube-nocookie.com only after the learner clicks Play.
+ * YouTube video inside a lesson. The cover is an image of this website ("cover"),
+ * and youtube-nocookie.com is loaded only after the learner clicks Play, so opening
+ * the page sends nothing to Google.
  */
-export default function YoutubeEmbed({video, title = 'YouTube video', caption}) {
+export default function YoutubeEmbed({video, cover, title = 'YouTube video', caption}) {
+  const coverUrl = useBaseUrl(cover);
   const [playing, setPlaying] = useState(false);
   const videoId = extractYoutubeId(video);
 
@@ -54,7 +64,7 @@ export default function YoutubeEmbed({video, title = 'YouTube video', caption}) 
           >
             <img
               className={styles.thumb}
-              src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+              src={coverUrl}
               alt=""
               loading="lazy"
             />
