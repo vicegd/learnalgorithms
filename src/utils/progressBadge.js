@@ -20,10 +20,10 @@ async function postJson(path, body, fetchImpl) {
   return res.json();
 }
 
-/** Builds the badge and asks the API to sign it; without the API, the badge has no proof. */
+/** Builds the badge and asks the API to sign it; without the API, or with sign: false (nothing is sent), it has no proof. */
 export async function createProgressBadge(
   {completedLessons, totalLessons, masteredChapters, streakDays, dataDigest},
-  {fetchImpl = globalThis.fetch} = {},
+  {fetchImpl = globalThis.fetch, sign = true} = {},
 ) {
   const payload = {
     platform: 'learnalgorithms.dev',
@@ -36,13 +36,13 @@ export async function createProgressBadge(
     ...(dataDigest ? {dataDigest} : {}),
   };
   let proof = null;
-  try {
+  if (sign) try {
     const {algorithm, signature} = await postJson('/badges/sign', {payload}, fetchImpl);
     proof = {algorithm, signature, issuer: 'api.learnalgorithms.dev'};
   } catch {
     // The image is still shown; only the downloadable proof is missing.
   }
-  return {schema: 'learnalgorithms-progress-badge/v2', payload, proof};
+  return {schema: 'learnalgorithms-progress-badge/v2', payload, proof, ...(sign ? {} : {preview: true})};
 }
 
 /** Asks the API whether the signature matches the payload. Throws if the API cannot be reached. */
@@ -66,7 +66,7 @@ export function renderBadgeSvg(badge) {
   const barWidth = Math.round((560 * pct) / 100);
   const dateStr = (p.issuedAt || '').slice(0, 10);
   const sig = badge.proof && badge.proof.signature;
-  const proofLine = sig ? `Signed: ${sig.slice(0, 16)}…${sig.slice(-8)}` : 'Unsigned';
+  const proofLine = sig ? `Signed: ${sig.slice(0, 16)}…${sig.slice(-8)}` : badge.preview ? 'It is signed when you download it' : 'Unsigned';
   const chaptersLabel = `${p.masteredChapters} ${p.masteredChapters === 1 ? 'chapter' : 'chapters'} mastered`;
   const streakLabel = `${p.streakDays}-day streak`;
 

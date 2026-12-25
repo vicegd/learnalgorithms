@@ -333,8 +333,9 @@ function useProgressBadge(data, concepts) {
       setBadge(null);
       return undefined;
     }
-    createProgressBadge(summary)
-      .then((b) => !canceled && setBadge({badge: b, svg: renderBadgeSvg(b), mastered: summary.masteredChapters}))
+    // only a preview: the list of lessons is sent to be signed when the reader downloads the badge
+    createProgressBadge(summary, {sign: false})
+      .then((b) => !canceled && setBadge({summary, svg: renderBadgeSvg(b), mastered: summary.masteredChapters}))
       .catch(() => null);
     return () => {
       canceled = true;
@@ -354,7 +355,7 @@ function BadgeSection({badge}) {
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(badge.svg)}`} />
           <div className={styles.actions}>
             <button type="button" className="button button--sm button--primary"
-              onClick={() => download(badge.svg, 'learnalgorithms-progress-badge.svg', 'image/svg+xml;charset=utf-8')}>
+              onClick={async () => download(renderBadgeSvg(await createProgressBadge(badge.summary)), 'learnalgorithms-progress-badge.svg', 'image/svg+xml;charset=utf-8')}>
               Download badge
             </button>
           </div>
@@ -586,7 +587,7 @@ export default function MyStudy() {
         <h1>My study</h1>
         <p className={styles.notice}>
           🔒 Everything on this page is stored <strong>only in this browser</strong>. There are no
-          accounts and nothing here is sent to the server, so it does not follow you to another
+          accounts, and our server does not keep a copy, so it does not follow you to another
           computer: use <a href="#your-data">Continue on another device</a> for that. See the{' '}
           <Link to="/privacy">privacy notice</Link>.
         </p>
