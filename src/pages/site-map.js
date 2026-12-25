@@ -43,7 +43,6 @@ const PARTICIPATE = [
 ];
 
 const ABOUT = [
-  {to: '/admin', label: 'Admin', text: 'Teacher dashboard: statistics, questions and roadmap (requires a token).'},
   {to: '/about', label: 'About', text: 'What the site is, who makes it and how to cite it.'},
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
   {to: '/blog', label: 'Blog', text: 'News of the site and notes on teaching algorithms.'},

@@ -39,6 +39,7 @@ const CHAPTERS = [
       { label: "Topological order", to: '/concepts/trees-and-graphs/topological-order' },
       { label: "Union-find", to: '/concepts/trees-and-graphs/disjoint-sets' },
       { label: "Choosing a structure", to: '/concepts/trees-and-graphs/choosing-a-structure' },
+      { label: "Which graph algorithm?", to: '/concepts/trees-and-graphs/choosing-a-structure#which-graph-algorithm-do-i-need' },
       { label: "Summary", to: '/concepts/trees-and-graphs/summary' },
       { label: "Exercises", to: '/concepts/trees-and-graphs/exercises' },
       { label: "References", to: '/concepts/trees-and-graphs/references' },

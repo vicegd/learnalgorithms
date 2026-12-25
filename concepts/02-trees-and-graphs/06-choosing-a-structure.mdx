@@ -20,6 +20,7 @@ No structure is the best. Each one makes some operations fast at the expense of 
 - The costs of all the structures, side by side.
 - How the choice changes the time of a real program.
 - That combining two structures is often the best answer.
+- Which algorithm answers each question about a **graph**.
 :::
 
 ---
@@ -146,6 +147,30 @@ On your computer the numbers will be different, but not the conclusion: with 8 t
 
 ---
 
+## Which graph algorithm do I need?
+
+If your data is a graph, the structure is already decided. What you have to choose is the **algorithm**, and it depends on the question. You will find them along the course, each one in the chapter of its technique. This is the map:
+
+| Your question | Algorithm | Cost |
+| :--- | :--- | :--- |
+| What can I reach from here? How many separate pieces are there? | [Breadth-first or depth-first search](./03-graphs.mdx#two-ways-to-explore) | $n + m$ |
+| Which path has the fewest edges? | [Breadth-first search](./03-graphs.mdx#breadth-first-like-a-wave) | $n + m$ |
+| In what order do I do tasks that depend on others? Is there a cycle? | [Topological order](./04-topological-order.mdx) | $n + m$ |
+| Are these two connected, while edges keep arriving? | [Union-find](./05-disjoint-sets.mdx) | practically constant |
+| What is the cheapest path from one node, without negative weights? | [Dijkstra](../08-greedy-algorithms/03-shortest-paths.mdx) | $m \log n$ |
+| And with negative weights? | [Bellman-Ford](../09-dynamic-programming/03-shortest-paths.mdx#bellman-ford-with-at-most-k-edges) | $n \cdot m$ |
+| And between **all** the pairs of nodes? | [Floyd-Warshall](../09-dynamic-programming/03-shortest-paths.mdx#floyd-warshall-all-the-pairs) | $n^3$ |
+| What is the cheapest path to **one** destination, with a good estimate of what is left? | [A\*](../11-branch-and-bound/01-branch-and-bound-scheme.mdx#branch-and-bound-and-a) | depends on the estimate |
+| How do I connect everything at the lowest cost? | [Prim or Kruskal](../08-greedy-algorithms/02-classic-problems.mdx#minimum-spanning-trees-prim-and-kruskal) | $m \log n$ |
+| How many colors do I need so that no neighbors share one? | [Backtracking](../10-backtracking/02-classic-problems.mdx#graph-coloring), or [greedy](../08-greedy-algorithms/02-classic-problems.mdx#graph-coloring) if an approximation is enough | exponential, or $n^2$ |
+| What is the shortest tour that visits every node? | [Branch and bound](../11-branch-and-bound/02-classic-problems.mdx#the-traveling-salesman) | exponential |
+
+Here $n$ is the number of nodes and $m$ the number of edges.
+
+The first rows cost little more than reading the graph. The last two are of another kind: they are [hard problems](../12-synthesis/02-hard-problems.mdx), for which nobody knows a fast algorithm. A small change in the question can take you from one group to the other, so write it down precisely before choosing: the shortest **path** is easy, and the shortest **tour** is not.
+
+---
+
 ## Self-check
 
 <details>
@@ -176,4 +201,5 @@ Both are fast: about 20 steps against 1. The hash table wins if we only ask for 
 - Start from the **operations** and how often they are repeated, not from the structure.
 - Changing the structure can turn seconds into milliseconds without touching the algorithm.
 - Real programs **combine** several structures.
+- With a graph, what you choose is the **algorithm**, and it depends on the exact question.
 - When in doubt, begin with an array and change it when the measurements ask for it.
