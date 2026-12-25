@@ -77,7 +77,7 @@ mergeSort(elements, aux, left, right) {
 
 The recursion always divides the array into **halves**, regardless of the data, so there are always about $\log_2 n$ levels, each with a total merging cost of $O(n)$. Mergesort is therefore **$O(n \log n)$ in all cases**, and, unlike Quicksort, it is **stable** (when the two candidates are equal, the merge takes the one from the left half). Its drawback is memory: merging arrays requires an **auxiliary array** of size $n$, so it is **not in place**.
 
-The method `merge` is explained, with its complete code, in the [divide and conquer chapter](../07-divide-and-conquer/04-classic-problems.mdx): Mergesort is a classic example of that technique, and there you will study its recurrence, its variants and its applications. It is also the basis of **external sorting** algorithms (see the next lesson) and of **TimSort**, the algorithm used by Java to sort objects and by Python to sort lists.
+The method `merge` is explained, with its complete code, in the [divide and conquer chapter](../07-divide-and-conquer/04-classic-problems.mdx): Mergesort is a classic example of that technique, and there you will study its recurrence, its variants and its applications. It is also the basis of **external sorting** algorithms (see [Comparing Sorting Algorithms](./09-comparing-sorting-algorithms.mdx#external-sorting)) and of **TimSort**, the algorithm used by Java to sort objects and by Python to sort lists.
 
 <RepoCode files={['sorting/mergesort/Mergesort.java']} />
 

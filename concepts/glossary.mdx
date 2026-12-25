@@ -98,9 +98,9 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Implicit graph.** A graph of states that is never stored: its nodes are generated only when the search reaches them. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
 
-**Induction.** A proof technique: prove a property for a base case, and prove that if it holds for smaller values it holds for the next one. It is how recursive algorithms are proved correct. See [Induction, Correctness and Recurrences](./14-mathematical-background/05-induction-and-recurrences.mdx).
-
 **In-place algorithm.** An algorithm that needs only a constant (or very small) amount of memory besides its input. See [The Sorting Problem](./05-sorting/01-the-sorting-problem.mdx).
+
+**Induction.** A proof technique: prove a property for a base case, and prove that if it holds for smaller values it holds for the next one. It is how recursive algorithms are proved correct. See [Induction, Correctness and Recurrences](./14-mathematical-background/05-induction-and-recurrences.mdx).
 
 **Live node.** In branch and bound, a node that has been generated but not yet expanded. See [Branch and Bound](./11-branch-and-bound/01-branch-and-bound-scheme.mdx).
 
@@ -110,7 +110,9 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **NP.** The class of the decision problems for which a proposed solution can be checked in polynomial time. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
 
-**NP-complete problem.** A problem of NP to which every other problem of NP can be reduced. A polynomial algorithm for one of them would give one for all. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
+**NP-complete problem.** A problem that is in NP (its solutions are easy to check) and is also NP-hard. A polynomial algorithm for one of them would give one for all. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
+
+**NP-hard problem.** A problem that is no easier than any problem in NP, because all of them can be reduced to it. If it is also in NP, it is NP-complete. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
 
 **Omega and Theta.** $\Omega(g(n))$ is a lower bound on growth; $\Theta(g(n))$ means both $O(g(n))$ and $\Omega(g(n))$, an exact order of growth. See [Asymptotic Notation](./04-analysis-of-algorithms/03-asymptotic-notation.mdx).
 

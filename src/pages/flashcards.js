@@ -115,9 +115,9 @@ const THEORY_CARDS = [
   {
     id: 'theory-p-np',
     paradigm: 'Core Theory',
-    front: 'What distinguishes P, NP, NP-Hard, and NP-Complete?',
+    front: 'What distinguishes P, NP, NP-hard, and NP-complete?',
     answer:
-      'P: solvable in polynomial time. NP: verifiable in polynomial time. NP-Hard: at least as hard as every problem in NP (via polynomial reduction). NP-Complete: in both NP and NP-Hard.',
+      'P: easy to solve (in polynomial time). NP: easy to check (a yes can be checked in polynomial time). NP-hard: no easier than any problem in NP. NP-complete: both in NP and NP-hard.',
     lessonUrl: '/concepts/synthesis/hard-problems',
   },
 ];

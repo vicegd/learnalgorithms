@@ -44,7 +44,7 @@ This lesson applies the [general scheme of branch and bound](./01-branch-and-bou
 
 ## Task assignment
 
-**Problem.** There are $n$ agents and $n$ tasks. Each agent performs exactly one task and each task is performed by exactly one agent. The cost of agent $i$ performing task $j$ is $C[i][j]$. Find the assignment with **minimum total cost**. (This problem was solved by [backtracking in the previous lesson](../10-backtracking/02-classic-problems.mdx#task-assignment); now we solve it with branch and bound.)
+**Problem.** There are $n$ agents and $n$ tasks. Each agent performs exactly one task and each task is performed by exactly one agent. The cost of agent $i$ performing task $j$ is $C[i][j]$. Find the assignment with **minimum total cost**. (This problem was solved by [backtracking in the previous chapter](../10-backtracking/02-classic-problems.mdx#task-assignment); now we solve it with branch and bound.)
 
 We use this cost matrix, with agents $a, b, c, d$ and tasks 1 to 4:
 
@@ -276,7 +276,7 @@ For example, with $p_1 = 1 \times 2$, $p_2 = 2 \times 2$ and $p_3 = 1 \times 3$,
 - **Solution**: a node at level $n$ (all pieces placed). The problem always has a solution if the board is large enough.
 - **Bound**: the area of the enclosing box of the pieces placed so far can only grow when more pieces are added, so it is a valid lower bound. A node is pruned when that area already reaches the area of the best solution found.
 
-A stronger bound uses the fact that the final box must also contain the area of the pieces not yet placed: $\max(\text{current box area}, \text{total area of all pieces})$.
+A stronger bound uses the fact that the final box must also contain the area of the pieces not yet placed: $\max(\text{box}, \text{total})$, the larger of the area of the current box and the total area of all the pieces.
 
 <RepoCode files={['branchandbound/rectangles/RectanglesPlacement.java', 'branchandbound/rectangles/Game.java', 'branchandbound/rectangles/Piece.java', 'branchandbound/rectangles/PieceOrientation.java']} />
 

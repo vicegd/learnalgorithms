@@ -320,7 +320,7 @@ Time is not the only resource. The **space complexity** $S(n)$ measures the **ad
 
 ### Do not forget the stack
 
-Recursive algorithms consume memory even if they do not create any data structure: each active call occupies a **frame** on the call stack. The recursive factorial of the first lesson performs $n$ nested calls before reaching the base case, so it needs stack space proportional to $n$; the iterative version needs constant space. This is why a deep recursion can end with a `StackOverflowError` even when the algorithm is correct.
+Recursive algorithms consume memory even if they do not create any data structure: each active call occupies a **frame** on the call stack. The [recursive factorial](../03-principles-of-algorithmics/01-algorithmic-thinking.mdx#case-study-is-this-an-algorithm-the-factorial) performs $n$ nested calls before reaching the base case, so it needs stack space proportional to $n$; the iterative version needs constant space. This is why a deep recursion can end with a `StackOverflowError` even when the algorithm is correct.
 
 ### The time-memory trade-off
 

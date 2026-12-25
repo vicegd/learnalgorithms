@@ -34,7 +34,7 @@ After step $i$, the first $i$ positions contain the $i$ smallest elements, in th
 ```java
 public void sort(int[] elements) {
     for (int i = 0; i < elements.length - 1; i++) {
-        // O(n - i): scans the rest of the vector
+        // O(n - i): scans the rest of the array
         int posMin = Util.findPosMin(elements, i);
         if (i != posMin) {
             Util.swap(elements, i, posMin);
@@ -46,7 +46,7 @@ public void sort(int[] elements) {
 ```python
 def sort(self, elements: list[int]) -> None:
     for i in range(len(elements) - 1):
-        # O(n - i): scans the rest of the vector
+        # O(n - i): scans the rest of the array
         pos_min = util.find_pos_min(elements, i)
         if i != pos_min:
             util.swap(elements, i, pos_min)
@@ -55,7 +55,7 @@ def sort(self, elements: list[int]) -> None:
 ```javascript
 sort(elements) {
   for (let i = 0; i < elements.length - 1; i++) {
-    // O(n - i): scans the rest of the vector
+    // O(n - i): scans the rest of the array
     const posMin = Util.findPosMin(elements, i);
     if (i !== posMin) {
       Util.swap(elements, i, posMin);

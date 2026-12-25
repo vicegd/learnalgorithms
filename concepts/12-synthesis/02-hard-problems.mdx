@@ -114,7 +114,7 @@ So P is inside NP. The big question is whether they are the **same**: if a solut
 
 ---
 
-## The hardest ones: NP-complete
+## The hardest ones: NP-hard and NP-complete
 
 ### Reductions
 
@@ -127,30 +127,75 @@ That is a **reduction** from subset sum to the knapsack. It is a translation in 
 
 So the knapsack is **at least as hard** as subset sum.
 
-### The surprise of 1971
+### NP-hard: at least as hard as everything in NP
 
-A problem is **NP-hard** if **every** problem in NP can be reduced to it. It looks impossible that one problem could represent all of them, but in 1971 Stephen Cook proved that there is one: deciding whether a logical formula can be true (SAT). Leonid Levin reached the same result independently. A year later, Richard Karp found 21 more by reductions, among them subset sum, graph coloring and the tour that visits each node once. Today thousands are known.
+Now go one step further. Suppose that **every** problem in NP can be translated into one single problem, X. Then a fast algorithm for X would solve all of them: translate, and use it. So X cannot be easier than any problem in NP. We say that X is **NP-hard**.
 
-If the problem, besides being NP-hard, is itself in NP, it is **NP-complete**.
+Read the word *hard* as "**no easier than**". It is a minimum of difficulty: X is as hard as the hardest problem in NP, or even harder. The name does not say whether X itself is in NP.
 
-<Figure caption="How the classes look if P and NP are different, as is believed. If a fast algorithm were found for a single NP-complete problem, the three regions would become one.">
-  <FigPAndNP />
-</Figure>
+It looks impossible that one problem could represent all the others, but in 1971 Stephen Cook proved that there is one: deciding whether a logical formula can be true (SAT). Leonid Levin reached the same result independently. A year later, Richard Karp presented a list of 21, among them subset sum, graph coloring and the tour that visits each node once. Today thousands are known.
 
-The consequence is remarkable. All the NP-complete problems share the same fate: a polynomial algorithm for **one** of them would give one for **all**, in scheduling, logistics, biology or cryptography. Thousands of people have looked for it for more than fifty years, in very different fields. That is why, when we know that a problem is NP-complete, we stop looking for an algorithm that is always exact and always fast.
+### NP-complete: NP-hard, and also in NP
 
-| Name | It means |
-| :--- | :--- |
-| **P** | It can be solved in polynomial time |
-| **NP** | A solution can be checked in polynomial time |
-| **NP-hard** | At least as hard as every problem in NP |
-| **NP-complete** | NP-hard, and in NP |
+Some NP-hard problems are in NP, because their solutions are easy to check, and others are not. The first ones have a name of their own: **NP-complete**. Compare these two questions about the same map:
 
-Optimization problems, such as "find the **shortest** tour", are called NP-hard and not NP-complete, because they are not yes-or-no questions.
+- **Is there a tour of 1,000 km or less?** Show me a tour, and I add up its distances: it is easy to check, so it is in NP. And it is NP-hard. It is **NP-complete**.
+- **Which is the shortest tour?** Show me a tour, and I can measure it, but how do I know that there is no shorter one? Checking it is not easy. It is **NP-hard**, but not NP-complete.
+
+That is why the optimization problems of this course, such as the traveling salesman or the 0/1 knapsack, are usually called NP-hard, and their yes-or-no versions, NP-complete.
+
+### Why it matters
+
+All the NP-complete problems share the same fate: a polynomial algorithm for **one** of them would give one for **all**, in scheduling, logistics, biology or cryptography. Thousands of people have looked for it for more than fifty years, in very different fields. That is why, when we know that a problem is NP-hard, we stop looking for an algorithm that is always exact and always fast.
 
 <Origin who="Stephen A. Cook" year="1971" title="The complexity of theorem-proving procedures" venue="STOC ’71, 151–158" url="https://doi.org/10.1145/800157.805047">
   Leonid Levin published the same idea in the Soviet Union in 1973. The 21 problems are in Richard M. Karp, “Reducibility among combinatorial problems” (1972).
 </Origin>
+
+---
+
+## The four names, side by side
+
+The names are confusing because they do not answer the same question. Each one says something different about a problem:
+
+- **P**: can I **solve** it fast?
+- **NP**: if somebody gives me a solution, can I **check** it fast?
+- **NP-hard**: is it **at least as hard** as every problem in NP?
+- **NP-complete**: are the last two true **at the same time**?
+
+So a problem may have more than one name. These four cover all the cases that you will find in this course:
+
+| Problem | P | NP | NP-hard | NP-complete |
+| :--- | :---: | :---: | :---: | :---: |
+| Is there a path of 100 km or less? | ✅ | ✅ | ❌ | ❌ |
+| Do some of these numbers add up to 12? | ❌ | ✅ | ✅ | ✅ |
+| Which is the shortest tour? | ❌ | ❌ | ✅ | ❌ |
+| Will this program ever stop? | ❌ | ❌ | ✅ | ❌ |
+
+(Supposing, as almost everybody does, that P and NP are different.)
+
+Read it by rows:
+
+1. **The path** is easy to solve, so it is also easy to check. Whatever is in P is in NP.
+2. **The numbers** are easy to check, and as hard to find as the solution of any problem in NP. Both things together are what NP-complete means.
+3. **The shortest tour** is hard to find, and also hard to check: seeing a tour does not tell you whether there is a shorter one. It is NP-hard, and nothing more.
+4. **The program that stops** is even worse. Alan Turing proved in 1936 that no algorithm, fast or slow, can answer it for all programs. It is NP-hard too, because NP-hard only sets a minimum.
+
+<Figure caption="NP-complete is where the two regions meet: the problems that are in NP and are also NP-hard. The drawing supposes that P and NP are different, as is believed.">
+  <FigPAndNP />
+</Figure>
+
+:::tip To remember it
+**NP-complete = NP + NP-hard.** If you can check it fast and it is as hard as any, it is complete. If it is as hard as any, but you cannot check it fast, it is only NP-hard.
+:::
+
+<details>
+  <summary>🧠 <strong>Checkpoint: True or false?</strong></summary>
+
+  **Question:** (a) Every NP-complete problem is NP-hard. (b) Every NP-hard problem is NP-complete. (c) Every NP-hard problem is in NP.
+
+  **Answer:** (a) **True**, by definition. (b) **False**: finding the shortest tour is NP-hard, and it is not NP-complete. (c) **False**, for the same reason.
+</details>
 
 ---
 
@@ -254,7 +299,7 @@ And yet it never uses **more than twice** the necessary cameras. Look at the str
 
 - **P**: solved fast. **NP**: checked fast. P is inside NP, and nobody knows whether they are equal.
 - A **reduction** translates one problem into another, and shows that the second is at least as hard.
-- The **NP-complete** problems are the hardest of NP: a fast algorithm for one would be a fast algorithm for all.
+- **NP-hard**: no easier than any problem in NP. **NP-complete**: NP-hard, and also in NP. A fast algorithm for one NP-complete problem would be a fast algorithm for all of them.
 - With a hard problem, give up something: small inputs, special inputs, or a solution that is only good, if possible with a guarantee.
 
 ---
