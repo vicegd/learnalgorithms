@@ -26,8 +26,8 @@
 <li class=""><strong>Three languages</strong>: the examples can be read in Java, Python and JavaScript. Choose a tab, and the whole site remembers it.</li>
 <li class=""><strong>A Run button</strong>: many examples can be edited and run without leaving the page.</li>
 <li class=""><strong><a class="" href="https://learnalgorithms.dev/practice">Practice</a></strong>: questions that are new every time and corrected at once, on their own page and at the end of many lessons. You can also create an exam, print it, or share it with a code.</li>
-<li class=""><strong><a class="" href="https://learnalgorithms.dev/visualizer">Sorting visualizer</a></strong>: the sorting algorithms step by step, forwards and backwards, with your own data.</li>
-<li class=""><strong><a class="" href="https://learnalgorithms.dev/study-paths">Study paths</a></strong>: where to go if you have a goal, such as an exam or a technical interview.</li>
+<li class=""><strong><a class="" href="https://learnalgorithms.dev/visualizer">Visualizer</a></strong>: sorting, graphs, dynamic programming tables and n-queens step by step, forwards and backwards, with your own data.</li>
+<li class=""><strong><a class="" href="https://learnalgorithms.dev/study-paths">Study paths</a></strong>: a guide from step to step if you have a goal, such as an exam or a technical interview.</li>
 <li class=""><strong>Several devices</strong>: a link or a QR code takes your progress from the computer to the phone, still without an account. It is in <a class="" href="https://learnalgorithms.dev/my-study">My study</a>.</li>
 <li class=""><strong>More <a class="" href="https://learnalgorithms.dev/flashcards">flashcards</a></strong>: every block of the course now has cards on its main ideas, and not only on complexities.</li>
 <li class=""><strong>For your classes</strong>: if you teach, you can now use the figures, examples and exercises with your students without asking, giving credit. The <a class="" href="https://learnalgorithms.dev/license#if-you-teach">license</a> explains how.</li>
