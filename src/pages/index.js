@@ -326,7 +326,7 @@ function Intro({totalCompleted, totalLessons}) {
         </Link>
       </div>
       <p className={styles.myStudyLink}>
-        <Link to="/study-paths">Choose a study path</Link> · <Link to="/practice">Practice with questions</Link>
+        <Link to="/study-paths">Choose a study path</Link> · <Link to="/practice">Practice with questions</Link> · <Link to="/visualizer">See the algorithms step by step</Link>
       </p>
       {totalCompleted > 0 && (
         <p className={styles.myStudyLink}>
