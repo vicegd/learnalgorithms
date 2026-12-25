@@ -18,6 +18,7 @@ learnalgorithms.dev is the free, open website that accompanies Algorithmics. Thi
 ## What is collected
 
 - Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches, solutions opened.
+- Visit statistics without cookies: country, the domain of the website you came from, language, browser, operating system and type of screen. Visits on different days cannot be linked to each other.
 - If you choose to give them: your rating of a lesson ("Was this page helpful?"), comments, anonymous questions to the teacher and the end-of-course [survey](/survey) (4 ratings from 1 to 5 and an optional comment).
 - Sometimes the website shows, at random, one of two versions of the same feature (an A/B test) to see which works better. Both versions have exactly the same content.
 
@@ -33,7 +34,7 @@ Taking part, or not, has no effect at all on your grade. You can use the whole w
 
 ## How the data are used and kept
 
-Data are collected on the platform's secured server (api.learnalgorithms.dev), located in France (EU). Exports for analysis are kept in the teacher's institutional OneDrive (University of Oviedo). They are used only for this research and to improve the course, and are published only as aggregates (totals, averages, anonymous quotes from comments). Comments may be summarised with the help of an external AI language model, after any personal data have been removed automatically; the teacher always reviews the result. Raw usage records are deleted when the project ends; only aggregated data are kept.
+Data are collected on the platform's secured server (api.learnalgorithms.dev), located in France (EU). Exports for analysis are kept in the teacher's institutional OneDrive (University of Oviedo). They are used only for this research and to improve the course, and are published only as aggregates (totals, averages, anonymous quotes from comments). When you send an anonymous question, the teacher also receives its text by email, through an external email service. Comments may be summarised with the help of an external AI language model, after any personal data have been removed automatically; the teacher always reviews the result. Raw usage records are deleted when the project ends; only aggregated data are kept.
 
 ## Your rights and contacts
 
