@@ -47,7 +47,7 @@ The site map, the Dependency Map, My study and the Course structured data take t
 ### Move a lesson to another chapter
 
 1. `git mv` the file, and update its `sidebar_position` and every link to it (`npm run build` reports the broken ones).
-2. Add its old and new address to `src/data/movedPages.js`: the old address redirects to the new one, and the progress that students have saved is kept.
+2. Add its old and new address to `src/data/movedPages.js`: the old address redirects to the new one, and the progress that students have saved is kept. If a long lesson is split, add the sections that move to `MOVED_SECTIONS`, in the same file: old links to them, and the marks of Review later, go to the new lesson.
 3. Move its exercises, proofs, summary and references to the pages of the new chapter.
 
 ## Blog

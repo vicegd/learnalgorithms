@@ -85,7 +85,7 @@ The coefficients $n, n-1, \dots, 1$ decrease. Suppose that in some order a longe
 
 ## Prim and Kruskal are optimal
 
-Both algorithms for [minimum spanning trees](./02-classic-problems.mdx#minimum-spanning-trees-prim-and-kruskal) rely on one property. A **cut** of a graph is a division of its nodes into two non-empty groups $S$ and $V \setminus S$; an edge **crosses** the cut if it has one end in each group.
+Both algorithms for [minimum spanning trees](./03-heuristics-and-spanning-trees.mdx#minimum-spanning-trees-prim-and-kruskal) rely on one property. A **cut** of a graph is a division of its nodes into two non-empty groups $S$ and $V \setminus S$; an edge **crosses** the cut if it has one end in each group.
 
 **Cut property.** Let $F$ be a set of edges contained in some minimum spanning tree, and let $(S, V \setminus S)$ be a cut that no edge of $F$ crosses. If $e$ is a cheapest edge crossing the cut, then $F \cup \{e\}$ is also contained in some minimum spanning tree.
 
@@ -99,7 +99,7 @@ Both algorithms for [minimum spanning trees](./02-classic-problems.mdx#minimum-s
 
 ## Dijkstra's algorithm is correct
 
-[Dijkstra's algorithm](./03-shortest-paths.mdx) chooses at each step the pending node with the smallest provisional distance. Let $\text{dist}(v)$ be the provisional distance of $v$, and $\delta(v)$ the true one.
+[Dijkstra's algorithm](./04-shortest-paths.mdx) chooses at each step the pending node with the smallest provisional distance. Let $\text{dist}(v)$ be the provisional distance of $v$, and $\delta(v)$ the true one.
 
 **Claim.** If no weight is negative, $\text{dist}(u) = \delta(u)$ at the moment when $u$ is chosen.
 

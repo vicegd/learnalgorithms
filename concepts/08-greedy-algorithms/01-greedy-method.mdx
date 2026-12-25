@@ -260,7 +260,7 @@ With the previous heuristic, the solution is always optimal if two conditions ho
 - the monetary system is composed of coins with values $1, p, p^2, p^3, \dots, p^n$, where $p \gt 1$ and $n \gt 0$ (for example, 1, 2, 4, 8, 16... or 1, 10, 100...);
 - we have an **unlimited** number of coins of each value.
 
-This can be proved (the proof is linked at the end of this section). These conditions are **sufficient, but not necessary**: many real systems, like the euro (1, 2, 5, 10, 20, 50, 100, 200 cents) or the US dollar, are not of this form, but they are designed so that the greedy algorithm is still optimal (they are called **canonical** coin systems). How to check it for a given system is explained in the [exercises](./04-exercises.mdx#sol-coin-systems). The system 50, 20, 2 of the counterexample is not canonical.
+This can be proved (the proof is linked at the end of this section). These conditions are **sufficient, but not necessary**: many real systems, like the euro (1, 2, 5, 10, 20, 50, 100, 200 cents) or the US dollar, are not of this form, but they are designed so that the greedy algorithm is still optimal (they are called **canonical** coin systems). How to check it for a given system is explained in the [exercises](./05-exercises.mdx#sol-coin-systems). The system 50, 20, 2 of the counterexample is not canonical.
 
 :::danger Never use `double` for money
 The pseudocode of this problem is often written with the amount as a real number (`double amount = 2.89`). But real numbers are stored in binary and most decimal amounts **cannot be represented exactly**. We tried it with the euro coins written as `double` values (2, 1, 0.5, 0.2...):
@@ -283,7 +283,7 @@ Since greedy algorithms are so easy to write, the real question is always: **is 
 
 ### Disproving: find a counterexample
 
-A single input for which the greedy result is worse than the best possible one proves that the heuristic is **not** optimal. Small inputs, solved by hand or by brute force, are the best source of counterexamples. A stress test (as in the [case study](../03-principles-of-algorithmics/02-case-study-pairwise.mdx#is-the-fast-version-really-correct-stress-testing) of the maximum pairwise product) comparing the greedy algorithm with an exhaustive search on many small random inputs finds them automatically.
+A single input for which the greedy result is worse than the best possible one proves that the heuristic is **not** optimal. Small inputs, solved by hand or by brute force, are the best source of counterexamples. A stress test (as in the [case study](../03-principles-of-algorithmics/03-case-study-pairwise.mdx#is-the-fast-version-really-correct-stress-testing) of the maximum pairwise product) comparing the greedy algorithm with an exhaustive search on many small random inputs finds them automatically.
 
 ### Proving: two properties
 

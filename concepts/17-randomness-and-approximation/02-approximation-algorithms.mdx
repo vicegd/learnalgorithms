@@ -5,7 +5,7 @@ sidebar_position: 2
 tags: [Approximation Algorithms, NP-Hard, Load Balancing, Traveling Salesman, Set Cover, Greedy]
 prerequisites:
   - /concepts/synthesis/hard-problems
-  - /concepts/greedy-algorithms/classic-problems
+  - /concepts/greedy-algorithms/heuristics-and-spanning-trees
 description: "Fast solutions to hard problems with a proof of how far from the best they can be: sharing work, the traveling salesman with a spanning tree, and covering with few sets."
 ---
 
@@ -105,7 +105,7 @@ It is also an [online algorithm](../14-large-data-and-online-decisions/03-decidi
 
 ## The traveling salesman, with a tree
 
-The tour that visits all the cities is a very hard problem. A [minimum spanning tree](../08-greedy-algorithms/02-classic-problems.mdx#minimum-spanning-trees-prim-and-kruskal) is very easy. And they are related: remove an edge from the best tour, and what is left joins all the cities without cycles. It is a spanning tree. So
+The tour that visits all the cities is a very hard problem. A [minimum spanning tree](../08-greedy-algorithms/03-heuristics-and-spanning-trees.mdx#minimum-spanning-trees-prim-and-kruskal) is very easy. And they are related: remove an edge from the best tour, and what is left joins all the cities without cycles. It is a spanning tree. So
 
 $$
 \text{minimum spanning tree} \le \text{best tour}

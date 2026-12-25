@@ -1,0 +1,383 @@
+---
+title: "Greedy Algorithms: Heuristics and Spanning Trees"
+sidebar_label: Heuristics and Spanning Trees
+sidebar_position: 3
+tags: [Greedy, Heuristics, Knight's Tour, Graph Coloring, Minimum Spanning Tree]
+prerequisites:
+  - /concepts/greedy-algorithms/greedy-method
+  - /concepts/trees-and-graphs/heaps
+  - /concepts/trees-and-graphs/disjoint-sets
+description: "Greedy heuristics that are good but not always optimal (the knight's tour, task assignment, graph coloring), and two that always are: Prim and Kruskal."
+---
+
+import FigCrownColoring from './img/crown-coloring.svg';
+import FigMstGraph from './img/mst-graph.svg';
+import FigMst from './img/mst.svg';
+
+# Greedy Algorithms: Heuristics and Spanning Trees
+
+In the [previous lesson](./02-classic-problems.mdx), the right criterion gave the optimal solution to several problems. Here we start with three in which **no simple criterion does**: a greedy algorithm finds a good solution in very little time, but it promises nothing. We finish with the opposite case, the minimum spanning tree, in which two different greedy algorithms are **always** optimal.
+
+:::note What you will learn in this lesson
+- The **knight's tour**, where a smart heuristic makes all the difference.
+- The **assignment of tasks to agents** and **graph coloring**, two problems where greedy algorithms give good but not always optimal solutions.
+- The **minimum spanning tree**, and the algorithms of **Prim** and **Kruskal**.
+- Some famous greedy algorithms that are always optimal.
+:::
+
+---
+
+## The Knight's Tour
+
+The problem consists of **traversing the entire chessboard** with a knight, visiting each square **exactly once**, using the knight's L-shaped moves (two squares in one direction and one in the perpendicular direction). From a square in the center of the board, a knight can reach 8 squares; near the edges and corners, fewer.
+
+A greedy algorithm builds the tour step by step, choosing the next square with a heuristic, and never goes back. Two heuristics:
+
+1. **A simple one:** go to the **first available** square, in a fixed order of the 8 possible moves.
+2. **A more effective one:** go to the square from which there are **fewer possible onward jumps**. This is **Warnsdorff's rule** (1823). The idea is to visit first the squares that are hard to reach (corners and edges), before they become isolated.
+
+<CodeTabs id="greedy-knight-warnsdorff">
+
+```java
+private int findBestNextMove(int x, int y) {
+    int minOnwardJumps = Integer.MAX_VALUE;
+    int bestMove = -1;
+    // the 8 knight moves
+    for (int i = 0; i < 8; i++) {
+        int nx = x + DX[i], ny = y + DY[i];
+        // inside the board and not visited
+        if (isValidSquare(nx, ny)) {
+            int onward = countOnwardJumps(nx, ny);
+            if (onward < minOnwardJumps) {
+                minOnwardJumps = onward;
+                bestMove = i;
+            }
+        }
+    }
+    // -1 if the knight is stuck
+    return bestMove;
+}
+```
+
+```python
+def _find_best_next_move(self, x: int, y: int) -> int:
+    min_onward_jumps = math.inf
+    best_move = -1
+    # the 8 knight moves
+    for i in range(8):
+        nx, ny = x + DX[i], y + DY[i]
+        # inside the board and not visited
+        if self._is_valid_square(nx, ny):
+            onward = self._count_onward_jumps(nx, ny)
+            if onward < min_onward_jumps:
+                min_onward_jumps = onward
+                best_move = i
+    # -1 if the knight is stuck
+    return best_move
+```
+
+```javascript
+findBestNextMove(x, y) {
+  let minOnwardJumps = Infinity;
+  let bestMove = -1;
+  // the 8 knight moves
+  for (let i = 0; i < 8; i++) {
+    const nx = x + DX[i], ny = y + DY[i];
+    // inside the board and not visited
+    if (this.isValidSquare(nx, ny)) {
+      const onward = this.countOnwardJumps(nx, ny);
+      if (onward < minOnwardJumps) {
+        minOnwardJumps = onward;
+        bestMove = i;
+      }
+    }
+  }
+  // -1 if the knight is stuck
+  return bestMove;
+}
+```
+
+</CodeTabs>
+
+We ran both heuristics of the code repository on an $8 \times 8$ board, starting from **each of the 64 squares**:
+
+| Heuristic | Complete tours found |
+| :--- | :---: |
+| First available square | **0** of 64 |
+| Fewest onward jumps (Warnsdorff) | **63** of 64 |
+
+The simple heuristic always gets stuck before visiting every square. Warnsdorff's rule succeeds almost always, with an $O(n^2)$ algorithm for an $n \times n$ board. But not always: from one of the starting squares, with the order in which our implementation breaks ties, it also gets stuck, although a tour exists from every square. A greedy algorithm cannot guarantee a solution here; **backtracking**, which can undo bad decisions, can (at a much higher cost).
+
+<RepoCode files={['greedy/knighttour/ChessHorse.java', 'greedy/knighttour/ChessHorseSimpleHeuristic.java']} />
+
+<Origin who="H. C. von Warnsdorf" year="1823" title="Des Rösselsprunges einfachste und allgemeinste Lösung" venue="Schmalkalden">
+  The heuristic “move to the square with the fewest onward moves” is known as Warnsdorff’s rule.
+</Origin>
+
+---
+
+## Assigning Tasks to Agents
+
+We must assign $n$ tasks to $n$ agents, so that each agent performs exactly one task. We know the **cost** of performing task $j$ by agent $i$, in a cost matrix:
+
+| Agent \ Task | 1 | 2 | … | n |
+| :---: | :---: | :---: | :---: | :---: |
+| a | 11 | 12 | … | 40 |
+| b | 14 | 15 | … | 22 |
+| … | | | | |
+| n | 17 | 14 | … | 28 |
+
+**Goal:** minimize the total cost of executing the $n$ tasks.
+
+Two natural greedy heuristics:
+
+1. **By rows:** take the agents in order, and assign to each one the **least expensive task** that is still available.
+2. **By columns:** take the tasks in order, and assign each one to the **agent for whom it is least expensive**, among those still available.
+
+Both are fast, $O(n^2)$, since each assignment scans a row or a column. Are they optimal? Try a few small matrices by hand: you will find out whether choosing the cheapest option for the first agents can force the last ones into very expensive tasks. We will come back to this problem in the backtracking and branch and bound chapters, which find the optimal assignment.
+
+---
+
+## Graph Coloring
+
+In graph theory, **graph coloring** is a special case of graph labeling:
+
+- **vertex coloring** paints the vertices of a graph so that **no two adjacent vertices share the same color**;
+- **edge coloring** paints the edges so that no two adjacent edges (with a common endpoint) share the same color.
+
+The goal is to use as few colors as possible. The minimum number of colors needed for the vertices is the **chromatic number** of the graph.
+
+### A greedy algorithm
+
+```
+Color the first node with the first color
+For each of the remaining n - 1 nodes:
+    color it with the lowest-numbered color that has not been used
+    on any previously colored node adjacent to it
+    (if all the colors used so far appear on adjacent nodes, use a new color)
+```
+
+It is fast: $O(n^2)$ with an adjacency matrix. But the number of colors depends heavily on the **order** in which the nodes are visited. We tested it on a "crown" graph with 8 nodes ($u_0, \dots, u_3$ and $v_0, \dots, v_3$, where each $u_i$ is connected to every $v_j$ with $j \ne i$). This graph can be colored with just **2** colors (all the $u$ nodes with one color and all the $v$ nodes with another), and the greedy algorithm finds that coloring if it visits the nodes in the order $u_0, u_1, u_2, u_3, v_0, \dots$ But in the order $u_0, v_0, u_1, v_1, \dots$ it uses **4** colors. For larger crown graphs, the gap grows without limit.
+
+<Figure caption="The greedy coloring of the crown graph in two orders. Visiting all the u nodes first gives the optimal 2 colors; alternating u and v nodes forces 4.">
+  <FigCrownColoring />
+</Figure>
+
+So the greedy algorithm does not always find the chromatic number. In fact, computing the chromatic number of a general graph is a computationally hard problem. Better orders (for example, visiting first the nodes with more neighbors) usually help, but guarantee nothing.
+
+### Applications
+
+Graph coloring models many practical problems in which some things cannot share a resource:
+
+- **making schedules and timetables**: exams that share students cannot be scheduled at the same time (each color is a time slot);
+- **assigning radio frequencies** to mobile phone antennas that interfere with each other;
+- **Sudoku**: each cell is a node, cells in the same row, column or box are adjacent, and the 9 digits are the colors;
+- **map coloring**: neighboring countries must have different colors.
+
+:::info The four color theorem
+Any map drawn on a plane can be colored with at most **four** colors so that neighboring regions have different colors. This was conjectured in 1852 and proved only in 1976 by Kenneth Appel and Wolfgang Haken, with a proof that required checking a large number of cases **by computer**, the first major theorem proved this way.
+:::
+
+---
+
+## Minimum Spanning Trees: Prim and Kruskal
+
+**Problem.** A company wants to connect $n$ offices with a network. The cost of a direct cable between each pair of offices is known. Which cables should be installed so that all the offices are connected, directly or indirectly, at the **minimum total cost**? In graph terms: given a connected undirected graph with weights on its edges, find a **minimum spanning tree**, a set of edges that connects all the nodes, has no cycles (a cycle would contain a useless cable), and has the minimum total weight. A spanning tree of $n$ nodes always has exactly $n - 1$ edges.
+
+Two classic greedy algorithms solve it, and both are **always optimal**.
+
+We use this graph of six nodes, with the weight of each edge on it:
+
+<Figure caption="The example graph: six nodes and ten weighted edges.">
+  <FigMstGraph />
+</Figure>
+
+### Prim's algorithm
+
+Prim's algorithm grows **a single tree** from a starting node. At each step it adds the **cheapest edge that connects the tree with a node outside it**. Starting from node 1:
+
+| Step | Nodes in the tree | Cheapest edge leaving the tree | Total |
+|---:|---|---|---:|
+| 1 | 1 | 1-3 (1) | 1 |
+| 2 | 1, 3 | 3-6 (4) | 5 |
+| 3 | 1, 3, 6 | 6-4 (2) | 7 |
+| 4 | 1, 3, 4, 6 | 3-2 (5) | 12 |
+| 5 | 1, 2, 3, 4, 6 | 2-5 (3) | 15 |
+
+The tree has the edges 1-3, 3-6, 6-4, 3-2 and 2-5, with total weight **15**. In step 4 there are three candidates of weight 5 (1-4, 3-2 and 3-4); 1-4 and 3-4 would join two nodes already in the tree (forming a cycle), so they are not candidates at all, and 3-2 is the only edge of weight 5 that reaches a new node.
+
+An implementation with an adjacency matrix keeps, for every node outside the tree, the weight `dist[v]` of its cheapest edge to the tree:
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=prim) shows how this tree grows, from any starting node.
+:::
+
+<CodeTabs id="greedy-prim">
+
+```java
+static final int INF = Integer.MAX_VALUE;
+
+// connected graph with positive weights; w[u][v] = 0 if there is no edge
+int prim(int[][] w) {
+    int n = w.length;
+    boolean[] inTree = new boolean[n];
+    // cheapest edge from v to the tree
+    int[] dist = new int[n];
+    Arrays.fill(dist, INF);
+    // start at node 0
+    dist[0] = 0;
+    int total = 0;
+    for (int step = 0; step < n; step++) {
+        // greedy choice: the closest node outside the tree
+        int u = -1;
+        for (int v = 0; v < n; v++)
+            if (!inTree[v] && dist[v] != INF && (u == -1 || dist[v] < dist[u]))
+                u = v;
+        inTree[u] = true;
+        total += dist[u];
+        // update the candidates
+        for (int v = 0; v < n; v++)
+            if (!inTree[v] && w[u][v] > 0 && w[u][v] < dist[v])
+                dist[v] = w[u][v];
+    }
+    return total;
+}
+```
+
+```python
+import math
+
+INF = math.inf
+
+# connected graph with positive weights; w[u][v] = 0 if there is no edge
+def prim(w: list[list[int]]) -> int:
+    n = len(w)
+    in_tree = [False] * n
+    # cheapest edge from v to the tree
+    dist = [INF] * n
+    # start at node 0
+    dist[0] = 0
+    total = 0
+    for step in range(n):
+        # greedy choice: the closest node outside the tree
+        u = -1
+        for v in range(n):
+            if not in_tree[v] and dist[v] != INF and (u == -1 or dist[v] < dist[u]):
+                u = v
+        in_tree[u] = True
+        total += dist[u]
+        # update the candidates
+        for v in range(n):
+            if not in_tree[v] and 0 < w[u][v] < dist[v]:
+                dist[v] = w[u][v]
+    return total
+```
+
+```javascript
+const INF = Infinity;
+
+// connected graph with positive weights; w[u][v] = 0 if there is no edge
+function prim(w) {
+  const n = w.length;
+  const inTree = new Array(n).fill(false);
+  // cheapest edge from v to the tree
+  const dist = new Array(n).fill(INF);
+  // start at node 0
+  dist[0] = 0;
+  let total = 0;
+  for (let step = 0; step < n; step++) {
+    // greedy choice: the closest node outside the tree
+    let u = -1;
+    for (let v = 0; v < n; v++)
+      if (!inTree[v] && dist[v] !== INF && (u === -1 || dist[v] < dist[u]))
+        u = v;
+    inTree[u] = true;
+    total += dist[u];
+    // update the candidates
+    for (let v = 0; v < n; v++)
+      if (!inTree[v] && w[u][v] > 0 && w[u][v] < dist[v])
+        dist[v] = w[u][v];
+  }
+  return total;
+}
+```
+
+</CodeTabs>
+
+Each of the $n$ steps scans the $n$ nodes twice: $O(n^2)$, which is optimal for dense graphs given as a matrix. With adjacency lists and a priority queue, it costs $O(m \log n)$ for $m$ edges, better for sparse graphs.
+
+<Origin who="Robert C. Prim" year="1957" title="Shortest connection networks and some generalizations" venue="Bell System Technical Journal 36(6):1389–1401" url="https://doi.org/10.1002/j.1538-7305.1957.tb01515.x">
+  The same algorithm had been published by Vojtěch Jarník in 1930, and it is also called Jarník’s algorithm.
+</Origin>
+
+### Kruskal's algorithm
+
+Kruskal's algorithm looks at the **edges** in increasing order of weight, and accepts each one unless it would form a cycle with the edges already accepted. At the beginning every node is a separate tree; each accepted edge joins two trees into one.
+
+| Edge (weight) | Decision |
+|---|---|
+| 1-3 (1) | accept |
+| 4-6 (2) | accept |
+| 2-5 (3) | accept |
+| 3-6 (4) | accept: joins the trees of 1-3 and 4-6 |
+| 1-4 (5) | **reject**: 1 and 4 are already connected (1-3-6-4) |
+| 2-3 (5) | accept: joins the tree of 2-5 with the rest. Five edges: stop |
+
+The result is a different tree (1-3, 4-6, 2-5, 3-6, 2-3) with the **same total weight, 15**: when several edges have the same weight, there may be several minimum spanning trees. To check quickly whether an edge forms a cycle, Kruskal's algorithm uses a [**union-find**](../02-trees-and-graphs/05-disjoint-sets.mdx) (disjoint sets) structure, which keeps the current trees as sets: an edge is rejected if both ends are in the same set. Sorting the edges dominates the cost: $O(m \log m)$.
+
+<Figure caption="The trees found by Prim (left, starting at node 1) and Kruskal (right). The numbers #1 to #5 give the order in which each edge is added. The trees differ in one edge but both weigh 15; Kruskal rejects 1-4 because nodes 1 and 4 are already connected.">
+  <FigMst />
+</Figure>
+
+**Why are they optimal?** Both rely on the same property: for any division of the nodes into two groups, the cheapest edge that crosses between the groups belongs to some minimum spanning tree. Prim applies it to the division "tree / rest"; Kruskal, to the two trees that the accepted edge joins.
+
+<ProofLink to="/concepts/greedy-algorithms/proofs#prim-and-kruskal-are-optimal" title="Prim and Kruskal are optimal" />
+
+<Origin who="Joseph B. Kruskal" year="1956" title="On the shortest spanning subtree of a graph and the traveling salesman problem" venue="Proceedings of the AMS 7(1):48–50" url="https://doi.org/10.1090/S0002-9939-1956-0078686-7" />
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=kruskal) shows which edges are accepted and rejected, here and on other graphs.
+:::
+
+***
+
+## Greedy Algorithms That Are Always Optimal
+
+For some important problems, a well-chosen greedy algorithm is provably optimal. Several of them are classics (the proof for Huffman coding is in the textbooks of the [references](./references.mdx)):
+
+- **Dijkstra's algorithm** ([Dijkstra, 1959](https://doi.org/10.1007/BF01386390)) finds the shortest paths from one node to all the others in a graph with non-negative weights, by repeatedly fixing the closest node not yet fixed. It is the subject of the [next lesson](./04-shortest-paths.mdx).
+- **Prim's algorithm** and **Kruskal's algorithm** find a **minimum spanning tree**, as seen in the [previous section](#minimum-spanning-trees-prim-and-kruskal).
+- **Huffman coding** ([Huffman, 1952](https://doi.org/10.1109/JRPROC.1952.273898)) builds an optimal prefix code for data compression, by repeatedly merging the two least frequent symbols. Its origin is a good story: see [The Story Behind Huffman Coding](./huffman-story.mdx).
+- **Activity selection**: to accept as many compatible activities as possible, choose again and again the one that **ends first**, as in the [meeting room](./02-classic-problems.mdx#the-meeting-room).
+
+:::warning Common mistakes
+
+- **Taking the colors of the greedy coloring as the minimum.** The result depends on the order of the nodes.
+- **Adding an edge that closes a cycle in Kruskal's algorithm.** Check it with a union-find structure.
+
+:::
+
+---
+
+## Summary
+
+| Problem | Heuristic | Optimal? |
+| :--- | :--- | :--- |
+| Knight's tour | Fewest onward jumps (Warnsdorff) | Usually finds a tour; not guaranteed |
+| Tasks to agents | Cheapest per row or per column | No |
+| Graph coloring | Lowest available color | No |
+| Minimum spanning tree | Prim: the closest node | Yes |
+| Minimum spanning tree | Kruskal: the cheapest edge that closes no cycle | Yes |
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **♞ Knight's tour.** Run both versions of the [knight's tour](https://github.com/vicegd/algorithms/tree/master/src/topics/greedy/knighttour) on boards of size 5 to 12. For which sizes does Warnsdorff's rule find a tour from the corner?
+- **👥 Agents.** Build a $3 \times 3$ cost matrix for which the "by rows" heuristic does not give the cheapest assignment.
+- **🎨 Coloring.** Color the graph of the countries of South America with the greedy algorithm, visiting the countries in alphabetical order. How many colors do you need? Can you do it with fewer by changing the order?
+- **🌉 Two algorithms, one tree.** Change the weights of the example graph so that two edges cost the same, and there are two different minimum spanning trees. Which one does Prim find? And Kruskal?
+
+</div>

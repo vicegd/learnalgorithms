@@ -151,12 +151,12 @@ export const TABLE_ALGORITHMS = {
     rows: (d) => d.coins.map((c) => `up to ${c}`), columns: (d) => Array.from({length: d.amount + 1}, (_, j) => j), corner: 'Coins \\ Amount',
   },
   lcs: {
-    name: 'Common subsequence', idea: 'Row i, column j: the longest common subsequence of the beginnings of the two words.', lesson: '/concepts/dynamic-programming/classic-problems#longest-common-subsequence-lcs',
+    name: 'Common subsequence', idea: 'Row i, column j: the longest common subsequence of the beginnings of the two words.', lesson: '/concepts/dynamic-programming/sequences-and-strings#longest-common-subsequence-lcs',
     data: {a: 'ALGORITHM', b: 'ALTRUISM'}, run: lcs, words: true,
     rows: (d) => ['∅', ...d.a], columns: (d) => ['∅', ...d.b], corner: '',
   },
   edit: {
-    name: 'Edit distance', idea: 'Row i, column j: the fewest changes that turn the beginning of one word into the beginning of the other.', lesson: '/concepts/dynamic-programming/classic-problems#edit-distance',
+    name: 'Edit distance', idea: 'Row i, column j: the fewest changes that turn the beginning of one word into the beginning of the other.', lesson: '/concepts/dynamic-programming/sequences-and-strings#edit-distance',
     data: {a: 'KITTEN', b: 'SITTING'}, run: edit, words: true,
     rows: (d) => ['∅', ...d.a], columns: (d) => ['∅', ...d.b], corner: '',
   },

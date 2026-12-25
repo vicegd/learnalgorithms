@@ -260,6 +260,8 @@ const RULES = [
   ['logic-and-sets', 'puzzle'],
   ['counting-and-probability', 'chart'],
   ['algorithmic-thinking', 'bulb'],
+  ['problems-and-good-solutions', 'signpost'],
+  ['heuristics-and-spanning-trees', 'curve'],
   ['case-study-pairwise', 'puzzle'],
   ['data-structures', 'layers'],
   ['measuring-efficiency', 'stopwatch'],

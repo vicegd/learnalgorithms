@@ -238,7 +238,7 @@ const config = {
       },
     }),
 
-  clientModules: ['./src/telemetry.js', './src/pwa.js', './src/scrollFocus.js'],
+  clientModules: ['./src/telemetry.js', './src/pwa.js', './src/scrollFocus.js', './src/movedSections.js'],
 
   headTags: [
     // Site name for search engines (shown above the result instead of the bare domain)

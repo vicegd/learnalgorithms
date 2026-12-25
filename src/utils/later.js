@@ -5,7 +5,7 @@
  * are the hardest.
  */
 import {trackEvent} from '@site/src/telemetry';
-import {currentPage} from '../data/movedPages.js';
+import {currentSectionPage} from '../data/movedPages.js';
 
 const KEY = 'learnalgorithms:later:v1';
 const REVIEW_KEY = 'learnalgorithms:later-review:v1'; // sessionStorage
@@ -21,7 +21,7 @@ export function loadLater() {
   try {
     const list = JSON.parse(window.localStorage.getItem(KEY) || '[]');
     return Array.isArray(list)
-      ? list.filter((x) => x && x.page && x.anchor).map((x) => ({...x, page: currentPage(x.page)}))
+      ? list.filter((x) => x && x.page && x.anchor).map((x) => ({...x, page: currentSectionPage(x.page, x.anchor)}))
       : [];
   } catch {
     return [];

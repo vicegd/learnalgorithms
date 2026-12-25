@@ -109,6 +109,29 @@ test('lessons that moved to another chapter keep the progress', async () => {
   }
 });
 
+test('sections that moved to another lesson are found there', async () => {
+  const {MOVED_SECTIONS, currentSectionPage} = await import('../src/data/movedPages.js');
+  const {default: fs} = await import('node:fs');
+  const slug = (h) => h.replace(/[$*`]/g, '').toLowerCase().trim().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+  const headings = (page) => {
+    const [, , chapter, lesson] = page.split('/');
+    const dir = fs.readdirSync('concepts').find((d) => d.replace(/^\d+-/, '') === chapter);
+    const file = fs.readdirSync(`concepts/${dir}`).find((f) => f.replace(/^\d+-|\.mdx$/g, '') === lesson);
+    const text = fs.readFileSync(`concepts/${dir}/${file}`, 'utf8').replace(/```[\s\S]*?```/g, '');
+    return new Set([...text.matchAll(/^#{2,4} (.+)$/gm)].map((m) => slug(m[1])));
+  };
+  for (const [from, {to, sections}] of Object.entries(MOVED_SECTIONS)) {
+    const now = headings(to);
+    const before = headings(from);
+    for (const x of sections) {
+      assert.ok(now.has(x), `${to}#${x} does not exist`);
+      assert.ok(!before.has(x), `${from}#${x} still exists`);
+    }
+  }
+  assert.equal(currentSectionPage('/concepts/backtracking/classic-problems', 'sudoku'), '/concepts/backtracking/tours-assignments-and-sudoku');
+  assert.equal(currentSectionPage('/concepts/backtracking/classic-problems', 'n-queens'), '/concepts/backtracking/classic-problems');
+});
+
 test('practice results travel with the rest, and merging does not count them twice', () => {
   const s = (right, total) => ({right, total, last: [1, 0]});
   const a = {...A, practice: {loops: s(5, 8), queens: s(1, 2)}};

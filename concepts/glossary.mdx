@@ -10,7 +10,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **A\*.** Best-first search that orders states by $f = g + h$: the cost already paid plus an optimistic estimate of the cost still to pay. With an admissible $h$ it finds an optimal solution. See [Branch and Bound](./11-branch-and-bound/01-branch-and-bound-scheme.mdx).
 
-**Activity selection.** Accepting as many activities as possible in one room without overlaps; the greedy choice of the one that ends first is optimal. See [Greedy Algorithms: Classic Problems](./08-greedy-algorithms/02-classic-problems.mdx#the-meeting-room).
+**Activity selection.** Accepting as many activities as possible in one room without overlaps; the greedy choice of the one that ends first is optimal. See [Greedy Algorithms: Knapsack and Scheduling](./08-greedy-algorithms/02-classic-problems.mdx#the-meeting-room).
 
 **Adaptive sorting algorithm.** A sorting algorithm that runs faster when the input is already partly sorted, such as insertion sort. See [Insertion Sort](./05-sorting/03-insertion-sort.mdx).
 
@@ -20,7 +20,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Algorithm.** A finite sequence of precise, unambiguous instructions that solves a problem for every valid input in a finite time. See [Algorithmic Thinking](./03-principles-of-algorithmics/01-algorithmic-thinking.mdx).
 
-**Alpha-beta pruning.** Playing like minimax without looking at the moves that one of the two players would never allow; it gives the same result. See [Games and Minimax](./10-backtracking/03-games-and-minimax.mdx).
+**Alpha-beta pruning.** Playing like minimax without looking at the moves that one of the two players would never allow; it gives the same result. See [Games and Minimax](./10-backtracking/04-games-and-minimax.mdx).
 
 **Amdahl's law.** The maximum speedup of a program with a sequential fraction $s$ is $1 / s$, however many processors are used. See [Performance of Parallel Algorithms](./13-parallel-algorithms/03-parallel-performance.mdx).
 
@@ -38,7 +38,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Backtracking.** A depth-first search over an implicit tree of partial solutions that abandons a partial solution as soon as it cannot be completed. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
 
-**Bellman-Ford algorithm.** Finds the shortest paths from one node, also with negative weights, and detects negative cycles. See [Shortest Paths](./09-dynamic-programming/03-shortest-paths.mdx).
+**Bellman-Ford algorithm.** Finds the shortest paths from one node, also with negative weights, and detects negative cycles. See [Shortest Paths](./09-dynamic-programming/04-shortest-paths.mdx).
 
 **Best case.** The input of a given size for which an algorithm does the least work. See [Complexity Analysis](./04-analysis-of-algorithms/02-complexity-analysis.mdx).
 
@@ -84,7 +84,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Depth-first search.** Exploring a graph by following each path as far as possible before going back. See [Graphs](./02-trees-and-graphs/03-graphs.mdx).
 
-**Dijkstra's algorithm.** A greedy algorithm that finds the shortest paths from one node when no weight is negative. See [Shortest Paths: Dijkstra](./08-greedy-algorithms/03-shortest-paths.mdx).
+**Dijkstra's algorithm.** A greedy algorithm that finds the shortest paths from one node when no weight is negative. See [Shortest Paths: Dijkstra](./08-greedy-algorithms/04-shortest-paths.mdx).
 
 **Divide and conquer.** Solving a problem by splitting it into smaller subproblems of the same kind, solving them (usually recursively) and combining their solutions. See [Divide and Conquer](./07-divide-and-conquer/01-divide-and-conquer-scheme.mdx).
 
@@ -102,7 +102,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Fenwick tree.** An array that keeps the sums of groups whose sizes are powers of two, to change values and add up ranges in logarithmic time. See [Fenwick and Segment Trees](./15-advanced-data-structures/03-fenwick-and-segment-trees.mdx#the-fenwick-tree).
 
-**Floyd-Warshall algorithm.** Finds the shortest paths between all the pairs of nodes in $O(n^3)$. See [Shortest Paths](./09-dynamic-programming/03-shortest-paths.mdx).
+**Floyd-Warshall algorithm.** Finds the shortest paths between all the pairs of nodes in $O(n^3)$. See [Shortest Paths](./09-dynamic-programming/04-shortest-paths.mdx).
 
 **Fork/Join.** The Java framework for parallel divide and conquer: a task splits (forks) into subtasks, which run in parallel, and waits for (joins) their results. See [The Fork/Join Framework](./13-parallel-algorithms/02-fork-join-framework.mdx).
 
@@ -154,7 +154,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Memoization.** The top-down form of dynamic programming: a recursive algorithm that stores each result the first time it is computed and reuses it afterwards. See [Dynamic Programming](./09-dynamic-programming/01-dynamic-programming-method.mdx).
 
-**Minimax.** Choosing the move with the best result supposing that the rival also chooses the best for himself. See [Games and Minimax](./10-backtracking/03-games-and-minimax.mdx).
+**Minimax.** Choosing the move with the best result supposing that the rival also chooses the best for himself. See [Games and Minimax](./10-backtracking/04-games-and-minimax.mdx).
 
 **Monte Carlo algorithm.** A randomized algorithm whose time is fixed, and which is wrong with a small probability. See [Randomized Algorithms](./17-randomness-and-approximation/01-randomized-algorithms.mdx).
 
@@ -184,7 +184,7 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Pruning.** Discarding a branch of a search tree without exploring it, because it is proven not to contain a valid or better solution. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
 
-**Pseudo-polynomial time.** A running time that is polynomial in the numeric value of the input (such as the capacity $W$ in the 0/1 knapsack, $O(nW)$) but exponential in the number of bits needed to write it. See [Dynamic Programming: Classic Problems](./09-dynamic-programming/02-classic-problems.mdx).
+**Pseudo-polynomial time.** A running time that is polynomial in the numeric value of the input (such as the capacity $W$ in the 0/1 knapsack, $O(nW)$) but exponential in the number of bits needed to write it. See [Combinations, Knapsack and Change](./09-dynamic-programming/02-classic-problems.mdx).
 
 **Queue.** A structure in which the first element to enter is the first to leave (FIFO). See [Stacks and Queues](./01-first-steps/04-stacks-and-queues.mdx).
 

@@ -1,7 +1,7 @@
 ---
 title: "Shortest Paths: Dijkstra's Algorithm"
 sidebar_label: "Shortest Paths: Dijkstra"
-sidebar_position: 3
+sidebar_position: 4
 tags: [Greedy Algorithms, Graphs, Shortest Paths, Dijkstra]
 prerequisites:
   - /concepts/greedy-algorithms/greedy-method
@@ -183,9 +183,9 @@ The code gives distances. To know **where** to go, keep another array, `previous
 
 ## Negative weights
 
-What would a negative weight mean? A road that gives you time back does not exist, but an operation that returns money does. And then the greedy choice fails: a node may be chosen too early, before discovering a detour that costs more at first and is recovered later. There is a small example in the [exercises](./04-exercises.mdx#ex-dijkstra-and-negative-weights).
+What would a negative weight mean? A road that gives you time back does not exist, but an operation that returns money does. And then the greedy choice fails: a node may be chosen too early, before discovering a detour that costs more at first and is recovered later. There is a small example in the [exercises](./05-exercises.mdx#ex-dijkstra-and-negative-weights).
 
-Adding the same amount to all the weights, so that none is negative, does not work either: it adds more to the paths with more edges, and the shortest one may change. The solution is another technique, [dynamic programming](../09-dynamic-programming/03-shortest-paths.mdx).
+Adding the same amount to all the weights, so that none is negative, does not work either: it adds more to the paths with more edges, and the shortest one may change. The solution is another technique, [dynamic programming](../09-dynamic-programming/04-shortest-paths.mdx).
 
 :::info And real maps?
 Dijkstra explores in all directions, also away from the destination. [A\*](../11-branch-and-bound/01-branch-and-bound-scheme.mdx#branch-and-bound-and-a) adds an estimate of the distance that remains, such as the straight line, and explores mostly in the right direction. Real applications also calculate part of the work in advance.
@@ -224,6 +224,6 @@ Dijkstra explores in all directions, also away from the destination. [A\*](../11
 - **✍️ Trace it.** Repeat the table of the lesson starting from C. Which nodes cannot be reached?
 - **🗺️ The path.** Add the array `previous` to the code, and write a function that returns the path as a list of nodes.
 - **🧩 A grid.** Each cell of a grid has the cost of stepping on it. Find the cheapest path from one corner to the opposite one. Which are the nodes, and which are the edges?
-- **⚖️ Compare with Prim.** The codes of [Prim](./02-classic-problems.mdx#prims-algorithm) and Dijkstra are almost the same. Which line is different? Find a graph for which they give different trees.
+- **⚖️ Compare with Prim.** The codes of [Prim](./03-heuristics-and-spanning-trees.mdx#prims-algorithm) and Dijkstra are almost the same. Which line is different? Find a graph for which they give different trees.
 
 </div>

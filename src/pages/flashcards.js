@@ -818,7 +818,7 @@ const CONCEPT_CARDS = [
     front: 'What is the difference between Prim and Kruskal?',
     answer:
       'Prim makes one tree grow, adding the closest node. Kruskal takes the edges from cheapest to most expensive, and skips the ones that would close a cycle. Both are optimal.',
-    lessonUrl: '/concepts/greedy-algorithms/classic-problems',
+    lessonUrl: '/concepts/greedy-algorithms/heuristics-and-spanning-trees',
   },
   {
     id: 'concept-greedy-kruskal-union-find',
@@ -826,7 +826,7 @@ const CONCEPT_CARDS = [
     front: 'How does Kruskal know that an edge closes a cycle?',
     answer:
       'Its two ends are already in the same group. A union-find structure answers it in almost constant time.',
-    lessonUrl: '/concepts/greedy-algorithms/classic-problems',
+    lessonUrl: '/concepts/greedy-algorithms/heuristics-and-spanning-trees',
   },
   {
     id: 'concept-greedy-shortest-first',
@@ -882,7 +882,7 @@ const CONCEPT_CARDS = [
     front: 'Longest common subsequence: what do you do if the last characters are equal? And if they are different?',
     answer:
       'Equal: 1 plus the result of the two strings without them. Different: the larger of the two results obtained by dropping one of them.',
-    lessonUrl: '/concepts/dynamic-programming/classic-problems',
+    lessonUrl: '/concepts/dynamic-programming/sequences-and-strings',
   },
   {
     id: 'concept-dynamic-programming-one-row',

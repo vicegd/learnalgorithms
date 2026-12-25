@@ -103,7 +103,7 @@ The implicit graph explored by backtracking is usually drawn as a tree, the **tr
 - Each **child** of a node is one way of making the next decision.
 - **Leaves** are either complete solutions or dead ends.
 
-A familiar example is tic-tac-toe ("three in a row"). The root is the empty board, its 9 children are the 9 possible first moves of X, each of those has 8 children for the replies of O, and so on. Game-playing programs for chess or Go explore trees like this one; techniques such as [**minimax** and **alpha-beta pruning**](./03-games-and-minimax.mdx) are refinements of the same idea.
+A familiar example is tic-tac-toe ("three in a row"). The root is the empty board, its 9 children are the 9 possible first moves of X, each of those has 8 children for the replies of O, and so on. Game-playing programs for chess or Go explore trees like this one; techniques such as [**minimax** and **alpha-beta pruning**](./04-games-and-minimax.mdx) are refinements of the same idea.
 
 <Figure caption="The first levels of the tree of states of tic-tac-toe. The root is the empty board, its children are the 9 first moves of X, and each of them has 8 children for the replies of O.">
   <FigTictactoeTree />
@@ -327,7 +327,7 @@ Without pruning, backtracking is just brute force written recursively. Pruning m
 
 The choice of pruning tests involves a trade-off. Each test costs time at every node where it is evaluated. A test that rarely rejects anything can make the algorithm slower. As a rule of thumb, simple tests are almost always worth it; expensive tests pay off only when the tree is very large.
 
-The **order** in which children are tried also matters. Trying the most promising candidate first finds good solutions earlier, which makes bound pruning more effective. Choosing the most constrained variable first (the one with fewest candidates left) detects dead ends earlier. In the [knight's tour](./02-classic-problems.mdx#knights-tour), a simple ordering rule reduces 27 million recursive calls to 64.
+The **order** in which children are tried also matters. Trying the most promising candidate first finds good solutions earlier, which makes bound pruning more effective. Choosing the most constrained variable first (the one with fewest candidates left) detects dead ends earlier. In the [knight's tour](./03-tours-assignments-and-sudoku.mdx#knights-tour), a simple ordering rule reduces 27 million recursive calls to 64.
 
 <ProofLink to="/concepts/backtracking/proofs#bound-pruning-never-loses-the-optimum" title="Bound pruning never loses the optimum" />
 
@@ -510,4 +510,4 @@ Dynamic programming, because it solves each distinct subproblem once (usually in
 - The worst-case time is usually **exponential** ($O(2^n)$, $O(m^n)$) or **factorial** ($O(n!)$); the memory is only $O(h)$ for the stack.
 - When dynamic programming applies, it is usually better. Backtracking is the tool for enumeration and for hard combinatorial problems.
 
-The next lesson applies the schemes to classic problems: [permutations, subset sum, N-queens, the knight's tour, graph coloring, task assignment, magic squares and Sudoku](./02-classic-problems.mdx).
+The next two lessons apply the schemes to classic problems: first, [permutations, subset sum and N-queens](./02-classic-problems.mdx), and then [the knight's tour, graph coloring, task assignment, magic squares and Sudoku](./03-tours-assignments-and-sudoku.mdx).

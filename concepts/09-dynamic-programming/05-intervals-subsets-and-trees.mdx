@@ -1,7 +1,7 @@
 ---
 title: "More Shapes of Table: Intervals, Subsets and Trees"
 sidebar_label: Intervals, Subsets and Trees
-sidebar_position: 4
+sidebar_position: 5
 tags: [Dynamic Programming, Matrix Chain, Traveling Salesman, Bitmask, Trees, Intervals]
 prerequisites:
   - /concepts/dynamic-programming/classic-problems
@@ -108,7 +108,7 @@ With a fourth matrix D of 50 × 20, the table is:
 
 The last cell compares three options: A·(BCD) costs $0 + 15{,}000 + 20{,}000$; (AB)·(CD), $5{,}000 + 5{,}000 + 1{,}000$; and (ABC)·D, $7{,}500 + 0 + 10{,}000$. The second one wins.
 
-There are about $n^2 / 2$ intervals, and each one tries up to $n$ points: $O(n^3)$ time and $O(n^2)$ memory. The [river](./02-classic-problems.mdx#cheaper-travel-on-the-river) was also solved like this.
+There are about $n^2 / 2$ intervals, and each one tries up to $n$ points: $O(n^3)$ time and $O(n^2)$ memory. The [river](./03-sequences-and-strings.mdx#cheaper-travel-on-the-river) was also solved like this.
 
 **When is it an interval?** When the solution of a section is made by **splitting it at some point**, or by removing something from its ends: parentheses, cutting a bar at several marks, palindromes, joining neighboring files.
 
@@ -302,7 +302,7 @@ It deserves a moment of attention. Choosing nodes that are not neighbors, with t
 | An **interval** | Something is split at a point, or gets shorter at both ends | Matrices, the river, palindromes |
 | A **subset** | It matters which have been used, not in what order, and there are few | Traveling salesman, assignment |
 | A **branch** | The data is a tree | The party, covering a tree |
-| A node and a number of edges | Paths with limits | [Bellman-Ford](./03-shortest-paths.mdx) |
+| A node and a number of edges | Paths with limits | [Bellman-Ford](./04-shortest-paths.mdx) |
 
 And the question that always helps is the same: **what do I need to know about the past to go on deciding?** That is the subproblem. If something is missing, the recurrence will be wrong. If there is something extra, the table will be larger than necessary.
 

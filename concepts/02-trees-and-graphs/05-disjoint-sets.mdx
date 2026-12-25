@@ -166,7 +166,7 @@ With both improvements, the amortized cost of each operation is **practically co
 
 ## What it is used for
 
-- **Cycles in a graph.** If we add edges one by one and `union` returns `false`, the two ends were already connected: the new edge closes a cycle. This is the question that [Kruskal's algorithm](../08-greedy-algorithms/02-classic-problems.mdx) asks for each edge when it builds a minimum spanning tree.
+- **Cycles in a graph.** If we add edges one by one and `union` returns `false`, the two ends were already connected: the new edge closes a cycle. This is the question that [Kruskal's algorithm](../08-greedy-algorithms/03-heuristics-and-spanning-trees.mdx#kruskals-algorithm) asks for each edge when it builds a minimum spanning tree.
 - **Connected components** of a graph to which edges are added.
 - **Regions of an image:** neighboring pixels of the same color end up in the same group.
 - **Mazes:** knock down random walls, but only between cells that are not yet connected.

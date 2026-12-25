@@ -32,3 +32,68 @@ export const MOVED_PAGES = {
 export function currentPage(page) {
   return Object.hasOwn(MOVED_PAGES, page) ? MOVED_PAGES[page] : page;
 }
+
+/**
+ * Sections that have moved to another lesson, when a long lesson was split: old lesson →
+ * new lesson and the sections that are there now. A redirect page cannot see the section
+ * of a link (#section), so src/movedSections.js does it in the browser.
+ */
+export const MOVED_SECTIONS = {
+  '/concepts/principles-of-algorithmics/algorithmic-thinking': {
+    to: '/concepts/principles-of-algorithmics/problems-and-good-solutions',
+    sections: [
+      'algorithms-and-computer-science',
+      'simple-and-not-so-simple-problems',
+      'two-goals-when-designing-a-solution',
+      'cost-and-efficiency',
+      'how-can-we-solve-complex-problems',
+      'algorithm-design-is-difficult',
+      'algorithms-in-real-life',
+      'algorithms-in-technical-interviews',
+      'why-we-study-this-discipline',
+    ],
+  },
+  '/concepts/greedy-algorithms/classic-problems': {
+    to: '/concepts/greedy-algorithms/heuristics-and-spanning-trees',
+    sections: [
+      'the-knights-tour',
+      'assigning-tasks-to-agents',
+      'graph-coloring',
+      'a-greedy-algorithm',
+      'applications',
+      'minimum-spanning-trees-prim-and-kruskal',
+      'prims-algorithm',
+      'kruskals-algorithm',
+      'greedy-algorithms-that-are-always-optimal',
+    ],
+  },
+  '/concepts/dynamic-programming/classic-problems': {
+    to: '/concepts/dynamic-programming/sequences-and-strings',
+    sections: [
+      'cheaper-travel-on-the-river',
+      'an-example',
+      'dynamic-programming-on-strings',
+      'longest-common-subsequence-lcs',
+      'edit-distance',
+    ],
+  },
+  '/concepts/backtracking/classic-problems': {
+    to: '/concepts/backtracking/tours-assignments-and-sudoku',
+    sections: [
+      'knights-tour',
+      'how-big-is-the-tree',
+      'ordering-the-candidates-warnsdorffs-rule',
+      'graph-coloring',
+      'task-assignment',
+      'magic-squares',
+      'sudoku',
+    ],
+  },
+};
+
+/** The current lesson of a section, whatever the one it was saved with. */
+export function currentSectionPage(page, section) {
+  const now = currentPage(page);
+  const moved = Object.hasOwn(MOVED_SECTIONS, now) ? MOVED_SECTIONS[now] : null;
+  return moved && moved.sections.includes(section) ? moved.to : now;
+}

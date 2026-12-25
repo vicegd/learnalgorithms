@@ -54,7 +54,7 @@ Let $L(i, j)$ be the length of the longest common subsequence of the prefixes $X
 
 ## The edit distance recurrence is correct
 
-**Claim.** The value $D(i, j)$ of the [lesson](./02-classic-problems.mdx#edit-distance) is the minimum number of insertions, deletions and substitutions that turn $a_1 \dots a_i$ into $b_1 \dots b_j$.
+**Claim.** The value $D(i, j)$ of the [lesson](./03-sequences-and-strings.mdx#edit-distance) is the minimum number of insertions, deletions and substitutions that turn $a_1 \dots a_i$ into $b_1 \dots b_j$.
 
 *Proof.* It is useful to see the changes as an **alignment**: the two words are written one above the other, with blanks, and never two blanks together. Each column is a letter that is kept (0), a substitution (1), a deletion (a letter above a blank, 1) or an insertion (a blank above a letter, 1). An optimal list of changes never touches the same letter twice: changing a letter and then changing it again, or deleting it, can be done with one change, and inserting a letter to delete it later, with none. So the distance is the minimum cost of an alignment.
 
@@ -70,7 +70,7 @@ So the cost is at least the minimum of the three terms of the recurrence. And ea
 
 ## Bellman-Ford is correct
 
-Let $D(k, v)$ be the length of the shortest walk from the start $s$ to $v$ with **at most $k$ edges**, as in the [lesson](./03-shortest-paths.mdx#bellman-ford-with-at-most-k-edges).
+Let $D(k, v)$ be the length of the shortest walk from the start $s$ to $v$ with **at most $k$ edges**, as in the [lesson](./04-shortest-paths.mdx#bellman-ford-with-at-most-k-edges).
 
 **Claim 1.** $D(k, v) = \min\big(D(k-1, v),\, \min_{(u,v)} (D(k-1, u) + w(u, v))\big)$.
 

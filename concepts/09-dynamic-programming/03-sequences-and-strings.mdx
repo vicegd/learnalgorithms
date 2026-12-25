@@ -1,0 +1,224 @@
+---
+title: "Dynamic Programming: Sequences and Strings"
+sidebar_label: Sequences and Strings
+sidebar_position: 3
+tags: [Dynamic Programming, LCS, Edit Distance]
+prerequisites:
+  - /concepts/dynamic-programming/classic-problems
+description: "Dynamic programming on things in a row: the cheapest trip along a river, the longest common subsequence, and the edit distance between two words."
+---
+
+import FigRiver from './img/river.svg';
+import FigLcs from './img/lcs.svg';
+import FigEditDistance from './img/edit-distance.svg';
+
+# Dynamic Programming: Sequences and Strings
+
+In the [previous lesson](./02-classic-problems.mdx), each row of the table was one more object. Now the data come **in a row**, and their order matters: the docks of a river, or the letters of a word. The subproblems are then **pieces** of that row: from one dock to another, or the first letters of each word.
+
+:::note What you will learn in this lesson
+- How to find the cheapest trip between **every pair** of docks, deciding at which one to change boats.
+- Two classic dynamic programming algorithms on strings: **LCS** and **edit distance**.
+- What they are used for: from correcting words to comparing DNA.
+:::
+
+---
+
+## Cheaper Travel on the River
+
+A river has $n$ docks, numbered from 0 (upstream) to $n - 1$ (downstream). At each one you can rent a boat to go to any other dock **downstream**; going upstream is impossible. A table of fees $T(i, j)$ gives the price of a trip from dock $i$ to dock $j$, for $i \lt j$. A direct trip may cost more than a combination of shorter trips, changing boats at an intermediate dock. We want the **minimum cost $C(i, j)$ for every pair** of docks $i \lt j$.
+
+### The subproblems and the recurrence
+
+The cheapest way from $i$ to $j$ either goes directly, or **stops** at some dock $k$ between them; then it must reach $k$ from $i$ in the cheapest way, and also continue from $k$ to $j$ in the cheapest way (the principle of optimality):
+
+$$
+C(i, j) = \min\Big( T(i, j),\; \min_{i \lt k \lt j} \big( C(i, k) + C(k, j) \big) \Big), \qquad C(i, i) = 0
+$$
+
+Each $C(i, j)$ depends on pairs that are **closer** together, so the table can be filled by increasing distance $j - i$, or, as in the code below, with $i$ going from the last dock upwards and $j$ from $i + 1$ downstream.
+
+### An example
+
+With five docks and these fees (only the upper triangle makes sense):
+
+| From \ To | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|
+| 0 | 3 | 8 | 12 | 20 |
+| 1 | | 4 | 7 | 15 |
+| 2 | | | 2 | 9 |
+| 3 | | | | 4 |
+
+the table of minimum costs is:
+
+| From \ To | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|
+| 0 | 3 | 7 | 9 | **13** |
+| 1 | | 4 | 6 | 10 |
+| 2 | | | 2 | 6 |
+| 3 | | | | 4 |
+
+<Figure caption="The five docks of the example and the fee of every trip downstream. The cheapest way from dock 0 to dock 4 changes boat at every dock and costs 13, instead of the direct fee of 20.">
+  <FigRiver />
+</Figure>
+
+For example, $C(2, 4) = \min(9, C(2, 3) + C(3, 4)) = \min(9, 2 + 4) = 6$, and the cheapest trip from the first to the last dock costs **13** instead of the direct fee of 20, stopping at every dock: $3 + 4 + 2 + 4$. Storing, for each pair, the dock $k$ that gave the minimum allows recovering the route.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: The best way down the river</strong></summary>
+
+  **Question:** Five docks, E1 to E5, with these fees. What is the cheapest way to go from E1 to E5?
+
+  | From \ To | E2 | E3 | E4 | E5 |
+  |---|---:|---:|---:|---:|
+  | E1 | 3 | 8 | 9 | 20 |
+  | E2 | | 5 | 5 | 2 |
+  | E3 | | | 3 | 6 |
+  | E4 | | | | 2 |
+
+  **Answer:** **5**: a boat from E1 to E2 (3) and another one from E2 to E5 (2). The direct trip costs 20, and the best route through E4 costs $3 + 5 + 2 = 10$.
+
+</details>
+
+<CodeTabs id="river-minimum-costs">
+
+```java
+public int[][] minimumCosts(int[][] fee) {
+    int n = fee.length;
+    int[][] cost = new int[n][n];
+    for (int i = n - 2; i >= 0; i--)
+        for (int j = i + 1; j < n; j++) {
+            int best = fee[i][j];                       // direct trip
+            for (int k = i + 1; k < j; k++)             // first stop at k
+                best = Math.min(best, cost[i][k] + cost[k][j]);
+            cost[i][j] = best;
+        }
+    return cost;
+}
+```
+
+```python
+def minimum_costs(fee: list[list[int]]) -> list[list[int]]:
+    n = len(fee)
+    cost = [[0] * n for _ in range(n)]
+    for i in range(n - 2, -1, -1):
+        for j in range(i + 1, n):
+            best = fee[i][j]                        # direct trip
+            for k in range(i + 1, j):               # first stop at k
+                best = min(best, cost[i][k] + cost[k][j])
+            cost[i][j] = best
+    return cost
+```
+
+```javascript
+function minimumCosts(fee) {
+  const n = fee.length;
+  const cost = Array.from({length: n}, () => new Array(n).fill(0));
+  for (let i = n - 2; i >= 0; i--)
+    for (let j = i + 1; j < n; j++) {
+      let best = fee[i][j];                       // direct trip
+      for (let k = i + 1; k < j; k++)             // first stop at k
+        best = Math.min(best, cost[i][k] + cost[k][j]);
+      cost[i][j] = best;
+    }
+  return cost;
+}
+```
+
+</CodeTabs>
+
+**Complexity.** There are about $n^2 / 2$ pairs, and each one tries up to $n$ intermediate docks: $O(n^3)$ time and $O(n^2)$ memory. It is the same idea as Floyd's algorithm ([Floyd, 1962](https://doi.org/10.1145/367766.368168)) for shortest paths between all pairs of nodes of a graph, simplified by the fact that the boats only go downstream.
+
+<RepoCode files={['dynamic/river/RiverTravel.java']} />
+
+***
+
+## Dynamic Programming on Strings
+
+Two classic problems show how dynamic programming handles **sequences**.
+
+### Longest common subsequence (LCS)
+
+A **subsequence** of a string is obtained by deleting some characters without changing the order of the rest. The **longest common subsequence** of two strings is the longest string that is a subsequence of both. For example, for `ALGORITHM` and `ALTRUISM`, an LCS is `ALRIM`, of length 5.
+
+<Figure caption="A longest common subsequence of ALGORITHM and ALTRUISM: the five matched letters keep their order in both strings, and the lines never cross.">
+  <FigLcs />
+</Figure>
+
+**Subproblems:** $L(i, j)$ = length of the LCS of the first $i$ characters of $a$ and the first $j$ characters of $b$.
+
+$$
+L(i, j) = \begin{cases} 0 & \text{if } i = 0 \text{ or } j = 0 \\ L(i-1, j-1) + 1 & \text{if } a_i = b_j \\ \max\big(L(i-1, j),\; L(i, j-1)\big) & \text{otherwise} \end{cases}
+$$
+
+If the last characters match, they are part of the LCS; otherwise, one of them is not, and we keep the best of discarding either one. The table has $(|a| + 1) \times (|b| + 1)$ cells: $O(|a| \cdot |b|)$. The `diff` tool that compares versions of a file is based on this idea, applied to lines instead of characters.
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=lcs) fills the table of these two words, or of yours, and recovers the letters.
+:::
+
+<ProofLink to="/concepts/dynamic-programming/proofs#the-lcs-recurrence-is-correct" title="The LCS recurrence is correct" />
+
+### Edit distance
+
+The **edit distance** (or Levenshtein distance) between two strings is the minimum number of single-character **insertions**, **deletions** and **substitutions** needed to transform one into the other. For example, `KITTEN` → `SITTING` needs 3 operations: substitute K by S, substitute E by I, insert G.
+
+<Figure caption="An optimal alignment of KITTEN and SITTING: two substitutions and one insertion, edit distance 3.">
+  <FigEditDistance />
+</Figure>
+
+$$
+D(i, j) = \min \begin{cases} D(i-1, j) + 1 & \text{(delete } a_i\text{)} \\ D(i, j-1) + 1 & \text{(insert } b_j\text{)} \\ D(i-1, j-1) + (a_i \ne b_j\ ?\ 1 : 0) & \text{(substitute, or keep if equal)} \end{cases}
+$$
+
+with $D(i, 0) = i$ and $D(0, j) = j$. The complete table for `KITTEN` (rows) and `SITTING` (columns):
+
+| | ∅ | S | I | T | T | I | N | G |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ∅ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| K | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| I | 2 | 2 | 1 | 2 | 3 | 4 | 5 | 6 |
+| T | 3 | 3 | 2 | 1 | 2 | 3 | 4 | 5 |
+| T | 4 | 4 | 3 | 2 | 1 | 2 | 3 | 4 |
+| E | 5 | 5 | 4 | 3 | 2 | 2 | 3 | 4 |
+| N | 6 | 6 | 5 | 4 | 3 | 3 | 2 | **3** |
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=edit) fills this table step by step, and finds the three changes. Try it with your own words.
+:::
+
+<ProofLink to="/concepts/dynamic-programming/proofs#the-edit-distance-recurrence-is-correct" title="The edit distance recurrence is correct" />
+
+Spelling correctors use it to suggest the closest dictionary words, and bioinformatics uses weighted variants to align DNA sequences.
+
+<Origin who="Robert A. Wagner and Michael J. Fischer" year="1974" title="The string-to-string correction problem" venue="Journal of the ACM 21(1):168–173" url="https://doi.org/10.1145/321796.321811">
+  The distance itself was defined by Vladimir Levenshtein in 1965; Wagner and Fischer gave the dynamic programming algorithm (also for the LCS).
+</Origin>
+
+:::warning Common mistakes
+
+- **Mixing string indices and table indices.** $L(i, j)$ refers to prefixes of lengths $i$ and $j$, so character $i$ is at position $i - 1$.
+
+:::
+
+---
+
+## Summary
+
+| Problem | Subproblems | Recurrence (idea) | Complexity |
+| :--- | :--- | :--- | :--- |
+| River | $C(i, j)$: from dock $i$ to dock $j$ | direct trip, or a stop at $k$ | $O(n^3)$ |
+| LCS | $L(i, j)$: prefixes of both strings | match, or discard one character | $O(\lvert a \rvert \cdot \lvert b \rvert)$ |
+| Edit distance | $D(i, j)$: prefixes of both strings | delete, insert or substitute | $O(\lvert a \rvert \cdot \lvert b \rvert)$ |
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **🚣 The route on the river.** Extend the river algorithm to store the intermediate dock of each minimum, and write a method that prints the cheapest route between two docks.
+- **🔤 LCS.** Implement the LCS algorithm, including the reconstruction of the subsequence, and test it with two versions of a short text.
+- **✏️ Edit distance by hand.** Fill the table for two short words of your choice, and recover the operations by going back from the last cell.
+
+</div>

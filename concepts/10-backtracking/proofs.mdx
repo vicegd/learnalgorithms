@@ -32,6 +32,6 @@ The "first solution" scheme visits the same nodes in the same order until the fi
 
 Two consequences:
 - The bound must be a true lower bound. If it can exceed the real cost of the best solution below $x$, the argument breaks, and the optimum can be pruned.
-- The simplest bound is the **cost accumulated so far** when costs are non-negative, as in the [task assignment by backtracking](./02-classic-problems.mdx#task-assignment): adding more decisions can only increase the cost. Better bounds also estimate the cost still to come.
+- The simplest bound is the **cost accumulated so far** when costs are non-negative, as in the [task assignment by backtracking](./03-tours-assignments-and-sudoku.mdx#task-assignment): adding more decisions can only increase the cost. Better bounds also estimate the cost still to come.
 
 For **maximization** everything is mirrored: an upper bound $\hat{v}(x)$, and $x$ is discarded when $\hat{v}(x) \le$ the best value found.

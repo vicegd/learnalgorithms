@@ -161,13 +161,13 @@ If your data is a graph, the structure is already decided. What you have to choo
 | In what order do I do tasks that depend on others? Is there a cycle? | [Topological order](./04-topological-order.mdx) | $n + m$ |
 | Which groups of nodes can all reach each other, with directed edges? | [Strongly connected components](../16-graphs-text-and-geometry/01-strongly-connected-components.mdx) | $n + m$ |
 | Are these two connected, while edges keep arriving? | [Union-find](./05-disjoint-sets.mdx) | practically constant |
-| What is the cheapest path from one node, without negative weights? | [Dijkstra](../08-greedy-algorithms/03-shortest-paths.mdx) | $m \log n$ |
-| And with negative weights? | [Bellman-Ford](../09-dynamic-programming/03-shortest-paths.mdx#bellman-ford-with-at-most-k-edges) | $n \cdot m$ |
-| And between **all** the pairs of nodes? | [Floyd-Warshall](../09-dynamic-programming/03-shortest-paths.mdx#floyd-warshall-all-the-pairs) | $n^3$ |
+| What is the cheapest path from one node, without negative weights? | [Dijkstra](../08-greedy-algorithms/04-shortest-paths.mdx) | $m \log n$ |
+| And with negative weights? | [Bellman-Ford](../09-dynamic-programming/04-shortest-paths.mdx#bellman-ford-with-at-most-k-edges) | $n \cdot m$ |
+| And between **all** the pairs of nodes? | [Floyd-Warshall](../09-dynamic-programming/04-shortest-paths.mdx#floyd-warshall-all-the-pairs) | $n^3$ |
 | What is the cheapest path to **one** destination, with a good estimate of what is left? | [A\*](../11-branch-and-bound/01-branch-and-bound-scheme.mdx#branch-and-bound-and-a) | depends on the estimate |
-| How do I connect everything at the lowest cost? | [Prim or Kruskal](../08-greedy-algorithms/02-classic-problems.mdx#minimum-spanning-trees-prim-and-kruskal) | $m \log n$ |
+| How do I connect everything at the lowest cost? | [Prim or Kruskal](../08-greedy-algorithms/03-heuristics-and-spanning-trees.mdx#minimum-spanning-trees-prim-and-kruskal) | $m \log n$ |
 | How much fits through the network? Who does which task? | [Maximum flow and matching](../16-graphs-text-and-geometry/02-maximum-flow.mdx) | $n \cdot m^2$ |
-| How many colors do I need so that no neighbors share one? | [Backtracking](../10-backtracking/02-classic-problems.mdx#graph-coloring), or [greedy](../08-greedy-algorithms/02-classic-problems.mdx#graph-coloring) if an approximation is enough | exponential, or $n^2$ |
+| How many colors do I need so that no neighbors share one? | [Backtracking](../10-backtracking/03-tours-assignments-and-sudoku.mdx#graph-coloring), or [greedy](../08-greedy-algorithms/03-heuristics-and-spanning-trees.mdx#graph-coloring) if an approximation is enough | exponential, or $n^2$ |
 | What is the shortest tour that visits every node? | [Branch and bound](../11-branch-and-bound/02-classic-problems.mdx#the-traveling-salesman) | exponential, or [twice the best at most](../17-randomness-and-approximation/02-approximation-algorithms.mdx#the-traveling-salesman-with-a-tree) in $n^2$ |
 
 Here $n$ is the number of nodes and $m$ the number of edges.

@@ -139,7 +139,7 @@ export function kruskalCost(n, edges) {
 }
 
 export const spanningTree = {
-  id: 'spanning-tree', topic: 'greedy', title: 'Minimum spanning tree', lesson: '/concepts/greedy-algorithms/classic-problems#minimum-spanning-trees-prim-and-kruskal',
+  id: 'spanning-tree', topic: 'greedy', title: 'Minimum spanning tree', lesson: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#minimum-spanning-trees-prim-and-kruskal',
   make(rng) {
     const edges = weightedGraph(rng, 5, 3);
     const {cost, used, dropped} = kruskalCost(5, edges);
@@ -256,7 +256,7 @@ export function editTable(a, b) {
 const WORDS = [['SUN', 'SNOW'], ['CASA', 'CAUSA'], ['STONE', 'NOTES'], ['TREE', 'THREE'], ['HEAP', 'HELP'], ['GRAPH', 'GRASP'], ['STACK', 'TASK'], ['PATH', 'PART'], ['TABLE', 'CABLE'], ['MERGE', 'EMERGE'], ['SORT', 'SHORT'], ['QUEUE', 'QUEEN']];
 
 const stringCell = (id, title, table, text, explain) => ({
-  id, topic: 'dp', title, lesson: '/concepts/dynamic-programming/classic-problems#dynamic-programming-on-strings',
+  id, topic: 'dp', title, lesson: '/concepts/dynamic-programming/sequences-and-strings#dynamic-programming-on-strings',
   make(rng) {
     const [a, b] = rng.pick(WORDS);
     const t = table(a, b);

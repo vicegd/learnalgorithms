@@ -241,7 +241,7 @@ And the pseudo-polynomial algorithms? The knapsack is solved in $O(n \cdot W)$, 
 "It is NP-hard" is not the end of the conversation. It means that we have to give up **one** of these three things: being always exact, being always fast, or accepting any input.
 
 - **The data is small.** With 20 elements, brute force, [backtracking](../10-backtracking/01-backtracking-scheme.mdx) or [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) are enough. With good bounds, often with many more.
-- **The data is special.** Small integer weights: [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx). A graph that is a tree: [many hard problems become linear](../09-dynamic-programming/04-intervals-subsets-and-trees.mdx#trees-from-the-leaves-to-the-root).
+- **The data is special.** Small integer weights: [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx). A graph that is a tree: [many hard problems become linear](../09-dynamic-programming/05-intervals-subsets-and-trees.mdx#trees-from-the-leaves-to-the-root).
 - **A good solution is enough.** A [greedy](../08-greedy-algorithms/01-greedy-method.mdx) heuristic, improved with small changes ([local search](../17-randomness-and-approximation/03-local-search.mdx)), usually comes close to the optimum.
 - **A good solution with a guarantee.** An [**approximation algorithm**](../17-randomness-and-approximation/02-approximation-algorithms.mdx) proves how far from the optimum it can be.
 - **Somebody has already done it.** The solvers of integer programming and of SAT solve enormous real instances, although they are exponential in the worst case.

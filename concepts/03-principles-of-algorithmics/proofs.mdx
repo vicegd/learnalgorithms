@@ -8,13 +8,13 @@ description: "Formal proofs for Chapter 3: correctness and optimality of the lin
 
 # Proofs: Principles of Algorithmics
 
-The [case study](./02-case-study-pairwise.mdx) solves the maximum pairwise product with a single pass over the array. This page proves that the result is always correct, and that no algorithm can be asymptotically faster. The proof technique (a loop invariant) is explained in [Induction, Correctness and Recurrences](../20-mathematical-background/05-induction-and-recurrences.mdx).
+The [case study](./03-case-study-pairwise.mdx) solves the maximum pairwise product with a single pass over the array. This page proves that the result is always correct, and that no algorithm can be asymptotically faster. The proof technique (a loop invariant) is explained in [Induction, Correctness and Recurrences](../20-mathematical-background/05-induction-and-recurrences.mdx).
 
 ***
 
 ## The linear maximum pairwise product is correct
 
-The [optimal linear solution](./02-case-study-pairwise.mdx#step-7-the-optimal-linear-solution) scans the numbers once, keeping `max1` and `max2`.
+The [optimal linear solution](./03-case-study-pairwise.mdx#step-7-the-optimal-linear-solution) scans the numbers once, keeping `max1` and `max2`.
 
 **Claim.** For non-negative numbers $a_0, \dots, a_{n-1}$ with $n \ge 2$, the method returns the maximum product of two elements at different positions.
 

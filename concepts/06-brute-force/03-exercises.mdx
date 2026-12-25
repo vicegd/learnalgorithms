@@ -98,7 +98,7 @@ Each extra character multiplies the time by 62: with 10 characters, case (b) wou
 
 <ToStatement n="6.4" id="the-closest-pair-of-points" />
 
-<span id="sol-magic-squares-by-brute-force"></span>**6.5.** There are 9 positions for the number 1, 8 for the 2, and so on: $9! = 362{,}880$ fillings. Only 8 are magic (they are rotations and reflections of a single square), so brute force examines $362{,}872$ candidates in vain: all but 1 in every $45{,}360$. The magic sum is **15**: the three rows contain all the numbers, which add up to $1 + 2 + \dots + 9 = 45$, so each row adds up to $45 / 3 = 15$. The [backtracking](../10-backtracking/02-classic-problems.mdx#magic-squares) version of this search prunes a partial filling as soon as a row cannot add up to 15, and examines far fewer nodes.
+<span id="sol-magic-squares-by-brute-force"></span>**6.5.** There are 9 positions for the number 1, 8 for the 2, and so on: $9! = 362{,}880$ fillings. Only 8 are magic (they are rotations and reflections of a single square), so brute force examines $362{,}872$ candidates in vain: all but 1 in every $45{,}360$. The magic sum is **15**: the three rows contain all the numbers, which add up to $1 + 2 + \dots + 9 = 45$, so each row adds up to $45 / 3 = 15$. The [backtracking](../10-backtracking/03-tours-assignments-and-sudoku.mdx#magic-squares) version of this search prunes a partial filling as soon as a row cannot add up to 15, and examines far fewer nodes.
 
 <ToStatement n="6.5" id="magic-squares-by-brute-force" />
 

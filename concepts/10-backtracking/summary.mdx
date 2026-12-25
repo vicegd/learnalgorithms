@@ -1,7 +1,7 @@
 ---
 title: "Summary: Backtracking"
 sidebar_label: Summary
-sidebar_position: 3.5
+sidebar_position: 4.5
 tags: [Summary, Backtracking]
 description: "Chapter 10 summary: key ideas, backtracking schemes at a glance, and when to use backtracking."
 ---
@@ -20,7 +20,7 @@ Everything on one page, to review the chapter before moving on.
 - Two schemes: **first solution** (stop as soon as one is found) and **all solutions** (enumerate, count or keep the best).
 - **Pruning** and a good **ordering** of the candidates make the difference between a usable algorithm and brute force.
 - The worst-case time is usually exponential or factorial; the memory is only $O(h)$ for the stack.
-- Against a rival, the levels of the tree alternate: **minimax** chooses the best result that can be guaranteed, and **alpha-beta** pruning gives the same one without looking at what one of the two would never allow ([Games and Minimax](./03-games-and-minimax.mdx)).
+- Against a rival, the levels of the tree alternate: **minimax** chooses the best result that can be guaranteed, and **alpha-beta** pruning gives the same one without looking at what one of the two would never allow ([Games and Minimax](./04-games-and-minimax.mdx)).
 
 ## At a glance
 
@@ -36,7 +36,7 @@ Everything on one page, to review the chapter before moving on.
 | Sudoku | Degree at most 9 | $O(9^e)$, $e$ empty cells | Row, column and box checks |
 | A game, $d$ moves ahead | Degree $b$, height $d$ | $O(b^d)$ | Alpha-beta |
 
-The problems are in [Classic Problems](./02-classic-problems.mdx), and the game, in [Games and Minimax](./03-games-and-minimax.mdx).
+The problems are in [Permutations, Subsets and Queens](./02-classic-problems.mdx) and in [Tours, Assignments and Sudoku](./03-tours-assignments-and-sudoku.mdx), and the game, in [Games and Minimax](./04-games-and-minimax.mdx).
 
 ## When to use it
 

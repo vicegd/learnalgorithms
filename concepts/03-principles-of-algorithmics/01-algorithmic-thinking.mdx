@@ -1,9 +1,8 @@
 ---
-
 sidebar_position: 1
 title: Algorithmic Thinking
 tags: [Foundations, Introduction, Theory]
-description: "What an algorithm is, how to specify it formally with Knuth properties, and why correctness and efficiency matter."
+description: "What an algorithm is, how to specify it formally with Knuth's properties, and why a program that works on a few examples may not be one."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -19,9 +18,6 @@ As software engineers, it is not enough that a program "works" on the examples w
 - Where the word *algorithm* comes from, and how the idea evolved from medieval arithmetic to modern computing.
 - How to move from an intuitive definition ("a recipe") to a formal one, based on Knuth's five properties and on the notion of a **problem specification**.
 - Why a piece of code that works on a few examples is not necessarily an algorithm, illustrated with several versions of the factorial.
-- What makes some problems "simple" and others hard, and what we mean by the **cost** and **efficiency** of a solution.
-- How decomposition and abstraction help us tackle complex problems, and why algorithm design has no universal recipe.
-- Where algorithms show up in real life and in technical job interviews, and how this course prepares you for both.
 :::
 
 ---
@@ -442,158 +438,6 @@ This version is also **iterative**. The recursive versions need one stack frame 
 
 ---
 
-## Algorithms and Computer Science
-
-The primary purpose of most programs is to **store and retrieve information**, and to transform it. To do so efficiently we need two things that cannot be separated:
-
-- **Data structures**, which organize information in memory, and
-- **Algorithms**, which operate on those structures.
-
-Niklaus Wirth, the creator of Pascal, summarized this idea in the title of his classic 1976 book: ***Algorithms + Data Structures = Programs***. Choosing a good algorithm with an inappropriate data structure (or vice versa) usually leads to poor results. The main data structures are explained and compared in [Part 0](../02-trees-and-graphs/06-choosing-a-structure.mdx).
-
-:::tip The goal of this course
-This course is about helping you **understand how to structure information to support efficient processing in order to solve problems**. Every chapter adds new tools to that same goal: analyzing the cost of a solution, and designing strategies that keep that cost under control.
-:::
-
----
-
-## Simple and Not-So-Simple Problems
-
-Not all programming problems are equally challenging from an algorithmic point of view.
-
-**Simple programming problems** share three features:
-- They can be solved with a **linear scan**: going through the data once.
-- It is difficult to do better, because every element must be read at least once.
-- The **obvious** approach works.
-
-Computing the sum of a list, its maximum element or the number of elements that satisfy a condition are typical examples. You can find implementations of the first two in the code repository ([`sum`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/sum) and [`maximum`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/maximum)).
-
-**Not-so-simple problems** are different:
-- It is **not clear how to solve them** at first sight.
-- The simple ideas are **too slow** for realistic input sizes.
-- They often require **optimization**: among many valid solutions, we want the best one.
-
-Finding the shortest route between two cities, scheduling exams so that no student has two at the same time, or packing the most valuable set of items into a limited space all belong to this second group. These are the problems that this course focuses on.
-
-<details>
-  <summary>🧠 <strong>Checkpoint: Which kind of problem?</strong></summary>
-
-  **Question:** Which of the following problems is most representative of the problems this course focuses on? (a) find the median of a list of numbers, (b) find the first number of a list, (c) find the most interesting element of a list.
-
-  **Answer:** (a), the median. Option (b) is trivial: it requires a single access. Option (c) is tempting, but it is **not a computational problem at all**: "most interesting" has no precise definition, so no algorithm can be correct or incorrect for it. Finding the median, on the other hand, is a well-defined problem where the obvious approach (sorting the whole list) works but is not optimal, and where clever algorithms do better. This is exactly the kind of problem we will study.
-
-</details>
-
----
-
-## Two Goals When Designing a Solution
-
-When we design a computer program, we typically pursue two goals that are sometimes in tension:
-
-1. To design an algorithm that is **easy to understand, code and debug**.
-2. To design an algorithm that makes an **efficient use of the computer's resources**.
-
-The ideal, of course, is to achieve both. The first goal is the main concern of other areas of computing (software engineering, programming methodology, testing). **This course focuses on the second goal**, without forgetting the first: an efficient algorithm that nobody can understand or maintain is rarely a good engineering solution.
-
-### Cost and efficiency
-
-Two terms will appear throughout the course:
-
-- The **cost** of a solution is the amount of resources it consumes.
-- A solution is **efficient** if it solves the problem within the required resource constraints.
-
-Note that efficiency is **relative to the constraints**. A sorting program that takes ten seconds may be perfectly efficient for a nightly batch process and completely unacceptable for an interactive web page.
-
-Which resources can an algorithm consume?
-
-- **Execution time**, the most commonly analyzed resource.
-- **Memory** (space), both for the data and for auxiliary structures such as the call stack.
-- **Input/output and storage accesses**, which can dominate the cost when data does not fit in main memory.
-- **Network communication**, essential in distributed systems.
-- **Energy**, increasingly important in mobile devices and data centers.
-- **Number of processors or cores**, in parallel algorithms.
-
-In this course we will focus mainly on **time** and **memory**. As you will see in the case study of the next lesson, these two resources often compete: saving time may cost memory, and vice versa, so we will frequently look for a reasonable compromise.
-
----
-
-## How Can We Solve Complex Problems?
-
-The universal strategy for dealing with complexity, in algorithms and in engineering in general, is **decomposition**: dividing the problem into **subproblems** so that:
-
-- each subproblem is **well detailed** (it has its own precise specification),
-- each subproblem can be **solved independently**, and
-- the solutions of the subproblems can be **combined** into a solution of the original problem.
-
-At first, we do not need to know *how* each subproblem will be solved; we only need to know that it *can* be solved and what it guarantees. This is the concept of **abstraction**: we reason about a component through its contract, not through its internal details. For example, when we design an algorithm that needs a sorted list, we can simply assume a `sort` operation with a known cost, and worry about how to implement it later.
-
-Many of the algorithm design paradigms in this course are, in essence, different ways of decomposing a problem:
-
-| Paradigm | How the problem is decomposed |
-| :--- | :--- |
-| **Divide and conquer** | Into independent subproblems of the same kind, whose solutions are combined. |
-| **Dynamic programming** | Into overlapping subproblems, whose solutions are stored to avoid recomputing them. |
-| **Greedy algorithms** | Into a sequence of local decisions, each one taken and never undone. |
-| **Backtracking** | Into a sequence of decisions explored systematically, undoing the ones that lead to dead ends. |
-| **Branch and bound** | Like backtracking, but using estimates to explore the most promising options first and discard hopeless ones. |
-
----
-
-## Algorithm Design Is Difficult
-
-There is **no general procedure for designing a good algorithm**. There is no formula that, given any problem, produces the best algorithm for it. What exists is a collection of **paradigms** (like those in the table above), techniques for analyzing cost, and a large body of known algorithms that can be adapted.
-
-Aho, Hopcroft and Ullman, in their classic *The Design and Analysis of Computer Algorithms* (1974), put it this way: perhaps the most important principle for the good algorithm designer is to **refuse to be content**. The first solution that works is rarely the best one. Good designers keep asking: *can I do better? Where is the time going? Is all this memory really necessary?* The case study in the next lesson follows exactly this attitude, improving a solution step by step.
-
----
-
-## Algorithms in Real Life
-
-Algorithms are no longer confined to textbooks and servers: they make decisions that affect people's lives every day. A quick look at news headlines from recent years shows the variety:
-
-- **Generative AI and Large Language Models (LLMs).** Modern chatbots, coding assistants and conversational search tools rely on algorithms at every layer: subword tokenization, attention and matrix multiplication over massive tensors, key-value caching, and decoding strategies that choose each output token in milliseconds. Here, algorithmic complexity directly determines response time, GPU memory and energy consumption.
-- **Recommendation and entertainment.** In 2009, Netflix awarded a one-million-dollar prize to a team of researchers (*BellKor's Pragmatic Chaos*) for improving the accuracy of its movie recommendation algorithm. Streaming platforms also use algorithms to estimate how much a piece of content is worth.
-- **Science and health.** Algorithms compete to predict the structure of proteins (a field in which DeepMind's AlphaFold achieved a historic breakthrough) and to help design personalized cancer vaccines.
-- **Safety-critical systems.** Aircraft, drones and medical devices are controlled by algorithms. News reports have attributed crashes of military drones to poor software design, a reminder that an algorithmic error can destroy expensive equipment or put lives at risk.
-- **Society and fairness.** Translation systems have reproduced gender stereotypes, content moderation algorithms have flagged harmless publications, changes to social network feeds have influenced which news people see, and automatic pricing has raised the cost of products during emergencies.
-- **Perception.** Computer vision algorithms now match or surpass human performance on some image recognition tasks.
-
-These examples show that the properties studied in this chapter are not academic details. **Correctness** matters because a wrong answer can have real consequences. **Efficiency** matters because many of these systems process billions of items. And, increasingly, we also ask algorithms to be **fair, transparent and explainable**, so that people can understand and question the decisions that affect them.
-
----
-
-## Algorithms in Technical Interviews
-
-Algorithmic questions are a standard part of technical interviews for software development positions. Many classic interview questions correspond directly to topics in this course:
-
-| Typical interview question | Where you will study it |
-| :--- | :--- |
-| Sort a sequence of elements under some rule (for example, without nested loops). | Sorting algorithms; divide and conquer (Mergesort, Quicksort). |
-| Compute the $n$-th Fibonacci number, usually recursively. | Recursion; divide and conquer; dynamic programming. |
-| Solve the Towers of Hanoi with $n$ discs. | Recursion; divide and conquer. |
-| Solve a Sudoku. | Backtracking. |
-| Escape from a maze in the minimum number of steps. | Backtracking; branch and bound; graph search. |
-| Solve a sliding puzzle (such as the 15-puzzle). | Branch and bound. |
-| Maximize the value carried in a backpack with a weight limit (knapsack problem). | Greedy algorithms; dynamic programming; backtracking; branch and bound. |
-
-Interviewers also ask conceptual questions, such as: *What is an algorithm? What is the time complexity of an algorithm? What is the space complexity of Insertion sort? What is the difference between the best and the worst case? How does Quicksort work? What is asymptotic analysis? What are the main approaches to designing algorithms?* By the end of this course, you should be able to answer all of them with confidence.
-
-:::info What interviewers really evaluate
-In an algorithmic interview, the final code is only part of the evaluation. Interviewers want to see whether you **clarify the problem** (input domain, edge cases), start from a correct solution, **analyze its cost** and then **improve it**. In other words, they evaluate algorithmic thinking, exactly the skill this course is designed to develop.
-:::
-
----
-
-## Why We Study This Discipline
-
-Studying algorithmics is not about memorizing a catalog of programming tricks. It is about internalizing a way of thinking that remains valuable as languages, frameworks and platforms change.
-
-1. **It is important for all branches of computer science.** Databases, operating systems, networks, compilers, graphics, artificial intelligence and security all rely on efficient algorithms and data structures.
-2. **It plays a key role in technological innovation.** Search engines, route planners, compression formats, cryptography and machine learning are, at their core, algorithmic achievements.
-3. **It is independent of languages and tools.** Today's Java, Python or Rust will evolve or be replaced, but the reasons why one strategy scales better than another remain valid across languages, compilers and hardware generations.
-4. **It helps you think about how to solve problems.** Algorithmic thinking trains you to focus on the underlying structure of a problem—what must be computed and how its cost grows—rather than on language-specific syntax or implementation details.
-5. **It lets you evaluate designs before building them.** By analyzing how a strategy behaves as the input grows, you can detect bottlenecks early and compare alternatives on paper, instead of discovering the problem after months of development.
-6. **It is challenging, and good for the brain.** Designing an elegant algorithm is an intellectual exercise that combines creativity and rigor.
 
 :::warning Common mistakes
 
@@ -611,9 +455,6 @@ Studying algorithmics is not about memorizing a catalog of programming tricks. I
 - An algorithm solves a **problem**, defined by a **specification** (precondition and postcondition) that applies to all its **instances**.
 - Knuth's five properties (**finiteness, definiteness, input, output and effectiveness**) form the minimal contract of an algorithm.
 - Code that works on a few examples is not necessarily an algorithm: the factorial shows how domain checks, error handling and machine limits (overflow, stack size) are part of the design.
-- This course focuses on **efficiency**: solving problems within resource constraints, mainly time and memory.
-- Complex problems are tackled through **decomposition** and **abstraction**, the basis of the design paradigms of the course.
-- There is no universal recipe for designing algorithms: good designers **refuse to be content** with their first solution.
 
 ---
 

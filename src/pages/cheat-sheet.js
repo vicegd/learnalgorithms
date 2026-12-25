@@ -545,7 +545,7 @@ export const ALGORITHMS = [
     space: 'O(n²)',
     props: [],
     notes: 'Always goes to the square with the fewest exits. It usually finds a tour, but it may fail.',
-    lessonUrl: '/concepts/greedy-algorithms/classic-problems#the-knights-tour',
+    lessonUrl: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#the-knights-tour',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
   {
@@ -558,7 +558,7 @@ export const ALGORITHMS = [
     space: 'O(n)',
     props: [],
     notes: 'Fast heuristic, but does not guarantee the global minimum cost.',
-    lessonUrl: '/concepts/greedy-algorithms/classic-problems#assigning-tasks-to-agents',
+    lessonUrl: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#assigning-tasks-to-agents',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
   {
@@ -571,7 +571,7 @@ export const ALGORITHMS = [
     space: 'O(n)',
     props: [],
     notes: 'n nodes and m edges; O(n²) with a matrix. A valid coloring, though not always with the fewest colors.',
-    lessonUrl: '/concepts/greedy-algorithms/classic-problems#graph-coloring',
+    lessonUrl: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#graph-coloring',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
   {
@@ -584,7 +584,7 @@ export const ALGORITHMS = [
     space: 'O(n + m)',
     props: ['Exact'],
     notes: 'n nodes and m edges. Prim with a priority queue, or Kruskal with union-find; Prim with a matrix is O(n²).',
-    lessonUrl: '/concepts/greedy-algorithms/classic-problems#minimum-spanning-trees-prim-and-kruskal',
+    lessonUrl: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#minimum-spanning-trees-prim-and-kruskal',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
   {
@@ -664,7 +664,7 @@ export const ALGORITHMS = [
     space: 'O(n²)',
     props: ['Exact'],
     notes: 'All-pairs minimum cost along a DAG of river piers.',
-    lessonUrl: '/concepts/dynamic-programming/classic-problems#cheaper-travel-on-the-river',
+    lessonUrl: '/concepts/dynamic-programming/sequences-and-strings#cheaper-travel-on-the-river',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
   {
@@ -677,7 +677,7 @@ export const ALGORITHMS = [
     space: 'O(n · m)',
     props: ['Exact'],
     notes: '2D table over prefixes of two strings of lengths n and m.',
-    lessonUrl: '/concepts/dynamic-programming/classic-problems#longest-common-subsequence-lcs',
+    lessonUrl: '/concepts/dynamic-programming/sequences-and-strings#longest-common-subsequence-lcs',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
   {
@@ -690,7 +690,7 @@ export const ALGORITHMS = [
     space: 'O(n · m)',
     props: ['Exact'],
     notes: 'Minimum insertions, deletions, and substitutions between two strings.',
-    lessonUrl: '/concepts/dynamic-programming/classic-problems#edit-distance',
+    lessonUrl: '/concepts/dynamic-programming/sequences-and-strings#edit-distance',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
   {
@@ -796,7 +796,7 @@ export const ALGORITHMS = [
     space: 'O(n²)',
     props: [],
     notes: 'Finds one or all tours; Warnsdorff ordering dramatically speeds up first solution.',
-    lessonUrl: '/concepts/backtracking/classic-problems#knights-tour',
+    lessonUrl: '/concepts/backtracking/tours-assignments-and-sudoku#knights-tour',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
   {
@@ -809,7 +809,7 @@ export const ALGORITHMS = [
     space: 'O(n)',
     props: ['Exact'],
     notes: 'n nodes and c colors. Finds a coloring with c colors, or proves that there is none.',
-    lessonUrl: '/concepts/backtracking/classic-problems#graph-coloring',
+    lessonUrl: '/concepts/backtracking/tours-assignments-and-sudoku#graph-coloring',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
   {
@@ -822,7 +822,7 @@ export const ALGORITHMS = [
     space: 'O(n)',
     props: ['Exact'],
     notes: 'Exact, with pruning. For large cases, the Hungarian algorithm (not in the course) does it in O(n³).',
-    lessonUrl: '/concepts/backtracking/classic-problems#task-assignment',
+    lessonUrl: '/concepts/backtracking/tours-assignments-and-sudoku#task-assignment',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
   {
@@ -835,7 +835,7 @@ export const ALGORITHMS = [
     space: 'O(k)',
     props: [],
     notes: 'k empty cells; row/column/box constraints prune almost all invalid branches.',
-    lessonUrl: '/concepts/backtracking/classic-problems#sudoku',
+    lessonUrl: '/concepts/backtracking/tours-assignments-and-sudoku#sudoku',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
   {

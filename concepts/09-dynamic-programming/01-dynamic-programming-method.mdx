@@ -259,7 +259,7 @@ Compare with greedy algorithms: both require **optimal substructure**, but a gre
 5. **Reconstruct the solution itself**, if needed, by tracing back through the table which choice produced each optimal value (for example, *which* objects go in the knapsack, not only their total value).
 6. **Analyze the complexity:** number of cells × cost per cell, both in time and in memory.
 
-The next lesson follows these six steps for every problem, starting with simple ones (binomial coefficients) and ending with the knapsack and string problems.
+The next two lessons follow these six steps for every problem, starting with simple ones (binomial coefficients) and ending with two problems on strings.
 
 :::tip Saving memory
 Often a cell depends only on the previous row (or the previous few values). Then it is enough to keep **one or two rows** instead of the whole table: the iterative Fibonacci that keeps only the last two values is the dynamic programming solution with the table reduced to two variables, $O(1)$ memory. The price is that reconstructing the solution (not just its value) usually needs the whole table.
@@ -272,7 +272,7 @@ Often a cell depends only on the previous row (or the previous few values). Then
 Dynamic programming appears in many fields:
 
 - **Route planning and robotics:** from a map of the environment and a goal, dynamic programming computes the best path **from every possible starting location** at once (a *policy*), which is valuable when movements may fail and the robot or the car must re-plan constantly. The short film *Dynamic Programming - Artificial Intelligence for Robotics* explains it with the example of a self-driving car.
-- **Bioinformatics:** aligning DNA or protein sequences (a variant of the edit distance of the next lesson).
+- **Bioinformatics:** aligning DNA or protein sequences (a variant of the [edit distance](./03-sequences-and-strings.mdx#edit-distance)).
 - **Text processing:** spelling correctors, the `diff` tool that compares files, line breaking in word processors.
 - **Shortest paths:** the Floyd-Warshall and Bellman-Ford algorithms.
 - **Operations research and economics:** inventory management, resource allocation, investment planning.

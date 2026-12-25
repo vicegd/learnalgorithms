@@ -1,7 +1,7 @@
 ---
 title: "The Story Behind Huffman Coding"
 sidebar_label: "Story: Huffman Coding"
-sidebar_position: 2.3
+sidebar_position: 3.3
 tags: [Greedy Algorithms, Huffman Coding, History]
 prerequisites:
   - /concepts/greedy-algorithms/greedy-method
@@ -11,7 +11,7 @@ description: "How a student trying to skip an exam in 1951 invented Huffman codi
 # The Story Behind Huffman Coding
 
 :::info Complementary reading
-A story to read after [Classic Greedy Problems](./02-classic-problems.mdx): where one of the best-known greedy algorithms came from, how it works on a small example, and why it is still everywhere.
+A story to read after [Heuristics and Spanning Trees](./03-heuristics-and-spanning-trees.mdx): where one of the best-known greedy algorithms came from, how it works on a small example, and why it is still everywhere.
 :::
 
 Every time you send a photo on WhatsApp, load a website, or play a song on your phone, there’s a mathematical idea from the early 1950s working silently deep inside your device. It was born from a desperate attempt by a student to avoid a university exam, and it ended up becoming one of the structural pillars of the digital age.
@@ -113,7 +113,7 @@ The internet does not operate at this scale just because we have more technologi
 
 ## Why it is a greedy algorithm
 
-Huffman coding follows the [greedy method](./01-greedy-method.mdx) exactly: at every step it takes the locally best choice, merging the two least frequent symbols, and never reconsiders it. Like the other [greedy algorithms that are always optimal](./02-classic-problems.mdx#greedy-algorithms-that-are-always-optimal), its optimality can be proved with an exchange argument: in some optimal code, the two least frequent symbols are siblings at the deepest level of the tree, so merging them first never makes the result worse. With a priority queue to find the two smallest frequencies, building the tree for $n$ different symbols costs $O(n \log n)$.
+Huffman coding follows the [greedy method](./01-greedy-method.mdx) exactly: at every step it takes the locally best choice, merging the two least frequent symbols, and never reconsiders it. Like the other [greedy algorithms that are always optimal](./03-heuristics-and-spanning-trees.mdx#greedy-algorithms-that-are-always-optimal), its optimality can be proved with an exchange argument: in some optimal code, the two least frequent symbols are siblings at the deepest level of the tree, so merging them first never makes the result worse. With a priority queue to find the two smallest frequencies, building the tree for $n$ different symbols costs $O(n \log n)$.
 
 ## Further reading
 
