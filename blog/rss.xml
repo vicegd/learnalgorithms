@@ -40,7 +40,7 @@
             <guid>https://learnalgorithms.dev/blog/why-this-site</guid>
             <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[Why I am writing a free course on algorithms, who it is for, and what it tries to do differently.]]></description>
-            <content:encoded><![CDATA[<p>I have been teaching algorithms for about fourteen years. Every year, the same ideas are the hard ones: recursion, recurrences, divide and conquer, the tables of dynamic programming, branch and bound. And every year I think that a slide is not enough to explain them.</p>
+            <content:encoded><![CDATA[<p>Anyone who studies algorithms finds the same ideas hard: recursion, recurrences, divide and conquer, the tables of dynamic programming, branch and bound. And a slide is not enough to explain them.</p>
 <!-- -->
 <p>A slide reminds you of something that somebody has explained to you. It does not explain it. For that you need examples, drawings, mistakes, and somebody who tells you <strong>why</strong>, and not only how. This site is my attempt to write all that down.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-i-want-it-to-be">What I want it to be<a href="https://learnalgorithms.dev/blog/why-this-site#what-i-want-it-to-be" class="hash-link" aria-label="Direct link to What I want it to be" title="Direct link to What I want it to be" translate="no">​</a></h2>
@@ -50,7 +50,7 @@
 <li class=""><strong>Honest about what fails.</strong> Counterexamples teach as much as examples, so there are many.</li>
 <li class=""><strong>Free, and without accounts.</strong> Your progress stays in your browser.</li>
 </ul>
-<p>It started from my course at the University of Oviedo, but it does not have to end there. If you are learning on your own, it is also for you.</p>
+<p>It started from a university course, but it does not have to end there. If you are learning on your own, it is also for you.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="a-living-text">A living text<a href="https://learnalgorithms.dev/blog/why-this-site#a-living-text" class="hash-link" aria-label="Direct link to A living text" title="Direct link to A living text" translate="no">​</a></h2>
 <p>It will never be finished. I will correct it, extend it and change it whenever I find a better way of explaining something, and I will write here about the changes that matter, and from time to time about teaching.</p>
 <p>If something is not clear, it is probably not your fault. <a class="" href="https://learnalgorithms.dev/ask">Tell me</a>, and I will try to explain it better.</p>]]></content:encoded>
