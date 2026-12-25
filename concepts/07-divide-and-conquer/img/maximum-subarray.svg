@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 240" width="640" height="240" role="img">
+  <title>The best subarray of each half, and the best one that crosses the middle</title>
+  <text class="t-s t-mut" x="200" y="16" text-anchor="middle" dominant-baseline="central">left half</text>
+  <text class="t-s t-mut" x="440" y="16" text-anchor="middle" dominant-baseline="central">right half</text>
+  <rect class="box" x="80" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m" x="110" y="48" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="140" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m" x="170" y="48" text-anchor="middle" dominant-baseline="central">−5</text>
+  <rect class="box-ac" x="200" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m t-b" x="230" y="48" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-ac" x="260" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m t-b" x="290" y="48" text-anchor="middle" dominant-baseline="central">−1</text>
+  <rect class="box-ac" x="320" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m t-b" x="350" y="48" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-ac" x="380" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m t-b" x="410" y="48" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="440" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m" x="470" y="48" text-anchor="middle" dominant-baseline="central">−6</text>
+  <rect class="box" x="500" y="30" width="60" height="36" rx="0"/>
+  <text class="t-m" x="530" y="48" text-anchor="middle" dominant-baseline="central">3</text>
+  <line class="ln-bad" x1="320.0" y1="24.0" x2="320.0" y2="214.0"/>
+  <path class="ln-blue" d="M 206 79 L 206 86 L 254 86 L 254 79"/>
+  <text class="t-s t-blue t-b" x="230.0" y="101" text-anchor="middle" dominant-baseline="central">best: 4</text>
+  <path class="ln-blue" d="M 326 79 L 326 86 L 434 86 L 434 79"/>
+  <text class="t-s t-blue t-b" x="380.0" y="101" text-anchor="middle" dominant-baseline="central">best: 3</text>
+  <line class="ln-ac" x1="314.0" y1="146.0" x2="212.0" y2="146.0"/>
+  <polygon class="ah-ac" points="206.0,146.0 213.3,149.3 213.3,142.7"/>
+  <text class="t-s t-ac" x="260.0" y="162" text-anchor="middle" dominant-baseline="central">−1, then 3</text>
+  <line class="ln-ac" x1="326.0" y1="146.0" x2="428.0" y2="146.0"/>
+  <polygon class="ah-ac" points="434.0,146.0 426.7,142.7 426.7,149.3"/>
+  <text class="t-s t-ac" x="380.0" y="162" text-anchor="middle" dominant-baseline="central">2, then 3</text>
+  <text class="t-s" x="72" y="146" text-anchor="end" dominant-baseline="central">crossing</text>
+  <rect class="box-ac" x="258" y="186" width="124" height="28" rx="4"/>
+  <text class="t-b" x="320" y="200" text-anchor="middle" dominant-baseline="central">3 + 3 = 6</text>
+</svg>

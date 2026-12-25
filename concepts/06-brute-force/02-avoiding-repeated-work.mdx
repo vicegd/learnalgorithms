@@ -1,0 +1,343 @@
+---
+title: "Avoiding Repeated Work: Prefix Sums, Two Pointers and Sliding Windows"
+sidebar_label: Avoiding Repeated Work
+sidebar_position: 2
+tags: [Brute Force, Prefix Sums, Two Pointers, Sliding Window, Arrays, Optimization]
+prerequisites:
+  - /concepts/brute-force/brute-force-and-exhaustive-search
+  - /concepts/first-steps/hash-tables
+description: "Three simple ideas that turn many quadratic brute-force solutions on arrays and strings into linear ones: prefix sums, two pointers and sliding windows."
+---
+
+import FigPrefixSums from './img/prefix-sums.svg';
+import FigTwoPointers from './img/two-pointers.svg';
+import FigSlidingWindow from './img/sliding-window.svg';
+
+# Avoiding Repeated Work
+
+Many brute-force solutions are slow for a simple reason: they do the **same work again and again**. They add up numbers that they have just added, or try pairs that cannot be right. You do not always need a new design technique to fix it. Often it is enough to look at the loops and ask: *what am I calculating twice?*
+
+This lesson shows three ideas that answer that question for arrays and strings. They are short, they appear everywhere (also in technical interviews), and they turn many $O(n^2)$ solutions into $O(n)$.
+
+:::note What you will learn in this lesson
+- **Prefix sums**: prepare the data once, and answer each question in constant time.
+- **Two pointers**: discard many candidates with a single comparison.
+- **Sliding windows**: move from one range to the next one without starting again.
+- How to recognize when each idea can be used, and when it cannot.
+:::
+
+***
+
+## Prefix sums: prepare the data once
+
+**Problem.** A shop keeps its sales of each day. We receive many questions of the form: *how much did we sell from day `from` to day `to`?*
+
+Brute force adds up the days of each question: $O(n)$ per question. With a million days and a million questions, it may be a trillion additions, most of them repeated.
+
+The idea is to calculate once how much has been sold **since the beginning** until each day. A range is then a **subtraction**: what was sold until its end, minus what was sold before its start.
+
+<Figure caption="The sales of a week and their prefix sums. Position i of the second array has the sum of the first i days. The three days from 2 to 4 add up to 17 − 6 = 11.">
+  <FigPrefixSums />
+</Figure>
+
+<CodeTabs id="prefix-sums">
+
+```java showLineNumbers
+// position i has the sum of the first i elements
+long[] prefixSums(int[] a) {
+    long[] prefix = new long[a.length + 1];
+    for (int i = 0; i < a.length; i++)
+        prefix[i + 1] = prefix[i] + a[i];
+    return prefix;
+}
+
+// sum of a[from..to], both included
+long rangeSum(long[] prefix, int from, int to) {
+    return prefix[to + 1] - prefix[from];
+}
+```
+
+```python showLineNumbers
+# position i has the sum of the first i elements
+def prefix_sums(a: list[int]) -> list[int]:
+    prefix = [0] * (len(a) + 1)
+    for i in range(len(a)):
+        prefix[i + 1] = prefix[i] + a[i]
+    return prefix
+
+# sum of a[start..end], both included
+def range_sum(prefix: list[int], start: int, end: int) -> int:
+    return prefix[end + 1] - prefix[start]
+```
+
+```javascript showLineNumbers
+// position i has the sum of the first i elements
+function prefixSums(a) {
+  const prefix = new Array(a.length + 1).fill(0);
+  for (let i = 0; i < a.length; i++)
+    prefix[i + 1] = prefix[i] + a[i];
+  return prefix;
+}
+
+// sum of a[from..to], both included
+function rangeSum(prefix, from, to) {
+  return prefix[to + 1] - prefix[from];
+}
+```
+
+</CodeTabs>
+
+The array has $n + 1$ positions, and the first one is 0: the sum of no days. Without it, the ranges that start on day 0 would need a special case.
+
+Preparing costs $O(n)$, and each question, $O(1)$. For $q$ questions, $O(n + q)$ instead of $O(n \cdot q)$. In exchange, we need $O(n)$ memory, and the data **must not change**: if the sales of one day are corrected, all the sums after it are wrong.
+
+***
+
+## Two pointers: discard without looking
+
+**Problem.** A sorted array has the prices of a shop. Are there two products that cost exactly 10 together?
+
+Brute force tries every pair, $O(n^2)$. But the array is **sorted**, and brute force does not use it. Put one position at each end, `low` and `high`, and look at the sum:
+
+- If it is **too small**, `low` cannot be part of any solution: we have added it to the largest one that remains, and it was not enough. Move `low` forward.
+- If it is **too large**, `high` cannot be part of any solution either, for the opposite reason. Move `high` back.
+
+<Figure caption="Looking for two numbers that add up to 10. Each comparison discards one end for good: five steps, instead of the 15 possible pairs.">
+  <FigTwoPointers />
+</Figure>
+
+<CodeTabs id="two-pointers">
+
+```java showLineNumbers
+// a is sorted; returns two positions that add up to target, or null
+int[] pairWithSum(int[] a, int target) {
+    int low = 0, high = a.length - 1;
+    while (low < high) {
+        int sum = a[low] + a[high];
+        if (sum == target) return new int[] {low, high};
+        if (sum < target) low++;    // a[low] is too small for all the others
+        else high--;                // a[high] is too large for all the others
+    }
+    return null;
+}
+```
+
+```python showLineNumbers
+# a is sorted; returns two positions that add up to target, or None
+def pair_with_sum(a: list[int], target: int) -> list[int] | None:
+    low, high = 0, len(a) - 1
+    while low < high:
+        total = a[low] + a[high]
+        if total == target:
+            return [low, high]
+        if total < target:
+            low += 1     # a[low] is too small for all the others
+        else:
+            high -= 1    # a[high] is too large for all the others
+    return None
+```
+
+```javascript showLineNumbers
+// a is sorted; returns two positions that add up to target, or null
+function pairWithSum(a, target) {
+  let low = 0, high = a.length - 1;
+  while (low < high) {
+    const sum = a[low] + a[high];
+    if (sum === target) return [low, high];
+    if (sum < target) low++;    // a[low] is too small for all the others
+    else high--;                // a[high] is too large for all the others
+  }
+  return null;
+}
+```
+
+</CodeTabs>
+
+Each step moves one of the two ends, so there are at most $n - 1$ steps: $O(n)$. We measured it with 200,000 numbers and a target that no pair reaches: brute force took 6.6 seconds, and the two pointers, less than a millisecond.
+
+If the array is not sorted, sorting it first costs $O(n \log n)$, which is still much better than $O(n^2)$. Another option is a [hash table](../01-first-steps/05-hash-tables.mdx): go through the numbers, and ask whether the one that is missing has already appeared. It is $O(n)$ on average without sorting, but needs $O(n)$ memory.
+
+The same idea with both positions moving **in the same direction** merges two sorted lists, as in [Mergesort](../07-divide-and-conquer/04-classic-problems.mdx#mergesort).
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Unsorted</strong></summary>
+
+  **Question:** What does the algorithm answer for the array 6, 1, 4 and the target 10? Is it right?
+
+  **Answer:** It starts with $6 + 4 = 10$ and finds the pair, by luck. With 6, 4, 1 it adds $6 + 1 = 7$, which is too small, discards the 6, and then $4 + 1 = 5$: it answers that there is no pair, and there is one. The reasoning that discards an end is only valid if the array is **sorted**.
+
+</details>
+
+***
+
+## Sliding windows: update, do not recalculate
+
+### A window of fixed size
+
+**Problem.** Which are the best 3 consecutive days of sales?
+
+Brute force adds up the 3 days of each possible start: $n - k + 1$ sums of $k$ elements, $O(n \cdot k)$. But two consecutive windows are almost the same: **one day enters and another one leaves**.
+
+<Figure caption="The windows of three days. To go from one sum to the next one, add the day that enters and subtract the one that leaves. The best one is the last, with 14.">
+  <FigSlidingWindow />
+</Figure>
+
+<CodeTabs id="sliding-window-fixed">
+
+```java showLineNumbers
+// largest sum of k consecutive elements (1 <= k <= a.length)
+int bestWindow(int[] a, int k) {
+    int sum = 0;
+    for (int i = 0; i < k; i++) sum += a[i];    // the first window
+    int best = sum;
+    for (int i = k; i < a.length; i++) {
+        sum += a[i] - a[i - k];    // one enters, one leaves
+        best = Math.max(best, sum);
+    }
+    return best;
+}
+```
+
+```python showLineNumbers
+# largest sum of k consecutive elements (1 <= k <= len(a))
+def best_window(a: list[int], k: int) -> int:
+    total = sum(a[:k])    # the first window
+    best = total
+    for i in range(k, len(a)):
+        total += a[i] - a[i - k]    # one enters, one leaves
+        best = max(best, total)
+    return best
+```
+
+```javascript showLineNumbers
+// largest sum of k consecutive elements (1 <= k <= a.length)
+function bestWindow(a, k) {
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += a[i];    // the first window
+  let best = sum;
+  for (let i = k; i < a.length; i++) {
+    sum += a[i] - a[i - k];    // one enters, one leaves
+    best = Math.max(best, sum);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+It is $O(n)$, whatever the size of the window.
+
+### A window that grows and shrinks
+
+**Problem.** What is the longest run of consecutive letters of a text without repetitions? In `programming` it is `ogram`, with 5.
+
+Now the size is not fixed. The right end always moves **forward**. If the new letter was already in the window, the left end jumps to just after its previous appearance, so that the window never has repetitions:
+
+<CodeTabs id="sliding-window-variable">
+
+```java showLineNumbers
+int longestWithoutRepeats(String text) {
+    Map<Character, Integer> lastSeen = new HashMap<>();
+    int start = 0, best = 0;    // the window is text[start..end]
+    for (int end = 0; end < text.length(); end++) {
+        char c = text.charAt(end);
+        if (lastSeen.containsKey(c) && lastSeen.get(c) >= start)
+            start = lastSeen.get(c) + 1;    // leave the repeated letter behind
+        lastSeen.put(c, end);
+        best = Math.max(best, end - start + 1);
+    }
+    return best;
+}
+```
+
+```python showLineNumbers
+def longest_without_repeats(text: str) -> int:
+    last_seen = {}
+    start, best = 0, 0    # the window is text[start..end]
+    for end, c in enumerate(text):
+        if c in last_seen and last_seen[c] >= start:
+            start = last_seen[c] + 1    # leave the repeated letter behind
+        last_seen[c] = end
+        best = max(best, end - start + 1)
+    return best
+```
+
+```javascript showLineNumbers
+function longestWithoutRepeats(text) {
+  const lastSeen = new Map();
+  let start = 0, best = 0;    // the window is text[start..end]
+  for (let end = 0; end < text.length; end++) {
+    const c = text[end];
+    if (lastSeen.has(c) && lastSeen.get(c) >= start)
+      start = lastSeen.get(c) + 1;    // leave the repeated letter behind
+    lastSeen.set(c, end);
+    best = Math.max(best, end - start + 1);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+Brute force would look at the $n(n + 1)/2$ possible runs. Here neither of the two ends ever goes back, so the cost is $O(n)$ on average, with a hash table.
+
+Why is it correct not to go back? If a run has a repeated letter, **every longer run that contains it** has it too. When a start fails for one end, it also fails for all the ends after it, so it can be forgotten. Without this property, a window of variable size does not work.
+
+***
+
+## Which one do I use?
+
+| Idea | Signal in the statement | What it needs | Cost |
+| :--- | :--- | :--- | :--- |
+| Prefix sums | Many questions about **ranges** | Data that does not change | $O(n)$ to prepare, $O(1)$ per question |
+| Two pointers | A **pair** with some property | Sorted data, or an order that allows discarding | $O(n)$ |
+| Fixed window | The best $k$ **consecutive** elements | Being able to undo what leaves | $O(n)$ |
+| Variable window | The longest or shortest **run** that meets a condition | A failure that cannot be repaired by growing (or by shrinking) | $O(n)$ |
+
+They do not replace the design techniques of the next chapters: they are the first thing to try before them. The [maximum subarray](../07-divide-and-conquer/06-maximum-subarray.mdx), for example, looks like a window, but its numbers can be negative, and it needs another idea.
+
+:::warning Common mistakes
+
+- **Two pointers on data that is not sorted.** The algorithm ends and gives an answer, but it may be wrong.
+- **A variable window with negative numbers.** "The shortest run that adds up to at least 100" works with positive numbers, because adding elements never decreases the sum. With negative ones, it does not.
+- **Forgetting the 0 at the start of the prefix sums**, or mixing up whether the end of the range is included. Test it with the range that starts at 0, and with a range of one element.
+- **Moving the start backwards.** In `abba`, when the second `a` arrives, the first one is already outside the window: that is why the code checks `>= start`.
+
+:::
+
+<RepoCode files={['bruteforce/repeatedwork/PrefixSums.java', 'bruteforce/repeatedwork/TwoPointers.java', 'bruteforce/repeatedwork/SlidingWindow.java']} />
+
+***
+
+## Self-check
+
+<details>
+<summary><strong>1. Ranges.</strong> The prefix sums of an array are 0, 5, 7, 6, 10. What is the array, and how much do positions 1 to 3 add up to?</summary>
+
+Each element is the difference of two consecutive sums: 5, 2, −1, 4. Positions 1 to 3 add up to $10 - 5 = 5$. Prefix sums also work with negative numbers.
+
+</details>
+
+<details>
+<summary><strong>2. How many steps?</strong> How many steps do the two pointers take, at most, with a million numbers? And brute force?</summary>
+
+At most 999,999, because each step discards one number. Brute force, about $5 \times 10^{11}$ pairs.
+
+</details>
+
+<details>
+<summary><strong>3. Choose.</strong> (a) The hottest week of the last 50 years. (b) The average temperature between any two dates, asked thousands of times. (c) Two days whose temperatures differ by exactly 20 degrees.</summary>
+
+(a) A **fixed window** of 7 days. (b) **Prefix sums**. (c) Sort the temperatures and use **two pointers** in the same direction, or a hash set.
+
+</details>
+
+***
+
+## Key ideas
+
+- Before looking for a clever algorithm, look for the work that brute force **repeats**.
+- **Prefix sums** turn the sum of any range into a subtraction, if the data does not change.
+- **Two pointers** use the order of the data to discard a candidate with each comparison.
+- A **sliding window** updates the result with what enters and what leaves. If its size is variable, it needs a condition that growing cannot repair.
+- All three go through the data once: $O(n)$ instead of $O(n^2)$.

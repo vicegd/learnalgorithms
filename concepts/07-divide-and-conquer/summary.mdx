@@ -1,7 +1,7 @@
 ---
 title: "Summary: Divide and Conquer"
 sidebar_label: Summary
-sidebar_position: 5.5
+sidebar_position: 6.5
 tags: [Summary, Divide and Conquer, Recurrences]
 description: "Chapter 7 summary: recurrence formulas, classic problems at a glance, and when to apply divide and conquer."
 ---
@@ -19,6 +19,7 @@ Everything on one page, to review the chapter before moving on.
 - With a single subproblem ($a = 1$) the process is a **reduction**, often better written as a loop. Recursion uses stack memory proportional to its depth.
 - Count the recursive calls that are **executed**, not the ones written ([Analyzing Divide and Conquer](./02-analysis.mdx)).
 - Discarding the subproblems that cannot contain the answer is what makes binary search and Quickselect fast ([Majority, Mode and Median](./05-majority-mode-and-median.mdx)).
+- When the answer may be **between** the two halves, as in the maximum subarray, the combination has to look for it. The cheaper the combination, the faster the algorithm ([Maximum Subarray](./06-maximum-subarray.mdx)).
 
 ## Solving the recurrences
 
@@ -49,6 +50,7 @@ With $a$ subproblems and a cost of dividing and combining in $O(n^k)$ ([Analyzin
 | Tromino puzzle ($n$ = side) | Division, $a = 4$ | $O(n^2)$ | [Classic Problems](./04-classic-problems.mdx) |
 | Majority element, mode | Sorting first | $O(n \log n)$ | [Majority, Mode and Median](./05-majority-mode-and-median.mdx) |
 | Median | Quickselect | $O(n)$ average, $O(n^2)$ worst | [Majority, Mode and Median](./05-majority-mode-and-median.mdx) |
+| Maximum subarray | Left, right or crossing the middle | $O(n \log n)$; $O(n)$ with Kadane | [Maximum Subarray](./06-maximum-subarray.mdx) |
 
 ## When to use it
 

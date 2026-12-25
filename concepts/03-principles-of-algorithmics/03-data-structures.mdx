@@ -13,49 +13,22 @@ import TabItem from '@theme/TabItem';
 
 # Data Structures in Java
 
-In the previous lessons we saw that the efficiency of a solution depends on the strategy we choose. It also depends, just as much, on **how the data is organized in memory**. The maximum pairwise product already gave us a hint: the same algorithm used several times more memory with a `List<Integer>` than with an `int[]`.
+Niklaus Wirth summed up programming in a formula: *Algorithms + Data Structures = Programs*. The two cannot be designed separately. The maximum pairwise product already gave us a hint: the same algorithm used several times more memory with a `List<Integer>` than with an `int[]`.
 
-Algorithms require an adequate **representation of the data** to achieve efficient results. Such representations, together with the operations allowed on them, are called **data structures**. The ideas behind them, which are the same in every language, are explained in [Part 0](../01-first-steps/03-arrays-and-linked-lists.mdx): arrays, lists, stacks, queues, hash tables, trees, heaps and graphs. This lesson shows the ones that **Java** offers ready to use, because it is the reference language of the course. If you work in Python or JavaScript, the table of [equivalents](#equivalents-in-other-languages) tells you what to look for.
+[Part 0](../01-first-steps/03-arrays-and-linked-lists.mdx) explains how each structure works inside, in any language, and [how to choose one](../02-trees-and-graphs/06-choosing-a-structure.mdx). This lesson does not repeat it: it shows the ones that **Java** offers ready to use, because it is the reference language of the course. If you work in Python or JavaScript, you can skip most of it and go to the table of [equivalents](#equivalents-in-other-languages).
 
 :::note What you will learn in this lesson
-- Why data structures remain essential even though computers keep getting faster.
-- The difference between an **abstract data type** (what operations are offered) and a **data structure** (how they are implemented).
 - The primitive types of Java and their limits.
-- The main interfaces and implementations of the **Java Collections Framework**, the cost of their operations and how they behave in practice.
+- Why Java separates the **interface** (what operations are offered) from the **class** (how they are implemented).
+- The main interfaces and classes of the **Java Collections Framework**, what they cost and how they behave in practice.
 - How these structures map to C# (.NET), Python and JavaScript.
 :::
 
 ---
 
-## Program = Data Structures + Algorithms
-
-Niklaus Wirth's famous formula, *Algorithms + Data Structures = Programs*, expresses an idea that you will see in every chapter of this course: the two cannot be designed separately. An algorithm that needs to check many times whether an element belongs to a collection will be slow on a list and fast on a hash set. A sorting algorithm that is excellent on arrays may be poor on linked lists. Choosing the data structure **is** part of designing the algorithm.
-
-### Are data structures really that important?
-
-Processor speed and memory size keep increasing. A natural question is whether any challenging problem we face today will simply be solved by tomorrow's hardware, making careful data organization unnecessary.
-
-History says no. As computers become more powerful, we have always used the additional power to tackle **more complex problems**:
-
-- **Bigger problem sizes:** more users, more transactions, higher resolutions, larger genomes, larger language models.
-- **New problems** that were previously considered computationally infeasible.
-
-As we saw in the case study, a better machine cannot compensate for a bad growth rate. The same applies to data structures: a structure whose operations become slower as the collection grows will eventually be the bottleneck, whatever the hardware.
-
-### Abstract data types and data structures
-
-It is useful to distinguish two levels:
-
-- An **abstract data type (ADT)** describes a collection of values and the **operations** allowed on them, without saying how they are implemented. For example, a *stack* is defined by `push`, `pop` and `peek`, with the rule that the last element pushed is the first one popped (LIFO).
-- A **data structure** is a concrete **implementation** of an ADT in memory: an array, a chain of linked nodes, a tree, a hash table...
-
-The same ADT can be implemented by several data structures with very different costs. In Java this distinction appears naturally as **interfaces** (`List`, `Set`, `Map`...) and **classes** that implement them (`ArrayList`, `LinkedList`, `HashSet`, `TreeSet`...). This is the principle of abstraction from the first lesson: we program against the interface and choose the implementation that best fits the operations we will perform most often.
-
----
-
 ## Primitive Types in Java
 
-The most basic data structures are the primitive types offered by the language. In Java, their sizes and ranges are fixed by the language specification, independently of the hardware:
+The primitive types are the basic pieces. In Java, their sizes and ranges are fixed by the language specification, independently of the hardware:
 
 | Type | Category | Size | Range |
 | :--- | :--- | :--- | :--- |
@@ -77,7 +50,12 @@ Two practical consequences, both relevant for algorithms:
 
 ## The Java Collections Framework
 
-Java offers a powerful library for working with collections, the **Java Collections Framework** (in the `java.util` package). It improves productivity and quality, because the structures are well tested and optimized, and it is organized around a set of **interfaces** and their **implementations**.
+The structures of Part 0 are already written, tested and optimized in the **Java Collections Framework** (the `java.util` package). It separates two things:
+
+- An **interface** (`List`, `Set`, `Map`...) says **which operations** there are. It is an [abstract data type](../01-first-steps/04-stacks-and-queues.mdx).
+- A **class** (`ArrayList`, `HashSet`, `TreeMap`...) says **how** they are done: it is the data structure.
+
+Write your program against the interface, and choose the class whose fast operations are the ones you repeat the most. Changing it later is changing one line.
 
 ### Interfaces
 
@@ -109,7 +87,7 @@ Java offers a powerful library for working with collections, the **Java Collecti
 
 ### The cost of the operations
 
-The following table summarizes how the cost of the most common operations grows with the number of elements $n$. We describe it informally here; in the [next chapter](../04-analysis-of-algorithms/03-asymptotic-notation.mdx) you will learn the precise notation ($O(1)$, $O(\log n)$, $O(n)$) used to express these costs.
+It is the one of the structure that each class uses inside:
 
 | Structure | Access by position | Search by value | Insert / remove at the end | Insert / remove at the beginning or middle |
 | :--- | :--- | :--- | :--- | :--- |
@@ -120,9 +98,7 @@ The following table summarizes how the cost of the most common operations grows 
 | `HashSet` / `HashMap` | not available | constant on average² | constant on average | constant on average |
 | `TreeSet` / `TreeMap` | not available | logarithmic | logarithmic | logarithmic |
 
-¹ When the internal array of an `ArrayList` is full, it is replaced by a larger one (about 1.5 times larger) and all elements are copied. That copy is expensive, but it happens so rarely that, **on average over a long sequence of insertions**, each insertion costs a constant amount of work. This is called **amortized** cost.
-
-² Hash tables are constant on average if the hash function distributes the elements well. In unfavorable cases, many elements may collide in the same position and operations become slower.
+¹ When its array is full, an `ArrayList` copies everything to another one about 1.5 times larger. It happens so rarely that the average is constant ([amortized cost](../01-first-steps/03-arrays-and-linked-lists.mdx)). ² With a good [hash function](../01-first-steps/05-hash-tables.mdx).
 
 :::tip Choosing a collection
 Ask yourself which operations your algorithm will perform **most often**:
@@ -368,8 +344,6 @@ TreeMap:       {apple=9, kiwi=2, pear=3} 9 null
 
 The contents are the same; only the **iteration order** changes: unspecified for `HashMap`, insertion order for `LinkedHashMap`, and alphabetical order of the keys for `TreeMap`. Note also that `get` returns `null` for a missing key.
 
-Maps are one of the most useful tools for designing efficient algorithms. For example, counting how many times each word appears in a text takes a single pass with a `HashMap`, while doing it with lists would require searching the list for every word.
-
 ---
 
 ## Equivalents in Other Languages
@@ -400,8 +374,8 @@ The names change, but the trade-offs remain the same: dynamic arrays for positio
 
 ## Summary
 
-- Data structures and algorithms are designed together: the same algorithm can be fast or slow depending on how the data is organized.
-- An **abstract data type** defines operations; a **data structure** implements them. In Java: interfaces and classes.
+- Data structures and algorithms are designed together.
+- In Java, an **interface** defines the operations and a **class** implements them. Program against the interface.
 - Primitive types have fixed limits: integers overflow silently and real numbers are approximate.
 - The Java Collections Framework provides lists, queues, deques, sets and maps with different cost profiles. Choose according to the operations you perform most often.
 
@@ -412,9 +386,7 @@ The names change, but the trade-offs remain the same: dynamic arrays for positio
 <div className="practice-box">
 
 - **💻 Run the examples.** All the "What is the output?" programs are in the [code repository](https://github.com/vicegd/algorithms), in [`src/topics/foundation/structures`](https://github.com/vicegd/algorithms/tree/master/src/topics/foundation/structures). Modify them and predict the new output before running them.
-- **👀 Visualize the structures.** The [Data Structure Visualizations](https://www.cs.usfca.edu/~galles/visualization/Algorithms.html) by David Galles let you watch step by step how stacks and queues behave when implemented with [arrays](https://www.cs.usfca.edu/~galles/visualization/StackArray.html) or [linked lists](https://www.cs.usfca.edu/~galles/visualization/StackLL.html), as well as heaps, search trees and hash tables.
 - **⏱️ Measure the difference.** Insert 100,000 integers at position 0 of an `ArrayList` and of a `LinkedList`, and measure the time of each. Then access 100,000 random positions in each. Explain the results using the cost table above.
-- **🔍 List or set?** Write a program that checks, for each number of a list of $n$ random integers, whether it has appeared before. Implement it with a `List` (using `contains`) and with a `HashSet`, and compare the times for $n = 10{,}000$, $20{,}000$ and $40{,}000$. How does the time grow in each case?
 - **📺 Learn more.** The playlist [Collection and Generics Framework in Java](https://www.youtube.com/playlist?list=PLGwb7xZHg-oPmcfRxORRiv5jrUoT0zFLq) explains the framework in more depth.
 
 </div>

@@ -24,6 +24,19 @@ export const GREEDY_AND_DP = {
     [[5, 5, 5], 4],
     [[], 10],
   ]),
+  'activity-selection': {
+    kind: 'run',
+    blocks: ['activity-selection'],
+    main: {
+      java: `int[][] requests = {{8, 11}, {9, 10}, {10, 12}, {11, 14}, {12, 13}, {13, 16}, {15, 17}, {16, 18}};
+for (int[] a : selectActivities(requests)) System.out.println(a[0] + " to " + a[1]);`,
+      python: `requests = [[8, 11], [9, 10], [10, 12], [11, 14], [12, 13], [13, 16], [15, 17], [16, 18]]
+for start, end in select_activities(requests):
+    print(start, "to", end)`,
+      javascript: `const requests = [[8, 11], [9, 10], [10, 12], [11, 14], [12, 13], [13, 16], [15, 17], [16, 18]];
+for (const [start, end] of selectActivities(requests)) console.log(start + ' to ' + end);`,
+    },
+  },
   'greedy-prim': callCase('greedy-prim', 'prim', [
     [[
       [0, 1, 0, 5, 0, 0],

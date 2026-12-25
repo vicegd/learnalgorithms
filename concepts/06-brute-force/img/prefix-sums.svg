@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 200" width="640" height="200" role="img">
+  <title>An array of seven daily sales and its eight prefix sums; the range from 2 to 4 is the subtraction of two of them</title>
+  <text class="t-s" x="126" y="55" text-anchor="end" dominant-baseline="central">sales</text>
+  <text class="t-s" x="126" y="145" text-anchor="end" dominant-baseline="central">prefix sums</text>
+  <rect class="box" x="176" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="202.0" y="55" text-anchor="middle" dominant-baseline="central">4</text>
+  <text class="t-xs t-mut" x="202.0" y="25" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect class="box" x="228" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="254.0" y="55" text-anchor="middle" dominant-baseline="central">2</text>
+  <text class="t-xs t-mut" x="254.0" y="25" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="280" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="306.0" y="55" text-anchor="middle" dominant-baseline="central">7</text>
+  <text class="t-xs t-mut" x="306.0" y="25" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-hl" x="332" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="358.0" y="55" text-anchor="middle" dominant-baseline="central">1</text>
+  <text class="t-xs t-mut" x="358.0" y="25" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-hl" x="384" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="410.0" y="55" text-anchor="middle" dominant-baseline="central">3</text>
+  <text class="t-xs t-mut" x="410.0" y="25" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="436" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="462.0" y="55" text-anchor="middle" dominant-baseline="central">5</text>
+  <text class="t-xs t-mut" x="462.0" y="25" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="488" y="38" width="52" height="34" rx="0"/>
+  <text class="t-m" x="514.0" y="55" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-xs t-mut" x="514.0" y="25" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box" x="150" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="176.0" y="145" text-anchor="middle" dominant-baseline="central">0</text>
+  <text class="t-xs t-mut" x="176.0" y="175" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect class="box" x="202" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="228.0" y="145" text-anchor="middle" dominant-baseline="central">4</text>
+  <text class="t-xs t-mut" x="228.0" y="175" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-bad" x="254" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="280.0" y="145" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-xs t-mut" x="280.0" y="175" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="306" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="332.0" y="145" text-anchor="middle" dominant-baseline="central">13</text>
+  <text class="t-xs t-mut" x="332.0" y="175" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="358" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="384.0" y="145" text-anchor="middle" dominant-baseline="central">14</text>
+  <text class="t-xs t-mut" x="384.0" y="175" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-ac" x="410" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="436.0" y="145" text-anchor="middle" dominant-baseline="central">17</text>
+  <text class="t-xs t-mut" x="436.0" y="175" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="462" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="488.0" y="145" text-anchor="middle" dominant-baseline="central">22</text>
+  <text class="t-xs t-mut" x="488.0" y="175" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box" x="514" y="128" width="52" height="34" rx="0"/>
+  <text class="t-m" x="540.0" y="145" text-anchor="middle" dominant-baseline="central">28</text>
+  <text class="t-xs t-mut" x="540.0" y="175" text-anchor="middle" dominant-baseline="central">7</text>
+  <line class="ln-bad" x1="280.0" y1="72.0" x2="280.0" y2="128.0"/>
+  <line class="ln-ac" x1="436.0" y1="72.0" x2="436.0" y2="128.0"/>
+  <text class="t-b" x="358.0" y="100" text-anchor="middle" dominant-baseline="central">17 − 6 = 11</text>
+</svg>

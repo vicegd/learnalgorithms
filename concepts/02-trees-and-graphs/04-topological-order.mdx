@@ -1,0 +1,265 @@
+---
+title: "Topological Order: What Goes First"
+sidebar_label: Topological Order
+sidebar_position: 4
+tags: [Data Structures, Graph, Topological Order, Depth-First Search, Cycle Detection]
+prerequisites:
+  - /concepts/trees-and-graphs/graphs
+  - /concepts/first-steps/stacks-and-queues
+description: "How to order tasks that depend on others, with a queue or with a depth-first search, and how to detect that no order exists."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigTopological from './img/topological-order.svg';
+
+# Topological Order: What Goes First
+
+To study Algorithms you need Data Structures, and for that, Programming. To put on your shoes you need your socks on. To compile a program, first its libraries. In all these cases there are **tasks**, and some of them cannot start until others have finished. In which order do we do them?
+
+:::note What you will learn in this lesson
+- How to represent dependencies with a **directed graph**.
+- What a **topological order** is, and when it exists.
+- How to find one with a queue, and with a depth-first search.
+- How both of them detect a **cycle**: tasks that wait for each other forever.
+:::
+
+---
+
+## The problem
+
+Each task is a node. An edge from `u` to `v` means that `u` must be done **before** `v`. A **topological order** is a list of all the nodes in which every edge goes forwards: nobody appears before something it needs.
+
+<Figure caption="Six subjects and what each one needs. Below, the same graph with the nodes in topological order: all the edges go from left to right.">
+  <FigTopological />
+</Figure>
+
+There may be several valid orders. In the example, Mathematics and Programming can go in any order, because neither needs the other. Databases could also go before Algorithms.
+
+And there may be **none**. If A needs B, and B needs A, neither can ever start. In general, an order exists exactly when the graph has **no cycles**. A directed graph without cycles is called a **DAG** (*directed acyclic graph*).
+
+---
+
+## With a queue: who is not waiting?
+
+Imagine that you do the tasks by hand. You look for one that needs nothing, do it, and cross it off. Now some of the others may have become free. Repeat until the end.
+
+To do it fast, count for each task **how many it is still waiting for**. The ones that reach zero go into a [queue](../01-first-steps/04-stacks-and-queues.mdx) of tasks that are ready:
+
+<CodeTabs id="topological-order">
+
+```java showLineNumbers
+// graph[u] has the tasks that need u; returns null if there is a cycle
+int[] topologicalOrder(int[][] graph) {
+    int n = graph.length;
+    int[] waitingFor = new int[n];    // how many tasks must go before each one
+    for (int[] next : graph)
+        for (int v : next) waitingFor[v]++;
+
+    Queue<Integer> ready = new ArrayDeque<>();
+    for (int u = 0; u < n; u++)
+        if (waitingFor[u] == 0) ready.add(u);
+
+    int[] order = new int[n];
+    int done = 0;
+    while (!ready.isEmpty()) {
+        int u = ready.poll();
+        order[done++] = u;
+        for (int v : graph[u]) {
+            waitingFor[v]--;    // u is done: v waits for one less
+            if (waitingFor[v] == 0) ready.add(v);
+        }
+    }
+    return done == n ? order : null;    // some are left: there is a cycle
+}
+```
+
+```python showLineNumbers
+from collections import deque
+
+# graph[u] has the tasks that need u; returns None if there is a cycle
+def topological_order(graph: list[list[int]]) -> list[int] | None:
+    n = len(graph)
+    waiting_for = [0] * n    # how many tasks must go before each one
+    for next_tasks in graph:
+        for v in next_tasks:
+            waiting_for[v] += 1
+
+    ready = deque(u for u in range(n) if waiting_for[u] == 0)
+
+    order = []
+    while ready:
+        u = ready.popleft()
+        order.append(u)
+        for v in graph[u]:
+            waiting_for[v] -= 1    # u is done: v waits for one less
+            if waiting_for[v] == 0:
+                ready.append(v)
+    return order if len(order) == n else None    # some are left: there is a cycle
+```
+
+```javascript showLineNumbers
+// graph[u] has the tasks that need u; returns null if there is a cycle
+function topologicalOrder(graph) {
+  const n = graph.length;
+  const waitingFor = new Array(n).fill(0);    // how many tasks must go before each one
+  for (const next of graph)
+    for (const v of next) waitingFor[v]++;
+
+  const order = [];    // also the queue: the ready tasks go at the end
+  for (let u = 0; u < n; u++)
+    if (waitingFor[u] === 0) order.push(u);
+
+  for (let done = 0; done < order.length; done++) {
+    for (const v of graph[order[done]]) {
+      waitingFor[v]--;    // this task is done: v waits for one less
+      if (waitingFor[v] === 0) order.push(v);
+    }
+  }
+  return order.length === n ? order : null;    // some are left: there is a cycle
+}
+```
+
+</CodeTabs>
+
+With the subjects of the figure, numbered in alphabetical order (0 Algorithms, 1 Databases, 2 Data Structures, 3 Final Project, 4 Mathematics, 5 Programming):
+
+| Step | Task done | Now ready |
+| ---: | :--- | :--- |
+| start | | 4, 5 |
+| 1 | 4 Mathematics | 5 (Algorithms still waits for Data Structures) |
+| 2 | 5 Programming | 2 |
+| 3 | 2 Data Structures | 0, 1 |
+| 4 | 0 Algorithms | 1 |
+| 5 | 1 Databases | 3 |
+| 6 | 3 Final Project | |
+
+**The cost.** Each node enters the queue once, and each edge is looked at twice: once to count, and once to discount. It is proportional to $n + m$, like the searches of the [previous lesson](./03-graphs.mdx).
+
+**And with a cycle?** The tasks of a cycle never reach zero, because each one waits for another of the same cycle. Neither do the ones that depend on them. So the queue becomes empty before the end, and it is enough to count how many tasks have been done.
+
+<Origin who="Arthur B. Kahn" year="1962" title="Topological sorting of large networks" venue="Communications of the ACM 5(11):558–562" url="https://doi.org/10.1145/368996.369025">
+  The method with the counters is known as Kahn's algorithm. It was written to plan large projects.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Several at the same time</strong></summary>
+
+  **Question:** Suppose that you can take any number of subjects in the same semester, as long as you passed what they need in previous semesters. How many semesters do you need for the six subjects of the figure?
+
+  **Answer:** **4**: Mathematics and Programming; Data Structures; Algorithms and Databases; Final Project. Each semester does **all** the tasks that are ready at once. It cannot be fewer, because the chain Programming → Data Structures → Algorithms → Final Project has four subjects.
+
+</details>
+
+---
+
+## With a depth-first search
+
+There is a second way, very short, that uses recursion. Visit a node, and before finishing it, visit everything that depends on it. When a node **finishes**, all the ones that go after it are already placed. So we fill the order **from the end to the beginning**.
+
+A cycle appears as an edge that goes back to a node that we are still visiting. That is why each node has three states, and not two:
+
+<CodeTabs id="topological-order-dfs">
+
+```java showLineNumbers
+// state: 0 new, 1 in progress, 2 finished; returns false if there is a cycle
+boolean place(int[][] graph, int u, int[] state, Deque<Integer> order) {
+    state[u] = 1;
+    for (int v : graph[u]) {
+        if (state[v] == 1) return false;    // back to the current path: a cycle
+        if (state[v] == 0 && !place(graph, v, state, order)) return false;
+    }
+    state[u] = 2;
+    order.addFirst(u);    // everything that depends on u is already in the order
+    return true;
+}
+```
+
+```python showLineNumbers
+from collections import deque
+
+# state: 0 new, 1 in progress, 2 finished; returns False if there is a cycle
+def place(graph: list[list[int]], u: int, state: list[int], order: deque[int]) -> bool:
+    state[u] = 1
+    for v in graph[u]:
+        if state[v] == 1:    # back to the current path: a cycle
+            return False
+        if state[v] == 0 and not place(graph, v, state, order):
+            return False
+    state[u] = 2
+    order.appendleft(u)    # everything that depends on u is already in the order
+    return True
+```
+
+```javascript showLineNumbers
+// state: 0 new, 1 in progress, 2 finished; returns false if there is a cycle
+function place(graph, u, state, order) {
+  state[u] = 1;
+  for (const v of graph[u]) {
+    if (state[v] === 1) return false;    // back to the current path: a cycle
+    if (state[v] === 0 && !place(graph, v, state, order)) return false;
+  }
+  state[u] = 2;
+  order.push(u);    // from the end to the beginning: reverse it when all have finished
+  return true;
+}
+```
+
+</CodeTabs>
+
+Call `place` from each node that is still new. With the six subjects it gives another valid order: Programming, Mathematics, Data Structures, Databases, Algorithms, Final Project. The cost is the same, $n + m$.
+
+Which one to use? The queue is easier to follow, and it says which tasks can be done **at the same time**. The depth-first version is handy when the program is already exploring the graph.
+
+---
+
+## What it is used for
+
+- **Building programs.** Tools such as Maven, npm or make compile each part after the ones it needs. Their error *"circular dependency"* is exactly our `null`.
+- **Spreadsheets.** A cell is calculated after the cells in its formula. If a formula depends on itself, the program complains about a circular reference.
+- **Planning projects and courses**, as in the figure.
+- **Shortest paths without cycles.** If we go through the nodes of a DAG in topological order, one pass is enough to find the shortest paths, also with negative weights. It is the idea behind [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx): solve each subproblem after the ones it depends on.
+
+:::warning Common mistakes
+
+- **Drawing the edges backwards.** Decide it once: here, `u → v` means "`u` before `v`". If your data says "`v` needs `u`", the edge still goes from `u` to `v`.
+- **Not checking for cycles.** Real data has them, by mistake. An algorithm that ignores it returns an incomplete list that looks correct.
+- **Using only "visited" to detect cycles.** In a directed graph, reaching a node that was already visited is normal: two tasks may need the same one. It is a cycle only if that node is still **in progress**.
+
+:::
+
+<RepoCode files={['datastructures/graphs/TopologicalOrder.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Valid or not.</strong> For the subjects of the figure, is this order valid: Programming, Data Structures, Databases, Mathematics, Algorithms, Final Project?</summary>
+
+Yes. Each subject appears after the ones it needs. Mathematics can wait, because only Algorithms needs it.
+
+</details>
+
+<details>
+<summary><strong>2. Only one.</strong> When does a graph have a single topological order?</summary>
+
+When there is never a choice: at each step, exactly one task is ready. It means that each task of the order has an edge to the next one.
+
+</details>
+
+<details>
+<summary><strong>3. The one that closes the cycle.</strong> We add to the figure the edge Final Project → Programming. How many subjects does the queue version do before it stops?</summary>
+
+One: **Mathematics**. Programming now waits for the Final Project, so it never starts, and all the others depend on Programming.
+
+</details>
+
+---
+
+## Key ideas
+
+- Dependencies are a **directed graph**: `u → v` means that `u` goes before `v`.
+- A **topological order** places every node after the ones it needs. It exists only if there are no **cycles**.
+- With a **queue**: do the tasks that wait for nobody, and discount them from the others. If some are left at the end, there is a cycle.
+- With a **depth-first search**: place each node when it finishes, from the end to the beginning.
+- Both cost $n + m$.

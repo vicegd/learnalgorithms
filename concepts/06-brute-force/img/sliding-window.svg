@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 300" width="640" height="300" role="img">
+  <title>A window of three days that moves over a week of sales</title>
+  <rect class="box-hl" x="30" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="53" y="30" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-hl" x="76" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="99" y="30" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-hl" x="122" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="145" y="30" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box" x="168" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="191" y="30" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="214" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="237" y="30" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="260" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="283" y="30" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="306" y="14" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="329" y="30" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-b" x="372" y="30" text-anchor="start" dominant-baseline="central">13</text>
+  <text class="t-s t-mut" x="492" y="30" text-anchor="start" dominant-baseline="central">add up the first one</text>
+  <rect class="box" x="30" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="53" y="84" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-hl" x="76" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="99" y="84" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-hl" x="122" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="145" y="84" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box-hl" x="168" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="191" y="84" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="214" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="237" y="84" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="260" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="283" y="84" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="306" y="68" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="329" y="84" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-b" x="372" y="84" text-anchor="start" dominant-baseline="central">13 + 1 − 4 = 10</text>
+  <text class="t-s t-mut" x="492" y="84" text-anchor="start" dominant-baseline="central">1 enters, 4 leaves</text>
+  <rect class="box" x="30" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="53" y="138" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="76" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="99" y="138" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-hl" x="122" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="145" y="138" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box-hl" x="168" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="191" y="138" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="214" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="237" y="138" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="260" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="283" y="138" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="306" y="122" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="329" y="138" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-b" x="372" y="138" text-anchor="start" dominant-baseline="central">10 + 3 − 2 = 11</text>
+  <text class="t-s t-mut" x="492" y="138" text-anchor="start" dominant-baseline="central">3 enters, 2 leaves</text>
+  <rect class="box" x="30" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="53" y="192" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="76" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="99" y="192" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="122" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="145" y="192" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box-hl" x="168" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="191" y="192" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="214" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="237" y="192" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-hl" x="260" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="283" y="192" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="306" y="176" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="329" y="192" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-b" x="372" y="192" text-anchor="start" dominant-baseline="central">11 + 5 − 7 = 9</text>
+  <text class="t-s t-mut" x="492" y="192" text-anchor="start" dominant-baseline="central">5 enters, 7 leaves</text>
+  <rect class="box" x="30" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="53" y="246" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="76" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="99" y="246" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="122" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="145" y="246" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box" x="168" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-mut" x="191" y="246" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-ac" x="214" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="237" y="246" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-ac" x="260" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="283" y="246" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box-ac" x="306" y="230" width="46" height="32" rx="0"/>
+  <text class="t-m t-b" x="329" y="246" text-anchor="middle" dominant-baseline="central">6</text>
+  <text class="t-b" x="372" y="246" text-anchor="start" dominant-baseline="central">9 + 6 − 1 = 14</text>
+  <text class="t-s t-mut" x="492" y="246" text-anchor="start" dominant-baseline="central">6 enters, 1 leaves</text>
+</svg>

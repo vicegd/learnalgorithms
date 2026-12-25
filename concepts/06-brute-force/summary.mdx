@@ -1,9 +1,9 @@
 ---
 title: "Summary: Brute Force"
 sidebar_label: Summary
-sidebar_position: 1.5
+sidebar_position: 2.5
 tags: [Summary, Brute Force, Exhaustive Search]
-description: "Chapter 6 summary: key ideas, exhaustive search costs, and when brute force is the right choice."
+description: "Chapter 6 summary: key ideas, exhaustive search costs, how to avoid repeated work, and when brute force is the right choice."
 ---
 
 # Summary: Brute Force
@@ -18,6 +18,7 @@ Everything on one page, to review the chapter before moving on.
 - It is simple, general and easy to get right, and for small inputs it is often good enough.
 - Exhaustive search over subsets costs $O(2^n)$ and over permutations $O(n!)$: only very small instances are feasible, and faster hardware barely helps.
 - Brute force is the **baseline** to measure other algorithms and an excellent **testing oracle**.
+- Before changing technique, look for the work that the loops **repeat**. **Prefix sums** answer any range with a subtraction, **two pointers** discard a candidate with each comparison, and a **sliding window** updates the result with what enters and what leaves ([Avoiding Repeated Work](./02-avoiding-repeated-work.mdx)).
 - The other techniques of the course are ways of avoiding its work: splitting, choosing greedily, reusing subproblems, pruning and bounding.
 
 ## At a glance
@@ -26,6 +27,9 @@ Everything on one page, to review the chapter before moving on.
 | :--- | :--- | :--- |
 | Searching an element | $O(n)$ | Binary search on sorted data, $O(\log n)$ |
 | Maximum pairwise product | $O(n^2)$ | Linear scan, $O(n)$ |
+| Sums of $q$ ranges | $O(n \cdot q)$ | Prefix sums, $O(n + q)$ |
+| A pair with a given sum, in a sorted array | $O(n^2)$ | Two pointers, $O(n)$ |
+| Best $k$ consecutive elements | $O(n \cdot k)$ | Sliding window, $O(n)$ |
 | Sorting by definition (selection, bubble) | $O(n^2)$ | Quicksort, Mergesort, $O(n \log n)$ |
 | Computing $a^n$ | $O(n)$ multiplications | Divide and conquer, $O(\log n)$ |
 | Matrix multiplication | $O(n^3)$ | — |

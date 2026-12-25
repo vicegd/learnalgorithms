@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 700 350" width="700" height="350" role="img">
+  <title>Six subjects with their dependencies, and the same graph drawn in topological order</title>
+  <line class="ln" x1="142.0" y1="40.0" x2="372.0" y2="40.0"/>
+  <polygon class="ah" points="378.0,40.0 370.7,36.7 370.7,43.3"/>
+  <line class="ln" x1="142.0" y1="140.0" x2="202.0" y2="140.0"/>
+  <polygon class="ah" points="208.0,140.0 200.7,136.7 200.7,143.3"/>
+  <line class="ln" x1="312.0" y1="140.0" x2="374.7" y2="45.0"/>
+  <polygon class="ah" points="378.0,40.0 371.3,44.3 376.7,47.9"/>
+  <line class="ln" x1="312.0" y1="140.0" x2="372.0" y2="140.0"/>
+  <polygon class="ah" points="378.0,140.0 370.7,136.7 370.7,143.3"/>
+  <line class="ln" x1="482.0" y1="40.0" x2="553.0" y2="86.7"/>
+  <polygon class="ah" points="558.0,90.0 553.7,83.3 550.1,88.7"/>
+  <line class="ln" x1="482.0" y1="140.0" x2="553.0" y2="93.3"/>
+  <polygon class="ah" points="558.0,90.0 550.1,91.3 553.7,96.7"/>
+  <rect class="box-blue" x="38.0" y="23.0" width="104" height="34" rx="6"/>
+  <text class="t-s t-b" x="90" y="40" text-anchor="middle" dominant-baseline="central">Mathematics</text>
+  <rect class="box-blue" x="38.0" y="123.0" width="104" height="34" rx="6"/>
+  <text class="t-s t-b" x="90" y="140" text-anchor="middle" dominant-baseline="central">Programming</text>
+  <rect class="box-blue" x="208.0" y="123.0" width="104" height="34" rx="6"/>
+  <text class="t-s t-b" x="260" y="140" text-anchor="middle" dominant-baseline="central">Data Structures</text>
+  <rect class="box-blue" x="378.0" y="23.0" width="104" height="34" rx="6"/>
+  <text class="t-s t-b" x="430" y="40" text-anchor="middle" dominant-baseline="central">Algorithms</text>
+  <rect class="box-blue" x="378.0" y="123.0" width="104" height="34" rx="6"/>
+  <text class="t-s t-b" x="430" y="140" text-anchor="middle" dominant-baseline="central">Databases</text>
+  <rect class="box-blue" x="558.0" y="73.0" width="104" height="34" rx="6"/>
+  <text class="t-s t-b" x="610" y="90" text-anchor="middle" dominant-baseline="central">Final Project</text>
+  <text class="t-s t-mut" x="350" y="195" text-anchor="middle" dominant-baseline="central">the same graph, in topological order</text>
+  <path class="ln" d="M 76 268 C 101 206 368 206 391 261"/>
+  <polygon class="ah" points="393.0,268.0 393.4,260.0 387.3,262.4"/>
+  <line class="ln" x1="225.0" y1="285.0" x2="238.0" y2="285.0"/>
+  <polygon class="ah" points="244.0,285.0 236.7,281.7 236.7,288.3"/>
+  <line class="ln" x1="340.0" y1="285.0" x2="353.0" y2="285.0"/>
+  <polygon class="ah" points="359.0,285.0 351.7,281.7 351.7,288.3"/>
+  <path class="ln" d="M 306 268 C 331 220 483 220 506 261"/>
+  <polygon class="ah" points="508.0,268.0 507.5,260.0 501.7,263.0"/>
+  <path class="ln" d="M 421 268 C 446 220 598 220 621 261"/>
+  <polygon class="ah" points="623.0,268.0 622.5,260.0 616.7,263.0"/>
+  <line class="ln" x1="570.0" y1="285.0" x2="583.0" y2="285.0"/>
+  <polygon class="ah" points="589.0,285.0 581.7,281.7 581.7,288.3"/>
+  <rect class="box-hl" x="14" y="268" width="96" height="34" rx="6"/>
+  <text class="t-xs t-b" x="62" y="285" text-anchor="middle" dominant-baseline="central">Mathematics</text>
+  <text class="t-xs t-mut" x="62" y="317" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="129" y="268" width="96" height="34" rx="6"/>
+  <text class="t-xs t-b" x="177" y="285" text-anchor="middle" dominant-baseline="central">Programming</text>
+  <text class="t-xs t-mut" x="177" y="317" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-hl" x="244" y="268" width="96" height="34" rx="6"/>
+  <text class="t-xs t-b" x="292" y="285" text-anchor="middle" dominant-baseline="central">Data Structures</text>
+  <text class="t-xs t-mut" x="292" y="317" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-hl" x="359" y="268" width="96" height="34" rx="6"/>
+  <text class="t-xs t-b" x="407" y="285" text-anchor="middle" dominant-baseline="central">Algorithms</text>
+  <text class="t-xs t-mut" x="407" y="317" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-hl" x="474" y="268" width="96" height="34" rx="6"/>
+  <text class="t-xs t-b" x="522" y="285" text-anchor="middle" dominant-baseline="central">Databases</text>
+  <text class="t-xs t-mut" x="522" y="317" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box-hl" x="589" y="268" width="96" height="34" rx="6"/>
+  <text class="t-xs t-b" x="637" y="285" text-anchor="middle" dominant-baseline="central">Final Project</text>
+  <text class="t-xs t-mut" x="637" y="317" text-anchor="middle" dominant-baseline="central">6</text>
+</svg>

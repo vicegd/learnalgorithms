@@ -269,6 +269,22 @@ const BASICS_CARDS = [
     lessonUrl: '/concepts/trees-and-graphs/graphs',
   },
   {
+    id: 'basics-topological-order',
+    paradigm: 'Data Structures',
+    front: 'What is a topological order, and when does it exist?',
+    answer:
+      'A list of the nodes of a directed graph in which every edge goes forwards: each task appears after the ones it needs. It exists only if the graph has no cycles.',
+    lessonUrl: '/concepts/trees-and-graphs/topological-order',
+  },
+  {
+    id: 'basics-topological-how',
+    paradigm: 'Data Structures',
+    front: 'How do you find a topological order with a queue, and how do you notice a cycle?',
+    answer:
+      'Count how many tasks each one waits for. Do the ones that wait for none, and discount them from the others. If the queue is empty and some tasks are left, there is a cycle. The cost is proportional to n + m.',
+    lessonUrl: '/concepts/trees-and-graphs/topological-order',
+  },
+  {
     id: 'basics-union-find',
     paradigm: 'Data Structures',
     front: 'What does union-find do, and which two improvements make it almost constant?',
@@ -425,6 +441,30 @@ const CONCEPT_CARDS = [
     lessonUrl: '/concepts/brute-force/brute-force-and-exhaustive-search',
   },
   {
+    id: 'concept-brute-force-prefix-sums',
+    paradigm: 'Brute Force',
+    front: 'How do you answer many questions about the sum of a range?',
+    answer:
+      'With prefix sums: position i has the sum of the first i elements. Preparing them is O(n), and each range is a subtraction, prefix[to + 1] − prefix[from], in O(1). The data must not change.',
+    lessonUrl: '/concepts/brute-force/avoiding-repeated-work',
+  },
+  {
+    id: 'concept-brute-force-two-pointers',
+    paradigm: 'Brute Force',
+    front: 'Why can two pointers find a pair with a given sum in O(n), and what do they need?',
+    answer:
+      'The array must be sorted. If the sum of the two ends is too small, the smallest one is useless with any other; if it is too large, the largest one is. Each comparison discards an element for good.',
+    lessonUrl: '/concepts/brute-force/avoiding-repeated-work',
+  },
+  {
+    id: 'concept-brute-force-sliding-window',
+    paradigm: 'Brute Force',
+    front: 'What does a sliding window avoid?',
+    answer:
+      'Calculating each range from the beginning. When the window moves, its result is updated with the element that enters and the one that leaves: O(n) instead of O(n · k).',
+    lessonUrl: '/concepts/brute-force/avoiding-repeated-work',
+  },
+  {
     id: 'concept-sorting-stable',
     paradigm: 'Sorting',
     front: 'What is a stable sorting algorithm?',
@@ -521,12 +561,36 @@ const CONCEPT_CARDS = [
     lessonUrl: '/concepts/divide-and-conquer/majority-mode-and-median',
   },
   {
+    id: 'concept-divide-conquer-crossing',
+    paradigm: 'Divide & Conquer',
+    front: 'In the maximum subarray, what is missing if we only solve the two halves?',
+    answer:
+      'The subarrays that cross the middle. The best one is found going outwards from the middle, separately on each side, in O(n). With two halves, the total is O(n log n).',
+    lessonUrl: '/concepts/divide-and-conquer/maximum-subarray',
+  },
+  {
+    id: 'concept-divide-conquer-kadane',
+    paradigm: 'Divide & Conquer',
+    front: 'What question does Kadane’s algorithm ask at each position?',
+    answer:
+      'Which is the best subarray that ends here? It either extends the best one that ended just before, if its sum is positive, or starts again. One pass, O(n), and O(1) memory.',
+    lessonUrl: '/concepts/divide-and-conquer/maximum-subarray',
+  },
+  {
     id: 'concept-greedy-irrevocable',
     paradigm: 'Greedy',
     front: 'What distinguishes a greedy algorithm from the other techniques?',
     answer:
       'It takes the choice that looks best at each step, and never reconsiders it. That is why it is fast, and why it can miss the optimum.',
     lessonUrl: '/concepts/greedy-algorithms/greedy-method',
+  },
+  {
+    id: 'concept-greedy-activities',
+    paradigm: 'Greedy',
+    front: 'To accept as many activities as possible in one room, which one do you take first?',
+    answer:
+      'The one that ends first: it leaves the room free as soon as possible, and it is always optimal. Starting first and lasting less both have counterexamples.',
+    lessonUrl: '/concepts/greedy-algorithms/classic-problems#the-meeting-room',
   },
   {
     id: 'concept-greedy-counterexample',

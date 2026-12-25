@@ -1,0 +1,53 @@
+---
+title: "Summary: Choosing a Technique"
+sidebar_label: Summary
+sidebar_position: 2.5
+tags: [Summary, Paradigms, NP-Completeness]
+description: "Chapter 12 summary: what each design technique guarantees, the questions to choose one, and what to do with a hard problem."
+---
+
+# Summary: Choosing a Technique
+
+Everything on one page, to review the chapter before moving on.
+
+<ChapterVideo chapter="synthesis" />
+
+## Key ideas
+
+- The same problem can be solved with several techniques. They differ in **what they guarantee**, **how their cost grows** and **how much memory they need** ([Comparing the Design Techniques](./01-choosing-a-technique.mdx)).
+- The best one depends on the **data**, and not only on the problem: how many elements there are, and how large their values are.
+- A greedy algorithm needs a **proof**. Without it, it is only a fast heuristic.
+- Subproblems that **repeat** are the signal to move from divide and conquer to dynamic programming.
+- For some problems nobody knows a fast algorithm, and there are good reasons to believe that there is none ([Hard Problems](./02-hard-problems.mdx)).
+
+## The techniques at a glance
+
+| Technique | Optimal? | Typical cost | Signal |
+| :--- | :--- | :--- | :--- |
+| [Brute force](../06-brute-force/01-brute-force-and-exhaustive-search.mdx) | Yes | Exponential or factorial in combinatorial problems | Very small input, or a reference to test |
+| [Divide and conquer](../07-divide-and-conquer/01-divide-and-conquer-scheme.mdx) | Yes | Given by its recurrence | Independent subproblems |
+| [Greedy](../08-greedy-algorithms/01-greedy-method.mdx) | Only if proved | Usually $O(n \log n)$ | A local choice that never has to be corrected |
+| [Dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx) | Yes | Subproblems × cost of each | Few subproblems, that repeat |
+| [Backtracking](../10-backtracking/01-backtracking-scheme.mdx) | Yes | Exponential in the worst case | All the solutions, or restrictions that prune early |
+| [Branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) | Yes | Exponential in the worst case | The best solution, with a good bound |
+
+## Questions to choose
+
+1. Is the input **small**, and the program run only once? Brute force.
+2. Does it split into **independent** parts? Divide and conquer.
+3. Do the subproblems **repeat**, and are there few? Dynamic programming.
+4. Can you **prove** a greedy choice? Greedy.
+5. Do you need **all** the solutions, or have no good bound? Backtracking. Otherwise, branch and bound.
+
+## Easy and hard problems
+
+| Name | The question it answers |
+| :--- | :--- |
+| **P** | Can it be **solved** fast? |
+| **NP** | If somebody gives me a solution, can I **check** it fast? |
+| **NP-hard** | Is it **at least as hard** as every problem in NP? |
+| **NP-complete** | Are the last two true **at the same time**? |
+
+"Fast" means in polynomial time. Everything in P is also in NP, and nobody knows whether they are the same.
+
+With an NP-hard problem, give up one thing: work with **small** inputs, use what is **special** in the data, or accept a solution that is only **good**, if possible with a guarantee.

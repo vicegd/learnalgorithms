@@ -3,7 +3,7 @@ title: "Proofs: Divide and Conquer"
 sidebar_label: Proofs
 sidebar_position: 98
 tags: [Proofs, Divide and Conquer, Recurrences]
-description: "Formal proofs for Chapter 7: division and subtraction recurrence formulas, Karatsuba identity, Euclid GCD, and Quickselect."
+description: "Formal proofs for Chapter 7: division and subtraction recurrence formulas, Karatsuba identity, Euclid GCD, Quickselect, and Kadane's algorithm."
 ---
 
 # Proofs: Divide and Conquer
@@ -103,3 +103,18 @@ $$
 $\blacksquare$
 
 A more precise analysis gives at most about $3.4\,n$ comparisons for the median. In the worst case (always the smallest or largest pivot) Quickselect is still $O(n^2)$; the median-of-medians algorithm of Blum, Floyd, Pratt, Rivest and Tarjan guarantees $O(n)$ in every case.
+
+***
+
+## Kadane's algorithm is correct
+
+**Claim.** The [linear algorithm](./06-maximum-subarray.mdx#a-better-question-on) returns the largest sum of a non-empty group of consecutive elements.
+
+*Proof.* Let $E_i$ be the largest sum of a non-empty group that **ends at position $i$**. First we prove by induction that `endingHere` is $E_i$ after processing position $i$.
+
+- For $i = 0$ there is only one group, the first element: $E_0 = a_0$.
+- For $i \gt 0$, a group that ends at $i$ is either $a_i$ alone, or $a_i$ preceded by a non-empty group that ends at $i - 1$. The best of the second kind uses the best group that ends at $i - 1$, because $a_i$ is added to all of them. So $E_i = \max(a_i,\, E_{i-1} + a_i)$, which is what the algorithm calculates.
+
+Every non-empty group ends at some position, so the answer is $\max_i E_i$, and `best` keeps exactly that maximum. $\blacksquare$
+
+Each position costs a constant number of operations: the time is $\Theta(n)$. No correct algorithm can do better, because an element that is not read could be large enough to change the answer.

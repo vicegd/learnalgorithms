@@ -1,14 +1,14 @@
 ---
 title: "Exercises: Divide and Conquer"
 sidebar_label: Exercises
-sidebar_position: 6
+sidebar_position: 7
 tags: [Exercises, Divide and Conquer, Recurrences]
 description: "Exercises with solutions on solving recurrences and designing divide-and-conquer algorithms."
 ---
 
 # Exercises: Divide and Conquer
 
-These exercises review the lessons of the chapter, from the [divide and conquer scheme](./01-divide-and-conquer-scheme.mdx) to [majority, mode and median](./05-majority-mode-and-median.mdx). Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+These exercises review the lessons of the chapter, from the [divide and conquer scheme](./01-divide-and-conquer-scheme.mdx) to the [maximum subarray](./06-maximum-subarray.mdx). Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
 
 ***
 
@@ -54,6 +54,14 @@ These exercises review the lessons of the chapter, from the [divide and conquer 
 <span id="ex-median-of-two-arrays"></span>**7.8. Median of two arrays.** Two sorted arrays `a` and `b` have $n$ elements each. Find the median of the $2n$ elements (take the smaller of the two central elements) in $O(\log n)$, without merging them.
 
 <ToSolution n="7.8" id="median-of-two-arrays" />
+
+<span id="ex-buy-once-sell-once"></span>**7.9. Buy once, sell once.** The prices of a product on 8 days are `7 10 5 9 8 10 11 5`. We buy one day and sell on a later one, and want the largest profit. How is it related to the [maximum subarray](./06-maximum-subarray.mdx)? Solve it, and give the cost.
+
+<ToSolution n="7.9" id="buy-once-sell-once" />
+
+<span id="ex-four-numbers-per-half"></span>**7.10. Four numbers per half.** The divide and conquer algorithm for the maximum subarray is $O(n \log n)$ because its combination goes through the array. Design one with a **constant** combination: each call returns, for its part of the array, the total sum, the best sum that starts at its beginning, the best sum that reaches its end, and the best sum anywhere. How are the four combined? What is the complexity?
+
+<ToSolution n="7.10" id="four-numbers-per-half" />
 
 ***
 
@@ -364,3 +372,70 @@ function median(a, b) {
 Each step halves the range of $i$: $O(\log n)$. We compared it with merging and sorting on 20,000 random pairs of arrays. Merging would cost $O(n)$.
 
 <ToStatement n="7.8" id="median-of-two-arrays" />
+
+<span id="sol-buy-once-sell-once"></span>**7.9.** Take the **changes** from one day to the next: `3 -5 4 -1 2 1 -6`. The profit of buying one day and selling on a later one is the sum of the changes between them, so the best operation is the **maximum subarray** of the changes: $4 - 1 + 2 + 1 = 6$, buying at 5 and selling at 11. The cost is $O(n)$ with Kadane's algorithm. Trying every pair of days would be $O(n^2)$. If all the changes are negative, the best thing to do is not to buy.
+
+<ToStatement n="7.9" id="buy-once-sell-once" />
+
+<span id="sol-four-numbers-per-half"></span>**7.10.** For an element $x$, the four numbers are $x$. With the results of the left half, $L$, and of the right half, $R$:
+
+- **total** $= L.\text{total} + R.\text{total}$
+- **from the start** $= \max(L.\text{start},\; L.\text{total} + R.\text{start})$: it ends in the left half, or takes all of it and continues.
+- **until the end** $= \max(R.\text{end},\; R.\text{total} + L.\text{end})$
+- **best** $= \max(L.\text{best},\; R.\text{best},\; L.\text{end} + R.\text{start})$: the last one crosses the middle.
+
+<CodeTabs id="solution-four-numbers">
+
+```java
+// returns {total, best from the start, best until the end, best}
+int[] solve(int left, int right, int[] a) {
+    if (left == right) return new int[] {a[left], a[left], a[left], a[left]};
+    int center = (left + right) / 2;
+    int[] l = solve(left, center, a);
+    int[] r = solve(center + 1, right, a);
+    return new int[] {
+        l[0] + r[0],
+        Math.max(l[1], l[0] + r[1]),
+        Math.max(r[2], r[0] + l[2]),
+        Math.max(l[2] + r[1], Math.max(l[3], r[3]))
+    };
+}
+```
+
+```python
+# returns [total, best from the start, best until the end, best]
+def solve(left: int, right: int, a: list[int]) -> list[int]:
+    if left == right:
+        return [a[left]] * 4
+    center = (left + right) // 2
+    l = solve(left, center, a)
+    r = solve(center + 1, right, a)
+    return [
+        l[0] + r[0],
+        max(l[1], l[0] + r[1]),
+        max(r[2], r[0] + l[2]),
+        max(l[2] + r[1], l[3], r[3]),
+    ]
+```
+
+```javascript
+// returns [total, best from the start, best until the end, best]
+function solve(left, right, a) {
+  if (left === right) return [a[left], a[left], a[left], a[left]];
+  const center = Math.floor((left + right) / 2);
+  const l = solve(left, center, a);
+  const r = solve(center + 1, right, a);
+  return [
+    l[0] + r[0],
+    Math.max(l[1], l[0] + r[1]),
+    Math.max(r[2], r[0] + l[2]),
+    Math.max(l[2] + r[1], l[3], r[3]),
+  ];
+}
+```
+
+</CodeTabs>
+
+Now $a = 2$, $b = 2$, $k = 0$: $a = 2 \gt b^k = 1$, so $O(n^{\log_2 2}) = O(n)$. The two halves do not need each other, so they can also be solved [in parallel](../13-parallel-algorithms/02-fork-join-framework.mdx).
+
+<ToStatement n="7.10" id="four-numbers-per-half" />

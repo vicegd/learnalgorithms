@@ -10,6 +10,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **A\*.** Best-first search that orders states by $f = g + h$: the cost already paid plus an optimistic estimate of the cost still to pay. With an admissible $h$ it finds an optimal solution. See [Branch and Bound](./11-branch-and-bound/01-branch-and-bound-scheme.mdx).
 
+**Activity selection.** Accepting as many activities as possible in one room without overlaps; the greedy choice of the one that ends first is optimal. See [Greedy Algorithms: Classic Problems](./08-greedy-algorithms/02-classic-problems.mdx#the-meeting-room).
+
 **Adaptive sorting algorithm.** A sorting algorithm that runs faster when the input is already partly sorted, such as insertion sort. See [Insertion Sort](./05-sorting/03-insertion-sort.mdx).
 
 **Adjacency list.** A way of storing a graph: for each node, the list of its neighbors. See [Graphs](./02-trees-and-graphs/03-graphs.mdx).
@@ -60,6 +62,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Counting sort.** Sorts integers of a small range in linear time by counting how many times each value appears. See [Sorting Without Comparisons](./05-sorting/08-sorting-without-comparisons.mdx).
 
+**DAG (directed acyclic graph).** A directed graph without cycles; exactly the graphs that have a topological order. See [Topological Order](./02-trees-and-graphs/04-topological-order.mdx).
+
 **Depth-first search.** Exploring a graph by following each path as far as possible before going back. See [Graphs](./02-trees-and-graphs/03-graphs.mdx).
 
 **Dijkstra's algorithm.** A greedy algorithm that finds the shortest paths from one node when no weight is negative. See [Shortest Paths: Dijkstra](./08-greedy-algorithms/03-shortest-paths.mdx).
@@ -98,13 +102,17 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Implicit graph.** A graph of states that is never stored: its nodes are generated only when the search reaches them. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
 
+**Induction.** A proof technique: prove a property for a base case, and prove that if it holds for smaller values it holds for the next one. It is how recursive algorithms are proved correct. See [Induction, Correctness and Recurrences](./14-mathematical-background/05-induction-and-recurrences.mdx).
+
 **In-place algorithm.** An algorithm that needs only a constant (or very small) amount of memory besides its input. See [The Sorting Problem](./05-sorting/01-the-sorting-problem.mdx).
 
-**Induction.** A proof technique: prove a property for a base case, and prove that if it holds for smaller values it holds for the next one. It is how recursive algorithms are proved correct. See [Induction, Correctness and Recurrences](./14-mathematical-background/05-induction-and-recurrences.mdx).
+**Kadane's algorithm.** Finds the maximum subarray in linear time, keeping the best sum that ends at each position. See [The Maximum Subarray](./07-divide-and-conquer/06-maximum-subarray.mdx).
 
 **Live node.** In branch and bound, a node that has been generated but not yet expanded. See [Branch and Bound](./11-branch-and-bound/01-branch-and-bound-scheme.mdx).
 
 **Loop invariant.** A property that holds before a loop and after every iteration, used to prove the loop correct. See [Induction, Correctness and Recurrences](./14-mathematical-background/05-induction-and-recurrences.mdx).
+
+**Maximum subarray.** The group of consecutive elements of an array with the largest sum. See [The Maximum Subarray](./07-divide-and-conquer/06-maximum-subarray.mdx).
 
 **Memoization.** The top-down form of dynamic programming: a recursive algorithm that stores each result the first time it is computed and reuses it afterwards. See [Dynamic Programming](./09-dynamic-programming/01-dynamic-programming-method.mdx).
 
@@ -123,6 +131,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 **Partition.** In Quicksort, rearranging an array so that the elements smaller than a pivot come before it and the larger ones after it. See [Quicksort](./05-sorting/05-quicksort.mdx).
 
 **Pivot.** The element around which Quicksort partitions the array. See [Quicksort](./05-sorting/05-quicksort.mdx).
+
+**Prefix sums.** An array with the sum of the first $i$ elements at each position; the sum of any range is then a subtraction. See [Avoiding Repeated Work](./06-brute-force/02-avoiding-repeated-work.mdx).
 
 **Principle of optimality.** The property that an optimal solution is made of optimal solutions to its subproblems; it is required to apply dynamic programming to an optimization problem. See [Dynamic Programming](./09-dynamic-programming/01-dynamic-programming-method.mdx).
 
@@ -148,6 +158,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Shellsort.** Insertion sort applied first to elements that are far apart, with decreasing distances. See [Shellsort and Heapsort](./05-sorting/07-shellsort-and-heapsort.mdx).
 
+**Sliding window.** A range that moves over the data and updates its result with what enters and what leaves, instead of calculating it again. See [Avoiding Repeated Work](./06-brute-force/02-avoiding-repeated-work.mdx).
+
 **Speedup.** The time of the sequential version divided by the time of the parallel version. See [Performance of Parallel Algorithms](./13-parallel-algorithms/03-parallel-performance.mdx).
 
 **Stable sorting algorithm.** A sorting algorithm that keeps the relative order of elements with equal keys. See [The Sorting Problem](./05-sorting/01-the-sorting-problem.mdx).
@@ -160,8 +172,12 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Subtraction (recurrence by).** A recursive scheme in which each call works on an input of size $n - b$; with one call the cost is polynomial, with several calls it is exponential. See [Analyzing Divide and Conquer](./07-divide-and-conquer/02-analysis.mdx).
 
+**Topological order.** A list of the nodes of a directed graph in which every edge goes forwards, so that each task appears after the ones it needs. See [Topological Order](./02-trees-and-graphs/04-topological-order.mdx).
+
 **Tree of states.** The conceptual tree explored by backtracking and branch and bound: the root is the initial state, each level is a decision, and the leaves are solutions or dead ends. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
 
-**Union-find.** A structure for groups that merge, which answers whether two elements are in the same group; also called *disjoint sets*. See [Disjoint Sets](./02-trees-and-graphs/04-disjoint-sets.mdx).
+**Two pointers.** Two positions that move over the data and discard candidates with each comparison, usually from both ends of a sorted array. See [Avoiding Repeated Work](./06-brute-force/02-avoiding-repeated-work.mdx).
+
+**Union-find.** A structure for groups that merge, which answers whether two elements are in the same group; also called *disjoint sets*. See [Disjoint Sets](./02-trees-and-graphs/05-disjoint-sets.mdx).
 
 **Worst case.** The input of a given size for which an algorithm does the most work. See [Complexity Analysis](./04-analysis-of-algorithms/02-complexity-analysis.mdx).

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 300" width="640" height="300" role="img">
+  <title>Two pointers looking for two numbers of a sorted array that add up to 10</title>
+  <text class="t-s t-mut" x="50" y="30" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="70" y="14" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="95.0" y="30" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="120" y="14" width="50" height="32" rx="0"/>
+  <text class="t-m" x="145.0" y="30" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="170" y="14" width="50" height="32" rx="0"/>
+  <text class="t-m" x="195.0" y="30" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="220" y="14" width="50" height="32" rx="0"/>
+  <text class="t-m" x="245.0" y="30" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box" x="270" y="14" width="50" height="32" rx="0"/>
+  <text class="t-m" x="295.0" y="30" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box-hl" x="320" y="14" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="345.0" y="30" text-anchor="middle" dominant-baseline="central">11</text>
+  <text class="t-b" x="394" y="30" text-anchor="start" dominant-baseline="central">1 + 11 = 12</text>
+  <text class="t-s t-mut" x="500" y="30" text-anchor="start" dominant-baseline="central">too large: discard 11</text>
+  <text class="t-s t-mut" x="50" y="84" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box-hl" x="70" y="68" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="95.0" y="84" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="120" y="68" width="50" height="32" rx="0"/>
+  <text class="t-m" x="145.0" y="84" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="170" y="68" width="50" height="32" rx="0"/>
+  <text class="t-m" x="195.0" y="84" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="220" y="68" width="50" height="32" rx="0"/>
+  <text class="t-m" x="245.0" y="84" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box-hl" x="270" y="68" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="295.0" y="84" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box-mut" x="320" y="68" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="345.0" y="84" text-anchor="middle" dominant-baseline="central">11</text>
+  <text class="t-b" x="394" y="84" text-anchor="start" dominant-baseline="central">1 + 8 = 9</text>
+  <text class="t-s t-mut" x="500" y="84" text-anchor="start" dominant-baseline="central">too small: discard 1</text>
+  <text class="t-s t-mut" x="50" y="138" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-mut" x="70" y="122" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="95.0" y="138" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="120" y="122" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="145.0" y="138" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="170" y="122" width="50" height="32" rx="0"/>
+  <text class="t-m" x="195.0" y="138" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="220" y="122" width="50" height="32" rx="0"/>
+  <text class="t-m" x="245.0" y="138" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box-hl" x="270" y="122" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="295.0" y="138" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box-mut" x="320" y="122" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="345.0" y="138" text-anchor="middle" dominant-baseline="central">11</text>
+  <text class="t-b" x="394" y="138" text-anchor="start" dominant-baseline="central">3 + 8 = 11</text>
+  <text class="t-s t-mut" x="500" y="138" text-anchor="start" dominant-baseline="central">too large: discard 8</text>
+  <text class="t-s t-mut" x="50" y="192" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-mut" x="70" y="176" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="95.0" y="192" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-hl" x="120" y="176" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="145.0" y="192" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="170" y="176" width="50" height="32" rx="0"/>
+  <text class="t-m" x="195.0" y="192" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-hl" x="220" y="176" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="245.0" y="192" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box-mut" x="270" y="176" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="295.0" y="192" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box-mut" x="320" y="176" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="345.0" y="192" text-anchor="middle" dominant-baseline="central">11</text>
+  <text class="t-b" x="394" y="192" text-anchor="start" dominant-baseline="central">3 + 6 = 9</text>
+  <text class="t-s t-mut" x="500" y="192" text-anchor="start" dominant-baseline="central">too small: discard 3</text>
+  <text class="t-s t-mut" x="50" y="246" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box-mut" x="70" y="230" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="95.0" y="246" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box-mut" x="120" y="230" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="145.0" y="246" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box-ac" x="170" y="230" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="195.0" y="246" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box-ac" x="220" y="230" width="50" height="32" rx="0"/>
+  <text class="t-m t-b" x="245.0" y="246" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box-mut" x="270" y="230" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="295.0" y="246" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box-mut" x="320" y="230" width="50" height="32" rx="0"/>
+  <text class="t-m t-mut" x="345.0" y="246" text-anchor="middle" dominant-baseline="central">11</text>
+  <text class="t-b" x="394" y="246" text-anchor="start" dominant-baseline="central">4 + 6 = 10</text>
+  <text class="t-s t-ac t-b" x="500" y="246" text-anchor="start" dominant-baseline="central">found</text>
+</svg>

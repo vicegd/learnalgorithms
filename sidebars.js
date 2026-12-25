@@ -47,7 +47,7 @@ const sidebars = {
       chapter('1. First Steps', '01-first-steps', '/first-steps',
         'What you need before studying algorithms, from scratch and whatever your programming language: reading code, recursion, and the basic data structures, from arrays and linked lists to stacks, queues and hash tables.'),
       chapter('2. Trees and Graphs', '02-trees-and-graphs', '/trees-and-graphs',
-        'The data structures with branches and connections: search trees, heaps and priority queues, graphs and how to explore them, and disjoint sets, with a guide to choose the right structure for each problem.'),
+        'The data structures with branches and connections: search trees, heaps and priority queues, graphs and how to explore them, topological order, and disjoint sets, with a guide to choose the right structure for each problem.'),
     ]),
     part('Part I. Foundations', [
       chapter('3. Principles of Algorithmics', '03-principles-of-algorithmics', '/principles-of-algorithmics',
@@ -61,9 +61,9 @@ const sidebars = {
     ]),
     part('Part III. Design Techniques', [
       chapter('6. Brute Force', '06-brute-force', '/brute-force',
-        'The most direct way to solve a problem: do exactly what its statement says, or generate and test every candidate. Its cost, when it is the right choice, and why it is the reference for every other technique.'),
+        'The most direct way to solve a problem: do exactly what its statement says, or generate and test every candidate. Its cost, when it is the right choice, why it is the reference for every other technique, and how to avoid the work it repeats, with prefix sums, two pointers and sliding windows.'),
       chapter('7. Divide and Conquer', '07-divide-and-conquer', '/divide-and-conquer',
-        'Splitting a problem into smaller independent subproblems: the scheme, the analysis of recurrences, and many classic problems, from fast exponentiation and binary search to Karatsuba, Quickselect and the median.'),
+        'Splitting a problem into smaller independent subproblems: the scheme, the analysis of recurrences, and many classic problems, from fast exponentiation and binary search to Karatsuba, Quickselect, the median and the maximum subarray.'),
       chapter('8. Greedy Algorithms', '08-greedy-algorithms', '/greedy-algorithms',
         'Building a solution with one irrevocable choice per step: the greedy scheme, how to prove that a criterion is optimal or refute it with a counterexample, and classic problems such as change, knapsack, scheduling, minimum spanning trees and shortest paths.'),
       chapter('9. Dynamic Programming', '09-dynamic-programming', '/dynamic-programming',

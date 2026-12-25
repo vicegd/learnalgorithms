@@ -3,7 +3,7 @@ title: "Proofs: Greedy Algorithms"
 sidebar_label: Proofs
 sidebar_position: 98
 tags: [Proofs, Greedy Algorithms, Exchange Argument]
-description: "Formal optimality proofs for Chapter 8: canonical change, fractional knapsack, plumber scheduling, disk files, Prim, Kruskal, and Dijkstra."
+description: "Formal optimality proofs for Chapter 8: canonical change, fractional knapsack, plumber scheduling, activity selection, disk files, Prim, Kruskal, and Dijkstra."
 ---
 
 # Proofs: Greedy Algorithms
@@ -43,6 +43,19 @@ $$
 so the new solution is still optimal and agrees with $G$ on one more object. Repeating, we transform $O$ into $G$ without ever decreasing its value, so $G$ is optimal. $\blacksquare$
 
 The argument fails for the 0/1 knapsack because there we cannot move an arbitrary weight $\delta$: objects are taken whole.
+
+***
+
+## Activity selection: the one that ends first
+
+**Claim.** Accepting, again and again, the compatible activity that ends first gives the largest possible number of activities for the [meeting room](./02-classic-problems.mdx#the-meeting-room).
+
+*Proof.* Let $g_1, g_2, \dots, g_k$ be the activities that the greedy algorithm accepts, and $o_1, o_2, \dots, o_m$ those of an optimal selection, both in order of time. We show by induction that the greedy algorithm **stays ahead**: for every $i \le k$, $g_i$ ends no later than $o_i$.
+
+- For $i = 1$, $g_1$ is the one that ends first among all the activities.
+- Suppose that $g_{i-1}$ ends no later than $o_{i-1}$. Since $o_i$ starts when $o_{i-1}$ has ended, or later, it also starts when $g_{i-1}$ has ended. So $o_i$ was one of the candidates when the algorithm chose $g_i$, and it chose the one that ended first: $g_i$ ends no later than $o_i$.
+
+Now suppose that $m \gt k$. The activity $o_{k+1}$ starts when $o_k$ has ended, or later, and therefore when $g_k$ has already ended. So it was still compatible, and the greedy algorithm would not have stopped after $g_k$: a contradiction. Hence $k = m$. $\blacksquare$
 
 ***
 

@@ -31,6 +31,7 @@ Everything on one page, to review the chapter before moving on.
 | Fractional knapsack | Highest value per weight first | Yes | $O(n \log n)$ |
 | 0/1 knapsack | Highest value per weight first | No | $O(n \log n)$ |
 | One or several plumbers | Shortest tasks first | Yes | $O(n \log n)$ |
+| Meeting room (activity selection) | The one that ends first | Yes | $O(n \log n)$ |
 | Knight's tour | Fewest onward jumps (Warnsdorff) | Usually finds a tour | $O(n^2)$ |
 | Tasks to agents | Cheapest per row or per column | No | $O(n^2)$ |
 | Graph coloring | Lowest available color | No | $O(n^2)$ |
@@ -42,6 +43,6 @@ All the problems are in [Classic Problems](./02-classic-problems.mdx), except ch
 
 ## When to use it
 
-- When a heuristic is **provably optimal** (canonical change, files, plumbers, minimum spanning trees, Dijkstra, Huffman).
+- When a heuristic is **provably optimal** (canonical change, files, plumbers, the meeting room, minimum spanning trees, Dijkstra, Huffman).
 - When an approximate solution found **fast** is good enough.
 - As an **initial bound** for branch and bound, or as a heuristic to order the candidates in backtracking.

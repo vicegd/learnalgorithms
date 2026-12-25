@@ -217,6 +217,41 @@ console.log('out of order: ' + wrong);`,
       javascript: `${GRAPH.javascript}\nconst order = [];\nvisit(graph, 0, new Array(graph.length).fill(false), order);\nconsole.log('[' + order.join(', ') + ']');`,
     },
   },
+  // the subjects of the figure, a cycle, and a graph without edges
+  'topological-order': callCase('topological-order', named('topologicalOrder'), [[[[3], [3], [0, 1], [], [0], [2]]], [[[1], [2], [0], [0]]], [[[], []]]], {
+    support: {
+      java: 'static String fmt(int[] x) { return x == null ? "no order" : Arrays.toString(x); }',
+      python: 'def fmt(x):\n    return "no order" if x is None else str(x)',
+      javascript: "fmt = (x) => (x === null ? 'no order' : '[' + x.join(', ') + ']');",
+    },
+  }),
+  'topological-order-dfs': {
+    kind: 'run',
+    blocks: ['topological-order-dfs'],
+    main: {
+      java: `for (int[][] graph : new int[][][] {{{3}, {3}, {0, 1}, {}, {0}, {2}}, {{1}, {2}, {0}, {0}}}) {
+    int[] state = new int[graph.length];
+    Deque<Integer> order = new ArrayDeque<>();
+    boolean possible = true;
+    for (int u = 0; u < graph.length && possible; u++)
+        if (state[u] == 0) possible = place(graph, u, state, order);
+    System.out.println(possible ? order.toString() : "no order");
+}`,
+      python: `for graph in [[[3], [3], [0, 1], [], [0], [2]], [[1], [2], [0], [0]]]:
+    state = [0] * len(graph)
+    order = deque()
+    possible = all(state[u] != 0 or place(graph, u, state, order) for u in range(len(graph)))
+    print(list(order) if possible else "no order")`,
+      javascript: `for (const graph of [[[3], [3], [0, 1], [], [0], [2]], [[1], [2], [0], [0]]]) {
+  const state = new Array(graph.length).fill(0);
+  const order = [];
+  let possible = true;
+  for (let u = 0; u < graph.length && possible; u++)
+    if (state[u] === 0) possible = place(graph, u, state, order);
+  console.log(possible ? '[' + order.reverse().join(', ') + ']' : 'no order');
+}`,
+    },
+  },
   // the friendships of exercise "count-components"
   'union-find': classCase(
     'union-find',

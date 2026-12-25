@@ -1,0 +1,312 @@
+---
+title: "The Maximum Subarray: From Cubic to Linear"
+sidebar_label: Maximum Subarray
+sidebar_position: 6
+tags: [Divide and Conquer, Maximum Subarray, Kadane's Algorithm, Complexity, Optimization]
+prerequisites:
+  - /concepts/divide-and-conquer/analysis
+  - /concepts/brute-force/avoiding-repeated-work
+description: "One problem, four algorithms: the maximum subarray in cubic, quadratic, linearithmic and linear time, with divide and conquer and Kadane's algorithm."
+---
+
+import FigMaximumSubarray from './img/maximum-subarray.svg';
+
+# The Maximum Subarray: From Cubic to Linear
+
+This lesson solves **one** small problem four times. The first solution would take more than a million years with a large input; the last one, a tenth of a second. The computer is the same: only the algorithm changes. Few problems show so well what this course is about.
+
+:::note What you will learn in this lesson
+- How to improve an algorithm step by step, asking each time what it repeats.
+- How to divide a problem whose answer may **cross** the middle.
+- How a better question gives a linear algorithm in three lines.
+- That divide and conquer can also be linear, if combining is cheap.
+:::
+
+---
+
+## The problem
+
+We have an array of integers, some of them negative. Which group of **consecutive** elements has the largest sum? The group must have at least one element.
+
+For example, in
+
+**3 −5 4 −1 2 1 −6 3**
+
+the answer is **6**, the sum of 4, −1, 2 and 1. It is worth going through the −1, because what comes after it compensates for it.
+
+If the numbers are the daily changes of a price, the maximum subarray is the best period to have owned the product. If they are all positive, the answer is the whole array, and there is nothing to think about: the negative ones are what makes the problem interesting.
+
+---
+
+## Brute force: $O(n^3)$, and then $O(n^2)$
+
+The direct solution tries every start and every end, and adds up what is in between. That is three nested loops: $O(n^3)$.
+
+But the sum from `i` to `j` is the sum from `i` to `j - 1` plus one element. We have just calculated it, so there is no need to start again. The third loop disappears:
+
+<CodeTabs id="max-subarray-quadratic">
+
+```java
+int maxSubarrayQuadratic(int[] a) {
+    int best = a[0];
+    for (int i = 0; i < a.length; i++) {
+        int sum = 0;
+        for (int j = i; j < a.length; j++) {
+            sum += a[j];    // the sum of a[i..j]
+            best = Math.max(best, sum);
+        }
+    }
+    return best;
+}
+```
+
+```python
+def max_subarray_quadratic(a: list[int]) -> int:
+    best = a[0]
+    for i in range(len(a)):
+        total = 0
+        for j in range(i, len(a)):
+            total += a[j]    # the sum of a[i..j]
+            best = max(best, total)
+    return best
+```
+
+```javascript
+function maxSubarrayQuadratic(a) {
+  let best = a[0];
+  for (let i = 0; i < a.length; i++) {
+    let sum = 0;
+    for (let j = i; j < a.length; j++) {
+      sum += a[j];    // the sum of a[i..j]
+      best = Math.max(best, sum);
+    }
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+It looks at each of the $n(n + 1)/2$ subarrays once: $O(n^2)$.
+
+---
+
+## Divide and conquer: $O(n \log n)$
+
+Divide the array into two halves. The best subarray can only be in one of three places:
+
+1. entirely in the **left** half;
+2. entirely in the **right** half;
+3. **crossing** the middle.
+
+The first two are the same problem with half the data: recursion solves them. The third one is not, but it is easy. A subarray that crosses the middle has a part that **ends** at the last element of the left half, and a part that **starts** at the first one of the right half. The two parts are independent, so we look for the best of each one, going outwards from the middle, and add them.
+
+<Figure caption="The best sum of the left half is 4, and the one of the right half is 3. The best one that crosses the middle takes 3 from each side: 6, the answer.">
+  <FigMaximumSubarray />
+</Figure>
+
+<CodeTabs id="max-subarray-divide">
+
+```java
+int maxSubarray(int left, int right, int[] a) {
+    if (left == right) return a[left];    // a single element
+    int center = (left + right) / 2;
+    int bestLeft = maxSubarray(left, center, a);
+    int bestRight = maxSubarray(center + 1, right, a);
+
+    // the best one that crosses the middle, going outwards
+    int sum = 0, toTheLeft = a[center], toTheRight = a[center + 1];
+    for (int i = center; i >= left; i--) {
+        sum += a[i];
+        toTheLeft = Math.max(toTheLeft, sum);
+    }
+    sum = 0;
+    for (int i = center + 1; i <= right; i++) {
+        sum += a[i];
+        toTheRight = Math.max(toTheRight, sum);
+    }
+    return Math.max(toTheLeft + toTheRight, Math.max(bestLeft, bestRight));
+}
+```
+
+```python
+def max_subarray(left: int, right: int, a: list[int]) -> int:
+    if left == right:    # a single element
+        return a[left]
+    center = (left + right) // 2
+    best_left = max_subarray(left, center, a)
+    best_right = max_subarray(center + 1, right, a)
+
+    # the best one that crosses the middle, going outwards
+    total, to_the_left, to_the_right = 0, a[center], a[center + 1]
+    for i in range(center, left - 1, -1):
+        total += a[i]
+        to_the_left = max(to_the_left, total)
+    total = 0
+    for i in range(center + 1, right + 1):
+        total += a[i]
+        to_the_right = max(to_the_right, total)
+    return max(to_the_left + to_the_right, best_left, best_right)
+```
+
+```javascript
+function maxSubarray(left, right, a) {
+  if (left === right) return a[left];    // a single element
+  const center = Math.floor((left + right) / 2);
+  const bestLeft = maxSubarray(left, center, a);
+  const bestRight = maxSubarray(center + 1, right, a);
+
+  // the best one that crosses the middle, going outwards
+  let sum = 0, toTheLeft = a[center], toTheRight = a[center + 1];
+  for (let i = center; i >= left; i--) {
+    sum += a[i];
+    toTheLeft = Math.max(toTheLeft, sum);
+  }
+  sum = 0;
+  for (let i = center + 1; i <= right; i++) {
+    sum += a[i];
+    toTheRight = Math.max(toTheRight, sum);
+  }
+  return Math.max(toTheLeft + toTheRight, bestLeft, bestRight);
+}
+```
+
+</CodeTabs>
+
+**Analysis.** Two subproblems of half the size, and a combination that goes through the array once: $a = 2$, $b = 2$, $k = 1$. Since $a = b^k$, it is $O(n \log n)$, like Mergesort.
+
+Notice what the technique has done. Brute force compares each left end with each right end. Here, for the subarrays that cross the middle, the two ends are chosen **separately**: $\frac{n}{2} + \frac{n}{2}$ steps instead of $\frac{n}{2} \cdot \frac{n}{2}$.
+
+---
+
+## A better question: $O(n)$
+
+Change the question. Instead of "which is the best subarray?", ask at each position: **which is the best one that ends here?**
+
+There are only two options. Either it extends the best one that ended at the previous position, or it starts again with this element alone. We extend it only if what we bring is **positive**: a negative sum never helps.
+
+$$
+\text{endingHere}_i = \max(a_i,\; \text{endingHere}_{i-1} + a_i)
+$$
+
+The best subarray ends at some position, so the answer is the largest of these values:
+
+<CodeTabs id="max-subarray-linear">
+
+```java
+int maxSubarrayLinear(int[] a) {
+    int endingHere = a[0], best = a[0];
+    for (int i = 1; i < a.length; i++) {
+        // extend the previous one, or start again here
+        endingHere = Math.max(a[i], endingHere + a[i]);
+        best = Math.max(best, endingHere);
+    }
+    return best;
+}
+```
+
+```python
+def max_subarray_linear(a: list[int]) -> int:
+    ending_here = best = a[0]
+    for i in range(1, len(a)):
+        # extend the previous one, or start again here
+        ending_here = max(a[i], ending_here + a[i])
+        best = max(best, ending_here)
+    return best
+```
+
+```javascript
+function maxSubarrayLinear(a) {
+  let endingHere = a[0], best = a[0];
+  for (let i = 1; i < a.length; i++) {
+    // extend the previous one, or start again here
+    endingHere = Math.max(a[i], endingHere + a[i]);
+    best = Math.max(best, endingHere);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+With the example:
+
+| Element | 3 | −5 | 4 | −1 | 2 | 1 | −6 | 3 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Best ending here | 3 | −2 | **4** | 3 | 5 | **6** | 0 | 3 |
+| Best so far | 3 | 3 | 4 | 4 | 5 | 6 | 6 | 6 |
+
+At the 4 it starts again, because the previous sum was −2. One pass, two variables: $O(n)$ time and $O(1)$ memory. It cannot be improved, because any algorithm has to look at all the elements.
+
+This is **Kadane's algorithm**. It solves each subproblem from the previous one and never recalculates it, which is the idea of [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx).
+
+<ProofLink to="/concepts/divide-and-conquer/proofs#kadanes-algorithm-is-correct" title="Kadane's algorithm is correct" />
+
+<Origin who="Jon Bentley" year="1984" title="Programming pearls: algorithm design techniques" venue="Communications of the ACM 27(9):865–873" url="https://doi.org/10.1145/358234.381162">
+  He tells the story of the problem. Ulf Grenander proposed it in 1977, to find patterns in images. Michael Shamos found the version in O(n log n) overnight, and Jay Kadane, a statistician, the linear one within a minute.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: All negative</strong></summary>
+
+  **Question:** What does Kadane's algorithm return for −5, −2, −9? What would happen if both variables started at 0?
+
+  **Answer:** It returns **−2**, the least bad element, because the group cannot be empty. If they started at 0 (and the sum never went below 0), it would return 0, the sum of an **empty** group. Both are valid definitions of the problem, but you have to decide which one you want.
+
+</details>
+
+---
+
+## The four, side by side
+
+Times measured with the Java versions. The values with ≈ are calculated from the others, because nobody would wait for them:
+
+| $n$ | Cubic | Quadratic | Divide and conquer | Linear |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 48 ms | 0.2 ms | 0.03 ms | 0.001 ms |
+| 4,000 | 3.3 s | 2.5 ms | 0.07 ms | 0.004 ms |
+| 200,000 | ≈ 5 days | 7.2 s | 4 ms | 0.2 ms |
+| 100,000,000 | ≈ 1.6 million years | ≈ 3 weeks | 3.4 s | 0.1 s |
+
+Going from cubic to quadratic matters more than any computer you can buy. And between the last two columns the difference is small: both are fine for almost everything.
+
+### Can divide and conquer be linear too?
+
+Yes. Its cost comes from the combination, which goes through the array again at each level. If each half returned, together with its best sum, three more numbers (its total, its best sum **from the start**, and its best sum **until the end**), the results could be combined in constant time. Then $a = 2$, $b = 2$, $k = 0$, and since $a \gt b^k$, it is $O(n^{\log_2 2}) = O(n)$.
+
+It does not beat Kadane on one processor, but the halves can be calculated at the same time on several ones. The details are in an [exercise](./07-exercises.mdx#ex-four-numbers-per-half).
+
+:::warning Common mistakes
+
+- **Forgetting the subarrays that cross the middle.** Taking only the best of the two halves would answer 4 in the example.
+- **Looking for the crossing one from the ends towards the middle.** Both parts must touch the middle, so the search goes outwards.
+- **Starting `best` at 0.** With all the numbers negative, it returns a sum that does not exist in the array.
+- **Using a [sliding window](../06-brute-force/02-avoiding-repeated-work.mdx).** With negative numbers, a sum that gets worse may improve later, so there is no rule to shrink the window.
+
+:::
+
+<RepoCode files={['divideconquer/maxsum/MaxSum.java', 'divideconquer/maxsum/MaxSumBenchmark.java']} />
+
+---
+
+## Summary
+
+| Algorithm | Idea | Time | Extra memory |
+| :--- | :--- | :--- | :--- |
+| Cubic | Every start, every end, and add up | $O(n^3)$ | $O(1)$ |
+| Quadratic | Keep the sum when the end moves | $O(n^2)$ | $O(1)$ |
+| Divide and conquer | Left, right, or crossing the middle | $O(n \log n)$ | $O(\log n)$, the recursion |
+| Kadane | The best one that ends at each position | $O(n)$ | $O(1)$ |
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **✍️ By hand.** Find the maximum subarray of −2, 6, −3, 4, −8, 5 with Kadane's algorithm and with divide and conquer.
+- **📍 Where is it?** Change Kadane's algorithm so that it also returns the first and the last position of the subarray.
+- **🧪 Oracle.** Compare the four versions on 1,000 random arrays of up to 20 elements, with negative numbers. Try also arrays with a single element.
+- **📈 The crossover.** Run [`MaxSumBenchmark`](https://github.com/vicegd/algorithms/tree/master/src/topics/divideconquer/maxsum) on your computer. By how much does each column grow when $n$ doubles?
+
+</div>

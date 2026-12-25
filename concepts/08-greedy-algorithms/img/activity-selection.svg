@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 640 300" width="640" height="300" role="img">
+  <title>Eight requests for a room, sorted by the time at which they end; the greedy algorithm accepts five</title>
+  <line class="ln-grid" x1="70.0" y1="20.0" x2="70.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="70" y="278" text-anchor="middle" dominant-baseline="central">8</text>
+  <line class="ln-grid" x1="120.0" y1="20.0" x2="120.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="120" y="278" text-anchor="middle" dominant-baseline="central">9</text>
+  <line class="ln-grid" x1="170.0" y1="20.0" x2="170.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="170" y="278" text-anchor="middle" dominant-baseline="central">10</text>
+  <line class="ln-grid" x1="220.0" y1="20.0" x2="220.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="220" y="278" text-anchor="middle" dominant-baseline="central">11</text>
+  <line class="ln-grid" x1="270.0" y1="20.0" x2="270.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="270" y="278" text-anchor="middle" dominant-baseline="central">12</text>
+  <line class="ln-grid" x1="320.0" y1="20.0" x2="320.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="320" y="278" text-anchor="middle" dominant-baseline="central">13</text>
+  <line class="ln-grid" x1="370.0" y1="20.0" x2="370.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="370" y="278" text-anchor="middle" dominant-baseline="central">14</text>
+  <line class="ln-grid" x1="420.0" y1="20.0" x2="420.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="420" y="278" text-anchor="middle" dominant-baseline="central">15</text>
+  <line class="ln-grid" x1="470.0" y1="20.0" x2="470.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="470" y="278" text-anchor="middle" dominant-baseline="central">16</text>
+  <line class="ln-grid" x1="520.0" y1="20.0" x2="520.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="520" y="278" text-anchor="middle" dominant-baseline="central">17</text>
+  <line class="ln-grid" x1="570.0" y1="20.0" x2="570.0" y2="262.0"/>
+  <text class="t-xs t-mut" x="570" y="278" text-anchor="middle" dominant-baseline="central">18</text>
+  <rect class="box-hl" x="120" y="24" width="50" height="22" rx="3"/>
+  <text class="t-s t-b" x="145.0" y="35" text-anchor="middle" dominant-baseline="central">B</text>
+  <rect class="box-mut" x="70" y="54" width="150" height="22" rx="3"/>
+  <text class="t-s t-mut" x="145.0" y="65" text-anchor="middle" dominant-baseline="central">A</text>
+  <rect class="box-hl" x="170" y="84" width="100" height="22" rx="3"/>
+  <text class="t-s t-b" x="220.0" y="95" text-anchor="middle" dominant-baseline="central">C</text>
+  <rect class="box-hl" x="270" y="114" width="50" height="22" rx="3"/>
+  <text class="t-s t-b" x="295.0" y="125" text-anchor="middle" dominant-baseline="central">E</text>
+  <rect class="box-mut" x="220" y="144" width="150" height="22" rx="3"/>
+  <text class="t-s t-mut" x="295.0" y="155" text-anchor="middle" dominant-baseline="central">D</text>
+  <rect class="box-hl" x="320" y="174" width="150" height="22" rx="3"/>
+  <text class="t-s t-b" x="395.0" y="185" text-anchor="middle" dominant-baseline="central">F</text>
+  <rect class="box-mut" x="420" y="204" width="100" height="22" rx="3"/>
+  <text class="t-s t-mut" x="470.0" y="215" text-anchor="middle" dominant-baseline="central">G</text>
+  <rect class="box-hl" x="470" y="234" width="100" height="22" rx="3"/>
+  <text class="t-s t-b" x="520.0" y="245" text-anchor="middle" dominant-baseline="central">H</text>
+</svg>

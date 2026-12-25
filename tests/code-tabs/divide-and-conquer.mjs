@@ -4,6 +4,8 @@
 import {callCase, named, lit} from './helpers.mjs';
 
 const V = [4, 5, 6, 1, 3, 2, 7, 8];
+// the example of the lesson, the one of its practice, all negative, all positive, and one element
+const SUBARRAYS = [[3, -5, 4, -1, 2, 1, -6, 3], [-2, 6, -3, 4, -8, 5], [-5, -2, -9], [1, 2, 3], [7]];
 const SORTED = [1, 3, 5, 7, 9, 11, 13];
 
 export const DIVIDE_AND_CONQUER = {
@@ -40,6 +42,36 @@ export const DIVIDE_AND_CONQUER = {
     },
     main: {java: 'System.out.println(count);', python: 'print(count)', javascript: 'console.log(count);'},
   },
+  'prefix-sums': {
+    kind: 'run',
+    blocks: ['prefix-sums'],
+    main: {
+      java: `long[] prefix = prefixSums(new int[] {4, 2, 7, 1, 3, 5, 6});
+System.out.println(Arrays.toString(prefix));
+System.out.println(rangeSum(prefix, 2, 4) + " " + rangeSum(prefix, 0, 6) + " " + rangeSum(prefix, 5, 5));`,
+      python: `prefix = prefix_sums([4, 2, 7, 1, 3, 5, 6])
+print(prefix)
+print(range_sum(prefix, 2, 4), range_sum(prefix, 0, 6), range_sum(prefix, 5, 5))`,
+      javascript: `const prefix = prefixSums([4, 2, 7, 1, 3, 5, 6]);
+console.log('[' + prefix.join(', ') + ']');
+console.log(rangeSum(prefix, 2, 4) + ' ' + rangeSum(prefix, 0, 6) + ' ' + rangeSum(prefix, 5, 5));`,
+    },
+  },
+  'two-pointers': callCase('two-pointers', named('pairWithSum'), [[[1, 3, 4, 6, 8, 11], 10], [[1, 3, 4, 6, 8, 11], 12], [[1, 3, 4, 6, 8, 11], 100], [[5], 10]], {
+    support: {
+      java: 'static String fmt(int[] x) { return x == null ? "there is none" : Arrays.toString(x); }',
+      python: 'def fmt(x):\n    return "there is none" if x is None else str(x)',
+      javascript: "fmt = (x) => (x === null ? 'there is none' : '[' + x.join(', ') + ']');",
+    },
+  }),
+  'sliding-window-fixed': callCase('sliding-window-fixed', named('bestWindow'), [[[4, 2, 7, 1, 3, 5, 6], 3], [[4, 2, 7, 1, 3, 5, 6], 1], [[4, 2, 7, 1, 3, 5, 6], 7], [[-5, -1, -2], 2]]),
+  'sliding-window-variable': callCase('sliding-window-variable', named('longestWithoutRepeats'), [['programming'], ['algorithms'], ['abba'], ['aaaa'], ['']]),
+  'solution-shortest-run': callCase('solution-shortest-run', named('shortestRun'), [[[2, 3, 1, 2, 4, 3], 7], [[1, 1, 1], 3], [[1, 1, 1], 4], [[1, 9, 1], 9]]),
+  'solution-how-many-groups': callCase('solution-how-many-groups', named('countGroups'), [[[1, 2, -2, 3, -1], 2], [[0, 0, 0], 0], [[1, 1, 1], 2], [[5], 3]]),
+  'max-subarray-quadratic': callCase('max-subarray-quadratic', named('maxSubarrayQuadratic'), SUBARRAYS.map((a) => [a])),
+  'max-subarray-divide': callCase('max-subarray-divide', named('maxSubarray'), SUBARRAYS.map((a) => [0, a.length - 1, a])),
+  'max-subarray-linear': callCase('max-subarray-linear', named('maxSubarrayLinear'), SUBARRAYS.map((a) => [a])),
+  'solution-four-numbers': callCase('solution-four-numbers', 'solve', SUBARRAYS.map((a) => [0, a.length - 1, a])),
   'divide-and-conquer-scheme': {kind: 'fragment'},
   'sum-three-ways': {
     kind: 'run',

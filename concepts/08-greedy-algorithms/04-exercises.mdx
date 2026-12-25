@@ -8,19 +8,20 @@ description: "Exercises with solutions on choosing greedy criteria, classic gree
 
 # Exercises: Greedy Algorithms
 
-These exercises review the two lessons on [greedy algorithms](./01-greedy-method.mdx). Most of them follow the same pattern: propose a selection criterion, then either **prove** that it is optimal or **disprove** it with a counterexample. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+These exercises review the lessons on [greedy algorithms](./01-greedy-method.mdx). Most of them follow the same pattern: propose a selection criterion, then either **prove** that it is optimal or **disprove** it with a counterexample. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
 
 ***
 
 ## Choosing the criterion
 
-<span id="ex-activity-selection"></span>**8.1. Activity selection.** A meeting room receives requests for activities, each with a start and an end time. Two activities are compatible if they do not overlap (one may start exactly when the other ends). We want to accept **as many activities as possible**. Three greedy criteria are proposed: (a) earliest start first; (b) shortest duration first; (c) earliest end first. Find a counterexample for the criteria that are not optimal, and apply the optimal one to these 11 requests (start, end):
+<span id="ex-other-activity-criteria"></span>**8.1. Other criteria for the room.** The [meeting room](./02-classic-problems.mdx#the-meeting-room) accepts as many activities as possible by taking the one that ends first. Two more criteria are proposed: (a) the one that **starts last**, filling the day from the end to the beginning; (b) the one that **overlaps with the fewest** others. One of them is always optimal: which one, and why? Apply it to these 11 requests (start, end). For the other one, look at the second list, and count what it accepts.
 
 ```text
-(1,4) (3,5) (0,6) (5,7) (3,9) (5,9) (6,10) (8,11) (8,12) (2,14) (12,16)
+first list:   (1,4) (3,5) (0,6) (5,7) (3,9) (5,9) (6,10) (8,11) (8,12) (2,14) (12,16)
+second list:  (0,4) (4,8) (8,12) (12,16) (7,9) (3,5) (3,5) (3,5) (11,13) (11,13) (11,13)
 ```
 
-<ToSolution n="8.1" id="activity-selection" />
+<ToSolution n="8.1" id="other-activity-criteria" />
 
 <span id="ex-how-many-rooms"></span>**8.2. How many rooms?** Now **all** the activities must take place, and we want to use the **fewest rooms**. These are the lectures of a day (start and end, in hours):
 
@@ -90,12 +91,13 @@ What data structure makes the cycle check efficient, and what is the total compl
 
 ## Solutions
 
-<span id="sol-activity-selection"></span>**8.1.**
-- (a) **Earliest start** fails with `(0,10) (1,2) (3,4)`: it takes `(0,10)`, which blocks the other two, while the optimum takes 2.
-- (b) **Shortest duration** fails with `(0,5) (4,7) (6,11)`: it takes `(4,7)`, which overlaps both of the others, while the optimum takes `(0,5)` and `(6,11)`.
-- (c) **Earliest end** is optimal. Sorting by end time, it accepts `(1,4)`, `(5,7)`, `(8,11)` and `(12,16)`: **4 activities**. Checking all subsets confirms that no compatible set has 5. *Why it works* (exchange argument): let $g_1$ be the activity that ends first. In any optimal solution, replace its first activity with $g_1$: since $g_1$ ends no later, it is compatible with the rest, so there is an optimal solution that starts with the greedy choice; repeat with the remaining activities. Complexity: $O(n \log n)$ for sorting plus $O(n)$ for the scan.
+<span id="sol-other-activity-criteria"></span>**8.1.**
+- (a) **Starts last** is optimal. It is the same algorithm looking at the clock backwards: if we reverse the time, each start becomes an end, and "starts last" becomes "ends first". With the first list it accepts `(12,16)`, `(8,11)` (or `(8,12)`, which starts at the same time), `(5,7)` and `(3,5)`: **4 activities**. Ending first accepts `(1,4)`, `(5,7)`, `(8,11)` and `(12,16)`: other activities, and the same number.
+- (b) **Fewest overlaps** fails. In the second list, `(7,9)` overlaps with only two, and all the others with three or four, so it is accepted first. But that rules out `(4,8)` and `(8,12)`. On each side only one more fits: **3** activities in total, while `(0,4)`, `(4,8)`, `(8,12)` and `(12,16)` are **4**.
 
-<ToStatement n="8.1" id="activity-selection" />
+A criterion that sounds more careful is not necessarily better: what decides is the proof or the counterexample.
+
+<ToStatement n="8.1" id="other-activity-criteria" />
 
 <span id="sol-how-many-rooms"></span>**8.2.** **3 rooms.** That is the maximum number of lectures in progress at the same time (for example, the three that start at 9:00). No schedule can use fewer, because those lectures overlap; the greedy algorithm achieves it. Sort the lectures by start time and keep the rooms in a **min-heap** ordered by the time at which each becomes free. For each lecture, if the room that becomes free first is free at its start time, reuse it; otherwise, open a new room. $O(n \log n)$. An equivalent check: sort the $2n$ start and end events by time (ends before starts at the same time) and track the number of lectures in progress; its maximum is the answer.
 

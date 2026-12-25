@@ -1,9 +1,9 @@
 ---
 title: "Exercises: Trees and Graphs"
 sidebar_label: Exercises
-sidebar_position: 6
+sidebar_position: 7
 tags: [Exercises, Data Structures, Trees, Graphs]
-description: "Exercises with solutions on search trees, traversals, heaps, graph searches, union-find and choosing a data structure."
+description: "Exercises with solutions on search trees, traversals, heaps, graph searches, union-find, topological order and choosing a data structure."
 ---
 
 # Exercises: Trees and Graphs
@@ -44,11 +44,15 @@ These exercises review the whole chapter. Most of them only need paper: the aim 
 
 <ToSolution n="2.7" id="count-components" />
 
+<span id="ex-breakfast-in-order"></span>**2.8. Breakfast in order.** These are the tasks of a breakfast, and what each one needs: *boil water* (nothing), *grind coffee* (nothing), *make coffee* (boil water, grind coffee), *toast bread* (nothing), *spread butter* (toast bread), *serve* (make coffee, spread butter). (a) Which edges does the graph have? (b) Give a topological order. (c) If enough people help, in how many rounds is it ready? (d) Somebody adds that to *toast bread* we must *serve* first. What does the algorithm do now?
+
+<ToSolution n="2.8" id="breakfast-in-order" />
+
 ## Choosing
 
-<span id="ex-choose-structures"></span>**2.8. Choose.** Which structure would you use to (a) check whether a user name is already taken; (b) print documents in the order in which they were sent; (c) find the next free appointment after a given time; (d) merge 20 sorted files into one?
+<span id="ex-choose-structures"></span>**2.9. Choose.** Which structure would you use to (a) check whether a user name is already taken; (b) print documents in the order in which they were sent; (c) find the next free appointment after a given time; (d) merge 20 sorted files into one?
 
-<ToSolution n="2.8" id="choose-structures" />
+<ToSolution n="2.9" id="choose-structures" />
 
 ***
 
@@ -82,6 +86,10 @@ These exercises review the whole chapter. Most of them only need paper: the aim 
 
 <ToStatement n="2.7" id="count-components" />
 
-<span id="sol-choose-structures"></span>**2.8.** (a) A **set**, based on a hash table. (b) A **queue**. (c) A **balanced search tree** with the free times, because we need the next one in order. (d) A **heap** with the first pending element of each file: remove the smallest and add the next one from the same file. The heap never has more than 20 elements.
+<span id="sol-breakfast-in-order"></span>**2.8.** (a) From each task to the ones that need it: water → coffee, grind → coffee, toast → butter, coffee → serve, butter → serve. **5** edges. (b) For example, with the queue: *boil water, grind coffee, toast bread, make coffee, spread butter, serve*. (c) **3** rounds: water, grind and toast; coffee and butter; serve. (d) Now there is the cycle toast → butter → serve → toast. The algorithm does *boil water*, *grind coffee* and *make coffee*, and the queue becomes empty with 3 tasks of 6 done: there is **no** valid order.
 
-<ToStatement n="2.8" id="choose-structures" />
+<ToStatement n="2.8" id="breakfast-in-order" />
+
+<span id="sol-choose-structures"></span>**2.9.** (a) A **set**, based on a hash table. (b) A **queue**. (c) A **balanced search tree** with the free times, because we need the next one in order. (d) A **heap** with the first pending element of each file: remove the smallest and add the next one from the same file. The heap never has more than 20 elements.
+
+<ToStatement n="2.9" id="choose-structures" />

@@ -178,7 +178,7 @@ Both searches visit each node once and look at each edge at most twice, once fro
 | Use... | when you want... |
 | :--- | :--- |
 | **BFS** | the path with the fewest edges, or everything within a certain distance |
-| **DFS** | to try complete paths, detect cycles, or order tasks that depend on others |
+| **DFS** | to try complete paths, detect cycles, or [order tasks that depend on others](./04-topological-order.mdx) |
 
 With **weights**, the path with the fewest edges may not be the cheapest: that needs [Dijkstra's algorithm](../08-greedy-algorithms/03-shortest-paths.mdx). It explores like BFS, but takes from a [priority queue](./02-heaps.mdx) the pending node with the smallest total distance, and corrects a distance when it finds a cheaper path.
 
