@@ -8,6 +8,7 @@ import {normalizePermalink, useStudyProgress} from '@site/src/utils/studyProgres
 import {trackEvent} from '@site/src/telemetry';
 import PageFeedback from '@site/src/components/PageFeedback';
 import AskForm from '@site/src/components/Questions/AskForm';
+import LessonPractice from '@site/src/components/Practice/LessonPractice';
 import LessonLaterNote from '@site/src/components/Later/LessonLaterNote';
 import styles from './styles.module.css';
 
@@ -48,6 +49,7 @@ export default function FooterWrapper(props) {
 
   return (
     <>
+      <LessonPractice permalink={metadata.permalink} />
       {trackable && (
         <section className={styles.card} aria-label="Finish this lesson">
           <div className={styles.cardRow}>

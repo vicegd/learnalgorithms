@@ -316,15 +316,18 @@ function Intro({totalCompleted, totalLessons}) {
       <p className={styles.heroEyebrow}>learnalgorithms.dev</p>
       <h1 className={styles.introTitle}>Algorithmics, from intuition to proof</h1>
       <p className={styles.introText}>
-        A complete course on the design and analysis of algorithms: how to measure their cost,
+        A complete, free course on the design and analysis of algorithms: how to measure their cost,
         how to analyze it before running a single line, and the main strategies to design efficient
-        solutions. Every example has been executed and every time has been measured.
+        solutions. Every example has been executed and every time has been measured. You do not need an account.
       </p>
       <div className={styles.heroButtons}>
         <Link className={clsx('button button--lg', styles.btnPrimary)} to="/concepts/">
           Go to the course →
         </Link>
       </div>
+      <p className={styles.myStudyLink}>
+        <Link to="/study-paths">Choose a study path</Link> · <Link to="/practice">Practice with questions</Link>
+      </p>
       {totalCompleted > 0 && (
         <p className={styles.myStudyLink}>
           📊 You have completed <strong>{totalCompleted}</strong> of {totalLessons} lessons ({pct}%).{' '}

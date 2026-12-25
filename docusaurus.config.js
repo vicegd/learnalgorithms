@@ -14,6 +14,7 @@ import remarkCodeLineNumbers from './src/plugins/remark-code-line-numbers.js';
 import remarkLessonMeta from './src/plugins/remark-lesson-meta.js';
 import pluginLocalSearch from './src/plugins/docusaurus-plugin-local-search.js';
 import {TOOLS} from './sidebars.js';
+import {HEAD_SCRIPT as IMPORT_SCRIPT} from './src/utils/transfer.js';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -273,6 +274,9 @@ const config = {
       tagName: 'meta',
       attributes: {name: 'referrer', content: 'strict-origin-when-cross-origin'},
     },
+    // Data of "My study" that arrive in a link: taken out of the address before any
+    // other script runs, so that nobody else can read them (src/utils/transfer.js)
+    {tagName: 'script', attributes: {}, innerHTML: IMPORT_SCRIPT},
     // Cookieless visit counter shared by all the author's websites (stats.garcia.at):
     // page views, time on page and scroll; it follows route changes by itself.
     {

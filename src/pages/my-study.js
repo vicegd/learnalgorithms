@@ -1,7 +1,7 @@
 /**
  * /my-study — everything the site keeps about the student, in one place:
- * progress per chapter, study days, sections to review, flashcards and private
- * questions. All of it lives only in this browser; the page lets the student
+ * progress per chapter, study days, sections to review, flashcards, results of
+ * practice and private questions. All of it lives only in this browser; the page lets the student
  * export it, import it on another computer, or delete it.
  */
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -17,6 +17,8 @@ import {createProgressBadge, renderBadgeSvg, verifyProgressBadge} from '@site/sr
 import {
   buildExport, checkExportSignature, deleteAll, digestData, emptyData, mergeData, readAll, summarize, writeAll,
 } from '@site/src/utils/myData';
+import {byTopic} from '@site/src/practice/engine';
+import {MAX_QR, linkFor, pack, takeIncoming, unpack} from '@site/src/utils/transfer';
 import styles from './my-study.module.css';
 
 const WEEKS = 12;
@@ -40,6 +42,7 @@ function describe(s) {
     plural(s.later, 'section in Review later', 'sections in Review later'),
     plural(s.flashcards, 'flashcard'),
     plural(s.questions, 'question'),
+    plural(s.practice, 'practice answer'),
   ].join(', ');
 }
 
@@ -201,6 +204,32 @@ function FlashcardsSection({data}) {
   );
 }
 
+function PracticeSection({data}) {
+  const topics = byTopic(data.practice || {}).filter((t) => t.total);
+  const weakest = topics.filter((t) => t.total >= 3).sort((a, b) => a.right / a.total - b.right / b.total)[0];
+  const total = topics.reduce((n, t) => n + t.total, 0);
+  const right = topics.reduce((n, t) => n + t.right, 0);
+  return (
+    <Section title="Practice" action={<Link to="/practice">Practice →</Link>}>
+      {total === 0 ? (
+        <p className={styles.muted}>You have not answered any practice question yet. They are new every time, and corrected at once.</p>
+      ) : (
+        <>
+          <div className={styles.stats}>
+            <Stat value={total} label={total === 1 ? 'answer' : 'answers'} />
+            <Stat value={`${Math.round((100 * right) / total)}%`} label="right" highlight />
+          </div>
+          {weakest && weakest.right < weakest.total ? (
+            <p className={styles.muted}>
+              Your weakest topic is <Link to={`/practice?topic=${weakest.id}`}>{weakest.label.toLowerCase()}</Link>: {weakest.right} of {weakest.total} right.
+            </p>
+          ) : null}
+        </>
+      )}
+    </Section>
+  );
+}
+
 function QuestionsSection({data}) {
   const answered = data.questions.filter((q) => q.status === 'answered');
   const unread = answered.filter((q) => !q.seen).length;
@@ -344,14 +373,74 @@ function DataSection({data, concepts, onChange}) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState(null);
 
-  const exportFile = async () => {
-    // The site signs the progress and a digest of all the data, so an edited file cannot be imported.
+  const [link, setLink] = useState(null); // {url, qr}: the data inside a link, for another device
+  const box = useRef(null);
+  const copyBox = useRef(null);
+
+  // The site signs the progress and a digest of all the data, so an edited copy cannot be imported.
+  const signedExport = async () => {
     const progress = await createProgressBadge({...progressSummary(data, concepts), dataDigest: await digestData(data)});
     if (!progress.proof) {
-      setMessage({ok: false, text: 'The copy could not be signed right now, so it was not downloaded. Please try again later.'});
-      return;
+      setMessage({ok: false, text: 'The copy could not be signed right now. Please try again later.'});
+      return null;
     }
-    const file = {...buildExport(data), progress};
+    return {...buildExport(data), progress};
+  };
+
+  const createLink = async () => {
+    setMessage(null);
+    try {
+      const file = await signedExport();
+      if (!file) return;
+      const url = linkFor(await pack(file), window.location.origin);
+      const qr = url.length <= MAX_QR ? (await import('uqr')).renderSVG(url, {ecc: 'L', border: 2}) : null;
+      setLink({url, qr});
+      trackEvent('data_export');
+    } catch {
+      setMessage({ok: false, text: 'Your browser cannot create the link. Use Export instead, and import the file on the other device.'});
+    }
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link.url);
+      setMessage({ok: true, text: 'Link copied. Open it on the other device.'});
+    } catch {
+      setMessage({ok: false, text: 'Your browser did not allow copying the link. Use Export instead.'});
+    }
+  };
+
+  useEffect(() => { if (pending) copyBox.current?.scrollIntoView({block: 'center'}); }, [pending]);
+
+  // Data that arrived in the address (see src/utils/transfer.js): checked, and then the reader decides.
+  useEffect(() => {
+    const read = async () => {
+      const packed = takeIncoming();
+      if (!packed) return;
+      box.current?.scrollIntoView({block: 'center'});
+      try {
+        setPending(await checkExportSignature(await unpack(packed), verifyProgressBadge));
+        setMessage(null);
+      } catch (e) {
+        setPending(null);
+        setMessage({ok: false, text: e.message.replace('The file', 'The link')});
+      }
+    };
+    read();
+    // the same page was already open, and a new link arrives
+    const onHash = () => {
+      if (!window.location.hash.startsWith('#import=')) return;
+      try { window.sessionStorage.setItem('learnalgorithms:incoming', window.location.hash.slice(8)); } catch { return; }
+      window.history.replaceState(null, '', window.location.pathname);
+      read();
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const exportFile = async () => {
+    const file = await signedExport();
+    if (!file) return;
     const blob = new Blob([JSON.stringify(file, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -400,12 +489,14 @@ function DataSection({data, concepts, onChange}) {
 
   return (
     <Section title="Your data">
+      <span ref={box} />
       <p>
         You have: {describe(summarize(data))}. Export it to keep a copy or to continue on another
-        computer or browser. The file is signed by the site, so a file edited by hand cannot be imported.
+        computer or browser. The copy is signed by the site, so one edited by hand cannot be imported.
       </p>
       <div className={styles.actions}>
-        <button type="button" className="button button--primary" onClick={exportFile}>⬇ Export</button>
+        <button type="button" className="button button--primary" onClick={createLink}>📱 Continue on another device</button>
+        <button type="button" className="button button--secondary" onClick={exportFile}>⬇ Export</button>
         <button type="button" className="button button--secondary" onClick={() => fileRef.current && fileRef.current.click()}>
           ⬆ Import…
         </button>
@@ -413,9 +504,29 @@ function DataSection({data, concepts, onChange}) {
         <button type="button" className="button button--outline button--danger" onClick={() => setConfirmDelete(true)}>Delete everything…</button>
       </div>
 
-      {pending ? (
+      {link ? (
         <div className={styles.confirm}>
-          <p>The file contains: {describe(summarize(pending))}.</p>
+          {link.qr ? (
+            <>
+              <p>Scan this code with the camera of the other device, or send yourself the link.</p>
+              <div className={styles.qr} role="img" aria-label="QR code with the link to your data" dangerouslySetInnerHTML={{__html: link.qr}} />
+            </>
+          ) : <p>You have made a lot of progress, too much for a QR code. Send yourself the link, and open it on the other device.</p>}
+          <div className={styles.actions}>
+            {typeof navigator !== 'undefined' && navigator.share
+              ? <button type="button" className="button button--primary" onClick={() => navigator.share({title: 'My study · learnalgorithms.dev', url: link.url}).catch(() => null)}>Share the link</button> : null}
+            <button type="button" className="button button--secondary" onClick={copyLink}>Copy the link</button>
+            <button type="button" className="button button--secondary" onClick={() => setLink(null)}>Close</button>
+          </div>
+          <p className={styles.muted}>
+            Your data are <strong>inside the link</strong>: our server does not store them. Whoever has the link can see them, including the codes of your questions, so do not publish it. It is a copy of this moment: create another one when you want to continue here.
+          </p>
+        </div>
+      ) : null}
+
+      {pending ? (
+        <div ref={copyBox} className={styles.confirm}>
+          <p>The copy contains: {describe(summarize(pending))}.</p>
           <fieldset className={styles.modes}>
             <label>
               <input type="radio" name="mode" value="merge" checked={mode === 'merge'} onChange={() => setMode('merge')} />{' '}
@@ -423,7 +534,7 @@ function DataSection({data, concepts, onChange}) {
             </label>
             <label>
               <input type="radio" name="mode" value="replace" checked={mode === 'replace'} onChange={() => setMode('replace')} />{' '}
-              <strong>Replace everything</strong>: this browser keeps only what is in the file.
+              <strong>Replace everything</strong>: this browser keeps only what is in the copy.
             </label>
           </fieldset>
           <div className={styles.actions}>
@@ -436,8 +547,8 @@ function DataSection({data, concepts, onChange}) {
       {confirmDelete ? (
         <div className={styles.confirm}>
           <p>
-            This deletes your progress, study days, Review later list, flashcards and question codes
-            from this browser. It cannot be undone: export a copy first if you may need it.
+            This deletes your progress, study days, Review later list, flashcards, practice results and
+            question codes from this browser. It cannot be undone: export a copy first if you may need it.
           </p>
           <div className={styles.actions}>
             <button type="button" className="button button--danger" onClick={applyDelete}>Delete everything</button>
@@ -470,18 +581,19 @@ export default function MyStudy() {
   }, [refresh]);
 
   return (
-    <Layout title="My study" description="Your progress, sections to review, flashcards and questions, stored only in your browser.">
+    <Layout title="My study" description="Your progress, sections to review, flashcards, practice and questions, stored only in your browser.">
       <main className={`container margin-vert--lg ${styles.page}`}>
         <h1>My study</h1>
         <p className={styles.notice}>
           🔒 Everything on this page is stored <strong>only in this browser</strong>. There are no
           accounts and nothing here is sent to the server, so it does not follow you to another
-          computer: use <a href="#your-data">Export and Import</a> for that. See the{' '}
+          computer: use <a href="#your-data">Continue on another device</a> for that. See the{' '}
           <Link to="/privacy">privacy notice</Link>.
         </p>
         <div className={styles.summary}>
           <DaysSection data={data} />
           <FlashcardsSection data={data} />
+          <PracticeSection data={data} />
           <LaterSection data={data} />
           <QuestionsSection data={data} />
         </div>

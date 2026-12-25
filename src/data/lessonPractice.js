@@ -1,0 +1,46 @@
+/**
+ * Types of practice question (src/practice/) that can be answered after reading
+ * each page: they are offered at the end of it. Only what the page, or a
+ * previous one, has already explained.
+ */
+const C = '/concepts/';
+export const LESSON_PRACTICE = {
+  [`${C}first-steps/recursion`]: ['recursion-trace'],
+  [`${C}first-steps/stacks-and-queues`]: ['stack-queue'],
+  [`${C}trees-and-graphs/trees`]: ['tree-walk'],
+  [`${C}trees-and-graphs/heaps`]: ['heap-step'],
+  [`${C}trees-and-graphs/graphs`]: ['graph-search'],
+  [`${C}trees-and-graphs/topological-order`]: ['topological'],
+  [`${C}trees-and-graphs/summary`]: ['stack-queue', 'tree-walk', 'heap-step', 'graph-search', 'topological', 'trap-basics'],
+  [`${C}analysis-of-algorithms/asymptotic-notation`]: ['dominant'],
+  [`${C}analysis-of-algorithms/growth-rates`]: ['ordering', 'predict'],
+  [`${C}analysis-of-algorithms/complexity-of-loops`]: ['loops'],
+  [`${C}analysis-of-algorithms/searching-case-studies`]: ['binary-search'],
+  [`${C}analysis-of-algorithms/summary`]: ['dominant', 'ordering', 'predict', 'loops', 'binary-search', 'trap-analysis'],
+  [`${C}sorting/efficient-sorting`]: ['last-merge'],
+  [`${C}sorting/sorting-without-comparisons`]: ['radix-pass'],
+  [`${C}sorting/comparing-sorting-algorithms`]: ['sorting-pass', 'which-sort'],
+  [`${C}sorting/summary`]: ['sorting-pass', 'which-sort', 'last-merge', 'radix-pass', 'trap-sorting'],
+  [`${C}brute-force/brute-force-and-exhaustive-search`]: ['candidates'],
+  [`${C}brute-force/avoiding-repeated-work`]: ['range-sum'],
+  [`${C}brute-force/summary`]: ['candidates', 'range-sum', 'trap-brute'],
+  [`${C}divide-and-conquer/analysis`]: ['recurrences', 'recursive-cost'],
+  [`${C}divide-and-conquer/maximum-subarray`]: ['kadane'],
+  [`${C}divide-and-conquer/summary`]: ['recurrences', 'recursive-cost', 'kadane', 'trap-dc'],
+  [`${C}greedy-algorithms/greedy-method`]: ['greedy-change'],
+  [`${C}greedy-algorithms/classic-problems`]: ['activities', 'fractional', 'spanning-tree'],
+  [`${C}greedy-algorithms/shortest-paths`]: ['shortest-path'],
+  [`${C}greedy-algorithms/summary`]: ['greedy-change', 'activities', 'fractional', 'spanning-tree', 'shortest-path', 'trap-greedy'],
+  [`${C}dynamic-programming/classic-problems`]: ['knapsack-cell', 'change-cell', 'lcs-cell', 'edit-cell'],
+  [`${C}dynamic-programming/summary`]: ['knapsack-cell', 'change-cell', 'lcs-cell', 'edit-cell', 'trap-dp'],
+  [`${C}backtracking/classic-problems`]: ['queens', 'subset-prune'],
+  [`${C}backtracking/summary`]: ['queens', 'subset-prune', 'trap-backtracking'],
+  [`${C}branch-and-bound/branch-and-bound-scheme`]: ['next-node', 'prune-nodes'],
+  [`${C}branch-and-bound/classic-problems`]: ['assignment-bound'],
+  [`${C}branch-and-bound/summary`]: ['next-node', 'prune-nodes', 'assignment-bound', 'trap-bnb'],
+  [`${C}synthesis/choosing-a-technique`]: ['technique'],
+  [`${C}synthesis/hard-problems`]: ['hard-problems'],
+  [`${C}synthesis/summary`]: ['technique', 'hard-problems'],
+  [`${C}parallel-algorithms/parallel-performance`]: ['amdahl', 'efficiency'],
+  [`${C}parallel-algorithms/summary`]: ['amdahl', 'efficiency', 'trap-parallel'],
+};

@@ -66,7 +66,7 @@ test('damaged entries are dropped instead of breaking the site', () => {
     flashcards: {a: {box: 9, due: '2026-12-01'}, b: {box: 1, due: '2026-12-01'}},
     questions: [{ticket: 'bad'}],
   });
-  assert.deepEqual(summarize(d), {lessons: 1, days: 1, later: 1, flashcards: 1, questions: 0});
+  assert.deepEqual(summarize(d), {lessons: 1, days: 1, later: 1, flashcards: 1, questions: 0, practice: 0});
 });
 
 test('an export can be imported only if its data match the signed digest', async () => {
@@ -107,4 +107,20 @@ test('lessons that moved to another chapter keep the progress', async () => {
     assert.ok(lessons.has(to), `${to} does not exist`);
     assert.ok(!lessons.has(from), `${from} still exists`);
   }
+});
+
+test('practice results travel with the rest, and merging does not count them twice', () => {
+  const s = (right, total) => ({right, total, last: [1, 0]});
+  const a = {...A, practice: {loops: s(5, 8), queens: s(1, 2)}};
+  const b = {...B, practice: {loops: s(9, 12), 'lcs-cell': s(2, 2)}};
+  assert.deepEqual(parseExport(JSON.stringify(buildExport(a))).practice, a.practice);
+  assert.deepEqual(mergeData(a, b).practice, {loops: s(9, 12), queens: s(1, 2), 'lcs-cell': s(2, 2)});
+  assert.deepEqual(mergeData(a, a).practice, a.practice);
+  assert.equal(summarize(a).practice, 10);
+});
+
+test('data without practice keep the same digest as before it existed', async () => {
+  assert.equal('practice' in sanitizeData(A), false);
+  assert.equal(await digestData(A), await digestData({...A, practice: {}}));
+  assert.deepEqual(Object.keys(sanitizeData(A)), ['completedLessons', 'studyDays', 'later', 'flashcards', 'questions']);
 });

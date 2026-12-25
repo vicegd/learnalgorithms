@@ -84,6 +84,20 @@ When the three programs must not print the same (an overflow that only exists in
 2. One line in `TOOLS` (`sidebars.js`), in alphabetical order. The "Tools" part of the sidebar and the "Tools" menu of the navbar use that list.
 3. One line in `TOOLS` of `src/pages/site-map.js`, in alphabetical order.
 
+### Add a type of practice question
+
+The questions of `/practice` are made in the browser by `src/practice/`. Each type is an object `{id, topic, title, lesson, make(rng)}`:
+
+1. Write it in the file of its area (`analysis.js`, `structures.js`, `sorting.js`, `techniques.js`), or add a statement to the lists of `bank.js`. Exported generators are found by themselves.
+2. Calculate the answer with the algorithm of the lesson (same tie-breaking, same rounding), never by hand. Each wrong option should come from a real mistake, and say which one in `why`.
+3. `npm test` checks every type with hundreds of seeds: one right answer, different options, links that exist. If there is another way of calculating the answer, add it to `tests/practice.test.mjs`.
+
+The page of a lesson, or of a summary, offers questions at its end if it is in `src/data/lessonPractice.js`: use only what has already been explained there.
+
+Changing a generator changes the questions of the exam codes already created: the page warns about it. The traces of `sorting.js` also feed `/visualizer`.
+
+The study paths are in `src/data/studyPaths.js`; the test checks that every step exists and that the prerequisites go first.
+
 ### Add any other page
 
 1. The page in `src/pages/` (`.md` for text, `.js` for interactive pages).
@@ -105,7 +119,7 @@ Pages have no redirects: search for the old path in `src/`, `concepts/`, `docusa
 
 Everything personal lives in the browser (localStorage). `src/utils/myData.js` lists the keys (`KEYS`) that "My study" shows, exports, imports and deletes.
 
-- **New kind of personal data:** add its key to `KEYS`, its validation to `sanitizeData()`, its merge rule to `mergeData()`, a card in `src/pages/my-study.js` if it should be shown, and a test in `tests/my-data.test.mjs`. Mention it in `src/pages/privacy.md`.
+- **New kind of personal data:** add its key to `KEYS`, its validation to `sanitizeData()`, its merge rule to `mergeData()`, a card in `src/pages/my-study.js` if it should be shown, and a test in `tests/my-data.test.mjs`. Add it to the result of `sanitizeData()` only when it is not empty, so that the signatures of the copies already exported are still valid. Mention it in `src/pages/privacy.md`.
 - **Change a key** (for example, a new version `:v2`): change it in the module that uses it and in `KEYS`, and read the old key once to migrate. Otherwise students lose their data and exports miss it.
 
 ## API (`api/`)

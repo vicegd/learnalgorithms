@@ -7,7 +7,7 @@ description: What learnalgorithms.dev collects and what it does not. No accounts
 
 ## No personal data
 
-This website does not collect personal data. There are no accounts and no identifying cookies, and your full IP address is never stored: it is only used, in memory, to compute a key that changes every day. Your progress (completed lessons, flashcards, sections marked for later, the codes of your questions) is saved only in your own browser; you can see it, export it, import it on another computer or delete it on the [My study](/my-study) page.
+This website does not collect personal data. There are no accounts and no identifying cookies, and your full IP address is never stored: it is only used, in memory, to compute a key that changes every day. Your progress (completed lessons, flashcards, results of the practice questions, sections marked for later, the codes of your questions) is saved only in your own browser; you can see it, export it, take it to another device or delete it on the [My study](/my-study) page. The link that takes it to another device carries the data inside, after the `#` of the address, a part that browsers do not send to any server.
 
 ## What is collected
 

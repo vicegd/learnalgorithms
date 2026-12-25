@@ -154,7 +154,7 @@ POPULAR_TTL = 900               # seconds the Matomo answer is cached
 PAGE_RE = re.compile(r"^/concepts(/[a-z0-9][a-z0-9-]{0,80}){1,3}/?$")
 TELEMETRY_PAGE_RE = re.compile(
     r"^/(?:(?:concepts|algorithms)(?:/[a-z0-9][a-z0-9-]{0,80}){0,3}|cheat-sheet|knowledge-graph|flashcards|benchmarks?"
-    r"|survey|stats|my-study|later|ask|site-map|about|license|privacy|research|api-docs"
+    r"|survey|stats|my-study|practice|visualizer|study-paths|later|ask|site-map|about|license|privacy|research|api-docs"
     r"|blog(?:/[a-z0-9][a-z0-9-]{0,80}){0,2})?/?$"
 )
 ALLOWED_EVENT_TYPES = frozenset({

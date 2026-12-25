@@ -25,8 +25,11 @@ const chapter = (label, dir, slug, description) => ({
 const TOOLS = [
   {type: 'link', label: 'Benchmarks', href: '/benchmarks'},
   {type: 'link', label: 'Big-O Cheat Sheet', href: '/cheat-sheet'},
-  {type: 'link', label: 'Flashcards', href: '/flashcards'},
   {type: 'link', label: 'Dependency Map', href: '/knowledge-graph'},
+  {type: 'link', label: 'Flashcards', href: '/flashcards'},
+  {type: 'link', label: 'Practice', href: '/practice'},
+  {type: 'link', label: 'Sorting Visualizer', href: '/visualizer'},
+  {type: 'link', label: 'Study Paths', href: '/study-paths'},
 ];
 
 /** One part: a non-collapsible group of chapters. */

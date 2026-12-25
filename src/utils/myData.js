@@ -8,6 +8,7 @@
  * are at the end.
  */
 import {currentPage} from '../data/movedPages.js';
+import {sanitizeStats} from '../practice/engine.js';
 import {sanitize as sanitizeFlashcards} from './leitner.js';
 
 export const FORMAT = 'learnalgorithms.dev/my-study';
@@ -20,6 +21,7 @@ export const KEYS = {
   later: 'learnalgorithms:later:v1',
   flashcards: 'la.flashcards.leitner:v1',
   questions: 'learnalgorithms:questions:v1',
+  practice: 'learnalgorithms:practice:v1',
 };
 
 /** Events that the rest of the site listens to, to refresh after an import. */
@@ -30,7 +32,7 @@ const TICKET_RE = /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;
 const MAX_QUESTIONS = 20;
 
 export function emptyData() {
-  return {completedLessons: [], studyDays: [], later: [], flashcards: {}, questions: []};
+  return {completedLessons: [], studyDays: [], later: [], flashcards: {}, questions: [], practice: {}};
 }
 
 const isString = (x) => typeof x === 'string';
@@ -39,12 +41,15 @@ const isString = (x) => typeof x === 'string';
 export function sanitizeData(raw) {
   const d = raw && typeof raw === 'object' ? raw : {};
   const list = (x) => (Array.isArray(x) ? x : []);
+  const practice = sanitizeStats(d.practice);
   return {
     completedLessons: [...new Set(list(d.completedLessons).filter((p) => isString(p) && p.startsWith('/')))],
     studyDays: [...new Set(list(d.studyDays).filter((x) => isString(x) && DAY_RE.test(x)))].sort(),
     later: list(d.later).filter((x) => x && isString(x.page) && isString(x.anchor)),
     flashcards: sanitizeFlashcards(d.flashcards),
     questions: list(d.questions).filter((q) => q && isString(q.ticket) && TICKET_RE.test(q.ticket)),
+    // only when there is something, so that the signature of older exports is still valid
+    ...(Object.keys(practice).length ? {practice} : {}),
   };
 }
 
@@ -106,6 +111,16 @@ function betterCard(a, b) {
   return a.due <= b.due ? a : b;
 }
 
+/**
+ * Results of practice by type of question: the browser where it was practiced
+ * more. Adding them up would count twice what had already been imported.
+ */
+function mergePractice(a = {}, b = {}) {
+  const out = {...a};
+  for (const [type, s] of Object.entries(b)) if (!out[type] || s.total > out[type].total) out[type] = s;
+  return out;
+}
+
 const answered = (q) => q && q.status === 'answered';
 
 /** Adds the imported data to the current data, without losing anything from either. */
@@ -137,6 +152,7 @@ export function mergeData(current, incoming) {
     later,
     flashcards,
     questions,
+    practice: mergePractice(a.practice, b.practice),
   });
 }
 
@@ -149,6 +165,7 @@ export function summarize(data) {
     later: d.later.length,
     flashcards: Object.keys(d.flashcards).length,
     questions: d.questions.length,
+    practice: Object.values(d.practice || {}).reduce((n, s) => n + s.total, 0),
   };
 }
 
@@ -174,6 +191,7 @@ export function readAll() {
     later: Array.isArray(later) ? later.map((x) => (x ? {...x, page: currentPage(x.page)} : x)) : [],
     flashcards: readJson(KEYS.flashcards, {}),
     questions: readJson(KEYS.questions, []),
+    practice: readJson(KEYS.practice, {}),
   });
 }
 
@@ -184,7 +202,7 @@ function notify() {
 export function writeAll(data) {
   const d = sanitizeData(data);
   for (const [field, key] of Object.entries(KEYS)) {
-    window.localStorage.setItem(key, JSON.stringify(d[field]));
+    window.localStorage.setItem(key, JSON.stringify(d[field] ?? {}));
   }
   notify();
 }

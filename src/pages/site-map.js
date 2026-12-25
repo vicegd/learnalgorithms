@@ -30,10 +30,13 @@ function lessonRank(url) {
 const TOOLS = [
   {to: '/benchmarks', label: 'Benchmarks', text: 'Compare JavaScript with WebAssembly, and measure the speedup of several cores, in your browser.'},
   {to: '/cheat-sheet', label: 'Big-O cheat sheet', text: 'Complexities of every algorithm in the course, with filters.'},
-  {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
   {to: '/knowledge-graph', label: 'Dependency map', text: 'How the lessons depend on each other.'},
-  {to: '/my-study', label: 'My study', text: 'Your progress, flashcards and questions; export and import them.'},
+  {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
+  {to: '/my-study', label: 'My study', text: 'Your progress, practice, flashcards and questions; take them to another device.'},
+  {to: '/practice', label: 'Practice', text: 'Questions that are new every time and corrected at once, and exams that can be shared with a code.'},
   {to: '/later', label: 'Review later', text: 'The sections you marked to come back to.'},
+  {to: '/visualizer', label: 'Sorting visualizer', text: 'The sorting algorithms step by step, with your own data.'},
+  {to: '/study-paths', label: 'Study paths', text: 'Ways of going through the course with a goal: from scratch, interviews, an exam…'},
 ];
 
 const PARTICIPATE = [

@@ -90,6 +90,7 @@ const USERS = {
   later: 'src/utils/later.js',
   flashcards: 'src/pages/flashcards.js',
   questions: 'src/utils/questions.js',
+  practice: 'src/utils/practiceStats.js',
 };
 for (const [field, file] of Object.entries(USERS)) {
   const m = keysSource.match(new RegExp(`${field}: '([^']+)'`));

@@ -13,7 +13,7 @@
 /* Four summary cards of the same size in a row (two per row on tablets, one on phones). */
 .summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
   align-items: start;
   margin-bottom: 1rem;
@@ -292,4 +292,18 @@
 }
 [data-theme='dark'] .ok {
   color: #86efac;
+}
+
+.qr {
+  width: min(420px, 100%);
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 0.8rem;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }

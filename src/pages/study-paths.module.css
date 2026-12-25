@@ -1,0 +1,16 @@
+.main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 1.5rem 1.1rem 4rem; }
+.main h1 { margin-bottom: 0.3rem; }
+.intro { color: var(--ifm-color-emphasis-800); max-width: 700px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.1rem; align-items: start; margin-bottom: 1.4rem; }
+.path { border: 1px solid var(--ifm-color-emphasis-200); border-radius: 14px; background: var(--ifm-background-surface-color); padding: 1.1rem 1.2rem 1.2rem; scroll-margin-top: 5rem; }
+.path h2 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+.path p { margin-bottom: 0.6rem; }
+.path :global(.button) { white-space: normal; }
+.meta { font-size: 0.87rem; color: var(--ifm-color-emphasis-700); }
+.path details { margin-bottom: 0.9rem; }
+.path summary { cursor: pointer; font-weight: 600; }
+.path ol { margin: 0.6rem 0 0; padding-left: 1.4rem; }
+.path li { margin-bottom: 0.25rem; }
+.done a { color: var(--ifm-color-emphasis-700); }
+.check { color: var(--dg-hl-t); font-weight: 700; }
+.finished { font-weight: 600; margin: 0 !important; }
