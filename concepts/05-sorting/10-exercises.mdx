@@ -200,7 +200,7 @@ Here `partition` is the partition loop of the lesson, moved to a method that ret
 <span id="sol-pivot-choices"></span>**5.9.**
 - (a) An array that is already sorted (or in reverse order): every partition leaves one part empty.
 - (b) There are inputs that defeat it, but they are not "natural": they must be built on purpose, placing the smallest (or largest) remaining element in the center of each subarray. Sorted and reversed arrays, which defeat (a), are the **best** case for (b).
-- (c) No fixed input is bad for a random pivot. The **expected** time is $O(n \log n)$ for every input; quadratic time is possible only through extremely unlikely random choices. This is the main argument for randomized pivots: they protect against inputs crafted by an adversary.
+- (c) If the elements are **different**, no fixed input is bad for a random pivot. The **expected** time is $O(n \log n)$ for any of them; quadratic time is possible only through extremely unlikely random choices. This is the main argument for randomized pivots: they protect against inputs crafted by an adversary. But there is a very simple input that defeats all the strategies: an array with **all its elements equal**. With the partition of the lesson, everything stays on one side, whatever the pivot. That is solved by the [three-way partition](./05-quicksort.mdx#many-repeated-keys), not by the pivot.
 
 <ToStatement n="5.9" id="pivot-choices" />
 

@@ -52,11 +52,11 @@ export const STUDY_PATHS = [
   },
   {
     id: 'interviews', title: 'Technical interviews', icon: '💼',
-    goal: 'You have already studied algorithms, and you want to refresh what interviews usually ask.',
+    goal: 'You have already studied algorithms, and you want to refresh what interviews usually ask. It is a review: you will also need to practice with a clock.',
     steps: [
       'analysis-of-algorithms/complexity-of-loops', 'first-steps/hash-tables', 'brute-force/avoiding-repeated-work', 'analysis-of-algorithms/searching-case-studies',
-      'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'trees-and-graphs/graphs', 'trees-and-graphs/topological-order', 'sorting/comparing-sorting-algorithms',
-      'divide-and-conquer/maximum-subarray', 'greedy-algorithms/greedy-method', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems', 'backtracking/backtracking-scheme',
+      'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'trees-and-graphs/graphs', 'trees-and-graphs/topological-order', 'trees-and-graphs/disjoint-sets', 'sorting/comparing-sorting-algorithms',
+      'divide-and-conquer/maximum-subarray', 'greedy-algorithms/greedy-method', 'greedy-algorithms/shortest-paths', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems', 'backtracking/backtracking-scheme',
       {to: '/practice', label: 'Practice: all the topics'},
     ],
   },

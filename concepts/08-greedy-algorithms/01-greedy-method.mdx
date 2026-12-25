@@ -181,7 +181,7 @@ For example, to pay **€2.89** with euro coins (€2, €1, 50, 20, 10, 5, 2 an
 <CodeTabs id="greedy-coins">
 
 ```java
-// amount in cents, coins in decreasing order
+// amount in cents, coins in decreasing order; null if it does not manage to pay
 int[] calculateCoins(int amount, int[] coins) {
     int[] solution = new int[coins.length];
     int remaining = amount;
@@ -190,14 +190,14 @@ int[] calculateCoins(int amount, int[] coins) {
         solution[i] = remaining / coins[i];
         remaining = remaining % coins[i];            // what is left to pay
     }
-    // if remaining > 0, there was no solution
-    return solution;
+    // something is left to pay: the greedy choices did not reach a solution
+    return remaining == 0 ? solution : null;
 }
 ```
 
 ```python
-# amount in cents, coins in decreasing order
-def calculate_coins(amount: int, coins: list[int]) -> list[int]:
+# amount in cents, coins in decreasing order; None if it does not manage to pay
+def calculate_coins(amount: int, coins: list[int]) -> list[int] | None:
     solution = [0] * len(coins)
     remaining = amount
     for i in range(len(coins)):
@@ -206,12 +206,12 @@ def calculate_coins(amount: int, coins: list[int]) -> list[int]:
         # as many coins of this value as possible
         solution[i] = remaining // coins[i]
         remaining = remaining % coins[i]            # what is left to pay
-    # if remaining > 0, there was no solution
-    return solution
+    # something is left to pay: the greedy choices did not reach a solution
+    return solution if remaining == 0 else None
 ```
 
 ```javascript
-// amount in cents, coins in decreasing order
+// amount in cents, coins in decreasing order; null if it does not manage to pay
 function calculateCoins(amount, coins) {
   const solution = new Array(coins.length).fill(0);
   let remaining = amount;
@@ -220,8 +220,8 @@ function calculateCoins(amount, coins) {
     solution[i] = Math.floor(remaining / coins[i]);
     remaining = remaining % coins[i];            // what is left to pay
   }
-  // if remaining > 0, there was no solution
-  return solution;
+  // something is left to pay: the greedy choices did not reach a solution
+  return remaining === 0 ? solution : null;
 }
 ```
 
@@ -249,7 +249,7 @@ The first choice (the 50-cent coin) looked best, but it led to a bad solution, a
 
   **Question:** With coins of €0.50 and €0.20 only, how does the greedy algorithm pay €0.60?
 
-  **Answer:** It takes a 50-cent coin, and then cannot pay the remaining 10 cents with the available coins: it reports **no solution**. But a solution exists: 3 × €0.20. This illustrates the warning above: a poor heuristic may fail to find a solution even when the problem has one.
+  **Answer:** It takes a 50-cent coin, and then cannot pay the remaining 10 cents with the available coins: it returns `null` (`None` in Python). But a solution exists: 3 × €0.20. This illustrates the warning above: a poor heuristic may fail to find a solution even when the problem has one.
 
 </details>
 

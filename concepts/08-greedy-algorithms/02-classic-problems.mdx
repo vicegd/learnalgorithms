@@ -627,7 +627,7 @@ The [visualizer](/visualizer?algorithm=prim) shows how this tree grows, from any
 ```java
 static final int INF = Integer.MAX_VALUE;
 
-// connected graph; w[u][v] = 0 if there is no edge
+// connected graph with positive weights; w[u][v] = 0 if there is no edge
 int prim(int[][] w) {
     int n = w.length;
     boolean[] inTree = new boolean[n];
@@ -659,7 +659,7 @@ import math
 
 INF = math.inf
 
-# connected graph; w[u][v] = 0 if there is no edge
+# connected graph with positive weights; w[u][v] = 0 if there is no edge
 def prim(w: list[list[int]]) -> int:
     n = len(w)
     in_tree = [False] * n
@@ -686,7 +686,7 @@ def prim(w: list[list[int]]) -> int:
 ```javascript
 const INF = Infinity;
 
-// connected graph; w[u][v] = 0 if there is no edge
+// connected graph with positive weights; w[u][v] = 0 if there is no edge
 function prim(w) {
   const n = w.length;
   const inTree = new Array(n).fill(false);

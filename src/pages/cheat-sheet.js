@@ -31,7 +31,7 @@ export const ALGORITHMS = [
     worst: 'O(n log n)',
     space: 'O(log n)',
     props: ['Exact'],
-    notes: 'Sorts the array first and multiplies the last two elements.',
+    notes: 'Sorts the array and multiplies the last two elements. Only for numbers that are not negative.',
     lessonUrl: '/concepts/principles-of-algorithmics/case-study-pairwise#step-5-improving-time-by-sorting',
     codeUrl: `${JAVA_REPO}/foundation`,
   },
@@ -44,7 +44,7 @@ export const ALGORITHMS = [
     worst: 'O(n)',
     space: 'O(1)',
     props: ['In-place', 'Exact'],
-    notes: 'Single pass tracking the two largest elements.',
+    notes: 'Keeps the two largest elements. Only for numbers that are not negative.',
     lessonUrl: '/concepts/principles-of-algorithmics/case-study-pairwise#step-7-the-optimal-linear-solution',
     codeUrl: `${JAVA_REPO}/foundation`,
   },
@@ -228,7 +228,7 @@ export const ALGORITHMS = [
     worst: 'O(n²)',
     space: 'O(log n)',
     props: ['In-place'],
-    notes: 'Not stable; median-of-three reduces worst-case risk.',
+    notes: 'Not stable. The memory is the recursion: O(n) in the worst case, unless the larger part is done with a loop. With many equal elements, use a three-way partition.',
     lessonUrl: '/concepts/sorting/quicksort',
     codeUrl: `${JAVA_REPO}/sorting`,
   },
@@ -278,9 +278,9 @@ export const ALGORITHMS = [
     best: 'O(n + k)',
     average: 'O(n + k)',
     worst: 'O(n + k)',
-    space: 'O(k)',
+    space: 'O(n + k)',
     props: ['Stable'],
-    notes: 'Does not compare; for integers in a range of k values. Stable with queues.',
+    notes: 'Does not compare; for keys in a range of k values. Stable with queues; to sort only numbers, k counters are enough, O(k).',
     lessonUrl: '/concepts/sorting/sorting-without-comparisons#counting-sort',
     codeUrl: `${JAVA_REPO}/sorting`,
   },
@@ -438,7 +438,7 @@ export const ALGORITHMS = [
     worst: 'O(n²)',
     space: 'O(log n)',
     props: ['In-place'],
-    notes: 'Finds the k-th smallest element without sorting the whole array.',
+    notes: 'Finds the k-th smallest element without sorting the whole array. The memory is the recursion: O(n) in the worst case, or O(1) with a loop.',
     lessonUrl: '/concepts/divide-and-conquer/majority-mode-and-median#the-median',
     codeUrl: `${JAVA_REPO}/divideconquer`,
   },
@@ -544,7 +544,7 @@ export const ALGORITHMS = [
     worst: 'O(n²)',
     space: 'O(n²)',
     props: [],
-    notes: 'Heuristic choosing the square with fewest onward moves on an n × n board.',
+    notes: 'Always goes to the square with the fewest exits. It usually finds a tour, but it may fail.',
     lessonUrl: '/concepts/greedy-algorithms/classic-problems#the-knights-tour',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
@@ -565,12 +565,12 @@ export const ALGORITHMS = [
     id: 'graph-coloring-greedy',
     name: 'Graph Coloring (Greedy)',
     paradigm: 'Greedy',
-    best: 'O(V + E)',
-    average: 'O(V + E)',
-    worst: 'O(V²)',
-    space: 'O(V)',
+    best: 'O(n + m)',
+    average: 'O(n + m)',
+    worst: 'O(n²)',
+    space: 'O(n)',
     props: [],
-    notes: 'Produces a valid coloring quickly, though not always with minimum colors.',
+    notes: 'n nodes and m edges; O(n²) with a matrix. A valid coloring, though not always with the fewest colors.',
     lessonUrl: '/concepts/greedy-algorithms/classic-problems#graph-coloring',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
@@ -578,12 +578,12 @@ export const ALGORITHMS = [
     id: 'prim-kruskal',
     name: 'Prim & Kruskal (MST)',
     paradigm: 'Greedy',
-    best: 'O(E log V)',
-    average: 'O(E log V)',
-    worst: 'O(E log V)',
-    space: 'O(V + E)',
+    best: 'O(m log n)',
+    average: 'O(m log n)',
+    worst: 'O(m log n)',
+    space: 'O(n + m)',
     props: ['Exact'],
-    notes: 'Guaranteed optimal Minimum Spanning Tree via priority queue or Union-Find.',
+    notes: 'n nodes and m edges. Prim with a priority queue, or Kruskal with union-find; Prim with a matrix is O(n²).',
     lessonUrl: '/concepts/greedy-algorithms/classic-problems#minimum-spanning-trees-prim-and-kruskal',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
@@ -596,7 +596,7 @@ export const ALGORITHMS = [
     worst: 'O(m log n)',
     space: 'O(n + m)',
     props: ['Exact'],
-    notes: 'From one node, without negative weights; O(n²) with an array.',
+    notes: 'From one node, without negative weights; n nodes and m edges. O(n²) with an array.',
     lessonUrl: '/concepts/greedy-algorithms/shortest-paths',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
@@ -702,7 +702,7 @@ export const ALGORITHMS = [
     worst: 'O(n · m)',
     space: 'O(n)',
     props: ['Exact'],
-    notes: 'From one node, with negative weights; detects negative cycles.',
+    notes: 'From one node, with negative weights; detects the negative cycles that can be reached from it.',
     lessonUrl: '/concepts/dynamic-programming/shortest-paths#bellman-ford-with-at-most-k-edges',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
@@ -715,7 +715,7 @@ export const ALGORITHMS = [
     worst: 'O(n³)',
     space: 'O(n²)',
     props: ['Exact'],
-    notes: 'Shortest paths between all the pairs of nodes.',
+    notes: 'Shortest paths between all the pairs of nodes, if there are no negative cycles.',
     lessonUrl: '/concepts/dynamic-programming/shortest-paths#floyd-warshall-all-the-pairs',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
@@ -777,12 +777,12 @@ export const ALGORITHMS = [
     id: 'graph-coloring-bt',
     name: 'Graph Coloring (Backtracking)',
     paradigm: 'Backtracking',
-    best: 'O(V)',
-    average: 'O(V · m^V)',
-    worst: 'O(V · m^V)',
-    space: 'O(V)',
+    best: 'O(n)',
+    average: 'O(n · c^n)',
+    worst: 'O(n · c^n)',
+    space: 'O(n)',
     props: ['Exact'],
-    notes: 'Finds exact k-coloring or chromatic number with m available colors.',
+    notes: 'n nodes and c colors. Finds a coloring with c colors, or proves that there is none.',
     lessonUrl: '/concepts/backtracking/classic-problems#graph-coloring',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
@@ -795,7 +795,7 @@ export const ALGORITHMS = [
     worst: 'O(n!)',
     space: 'O(n)',
     props: ['Exact'],
-    notes: 'Exact minimum-cost assignment with bound pruning.',
+    notes: 'Exact, with pruning. For large cases, the Hungarian algorithm (not in the course) does it in O(n³).',
     lessonUrl: '/concepts/backtracking/classic-problems#task-assignment',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
@@ -819,11 +819,11 @@ export const ALGORITHMS = [
     name: 'Task Assignment (B&B)',
     paradigm: 'Branch & Bound',
     best: 'O(n²)',
-    average: 'O(2^n)',
+    average: 'O(n!)',
     worst: 'O(n!)',
     space: 'O(n!)',
     props: ['Exact'],
-    notes: 'Best-first search; bound: cost so far + minimum of each free column.',
+    notes: 'Best-first; bound: cost so far + minimum of each free column. For large cases, the Hungarian algorithm does it in O(n³).',
     lessonUrl: '/concepts/branch-and-bound/classic-problems#task-assignment',
     codeUrl: `${JAVA_REPO}/branchandbound`,
   },
@@ -849,7 +849,7 @@ export const ALGORITHMS = [
     worst: 'O(b^d)',
     space: 'O(b^d)',
     props: ['Exact'],
-    notes: 'Uses admissible Manhattan-distance heuristic g + h; checks parity reachability.',
+    notes: 'Manhattan distance: it never overestimates, and it is consistent, so no state has to be opened twice. d moves, b options in each one.',
     lessonUrl: '/concepts/branch-and-bound/classic-problems#sliding-puzzles',
     codeUrl: `${JAVA_REPO}/branchandbound`,
   },
@@ -858,7 +858,7 @@ export const ALGORITHMS = [
     name: 'Traveling Salesman (B&B)',
     paradigm: 'Branch & Bound',
     best: 'O(n²)',
-    average: 'O(2^n · n)',
+    average: 'O(n!)',
     worst: 'O(n!)',
     space: 'O(n!)',
     props: ['Exact'],
@@ -932,17 +932,17 @@ function complexityRank(expr) {
   if (s === 'o(d)' || s.includes('log b') || (s.includes('log n') && !s.includes('n log n') && !s.includes('m log n') && !s.includes('/ p'))) return 2;
   if (s.includes('n / p')) return 3;
   if (s === 'o(n)' || s === 'o(k)' || s === 'o(m)') return 4;
-  if (s.includes('n + k') || s.includes('n + m') || s.includes('v + e') || s === 'o(v)' || s === 'o(a)') return 5;
+  if (s.includes('n + k') || s.includes('n + m') || s === 'o(a)') return 5;
   if (s.includes('d · n')) return 5.5;
-  if (s.includes('n log n') || s.includes('m log n') || s.includes('e log v')) return 6;
+  if (s.includes('n log n') || s.includes('m log n')) return 6;
   if (s.includes('^1.3')) return 7;
   if (s.includes('^1.585')) return 8;
-  if (s.includes('n²') || s.includes('v²')) return 9;
+  if (s.includes('n²')) return 9;
   if (s.includes('n · m') || s.includes('n · w') || s.includes('n · a') || s.includes('n · k')) return 10;
   if (s.includes('n³')) return 10.5;
   if (s.includes('2^n · n')) return 12;
   if (s.includes('2^n')) return 11;
-  if (s.includes('^d') || s.includes('^v') || s.includes('^k')) return 13;
+  if (s.includes('^d') || s.includes('c^n') || s.includes('^k')) return 13;
   if (s.includes('8^(')) return 14;
   if (s.includes('n!')) return 15;
   return 99;
@@ -1028,7 +1028,9 @@ export default function CheatSheetPage() {
             compare their time and space complexities side by side. <em>Stable</em>: keeps the order
             of equal elements. <em>In-place</em>: needs almost no extra memory. <em>Exact</em>:
             in a problem that looks for the best solution, it always finds it. It does not mean that no
-            faster algorithm exists: brute force is also exact.
+            faster algorithm exists: brute force is also exact. Best, average and worst
+            describe the versions of the lessons; when nothing is known about the average, the table
+            repeats the worst case.
           </p>
         </header>
 

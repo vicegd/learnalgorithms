@@ -121,7 +121,7 @@ There is no algorithm that is best in every situation. Some practical guidelines
 - **Stability required** (sorting records by several criteria): **Mergesort** (or insertion sort for small inputs). Quicksort, Heapsort, Shellsort and selection sort are not stable.
 - **Very little extra memory**: **Heapsort**, or **Quicksort**, which only needs its stack (keep it $O(\log n)$ by recursing on the smaller part). Mergesort needs $O(n)$ extra memory.
 - **Integers in a small range, or with few digits**: **counting sort** or **radix sort**, in linear time.
-- **Very expensive moves** (large records that must be physically moved): **selection sort** for small inputs, since it moves each element at most once; for large inputs, sort an array of indices or references instead.
+- **Very expensive moves** (large records that must be physically moved): **selection sort** for small inputs, since it makes at most $n - 1$ exchanges; for large inputs, sort an array of indices or references instead.
 - **Data that does not fit in memory**: **external sorting** (next section).
 
 <details>

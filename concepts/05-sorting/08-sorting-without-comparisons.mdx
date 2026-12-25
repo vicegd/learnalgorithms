@@ -78,7 +78,7 @@ There is not a single comparison between elements. The value itself says where i
 If $k$ is huge, it is a bad idea: to sort ten numbers between 0 and a billion, it would go through a billion counters.
 
 :::tip When the elements are more than a number
-To sort people by age, writing the ages again is not enough: we need the people. One solution is to keep a **queue** for each value, put each person in the queue of their age, and then collect the queues in order. It is also linear, and it is **stable**: two people of the same age leave the queue in the order in which they arrived. This version is known as *bucket sort* or *bin sort*, and it is the basis of the next algorithm.
+To sort people by age, writing the ages again is not enough: we need the people. One solution is to keep a **queue** for each value, put each person in the queue of their age, and then collect the queues in order. It is also linear, and it is **stable**: two people of the same age leave the queue in the order in which they arrived. In exchange, the queues hold the $n$ elements, so the extra memory is $O(n + k)$, and not $O(k)$. This version is known as *bucket sort* or *bin sort*, and it is the basis of the next algorithm.
 :::
 
 <details>
@@ -214,7 +214,8 @@ In Java and JavaScript, `-17 % 10` is `-7`: a negative number would look for a q
 
 | Algorithm | Cost | Extra memory | Stable | Condition |
 | :--- | :--- | :--- | :---: | :--- |
-| Counting sort | $O(n + k)$ | $O(k)$ | Yes (with queues) | Integers in a range of $k$ values |
+| Counting sort, only numbers | $O(n + k)$ | $O(k)$ | Equal numbers cannot be told apart | Integers in a range of $k$ values |
+| Counting sort with queues | $O(n + k)$ | $O(n + k)$ | Yes | Keys in a range of $k$ values |
 | Radix sort | $O(d \cdot n)$ | $O(n)$ | Yes | Integers, or keys of $d$ digits or characters |
 
 - The $n \log n$ limit is for algorithms that obtain information **only by comparing**.

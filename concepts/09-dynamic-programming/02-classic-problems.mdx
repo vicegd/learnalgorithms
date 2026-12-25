@@ -338,6 +338,8 @@ $$
 
 ### Filling the table
 
+<ProofLink to="/concepts/dynamic-programming/proofs#the-recurrence-of-the-change-is-correct" title="The recurrence of the change is correct" />
+
 With coins of 1, 4, 5 and 12 and $A = 15$, the table has one row per coin value and one column per amount from 0 to 15. Each row is filled from left to right, because each cell may use the cell $c_i$ positions to its left in the same row:
 
 | Coins \ Amount | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
@@ -589,6 +591,8 @@ with $D(i, 0) = i$ and $D(0, j) = j$. The complete table for `KITTEN` (rows) and
 :::tip See it moving
 The [visualizer](/visualizer?algorithm=edit) fills this table step by step, and finds the three changes. Try it with your own words.
 :::
+
+<ProofLink to="/concepts/dynamic-programming/proofs#the-edit-distance-recurrence-is-correct" title="The edit distance recurrence is correct" />
 
 Spelling correctors use it to suggest the closest dictionary words, and bioinformatics uses weighted variants to align DNA sequences.
 

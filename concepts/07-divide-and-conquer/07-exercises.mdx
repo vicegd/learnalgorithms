@@ -320,7 +320,7 @@ $O(\log n)$ iterations. For $n = 10^{18}$ the range has about $3 \times 10^9$ ca
 static int median(int[] a, int[] b) {
     int n = a.length, lo = 0, hi = n;
     while (true) {
-        int i = (lo + hi) / 2, j = n - i;
+        int i = lo + (hi - lo) / 2, j = n - i;
         int aLeft  = (i == 0) ? Integer.MIN_VALUE : a[i - 1];
         int aRight = (i == n) ? Integer.MAX_VALUE : a[i];
         int bLeft  = (j == 0) ? Integer.MIN_VALUE : b[j - 1];
@@ -392,7 +392,7 @@ Each step halves the range of $i$: $O(\log n)$. We compared it with merging and 
 // returns {total, best from the start, best until the end, best}
 int[] solve(int left, int right, int[] a) {
     if (left == right) return new int[] {a[left], a[left], a[left], a[left]};
-    int center = (left + right) / 2;
+    int center = left + (right - left) / 2;
     int[] l = solve(left, center, a);
     int[] r = solve(center + 1, right, a);
     return new int[] {

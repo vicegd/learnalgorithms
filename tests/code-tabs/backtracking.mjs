@@ -1,7 +1,7 @@
 // Test cases of the CodeTabs blocks of the Backtracking, Branch and Bound and
 // Mathematical Background chapters (see cases.mjs).
 
-import {callCase} from './helpers.mjs';
+import {callCase, lit} from './helpers.mjs';
 
 const ind = (code, n) => code.split('\n').map((l) => (l ? ' '.repeat(n) + l : l)).join('\n');
 
@@ -229,25 +229,16 @@ Solver(int[][] cost) { this.cost = cost; n = cost.length; assign = new int[n]; t
     },
   }),
   sudoku: solverCase(['sudoku'], {
-    extra: {
-      java: `void put(int r, int c, int v) {
-    grid[r][c] = v;
-    row[r][v] = col[c][v] = box[(r / 3) * 3 + c / 3][v] = true;
-}`,
-      python: `def put(self, r, c, v):
-    self.grid[r][c] = v
-    self.row[r][v] = self.col[c][v] = self.box[(r // 3) * 3 + c // 3][v] = True`,
-      javascript: `put(r, c, v) {
-  this.grid[r][c] = v;
-  this.row[r][v] = this.col[c][v] = this.box[Math.floor(r / 3) * 3 + Math.floor(c / 3)][v] = true;
-}`,
-    },
+    extra: {java: '', python: '', javascript: ''},
     main: (() => {
       const puzzle = '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+      const rows = (p) => Array.from({length: 9}, (_, r) => [...p.slice(9 * r, 9 * r + 9)].map(Number));
+      // two digits 5 in the first row; and a full grid of ones
+      const bad = [rows(`55${puzzle.slice(2)}`), rows('1'.repeat(81))];
       return {
-        java: `String p = "${puzzle}";\nSolver s = new Solver();\nfor (int i = 0; i < 81; i++) if (p.charAt(i) != '0') s.put(i / 9, i % 9, p.charAt(i) - '0');\nSystem.out.println(s.solve());\nfor (int[] r : s.grid) System.out.println(Arrays.toString(r));`,
-        python: `p = "${puzzle}"\ns = Solver()\nfor i in range(81):\n    if p[i] != "0":\n        s.put(i // 9, i % 9, int(p[i]))\nprint(str(s.solve()).lower())\nfor r in s.grid:\n    print(r)`,
-        javascript: `const p = "${puzzle}";\nconst s = new Solver();\nfor (let i = 0; i < 81; i++) if (p[i] !== '0') s.put(Math.floor(i / 9), i % 9, Number(p[i]));\nconsole.log(s.solve());\nfor (const r of s.grid) console.log('[' + r.join(', ') + ']');`,
+        java: `Solver s = new Solver();\nSystem.out.println(s.load(${lit('java', rows(puzzle))}));\nSystem.out.println(s.solve());\nfor (int[] r : s.grid) System.out.println(Arrays.toString(r));\n${bad.map((b) => `System.out.println(new Solver().load(${lit('java', b)}));`).join('\n')}`,
+        python: `s = Solver()\nprint(str(s.load(${lit('python', rows(puzzle))})).lower())\nprint(str(s.solve()).lower())\nfor r in s.grid:\n    print(r)\n${bad.map((b) => `print(str(Solver().load(${lit('python', b)})).lower())`).join('\n')}`,
+        javascript: `const s = new Solver();\nconsole.log(s.load(${lit('javascript', rows(puzzle))}));\nconsole.log(s.solve());\nfor (const r of s.grid) console.log('[' + r.join(', ') + ']');\n${bad.map((b) => `console.log(new Solver().load(${lit('javascript', b)}));`).join('\n')}`,
       };
     })(),
   }),

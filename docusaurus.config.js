@@ -321,7 +321,7 @@ const config = {
     // Old addresses of the lessons that have changed chapter
     [
       '@docusaurus/plugin-client-redirects',
-      {redirects: Object.entries(MOVED_PAGES).map(([from, to]) => ({from, to}))},
+      {redirects: [{from: '/api', to: '/api-docs'}, ...Object.entries(MOVED_PAGES).map(([from, to]) => ({from, to}))]},
     ],
     ...(SHOW_ALGORITHMS
       ? [

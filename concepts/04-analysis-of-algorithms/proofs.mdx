@@ -3,7 +3,7 @@ title: "Proofs: Analysis of Algorithms"
 sidebar_label: Proofs
 sidebar_position: 98
 tags: [Proofs, Correctness, Asymptotic Notation, Searching]
-description: "Formal proofs for Chapter 4: Big-O rules, logarithm growth, and correctness and cost of searching."
+description: "Formal proofs for Chapter 4: Big-O rules, logarithm growth, correctness and cost of searching, and the amortized cost of a dynamic array."
 ---
 
 # Proofs: Analysis of Algorithms
@@ -113,3 +113,29 @@ $\blacksquare$
 *Proof.* Let $m$ be the size of the interval at the start of an iteration. The central position splits the other $m - 1$ elements into two parts of sizes $\lfloor (m-1)/2 \rfloor$ and $\lceil (m-1)/2 \rceil$, and the next interval is one of them, so its size is at most $\lfloor m/2 \rfloor$. Starting from $n$, after $t$ iterations the size is at most $\lfloor n / 2^t \rfloor$. The loop can only continue while the size is at least 1, that is, while $2^t \le n$, or $t \le \log_2 n$. So the number of iterations is at most $\lfloor \log_2 n \rfloor + 1$. $\blacksquare$
 
 For $n = 10^6$ that is 20 iterations, and for $n = 10^9$, 30. And no algorithm that only compares elements can do better in the worst case: each comparison with an element has at most three outcomes, so $t$ comparisons lead to at most $3^t$ different endings. And at least $n + 1$ endings are needed, even if the method only returns `true` or `false`: to answer `true` it must have found the value, which with different elements happens at a different position for each of the $n$ values, and there must be at least one more ending for `false`. Hence $t \ge \log_3 (n + 1)$, which is also $\Omega(\log n)$.
+
+***
+
+## Adding to a dynamic array has a constant amortized cost
+
+A [dynamic array](../01-first-steps/03-arrays-and-linked-lists.mdx#a-list-that-grows) doubles its capacity when it is full. One addition may copy all the elements, so in the worst case it costs $O(n)$. But the expensive ones are so rare that a sequence of them is cheap. We count one unit for writing or copying an element.
+
+**Claim.** Starting with an empty array, $n$ additions cost less than $3n$ in total, whatever $n$ is. So the **amortized** cost of each one is constant.
+
+There are three classic ways of proving it. They give the same result here, but each one is more comfortable in different problems.
+
+**1. Aggregate: add everything up.** The $n$ new elements are written once: $n$. The copies happen when the array is full with 1, 2, 4, 8… elements, always less than $n$. If the last one copies $2^m \lt n$ elements, the total is $1 + 2 + 4 + \dots + 2^m = 2^{m+1} - 1 \lt 2n$. In total, less than $3n$. $\blacksquare$
+
+**2. Accounting: pay in advance.** Each addition pays 3 coins, although it may need fewer. One pays for writing the element. The other two are saved with it. When an array of capacity $2k$ becomes full, the $k$ elements added since the last copy have $2k$ coins saved, exactly what is needed to copy the $2k$ elements. The savings never run out, so the real cost never exceeds what has been paid: $3n$. $\blacksquare$
+
+**3. Potential: measure what has been saved.** Define a function of the state of the structure, its **potential**, that is never negative and that goes up slowly in the cheap operations to go down suddenly in the expensive ones. Here, with $s$ elements and capacity $c$, $\Phi = 2s - c$. After each addition, the array is at least half full, so $\Phi \ge 0$. The amortized cost of an operation is its real cost plus the change of the potential:
+
+- if there is room, the real cost is 1 and $\Phi$ goes up by 2: $1 + 2 = 3$;
+- if it is full, with $s = c = k$, the real cost is $k + 1$. The potential was $2k - k = k$, and now it is $2(k+1) - 2k = 2$. In total: $(k + 1) + (2 - k) = 3$.
+
+(The very first addition, from capacity 0 to 1, costs $1 + 1 = 2$.) Adding all the operations, the potentials of the intermediate states cancel, and the real cost is the sum of the amortized ones minus the final potential, which is not negative: at most $3n$. $\blacksquare$
+
+**The factor matters; its value, less.** With a factor $\alpha \gt 1$ instead of 2, the copies add up to less than $\frac{\alpha}{\alpha - 1} n$: with 1.5, as in Java's `ArrayList`, about $3n$. But if we add a **fixed** number of positions, $d$, there are about $n / d$ copies, of $d, 2d, 3d, \dots$ elements, and they add up to about $\frac{n^2}{2d}$: quadratic.
+
+**It is not an average over the data.** There is no probability here. The bound holds for **every** sequence of additions. What it does not guarantee is that a particular one is fast, and that may matter in a program that cannot stop for a moment.
+

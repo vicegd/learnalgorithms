@@ -227,7 +227,7 @@ This principle has three important consequences:
 
 - The common complexity classes are, from best to worst: $O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$, $O(n^3)$, $O(n^k)$, $O(2^n)$, $O(n!)$ and $O(n^n)$. Polynomial classes are considered tractable; exponential ones are not.
 - With about $10^9$ operations per second, a quadratic algorithm handles tens of thousands of elements per second, an exponential one only a few dozen.
-- To predict times: $t_2 = \frac{f(n_2)}{f(n_1)} \cdot t_1$. To predict sizes: $n_2 = f^{-1}\left(\frac{t_2}{t_1} \cdot f(n_1)\right)$.
+- If the cost is $\Theta(f(n))$, to predict times: $t_2 = \frac{f(n_2)}{f(n_1)} \cdot t_1$. To predict sizes: $n_2 = f^{-1}\left(\frac{t_2}{t_1} \cdot f(n_1)\right)$.
 - For exponential algorithms, more time or faster hardware only adds a **constant** to the solvable size.
 - The **principle of invariance**: with the same elementary operations, the language and the hardware change only the constant, not the complexity. Changing a data structure does change the operations.
 

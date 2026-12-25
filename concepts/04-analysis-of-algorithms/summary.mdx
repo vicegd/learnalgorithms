@@ -49,8 +49,8 @@ Polynomial classes are considered tractable; exponential ones are not. For expon
 
 ## Useful formulas
 
-- **Predicting times** with $T(n) \in O(f(n))$: $t_2 = \frac{f(n_2)}{f(n_1)} \cdot t_1$.
-- **Predicting sizes**: $n_2 = f^{-1}\left(\frac{t_2}{t_1} \cdot f(n_1)\right)$.
+- **Predicting times**, if $T(n) \in \Theta(f(n))$ (an upper bound $O$ that is not tight is not enough), and for sizes that are not small: $t_2 = \frac{f(n_2)}{f(n_1)} \cdot t_1$.
+- **Predicting sizes**, with the same condition: $n_2 = f^{-1}\left(\frac{t_2}{t_1} \cdot f(n_1)\right)$.
 - **Doubling test**: if doubling $n$ multiplies the time by about 2, 4 or 8, the algorithm is linear, quadratic or cubic ([Measuring Efficiency](../04-analysis-of-algorithms/01-measuring-efficiency.mdx)).
 
 ## Searching

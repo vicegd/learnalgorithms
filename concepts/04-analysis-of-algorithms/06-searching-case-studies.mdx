@@ -198,47 +198,41 @@ The **sentinel** technique does exactly that: before searching, we add the value
 ```java showLineNumbers
 public static boolean search(List<Integer> list, int value) {
     // the sentinel: now the value is surely in the list
-    // (it stays there: see "The price of the sentinel" below)
     list.add(value);
     int i = 0;
     while (list.get(i) != value)
         i++;
-    // we stopped at the sentinel
-    if (i == list.size() - 1)
-        return false;
-    else
-        return true;
+    // leave the list as it was
+    list.remove(list.size() - 1);
+    // found before the sentinel?
+    return i < list.size();
 }
 ```
 
 ```python showLineNumbers
 def search(lst: list[int], value: int) -> bool:
     # the sentinel: now the value is surely in the list
-    # (it stays there: see "The price of the sentinel" below)
     lst.append(value)
     i = 0
     while lst[i] != value:
         i += 1
-    # we stopped at the sentinel
-    if i == len(lst) - 1:
-        return False
-    else:
-        return True
+    # leave the list as it was
+    lst.pop()
+    # found before the sentinel?
+    return i < len(lst)
 ```
 
 ```javascript showLineNumbers
 function search(list, value) {
   // the sentinel: now the value is surely in the list
-  // (it stays there: see "The price of the sentinel" below)
   list.push(value);
   let i = 0;
   while (list[i] !== value)
     i++;
-  // we stopped at the sentinel
-  if (i === list.length - 1)
-    return false;
-  else
-    return true;
+  // leave the list as it was
+  list.pop();
+  // found before the sentinel?
+  return i < list.length;
 }
 ```
 
@@ -255,8 +249,8 @@ The value is in the first position.
 | `i = 0` | 1 |
 | `list.get(i) != value` | 1 |
 | `i++` | 0 |
-| `i == list.size() - 1` | 1 |
-| `return true` | 1 |
+| `list.remove(...)` | 1 |
+| `return i < list.size()` | 1 |
 
 $$
 T_{best}(n) = 5 \;\in\; O(1)
@@ -273,8 +267,8 @@ The value is not in the original list, so the loop stops at the sentinel, in pos
 | `i = 0` | 1 |
 | `list.get(i) != value` | $n + 1$ |
 | `i++` | $n$ |
-| `i == list.size() - 1` | 1 |
-| `return false` | 1 |
+| `list.remove(...)` | 1 |
+| `return i < list.size()` | 1 |
 
 $$
 T_{worst}(n) = 1 + 1 + (n + 1) + n + 1 + 1 = 2n + 5 \;\in\; O(n)
@@ -292,7 +286,7 @@ The complexity is still $O(n)$ in the worst and average cases: the sentinel does
 Measurements confirm it, with an important nuance. Searching for a missing value in an array of a million integers, the sentinel version took about **60-70 %** of the time of the standard version when running **without optimization** (`-Xint`), just as the operation count predicts. With the **JIT compiler** enabled, the difference became small and irregular: the optimizer already makes the bounds check very cheap. Micro-optimizations that reduce the constant are real, but their effect depends heavily on the environment, and they never compensate for a worse complexity.
 
 :::caution The price of the sentinel
-- **It modifies the input.** The version above leaves the sentinel at the end of the list. A correct implementation must **remove it** before returning (one more operation), and it is not safe if other threads are reading the list at the same time.
+- **It modifies the input**, although only for a moment. The sentinel must be **removed** before returning. If we forget it, the list grows with each search, and the next one finds values that were never there. And it is not safe if other threads are reading the list at the same time.
 - **It needs a free position.** With a plain array, there must be space for one more element. With an `ArrayList`, adding at the end is cheap (amortized constant time), but with other implementations it may not be.
 - **Beware of `get(i)` on linked lists.** If the list were a `LinkedList`, each `get(i)` would traverse the list from the beginning, making the search quadratic! The analysis assumes constant-time access by position.
 :::

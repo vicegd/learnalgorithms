@@ -134,6 +134,7 @@ export const SORTING = {
   'selection-sort': {kind: 'sort', blocks: ['selection-sort']},
   'quicksort-median-of-three': {kind: 'part'},
   quicksort: {kind: 'sort', blocks: ['quicksort-median-of-three', 'quicksort']},
+  'quicksort-three-way': {kind: 'sort', blocks: ['quicksort-median-of-three', 'quicksort-three-way']},
   'mergesort-recursion': {kind: 'sort', blocks: ['mergesort-recursion'], extra: MERGE},
   shellsort: {kind: 'sort', blocks: ['shellsort']},
   heapsort: {kind: 'sort', blocks: ['heapsort']},

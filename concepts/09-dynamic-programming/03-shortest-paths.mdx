@@ -47,14 +47,16 @@ $$
 
 with $D(0, \text{start}) = 0$ and $D(0, v) = \infty$ for the others. A shortest path never needs to repeat a node, so it has at most $n - 1$ edges, and $D(n-1, v)$ is the answer.
 
-Each row of the table only needs the previous one, so **one array** is enough. Each round looks at every edge and improves what it can:
+Each row of the table only needs the previous one, so **one array** is enough. Each round looks at every edge and improves what it can.
+
+There is a small difference with the table. The array is updated **during** the round, so an edge may already use a distance improved in the same round. After round $k$, `distance[v]` is the length of a real path, and it is **at most** $D(k, v)$, but that path may have more than $k$ edges. The final answer is the same, and sometimes it arrives earlier. If the limit of $k$ edges matters (for example, flights with at most two stops), copy the array at the beginning of each round, and read from the copy.
 
 <CodeTabs id="bellman-ford">
 
 ```java
 static final int INF = Integer.MAX_VALUE;
 
-// edges {u, v, weight}; returns null if there is a negative cycle
+// edges {u, v, weight}; returns null if a negative cycle can be reached from the start
 int[] bellmanFord(int n, int[][] edges, int start) {
     int[] distance = new int[n];
     Arrays.fill(distance, INF);
@@ -82,7 +84,7 @@ import math
 
 INF = math.inf
 
-# edges [u, v, weight]; returns None if there is a negative cycle
+# edges [u, v, weight]; returns None if a negative cycle can be reached from the start
 def bellman_ford(n: int, edges: list, start: int) -> list | None:
     distance = [INF] * n
     distance[start] = 0
@@ -103,7 +105,7 @@ def bellman_ford(n: int, edges: list, start: int) -> list | None:
 ```javascript
 const INF = Infinity;
 
-// edges [u, v, weight]; returns null if there is a negative cycle
+// edges [u, v, weight]; returns null if a negative cycle can be reached from the start
 function bellmanFord(n, edges, start) {
   const distance = new Array(n).fill(INF);
   distance[start] = 0;
@@ -139,6 +141,8 @@ In round 1, B gets 4. In round 2 it goes down to 2, thanks to the negative edge 
 
 **The cost** is $O(n \cdot m)$: at most $n$ rounds, with $m$ edges in each one. It is slower than Dijkstra, and that is the price of accepting negative weights.
 
+<ProofLink to="/concepts/dynamic-programming/proofs#bellman-ford-is-correct" title="Bellman-Ford is correct" />
+
 ### Negative cycles
 
 If there is a cycle whose weights add up to a **negative** number, there is no shortest path: each turn makes it shorter.
@@ -166,6 +170,8 @@ D(k, i, j) = \min\big(D(k-1, i, j),\; D(k-1, i, k) + D(k-1, k, j)\big)
 $$
 
 With $k = 0$ no node is allowed in the middle, so $D(0, i, j)$ is the weight of the edge. One matrix is enough: allowing $k$ does not change its own row or its own column, because going from $i$ to $k$ through $k$ adds nothing.
+
+<ProofLink to="/concepts/dynamic-programming/proofs#floyd-warshall-is-correct" title="Floyd-Warshall is correct" />
 
 <CodeTabs id="floyd-warshall">
 

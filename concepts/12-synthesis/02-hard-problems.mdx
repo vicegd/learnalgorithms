@@ -46,7 +46,7 @@ We lose little: if we could answer the question fast, a few questions with diffe
 
 ## Easy to check: NP
 
-A Sudoku may take you an hour. But if somebody gives you a filled one, you check it in a minute. Many problems are like this: finding a solution is hard, and **checking** one is easy.
+A Sudoku may take you an hour. But if somebody gives you a filled one, you check it in a minute. Many problems are like this: finding a solution is hard, and **checking** one is easy. (To speak of how the cost grows, imagine boards of any size, $n^2 \times n^2$: one of $9 \times 9$ is a single, finite case.)
 
 Take **subset sum**: given some numbers, are there some of them that add up to exactly a target? To find them, no fast method is known for large numbers. To check a proposal, a loop is enough:
 
@@ -95,7 +95,7 @@ function verify(numbers, target, chosen) {
 
 </CodeTabs>
 
-This is the idea of **NP**. Remember that these problems are questions with the answer yes or no: "are there some numbers that add up to 12?". If the answer is **yes**, there is a way of convincing anybody: show the numbers, and let them add. That proof is called a **certificate**. **NP** is the class of the decision problems in which, whenever the answer is yes, there is a certificate that can be checked in polynomial time. For the traveling salesman, the certificate is the tour: we add up its distances, and see whether they are 1,000 km or less.
+This is the idea of **NP**. Remember that these problems are questions with the answer yes or no: "are there some numbers that add up to 12?". If the answer is **yes**, there is a way of convincing anybody: show the numbers, and let them add. That proof is called a **certificate**. **NP** is the class of the decision problems in which, whenever the answer is yes, there is a **short** certificate (its size is also polynomial) that can be checked in polynomial time. For the traveling salesman, the certificate is the tour: we add up its distances, and see whether they are 1,000 km or less.
 
 And if the answer is **no**? Then there is nothing to show. To convince somebody that **no** group of numbers adds up to 12, we would have to rule out all of them, and no short proof is known. That is why the definition only speaks of the yes.
 
@@ -133,7 +133,7 @@ Now go one step further. Suppose that **every** problem in NP can be translated 
 
 Read the word *hard* as "**no easier than**". It is a minimum of difficulty: X is as hard as the hardest problem in NP, or even harder. The name does not say whether X itself is in NP.
 
-It looks impossible that one problem could represent all the others, but in 1971 Stephen Cook proved that there is one: deciding whether a logical formula can be true (SAT). Leonid Levin reached the same result independently. A year later, Richard Karp presented a list of 21, among them subset sum, graph coloring and the tour that visits each node once. Today thousands are known.
+It looks impossible that one problem could represent all the others, but in 1971 Stephen Cook proved that there is one: deciding whether a logical formula can be true (SAT). Leonid Levin reached the same result independently. A year later, Richard Karp presented a list of 21, among them the knapsack (in the form that today we call subset sum), graph coloring and the tour that visits each node once. Today thousands are known.
 
 ### NP-complete: NP-hard, and also in NP
 
@@ -168,7 +168,7 @@ So a problem may have more than one name. These four cover all the cases that yo
 | Problem | P | NP | NP-hard | NP-complete |
 | :--- | :---: | :---: | :---: | :---: |
 | Is there a path of 100 km or less? | ✅ | ✅ | ❌ | ❌ |
-| Do some of these numbers add up to 12? | ❌ | ✅ | ✅ | ✅ |
+| Do some of these numbers add up to a given one? | ❌ | ✅ | ✅ | ✅ |
 | Which is the shortest tour? | ❌ | ❌ | ✅ | ❌ |
 | Will this program ever stop? | ❌ | ❌ | ✅ | ❌ |
 

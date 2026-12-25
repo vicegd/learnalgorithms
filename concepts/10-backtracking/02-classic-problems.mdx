@@ -988,9 +988,22 @@ It finds the **8** magic squares (the rotations and reflections of `2 7 6 / 9 5 
 <CodeTabs id="sudoku">
 
 ```java
-// 0 = empty; the given digits are already marked in row, col and box
+// 0 = empty; row, col and box: the digits already used in each one
 int[][] grid = new int[9][9];
 boolean[][] row = new boolean[9][10], col = new boolean[9][10], box = new boolean[9][10];
+
+// writes the given digits; false if two of them contradict each other
+boolean load(int[][] given) {
+    for (int r = 0; r < 9; r++)
+        for (int c = 0; c < 9; c++) {
+            int v = given[r][c], b = (r / 3) * 3 + c / 3;
+            if (v == 0) continue;
+            if (row[r][v] || col[c][v] || box[b][v]) return false;
+            grid[r][c] = v;
+            row[r][v] = col[c][v] = box[b][v] = true;
+        }
+    return true;
+}
 
 boolean solve() {
     int r = -1, c = -1;
@@ -1016,11 +1029,24 @@ boolean solve() {
 
 ```python
 def __init__(self):
-    # 0 = empty; the given digits are already marked in row, col and box
+    # 0 = empty; row, col and box: the digits already used in each one
     self.grid = [[0] * 9 for _ in range(9)]
     self.row = [[False] * 10 for _ in range(9)]
     self.col = [[False] * 10 for _ in range(9)]
     self.box = [[False] * 10 for _ in range(9)]
+
+# writes the given digits; False if two of them contradict each other
+def load(self, given: list[list[int]]) -> bool:
+    for r in range(9):
+        for c in range(9):
+            v, b = given[r][c], (r // 3) * 3 + c // 3
+            if v == 0:
+                continue
+            if self.row[r][v] or self.col[c][v] or self.box[b][v]:
+                return False
+            self.grid[r][c] = v
+            self.row[r][v] = self.col[c][v] = self.box[b][v] = True
+    return True
 
 def solve(self) -> bool:
     r, c = -1, -1
@@ -1047,11 +1073,24 @@ def solve(self) -> bool:
 ```
 
 ```javascript
-// 0 = empty; the given digits are already marked in row, col and box
+// 0 = empty; row, col and box: the digits already used in each one
 grid = Array.from({length: 9}, () => new Array(9).fill(0));
 row = Array.from({length: 9}, () => new Array(10).fill(false));
 col = Array.from({length: 9}, () => new Array(10).fill(false));
 box = Array.from({length: 9}, () => new Array(10).fill(false));
+
+// writes the given digits; false if two of them contradict each other
+load(given) {
+  for (let r = 0; r < 9; r++)
+    for (let c = 0; c < 9; c++) {
+      const v = given[r][c], b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+      if (v === 0) continue;
+      if (this.row[r][v] || this.col[c][v] || this.box[b][v]) return false;
+      this.grid[r][c] = v;
+      this.row[r][v] = this.col[c][v] = this.box[b][v] = true;
+    }
+  return true;
+}
 
 solve() {
   let r = -1, c = -1;
@@ -1077,7 +1116,7 @@ solve() {
 
 </CodeTabs>
 
-Before calling `solve()`, the given digits are written in the grid and marked in the three tables. Here the grid itself is the solution vector, and the undo step (writing 0 again) is skipped once the solution is found, because `solve()` returns as soon as it succeeds.
+Before calling `solve()`, `load()` writes the given digits and marks them in the three tables. It also **checks** them: `solve()` only looks at the digits that it writes, so without this check it would accept a full grid with two equal digits in a row. If `load()` returns `false`, there is nothing to solve. Here the grid itself is the solution vector, and the undo step (writing 0 again) is skipped once the solution is found, because `solve()` returns as soon as it succeeds.
 
 **Choosing the cell.** The code takes the first empty cell. A classic improvement is to take the empty cell with the **fewest candidates** (the *minimum remaining values* heuristic): a cell with a single possible digit is filled without branching, and a cell with none reveals a dead end immediately. We tried both versions on a puzzle published in 2012 by Arto Inkala as one of the hardest Sudokus:
 

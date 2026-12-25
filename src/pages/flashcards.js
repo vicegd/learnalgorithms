@@ -501,7 +501,7 @@ const CONCEPT_CARDS = [
     paradigm: 'Sorting',
     front: 'When does Quicksort become quadratic?',
     answer:
-      'When the partitions are very unbalanced, with nothing on one side: for example, taking the first element as the pivot in a sorted array. The median of three makes it unlikely.',
+      'When the partitions are very unbalanced, with nothing on one side: for example, taking the first element as the pivot in a sorted array. The median of three makes it unlikely. It also happens with many equal elements, whatever the pivot, unless the partition has three parts.',
     lessonUrl: '/concepts/sorting/quicksort',
   },
   {

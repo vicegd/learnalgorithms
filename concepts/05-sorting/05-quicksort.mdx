@@ -334,7 +334,7 @@ The total number of comparisons is about $n + (n-1) + \cdots + 1 \approx \frac{n
 </TabItem>
 <TabItem value="average" label="🟡 Average case">
 
-When the pivot is chosen at random (or the input is random), partitions are not perfectly balanced, but they are "reasonably" balanced most of the time. A detailed analysis shows that the average number of comparisons is about $2n \ln n \approx 1.39\, n \log_2 n$: only about 39 % more than the best case. The average case is **$O(n \log n)$**.
+When the pivot is chosen at random (or the input is random) and the elements are **different**, partitions are not perfectly balanced, but they are "reasonably" balanced most of the time. A detailed analysis shows that the average number of comparisons is about $2n \ln n \approx 1.39\, n \log_2 n$: only about 39 % more than the best case. The average case is **$O(n \log n)$**.
 
 </TabItem>
 </Tabs>
@@ -386,7 +386,94 @@ The limit comes much sooner in **Python**, which stops at about **1,000** nested
 Arrays with many repeated keys are very common (sorting people by age, or orders by status). Two well-known solutions:
 
 - stop **both** scans at elements **equal** to the pivot (`<` and `>` instead of `<=` and `>=`) and exchange them; this splits runs of equal keys evenly between both sides. After each exchange, **both indices must also advance one position** (`i++`, `j--`): otherwise, with two elements equal to the pivot, the scans stop again at the same places and the loop never ends;
-- use a **three-way partition** (the "Dutch national flag" problem, studied by Dijkstra), which divides the part into elements **smaller than**, **equal to** and **greater than** the pivot, and recurses only on the first and last groups. With many equal keys, it becomes much faster than standard Quicksort.
+- use a **three-way partition** (the "Dutch national flag" problem, studied by Dijkstra), which divides the part into elements **smaller than**, **equal to** and **greater than** the pivot, and recurses only on the first and last groups.
+
+No choice of pivot fixes this, not even a random one: if all the elements are equal, all the pivots are equal too. What has to change is the partition. This is the three-way version, which uses the same median of three:
+
+<CodeTabs id="quicksort-three-way">
+
+```java
+private void quickSortThreeWay(int[] elements, int left, int right) {
+    // 0 or 1 elements: sorted
+    if (left >= right) return;
+    int pivot = elements[medianOfThree(elements, left, right)];
+    // [left, less): smaller; [less, i): equal; [i, greater]: not seen yet
+    int less = left, i = left, greater = right;
+    while (i <= greater) {
+        if (elements[i] < pivot) Util.swap(elements, less++, i++);
+        else if (elements[i] > pivot) Util.swap(elements, i, greater--);
+        else i++;
+    }
+    // those equal to the pivot are already in their final position
+    quickSortThreeWay(elements, left, less - 1);
+    quickSortThreeWay(elements, greater + 1, right);
+}
+
+public void sort(int[] elements) {
+    quickSortThreeWay(elements, 0, elements.length - 1);
+}
+```
+
+```python
+def _quick_sort_three_way(self, elements: list[int], left: int, right: int) -> None:
+    # 0 or 1 elements: sorted
+    if left >= right:
+        return
+    pivot = elements[self._median_of_three(elements, left, right)]
+    # [left, less): smaller; [less, i): equal; [i, greater]: not seen yet
+    less, i, greater = left, left, right
+    while i <= greater:
+        if elements[i] < pivot:
+            util.swap(elements, less, i)
+            less += 1
+            i += 1
+        elif elements[i] > pivot:
+            util.swap(elements, i, greater)
+            greater -= 1
+        else:
+            i += 1
+    # those equal to the pivot are already in their final position
+    self._quick_sort_three_way(elements, left, less - 1)
+    self._quick_sort_three_way(elements, greater + 1, right)
+
+def sort(self, elements: list[int]) -> None:
+    self._quick_sort_three_way(elements, 0, len(elements) - 1)
+```
+
+```javascript
+quickSortThreeWay(elements, left, right) {
+  // 0 or 1 elements: sorted
+  if (left >= right) return;
+  const pivot = elements[this.medianOfThree(elements, left, right)];
+  // [left, less): smaller; [less, i): equal; [i, greater]: not seen yet
+  let less = left, i = left, greater = right;
+  while (i <= greater) {
+    if (elements[i] < pivot) Util.swap(elements, less++, i++);
+    else if (elements[i] > pivot) Util.swap(elements, i, greater--);
+    else i++;
+  }
+  // those equal to the pivot are already in their final position
+  this.quickSortThreeWay(elements, left, less - 1);
+  this.quickSortThreeWay(elements, greater + 1, right);
+}
+
+sort(elements) {
+  this.quickSortThreeWay(elements, 0, elements.length - 1);
+}
+```
+
+</CodeTabs>
+
+We measured both versions with 40,000 elements, in milliseconds, on another computer than the one of the other tables:
+
+| Values | Our partition | Three-way |
+| :--- | ---: | ---: |
+| All equal | 522 | less than 1 |
+| Only 3 different | 91 | less than 1 |
+| Only 100 different | 4.6 | 1.3 |
+| Almost all different | 3.4 | 3.5 |
+
+With different elements it costs the same, and with repeated ones it goes from quadratic to linear. If your data may have many repetitions, this is the version to write.
 
 ### Small parts
 
@@ -409,7 +496,7 @@ After a partition, the two parts are completely **independent**, so they can be 
 
 </details>
 
-<RepoCode files={['sorting/quicksort/Quicksort.java']} />
+<RepoCode files={['sorting/quicksort/Quicksort.java', 'sorting/quicksort/QuicksortThreeWay.java']} />
 
 ---
 
@@ -429,6 +516,7 @@ For $n = 8{,}000$ random elements, Quicksort takes about **4 ms**, while inserti
 - **Taking the first element as pivot.** Sorted or reverse-sorted inputs then give $O(n^2)$; use the median of three.
 - **Including the pivot in a recursive call.** A part may not shrink and the recursion never ends; exclude the pivot.
 - **Reading the average case as a guarantee.** The worst case is still $O(n^2)$.
+- **Thinking that a random pivot solves everything.** With many equal elements the problem is the partition: use the three-way one.
 - **Ignoring the recursion depth.** In the worst case it reaches $n$; recursing first on the smaller part keeps it in $O(\log n)$.
 
 :::
@@ -438,7 +526,7 @@ For $n = 8{,}000$ random elements, Quicksort takes about **4 ms**, while inserti
 ## Summary
 
 - Quicksort **partitions** the array around a **pivot**, which ends in its final position, and sorts both parts recursively.
-- The pivot choice is crucial: the first or last element is cheap but disastrous on sorted data; **median-of-three** is a good compromise; a random pivot makes the expected cost $O(n \log n)$ for every input.
+- The pivot choice is crucial: the first or last element is cheap but disastrous on sorted data; **median-of-three** is a good compromise; with a random pivot, the expected cost is $O(n \log n)$ for any input **without many repeated elements**. For those, use the **three-way partition**.
 - Best and average cases: $O(n \log n)$. Worst case: $O(n^2)$. It is in place (apart from the recursion stack) but **not stable**.
 - Practical improvements: recurse on the smaller part (stack depth $O(\log n)$), handle repeated keys (three-way partition), switch to insertion sort for small parts, and fall back to Heapsort when the recursion gets too deep (Introsort).
 
@@ -450,7 +538,7 @@ For $n = 8{,}000$ random elements, Quicksort takes about **4 ms**, while inserti
 
 - **✍️ Trace it.** Sort **5 6 1 3 9 8 7 4 2** by hand with our version of Quicksort (median-of-three, hiding the pivot at the end). Draw the tree of recursive calls.
 - **🔴 Find the worst case.** Using the first element as pivot, which inputs of size 8 make Quicksort perform the maximum number of comparisons? Implement this version and count the comparisons for sorted data with $n = 1{,}000, 2{,}000, 4{,}000$.
-- **🟰 Repeated keys.** Measure our implementation on arrays of equal elements and on arrays with only 3 different values, for increasing sizes. Then implement a three-way partition and repeat the measurements.
+- **🟰 Repeated keys.** Measure our implementation on arrays of equal elements and on arrays with only 3 different values, for increasing sizes. Then repeat the measurements with the three-way partition. Finally, implement the first solution (both scans stop at the equal elements) and compare the three.
 - **📏 Limit the stack.** Modify the implementation so that it recurses only on the smaller part. Check, by counting the maximum depth, that it never exceeds $\log_2 n$.
 - **🧩 Hybrid.** Add a threshold $k$ below which parts are sorted with insertion sort. Measure the total time for $k = 0, 5, 10, 20, 50$. Which threshold works best on your machine?
 

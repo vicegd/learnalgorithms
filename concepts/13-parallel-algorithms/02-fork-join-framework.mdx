@@ -448,7 +448,7 @@ public class ParallelQuicksort extends RecursiveAction {
 
 Two limits are worth noting. First, the partition of the whole array is **sequential**: the first level alone costs $O(n)$, so the span of the algorithm is at least linear, and the speedup is limited to $O(\log n)$ however many cores there are (see the [proofs of the chapter](./proofs.mdx#work-span-and-the-time-with-p-processors)). Second, the parts can be very unbalanced, which leaves some workers idle; work stealing mitigates this.
 
-Sorting 20 million random integers on our 2-core computer took 1.68 s with the sequential Quicksort and 1.59 s with the parallel one; `Arrays.parallelSort`, which sorts the parts with Quicksort and joins them with parallel merges, took 1.56 s. On a computer with 8 or more cores, the parallel versions pull clearly ahead. In practice, `Arrays.parallelSort` is the version to use: it is tuned, and it avoids the sequential partition at the top.
+Sorting 20 million random integers on our 2-core computer took 1.68 s with the sequential Quicksort and 1.59 s with the parallel one; `Arrays.parallelSort`, which sorts the parts with Quicksort and joins them with parallel merges, took 1.56 s. With two cores the improvement is small. With more, the parallel versions should gain more, up to the limits explained above; we have not measured it. In practice, `Arrays.parallelSort` is the version to use: it is tuned, and it avoids the sequential partition at the top.
 
 ***
 

@@ -231,10 +231,11 @@ branchAndBound(initialNode) {
 
 Several details are worth noticing:
 
+- **A solution does not stop the search** when it is generated: it only lowers the limit. The search ends when no live node can improve it, and only then is the solution known to be optimal.
 - **The loop condition** `nodeHeap.estimateBest() < globalUpperBound` stops the whole search as soon as the **best** live node cannot improve the current solution. Since the heap is ordered, every other live node is at least as bad, so they can all be discarded at once.
 - **Children are pruned when they are generated** (they are not even inserted), and the limit becomes stricter every time a better solution is found.
 - **The heuristic value plays two roles**: it orders the heap (branching) and it is compared with the limit (bounding). This is only correct if it is a true lower bound.
-- **Repeated states.** The `Heap` class can remember the nodes already expanded and refuse to insert a repeated one. This avoids infinite loops in problems such as sliding puzzles. To make the check fast, the expanded states should be kept in a `HashSet` (lookup in $O(1)$), not scanned one by one.
+- **Repeated states.** The `Heap` class can remember the nodes already expanded and refuse to insert a repeated one. This avoids infinite loops in problems such as sliding puzzles. It keeps the optimum only if the first time that a state is expanded is also the cheapest one, which needs a **consistent** estimate ([see below](#branch-and-bound-and-a)). Otherwise, a cheaper repeated state must be accepted. To make the check fast, the expanded states should be kept in a `HashSet` (lookup in $O(1)$), not scanned one by one.
 
 ### The classes involved
 

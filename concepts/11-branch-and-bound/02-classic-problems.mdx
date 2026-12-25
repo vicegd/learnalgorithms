@@ -301,13 +301,13 @@ Let $\text{diagonal}(i, j)$ be the length of the longest diagonal passing throug
 | 4 | 5 | 4 | 5 | 4 |
 | 5 | 4 | 3 | 4 | 5 |
 
-To merge both criteria into one number (lower is better), the first criterion is multiplied by a number larger than any difference between two diagonals, so that it always dominates the second. For boards of up to $20 \times 20$, 10 is enough; for larger ones, use $n + 1$ (in the measurements below, both give the same results):
+To merge both criteria into one number (lower is better), the first one is multiplied by $n + 1$. It is larger than any difference between two diagonals, so the first criterion always dominates the second:
 
 $$
-h = (n - \text{queens placed}) \cdot 10 + \text{diagonal}(i, j)
+h = (n - \text{queens placed}) \cdot (n + 1) + \text{diagonal}(i, j)
 $$
 
-For $n = 5$, the five children of the root (one queen in the first column) get the values 45, 44, 43, 44 and 45, so the search starts with the queen in the middle row of the first column, on the short diagonal.
+For $n = 5$, the five children of the root (one queen in the first column) get the values 29, 28, 27, 28 and 29, so the search starts with the queen in the middle row of the first column, on the short diagonal.
 
 ### Effect
 

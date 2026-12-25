@@ -92,7 +92,7 @@ Quicksort is then correct by strong induction on the size: both recursive calls 
 
 ## The average cost of Quicksort
 
-**Claim.** If the pivot is chosen uniformly at random (or the input is a random permutation and the pivot is any fixed position), Quicksort performs on average
+**Claim.** If the $n$ elements are **different**, and the pivot is chosen uniformly at random (or the input is a random permutation and the pivot is any fixed position), Quicksort performs on average
 
 $$
 C(n) = 2(n+1) H_n - 4n \approx 2 n \ln n \approx 1.39 \, n \log_2 n
@@ -119,6 +119,8 @@ D(n) = \sum_{k=1}^{n} \left( \frac{4}{k+1} - \frac{2}{k} \right) = 2 H_n - 4 + \
 $$
 
 Multiplying back by $n + 1$ gives the formula. We checked it with exact rational arithmetic against the recurrence for every $n$ up to 29; for $n = 10$ it gives about 24.4 comparisons. Since $H_n \approx \ln n$, the cost is $\Theta(n \log n)$, only 39% above the lower bound. $\blacksquare$
+
+**Why the elements must be different.** The proof uses that the pivot ends up in each position with probability $1/n$. If all the elements are equal, our partition always leaves it at one end, so $C(n) = C(n-1) + n - 1$, which is $\Theta(n^2)$, whatever the pivot. With the [three-way partition](./05-quicksort.mdx#many-repeated-keys), all the elements equal to the pivot are left out of the recursive calls, so repetitions only make the parts smaller, and the expected cost is $O(n \log n)$ for **every** input.
 
 The median-of-three pivot of the lessons reduces the constant further (to about $1.19 \, n \log_2 n$) but the analysis is more involved.
 

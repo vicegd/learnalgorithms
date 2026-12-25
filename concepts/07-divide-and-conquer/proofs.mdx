@@ -92,7 +92,7 @@ Since $\gcd(a, 0) = a$, repeating the step until the second number is 0 gives th
 
 [Quickselect](./05-majority-mode-and-median.mdx#divide-and-conquer-quickselect) partitions the array around a pivot, as Quicksort does, but recurses only into the part that contains the position it is looking for.
 
-**Claim.** With a random pivot, the expected number of comparisons is $O(n)$ (at most $8n$).
+**Claim.** With a random pivot and $n$ **different** elements, the expected number of comparisons is $O(n)$ (at most $8n$).
 
 *Proof.* Call a pivot **good** if it falls in the middle half of the current range (between the 25% and the 75% positions in sorted order). A random pivot is good with probability $1/2$, and after a good pivot the remaining range has at most $3/4$ of the elements. Divide the execution into **phases**: phase $j$ lasts while the range has between $(3/4)^{j+1} n$ and $(3/4)^j n$ elements. Each partition in phase $j$ costs at most $(3/4)^j n$ comparisons, and the phase ends at the first good pivot, so its expected number of partitions is at most 2 (the expected number of tries until a success with probability $1/2$). Adding over the phases:
 
@@ -101,6 +101,8 @@ $$
 $$
 
 $\blacksquare$
+
+With many repeated elements, no pivot may be good for the partition of the lesson: if all are equal, everything stays on one side, and the cost is quadratic. The [three-way partition](../05-sorting/05-quicksort.mdx#many-repeated-keys) recovers the result, because the elements equal to the pivot are left out.
 
 A more precise analysis gives at most about $3.4\,n$ comparisons for the median. In the worst case (always the smallest or largest pivot) Quickselect is still $O(n^2)$; the median-of-medians algorithm of Blum, Floyd, Pratt, Rivest and Tarjan guarantees $O(n)$ in every case.
 
