@@ -29,10 +29,7 @@ You may use parts of the lessons in your own classes, free of charge and without
 
 Three conditions:
 
-- **Give credit.** Name the author and the site, with the address of the page. If you made changes, say so. For example:
-
-  > Figure from "Topological Order: What Goes First", by Vicente García Díaz, learnalgorithms.dev/concepts/trees-and-graphs/topological-order
-
+- **Give credit**, clearly.
 - **Parts, not the whole.** Not complete chapters, nor the course. To give your students a complete lesson, link to it: it is free.
 - **Not for profit.** The regular courses of schools and universities are allowed, even if the students pay fees to the institution. Courses, books or products sold for profit are not.
 
