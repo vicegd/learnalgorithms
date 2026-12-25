@@ -134,4 +134,4 @@ Current secrets: `ADMIN_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `SURVEY_CODE` (empty = 
 ## Citation and license
 
 - Citation: `CITATION.cff` and "How to cite" in `src/pages/about.md` must say the same (year of the first commit, no version).
-- License: `LICENSE` and `src/pages/license.md` must say the same.
+- License: `LICENSE` and `src/pages/license.md` must say the same; `about.md`, `site-map.js` and the README summarize it.

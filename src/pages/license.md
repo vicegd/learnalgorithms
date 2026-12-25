@@ -1,13 +1,13 @@
 ---
 title: License
-description: Terms of use of the content and code of learnalgorithms.dev. All rights reserved.
+description: How you can use learnalgorithms.dev. All rights reserved, with a permission for teachers to use figures, examples and exercises in their classes.
 ---
 
 # License
 
 Copyright © 2026 Vicente García Díaz. All rights reserved.
 
-learnalgorithms.dev is free to read and study online, for anyone. That does not make it open content: its material can be used on the website, but not copied or reused elsewhere without permission.
+learnalgorithms.dev is free to read and study online, for anyone. If you teach, you can also use its figures, examples and exercises [in your classes](#if-you-teach), without asking. What you cannot do is copy the course and publish it somewhere else.
 
 ## What these terms cover
 
@@ -19,7 +19,28 @@ Everything published on learnalgorithms.dev and in [its repository](https://gith
 - Link to any page of the website or file of the repository.
 - Quote short fragments, with a clear reference to the author and to learnalgorithms.dev, within the limits that copyright law allows (for example, quotation for teaching, criticism or research).
 
+## If you teach
+
+You may use parts of the lessons in your own classes, free of charge and without asking for permission: figures, examples, exercises with their solutions, and fragments of the text. You may:
+
+- include them in your slides, notes, assignments and exams;
+- adapt and translate them for those classes;
+- give the result to your students, on paper or on a platform that only they can access, such as a virtual campus.
+
+Three conditions:
+
+- **Give credit.** Name the author and the site, with the address of the page. If you made changes, say so. For example:
+
+  > Figure from "Topological Order: What Goes First", by Vicente García Díaz, learnalgorithms.dev/concepts/trees-and-graphs/topological-order
+
+- **Parts, not the whole.** Not complete chapters, nor the course. To give your students a complete lesson, link to it: it is free.
+- **Not for profit.** The regular courses of schools and universities are allowed, even if the students pay fees to the institution. Courses, books or products sold for profit are not.
+
+The author may change or withdraw this permission for the future. You may still use with your students the materials that you prepared before.
+
 ## What you may not do without written permission
+
+Except for what the previous sections allow:
 
 - Copy, reproduce, download in bulk, mirror or republish the material, in whole or in part.
 - Modify, adapt or translate it, or create derivative works from it.

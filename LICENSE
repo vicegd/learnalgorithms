@@ -18,7 +18,32 @@ logo). Together, "the Material".
   and to learnalgorithms.dev, within the limits that copyright law allows
   (for example, quotation for teaching, criticism or research).
 
-3. What you may not do without prior written permission
+3. Teaching permission
+
+If you teach, you may use parts of the written lessons (figures, examples,
+exercises and their solutions, and fragments of the text) in your own classes,
+free of charge and without asking. You may:
+
+- include them in your slides, notes, assignments and exams;
+- adapt and translate them for those classes;
+- give the result to your students, on paper or on a platform that only they
+  can access.
+
+Under these conditions:
+
+- Give credit: author (Vicente García Díaz), learnalgorithms.dev, and the
+  address of the page. If you made changes, say so.
+- Use parts, not the whole: not complete chapters, nor the course.
+- Not for profit. The regular courses of schools and universities are
+  allowed, even if the students pay fees to the institution; courses, books
+  or products sold for profit are not.
+
+The author may change or withdraw this permission for the future. You may
+still use with your students the materials that you prepared before.
+
+4. What you may not do without prior written permission
+
+Except for what sections 2 and 3 allow:
 
 - Copy, reproduce, download in bulk, mirror or republish the Material, in
   whole or in part, in any medium.
@@ -31,7 +56,7 @@ logo). Together, "the Material".
 - Use the name or the logo of learnalgorithms.dev in a way that suggests
   that the author endorses you, your product or your service.
 
-4. Other licenses
+5. Other licenses
 
 - The Java implementations of the algorithms of the course are a separate
   repository, https://github.com/vicegd/algorithms, published under the
@@ -39,16 +64,16 @@ logo). Together, "the Material".
 - Third-party software that the site depends on (listed in package.json)
   keeps its own license.
 
-5. No warranty
+6. No warranty
 
 The Material is provided "as is", without warranty of any kind. The author is
 not liable for any damage arising from its use.
 
-6. Permissions
+7. Permissions
 
 To ask for permission to use the Material in any way not allowed above,
 contact the author through https://www.vicentegarciadiaz.com.
 
-7. Governing law
+8. Governing law
 
 These terms are governed by Spanish law.

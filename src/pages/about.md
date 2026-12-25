@@ -17,6 +17,7 @@ The site is written and maintained by [Vicente García Díaz](https://www.vicent
 
 - **Free and without accounts.** Nothing to sign up for; your study progress stays in your browser.
 - **Privacy first.** Only anonymous, aggregated usage data is collected. See the [privacy notice](/privacy).
+- **For your classes too.** If you teach, you can use its figures, examples and exercises with your students, giving credit. See the [license](/license#if-you-teach).
 - **A living text.** Lessons are corrected and improved continuously; each one shows the date of its last update.
 - **Code you can run.** The examples of the lessons are shown in Java, Python and JavaScript, and the algorithms are implemented in Java, with tests, in a [separate repository](https://vicegd.github.io/algorithms/).
 
@@ -24,7 +25,7 @@ The site is written and maintained by [Vicente García Díaz](https://www.vicent
 
 - Questions about the content: [ask a question](/ask) (private and anonymous).
 - Errors and suggestions: [report an issue](https://github.com/vicegd/learnalgorithms/issues/new/choose) on GitHub.
-- Anything else, including permission to reuse material (see the [license](/license)): through [the author's website](https://www.vicentegarciadiaz.com).
+- Anything else, including permission for other uses of the material (see the [license](/license)): through [the author's website](https://www.vicentegarciadiaz.com).
 
 ## How to cite
 

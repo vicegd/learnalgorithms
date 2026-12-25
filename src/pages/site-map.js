@@ -47,7 +47,7 @@ const ABOUT = [
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
   {to: '/blog', label: 'Blog', text: 'News of the site and notes on teaching algorithms.'},
   {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
-  {to: '/license', label: 'License', text: 'Terms of use of the content (all rights reserved).'},
+  {to: '/license', label: 'License', text: 'Terms of use, and how teachers can use the material in their classes.'},
   {to: '/privacy', label: 'Privacy', text: 'What the site collects and what it does not.'},
   {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
 ];
