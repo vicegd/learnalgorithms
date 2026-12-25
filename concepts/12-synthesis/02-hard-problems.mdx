@@ -100,7 +100,14 @@ This is the idea of **NP**. Remember that these problems are questions with the 
 And if the answer is **no**? Then there is nothing to show. To convince somebody that **no** group of numbers adds up to 12, we would have to rule out all of them, and no short proof is known. That is why the definition only speaks of the yes.
 
 :::caution NP does not mean "not polynomial"
-The N comes from *nondeterministic*: an imaginary machine that always guesses right could solve these problems in polynomial time. And every problem in P is **also** in NP: if we can solve it fast, we do not even need the certificate to check the answer.
+It is the most common confusion, because the name invites it. The N comes from *nondeterministic*: an imaginary machine that always guesses right could solve these problems in polynomial time.
+
+NP says that **checking** is fast. It says nothing about **finding**, which may be fast or not:
+
+- Is there a path of 100 km or less from A to B? It is in NP, because a path is easy to check. And it is also easy to find, with Dijkstra: it is in P too.
+- Are there some numbers that add up to 12? It is in NP for the same reason. But here no polynomial algorithm is known.
+
+So every problem in P is **also** in NP. When people say "this problem is NP" meaning that it is hard, they are thinking of the **NP-complete** ones, which come next. And even for those, nobody has proved that a polynomial algorithm does not exist: only that nobody has found one.
 :::
 
 So P is inside NP. The big question is whether they are the **same**: if a solution can be checked fast, can it always be found fast? Almost everybody believes that it cannot, **P ≠ NP**, but nobody has proved it.
