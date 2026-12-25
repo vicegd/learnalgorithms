@@ -207,6 +207,10 @@ More formally: two implementations of the same algorithm will not differ in effi
 
 The condition matters. If one language adds integers of fixed size and another adds integers of any length, or if one version copies an array where the other passes a reference, the two are not performing the same elementary operations, and the difference may be more than a constant. The same happens with the **data structures**: looking for an element in a list or in a hash table changes the operations, and with them the complexity. In practice, that is another algorithm.
 
+:::tip See it on your computer
+The [benchmarks](/benchmarks) page runs the same recursive Fibonacci in JavaScript and in WebAssembly. One of them is faster, but both grow in the same way.
+:::
+
 This principle has three important consequences:
 
 1. **It justifies the asymptotic approach.** Under that condition, languages, compilers and machines only change the constant, so studying the order of growth tells us something true about the algorithm itself, valid on any computer, present or future.

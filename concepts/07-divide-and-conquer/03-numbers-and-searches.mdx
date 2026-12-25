@@ -287,6 +287,8 @@ We measured it: $F(30)$ took 7 ms, $F(35)$ 49 ms, $F(40)$ 558 ms and $F(45)$ 6.3
 Repeating the solution of the same subproblems is the hallmark of problems for which divide and conquer is **not** the right tool. The remedy, storing the solutions of subproblems so that each one is computed only once, is the core idea of **dynamic programming**, which you will study later. You can watch the difference in the [Fibonacci visualization](https://www.cs.usfca.edu/~galles/visualization/DPFib.html) by David Galles.
 :::
 
+To feel that growth, run it on your computer in the [benchmarks](/benchmarks): each unit that you add to $n$ multiplies the time by about 1.6.
+
 ### Better implementations
 
 <Tabs>

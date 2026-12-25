@@ -1211,9 +1211,15 @@ export default function FlashcardsPage() {
   useEffect(() => {
     const loaded = loadLeitner();
     setLeitner(loaded);
+    // /flashcards?topic=Greedy, from the summary of a chapter: all its cards.
+    const topic = new URLSearchParams(window.location.search).get('topic');
+    if (paradigms.includes(topic)) {
+      setSelectedParadigm(topic);
+      return;
+    }
     // Start with the cards whose review is due, if there are any.
     if (Object.keys(loaded).some((id) => isDue(loaded, id))) setStatusFilter('due');
-  }, []);
+  }, [paradigms]);
 
   const persistLeitner = useCallback((next) => {
     setLeitner(next);

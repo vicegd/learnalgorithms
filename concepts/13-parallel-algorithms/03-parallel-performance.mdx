@@ -142,6 +142,10 @@ $$
 
 The conclusion is striking: **if 10 % of an algorithm is intrinsically sequential, the program will never be more than 10 times faster, even with a million processors**. To benefit from many cores, the sequential part must be tiny.
 
+:::tip Try it on your computer
+The [benchmarks](/benchmarks) page divides a real calculation among 1, 2, 4… threads of **your** processor, and compares the speedup with Amdahl's law.
+:::
+
 :::info Gustafson's law: a more optimistic view
 Amdahl's law assumes a **fixed problem size**. In practice, when we have more processors, we usually solve **bigger problems** (higher resolution, more data), and in many algorithms the parallel part grows with the size while the sequential part stays almost constant. **Gustafson's law** (1988) models this situation and shows that, for growing problems, the speedup can keep increasing with the number of processors. Both laws are right; they answer different questions.
 :::

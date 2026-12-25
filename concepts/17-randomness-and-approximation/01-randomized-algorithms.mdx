@@ -110,6 +110,8 @@ For example, 15: $2^{14} \bmod 15 = 4$. It is not 1, so 15 is not prime.
 
 And if the result is 1? Perhaps it is prime, or perhaps $a$ was a bad witness. $4^{14} \bmod 15 = 1$, and 15 is still not prime. We try another $a$, at random. The problem is that a few numbers, such as $561 = 3 \cdot 11 \cdot 17$, deceive Fermat with **every** $a$ that shares no divisor with them.
 
+<ProofLink to="/concepts/randomness-and-approximation/proofs#one-witness-is-worth-half-of-the-numbers" title="One witness is worth half of the numbers" />
+
 ### Miller–Rabin
 
 The solution is to look more closely. If $p$ is prime, the only numbers whose square gives 1 (in the remainders of $p$) are 1 and $p - 1$. So we do not jump to the final power. We write $p - 1 = d \cdot 2^s$, with $d$ odd, calculate $a^d$, and square it again and again, up to $a^{p-1}$. If the 1 arrives from anything other than $p - 1$, there is a trap: the number is **not** prime.
@@ -264,6 +266,8 @@ And a Las Vegas algorithm can be turned into a Monte Carlo one: set a time limit
 - **Repeating with the same coins.** Ten rounds with the same $a$ are worth one.
 
 :::
+
+<ProofLink to="/concepts/randomness-and-approximation/proofs#checking-a-product-of-matrices" title="Checking a product of matrices" />
 
 <RepoCode files={['randomized/Shuffle.java', 'randomized/MillerRabin.java']} />
 

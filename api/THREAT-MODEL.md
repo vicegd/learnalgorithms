@@ -14,7 +14,7 @@ STRIDE analysis of `api.learnalgorithms.dev`. Reviewed whenever an endpoint is a
 Browser → HTTPS → reverse proxy (Caddy or nginx) → API container (127.0.0.1:8080) → SQLite volume.
 API container → Unix socket → code runner (host service `la-runner`) → one gVisor container per run (`POST /run`, see `runner/README.md`).
 GitHub calls the webhook endpoint. The IP-to-country table is a local file in the data volume, so no visitor data leaves the server.
-API container → STARTTLS → e-mail provider (Resend), only to tell the teacher that there are new questions: the lesson and a link to the panel, never the text of the question (`NOTIFY_INCLUDE_TEXT=0`).
+API container → STARTTLS → e-mail provider (Resend), only to tell the teacher about new questions: the lesson, the text and a link to the panel. The questions are anonymous, without IP address or ticket, and the privacy page says that they are sent by e-mail (`NOTIFY_INCLUDE_TEXT=0` leaves out the text).
 
 ## Threats and mitigations
 

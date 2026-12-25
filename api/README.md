@@ -29,7 +29,7 @@ Teacher endpoints (bearer token):
 | `GET /admin/metrics` | Prometheus metrics |
 | `/admin/questions`, `/admin/tasks`, `/admin/docs/{name}` | Questions inbox, to-do list and private documents |
 
-When private questions arrive, the API can send the teacher an e-mail, at most one every 10 minutes (`NOTIFY_*` and `SMTP_*` in `.env`). With `NOTIFY_INCLUDE_TEXT=0` it only says the lesson and links to the panel, so that the questions do not pass through the e-mail provider; the production server uses this setting.
+When private questions arrive, the API can send the teacher an e-mail, at most one every 10 minutes (`NOTIFY_*` and `SMTP_*` in `.env`). The message has the lesson, the text of the questions and a link to the panel. With `NOTIFY_INCLUDE_TEXT=0` it leaves out the text, so that it does not pass through the e-mail provider.
 
 It is written with the Python standard library only, runs in a hardened Docker container behind a reverse proxy with HTTPS, and stores its data in SQLite. See [THREAT-MODEL.md](THREAT-MODEL.md) for the security design and [openapi.yaml](openapi.yaml) for the OpenAPI 3.1 contract.
 

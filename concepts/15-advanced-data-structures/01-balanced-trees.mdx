@@ -41,6 +41,8 @@ $$
 
 It is almost the Fibonacci sequence: 1, 2, 4, 7, 12, 20, 33… So it grows **exponentially** with the height, and the height only logarithmically with the nodes. Doing the calculation, the height is never more than about $1.44 \log_2 n$: with a million elements, 28 levels at most, and in practice about 20.
 
+<ProofLink to="/concepts/advanced-data-structures/proofs#the-height-of-an-avl-tree" title="The height of an AVL tree" />
+
 ---
 
 ## Rotations
@@ -287,6 +289,8 @@ Let us add 10, 20, 30, 40, 50 and 60, the worst order for a simple tree:
 A simple tree would have height 5. We added the numbers from 1 to 1,000,000 in order to both: the AVL tree has height **19**, the smallest possible. The simple tree would have height 999,999, and our recursive version cannot even build it: the call stack overflows long before.
 
 **The cost.** Adding goes down one path and comes back: $O(\log n)$. One addition needs at most one repair (one or two rotations), because after it the subtree has the height it had at the beginning. When removing, there may be a repair at each level of the path, which is still $O(\log n)$.
+
+<ProofLink to="/concepts/advanced-data-structures/proofs#adding-to-an-avl-tree-needs-only-one-repair" title="Adding to an AVL tree needs only one repair" />
 
 <Origin who="G. M. Adelson-Velsky and E. M. Landis" year="1962" title="An algorithm for the organization of information" venue="Doklady Akademii Nauk SSSR 146:263–266 (in Russian)">
   The first search tree that balances itself, and the reason for the name: AVL are the initials of its two authors.

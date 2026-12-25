@@ -115,6 +115,13 @@ The internet does not operate at this scale just because we have more technologi
 
 Huffman coding follows the [greedy method](./01-greedy-method.mdx) exactly: at every step it takes the locally best choice, merging the two least frequent symbols, and never reconsiders it. Like the other [greedy algorithms that are always optimal](./03-heuristics-and-spanning-trees.mdx#greedy-algorithms-that-are-always-optimal), its optimality can be proved with an exchange argument: in some optimal code, the two least frequent symbols are siblings at the deepest level of the tree, so merging them first never makes the result worse. With a priority queue to find the two smallest frequencies, building the tree for $n$ different symbols costs $O(n \log n)$.
 
+## Keep going
+
+- Build a code by hand, with six symbols, in [exercise 8.5](./05-exercises.mdx#ex-huffman-coding).
+- The queue that finds the two smallest frequencies is a [heap](../02-trees-and-graphs/02-heaps.mdx).
+- The same exchange argument, step by step, is in the [proofs of the chapter](./proofs.mdx).
+- Following the letters down a tree is also the idea of a [trie](../15-advanced-data-structures/04-tries.mdx).
+
 ## Further reading
 
 Huffman, D. A. (1952). A method for the construction of minimum-redundancy codes. *Proceedings of the IRE*, 40(9), 1098–1101. [https://doi.org/10.1109/JRPROC.1952.273898](https://doi.org/10.1109/JRPROC.1952.273898)

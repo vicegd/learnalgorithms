@@ -25,6 +25,8 @@ The website works without knowing who you are, but an email is different: if you
 
 When you run code from a lesson, Python and JavaScript run in your own browser. Java code is sent to the server of this website, run in an isolated environment and discarded: it is not stored.
 
+When you send a question, the author receives it by email too, through an external email service.
+
 ## How it is used
 
 These anonymous data are used, only in aggregate, to improve the website and for educational research. Countries are worked out with [IP Geolocation by DB-IP](https://db-ip.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Anonymous comments may be summarised with the help of an external AI language model, after any personal data have been removed automatically.

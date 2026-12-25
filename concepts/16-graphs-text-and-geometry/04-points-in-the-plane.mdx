@@ -233,6 +233,8 @@ function closestIn(p) {
 
 </CodeTabs>
 
+<ProofLink to="/concepts/graphs-text-and-geometry/proofs#in-the-closest-pair-seven-candidates-are-enough" title="In the closest pair, seven candidates are enough" />
+
 It compares squares of distances, because the order is the same and there is no need for square roots.
 
 **The cost.** Two halves, and at each level the strip has to be sorted: $T(n) = 2T(n/2) + O(n \log n)$, which gives $O(n \log^2 n)$. With a small change it goes down to $O(n \log n)$: instead of sorting the strip, each call returns its points already sorted by height, and the two halves are **merged**, as in [Mergesort](../07-divide-and-conquer/04-classic-problems.mdx#mergesort).

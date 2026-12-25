@@ -98,6 +98,8 @@ function sample(stream, k) {
 
 </CodeTabs>
 
+<ProofLink to="/concepts/large-data-and-online-decisions/proofs#reservoir-sampling-gives-every-sample-the-same-probability" title="Reservoir sampling gives every sample the same probability" />
+
 It is called **reservoir sampling**. It costs $O(n)$ time and $O(k)$ memory. And a sample is worth a lot: with 1,000 elements chosen fairly, a percentage is estimated with an error of about 3 points, whether the stream has a hundred thousand elements or a trillion.
 
 <Origin who="Jeffrey S. Vitter" year="1985" title="Random sampling with a reservoir" venue="ACM Transactions on Mathematical Software 11(1):37–57" url="https://doi.org/10.1145/3147.3165">
@@ -286,6 +288,8 @@ class BloomFilter {
 </CodeTabs>
 
 It never forgets anything that was added: there are no false negatives. The false positives depend on the space. With **10 bits per element** and 7 functions, the theory says 0.8%. We added 100,000 addresses to the filter of this lesson, and asked about another 100,000: it was wrong with 819, a 0.8%. The filter takes up 122 KB; the addresses, about 2.6 MB.
+
+<ProofLink to="/concepts/large-data-and-online-decisions/proofs#how-many-bits-a-bloom-filter-needs" title="How many bits a Bloom filter needs" />
 
 So it is used as a **first filter**: if it says no, we are done, without looking at the slow place. If it says yes, we check. Many databases have one for each file on the disk, to avoid opening those that do not have the key.
 

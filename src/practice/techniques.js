@@ -117,6 +117,32 @@ export const fractional = {
   },
 };
 
+/** Total bits of an optimal prefix code: the sum of all the merges. */
+export function huffmanMerges(frequencies) {
+  const pending = [...frequencies]; const merges = [];
+  while (pending.length > 1) {
+    pending.sort((a, b) => a - b);
+    const [x, y] = pending.splice(0, 2);
+    merges.push([x, y]); pending.push(x + y);
+  }
+  return merges;
+}
+
+export const huffman = {
+  id: 'huffman', topic: 'greedy', title: 'Huffman coding', lesson: '/concepts/greedy-algorithms/huffman-story#how-to-build-the-tree-step-by-step',
+  make(rng) {
+    const letters = ['A', 'B', 'C', 'D', 'E']; const f = rng.distinct(5, 1, 20);
+    const merges = huffmanMerges(f); const bits = merges.reduce((s, [x, y]) => s + x + y, 0);
+    return {
+      text: 'A text has only these five letters. How many **bits** does it need, in total, with a Huffman code? (Without counting the table of codes.)',
+      table: {head: ['Letter', ...letters], rows: [['Times', ...f]]},
+      ...number(bits),
+      explanation: `Join always the two least frequent: ${merges.map(([x, y]) => `${x} + ${y} = ${x + y}`).join('; ')}. Each time that a letter is inside a join, its code grows by one bit, so the total is the sum of the joins: ${bits}. With 3 bits per letter it would need ${3 * f.reduce((s, x) => s + x, 0)}.`,
+      meta: {f, bits},
+    };
+  },
+};
+
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 function weightedGraph(rng, n, extra) {

@@ -132,6 +132,15 @@ test('the answers of the techniques agree with exhaustive search', () => {
     for (let m = 0; m < 128; m += 1) { const l = acts.filter((_, i) => (m >> i) & 1).sort((a, b) => a[0] - b[0]); if (l.every((x, i) => i === 0 || x[0] >= l[i - 1][1])) best = Math.max(best, l.length); }
     assert.equal(selectActivities(acts).length, best);
   }
+  each('huffman', (q) => { // the best of all the prefix codes: lengths with Kraft's inequality
+    const f = [...q.meta.f].sort((a, b) => b - a); let best = Infinity;
+    const go = (i, min, room, cost) => {
+      if (i === f.length) { best = Math.min(best, cost); return; }
+      for (let l = min; l <= 4; l += 1) if (room - 2 ** -l >= 0) go(i + 1, l, room - 2 ** -l, cost + l * f[i]);
+    };
+    go(0, 1, 1, 0);
+    assert.equal(q.correct, best);
+  });
   each('spanning-tree', (q) => {
     const {edges} = q.meta; let best = Infinity;
     for (let m = 0; m < 1 << edges.length; m += 1) {

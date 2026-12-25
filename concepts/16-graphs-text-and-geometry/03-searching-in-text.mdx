@@ -159,6 +159,8 @@ function search(text, pattern) {
 
 **The cost.** There is a `while` inside a `for`, but it is not quadratic. `matched` goes up by one at most once per letter, and each turn of the `while` makes it go down. It cannot go down more times than it has gone up, so in total there are at most $n$ turns. It is an [amortized](../04-analysis-of-algorithms/07-amortized-analysis.mdx) cost: $O(n)$ for the search, $O(m)$ for the table, and $O(n + m)$ altogether, **whatever the text is**.
 
+<ProofLink to="/concepts/graphs-text-and-geometry/proofs#knuthmorrispratt-does-not-miss-any-appearance" title="Knuth–Morris–Pratt does not miss any appearance" />
+
 <Origin who="Donald E. Knuth, James H. Morris and Vaughan R. Pratt" year="1977" title="Fast pattern matching in strings" venue="SIAM Journal on Computing 6(2):323–350" url="https://doi.org/10.1137/0206024">
   Morris found it while writing a text editor, and Knuth and Pratt found it independently. They published it together, years later.
 </Origin>

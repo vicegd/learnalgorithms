@@ -57,7 +57,7 @@ export const STUDY_PATHS = [
     steps: [
       'analysis-of-algorithms/complexity-of-loops', 'first-steps/hash-tables', 'brute-force/avoiding-repeated-work', 'analysis-of-algorithms/searching-case-studies',
       'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'trees-and-graphs/graphs', 'trees-and-graphs/topological-order', 'trees-and-graphs/disjoint-sets', 'sorting/comparing-sorting-algorithms',
-      'divide-and-conquer/maximum-subarray', 'greedy-algorithms/greedy-method', 'greedy-algorithms/shortest-paths', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems', 'dynamic-programming/sequences-and-strings', 'backtracking/backtracking-scheme',
+      'divide-and-conquer/maximum-subarray', 'greedy-algorithms/greedy-method', 'greedy-algorithms/shortest-paths', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems', 'dynamic-programming/sequences-and-strings', 'dynamic-programming/intervals-subsets-and-trees', 'backtracking/backtracking-scheme', 'backtracking/classic-problems',
       'advanced-data-structures/tries', 'large-data-and-online-decisions/deciding-without-the-future',
       {to: '/practice', label: 'Practice: all the topics'},
     ],
@@ -67,7 +67,7 @@ export const STUDY_PATHS = [
     goal: 'You already program for a living, and you want to understand what is behind databases, caches, search boxes and large amounts of data.',
     steps: [
       'first-steps/hash-tables', 'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'analysis-of-algorithms/asymptotic-notation', 'analysis-of-algorithms/amortized-analysis',
-      'advanced-data-structures/b-trees-and-indexes', 'advanced-data-structures/tries', 'graphs-text-and-geometry/searching-in-text',
+      'advanced-data-structures/b-trees-and-indexes', 'advanced-data-structures/tries', 'graphs-text-and-geometry/searching-in-text', 'greedy-algorithms/huffman-story',
       'large-data-and-online-decisions/data-that-does-not-fit', 'large-data-and-online-decisions/data-that-passes-once', 'large-data-and-online-decisions/deciding-without-the-future',
       'trees-and-graphs/topological-order', 'graphs-text-and-geometry/strongly-connected-components',
       'randomness-and-approximation/randomized-algorithms', 'synthesis/hard-problems', 'randomness-and-approximation/approximation-algorithms', 'randomness-and-approximation/local-search',

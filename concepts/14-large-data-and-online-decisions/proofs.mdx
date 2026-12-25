@@ -1,0 +1,114 @@
+---
+title: "Proofs: Large Data and Online Decisions"
+sidebar_label: Proofs
+sidebar_position: 98
+tags: [Proofs, Data Streams, Bloom Filter, Online Algorithms, Cache]
+description: "Formal proofs for Chapter 14: reservoir sampling is fair, how many bits a Bloom filter needs, the best strategy to rent or buy, and the competitive ratio of LRU."
+---
+
+# Proofs: Large Data and Online Decisions
+
+The lessons of this chapter make promises with numbers: all the samples are equally likely, 10 bits per element give an error of 0.8%, nobody can do better than almost twice the optimum. This page proves them. The guarantee of Misra–Gries is already proved in [its lesson](./02-data-that-passes-once.mdx#the-most-frequent-ones).
+
+***
+
+## Reservoir sampling gives every sample the same probability
+
+The [reservoir](./02-data-that-passes-once.mdx#a-fair-sample) keeps the first $k$ elements. Then element number $i$ enters with probability $k/i$, and takes the place of one of the $k$ that were there, chosen at random. The lesson shows that every **element** is equally likely when $k = 1$. We prove something stronger, for any $k$.
+
+**Claim.** After $n \ge k$ elements, each of the $\binom{n}{k}$ possible samples has the same probability.
+
+*Proof.* By induction on $n$. For $n = k$ there is only one sample. Suppose that it is true for $n - 1$, and take any set $S$ of $k$ of the first $n$ elements.
+
+- **If the last element is not in $S$**, the sample was already $S$, and the last one did not enter:
+
+$$
+\frac{1}{\binom{n-1}{k}} \left(1 - \frac{k}{n}\right) = \frac{1}{\binom{n-1}{k}} \cdot \frac{n-k}{n}
+$$
+
+- **If the last element is in $S$**, before it arrived the sample was made of the other $k - 1$ and one more, $x$, which can be any of the remaining $(n - 1) - (k - 1) = n - k$ elements. Then the last one entered (probability $k/n$) and took exactly the place of $x$ (probability $1/k$):
+
+$$
+(n-k) \cdot \frac{1}{\binom{n-1}{k}} \cdot \frac{k}{n} \cdot \frac{1}{k} = \frac{1}{\binom{n-1}{k}} \cdot \frac{n-k}{n}
+$$
+
+The two results are equal, so all the samples have the same probability. $\blacksquare$
+
+***
+
+## How many bits a Bloom filter needs
+
+A [Bloom filter](./02-data-that-passes-once.mdx#bloom-filters-remembering-without-storing) has $m$ bits and $h$ hash functions, and we have added $n$ elements. As usual, suppose that the functions behave as if they chose the positions at random.
+
+**Claim.** The probability of a false positive is about $\left(1 - e^{-hn/m}\right)^h$. The best number of functions is $h = \frac{m}{n} \ln 2$, and with it the probability is $2^{-h}$, about $0.6185^{m/n}$.
+
+*Proof.* We have chosen a position $hn$ times. A given bit is still 0 if all of them missed it:
+
+$$
+p = \left(1 - \frac{1}{m}\right)^{hn} \approx e^{-hn/m}
+$$
+
+A false positive needs its $h$ positions to be at 1, which happens with a probability of about $(1 - p)^h$. (It is "about" because the bits are not completely independent. With large filters the difference is negligible.)
+
+To find the best $h$, write it in terms of $p$: $h = -\frac{m}{n} \ln p$. The logarithm of the error is
+
+$$
+h \ln(1 - p) = -\frac{m}{n} \, \ln p \, \ln(1 - p)
+$$
+
+We want it as small as possible, so $\ln p \, \ln(1 - p)$ must be as **large** as possible. This product does not change if we swap $p$ and $1 - p$, and it grows from $p = 0$ to $p = 1/2$. Its derivative there is
+
+$$
+\frac{(1-p)\ln(1-p) - p \ln p}{p(1-p)}
+$$
+
+and the numerator is positive: the function $g(p) = p \ln p - (1-p)\ln(1-p)$ is 0 at both ends of the interval from 0 to $1/2$, and it is convex inside, because $g''(p) = \frac{1}{p} - \frac{1}{1-p} \gt 0$, so between the ends it is negative.
+
+The best value is therefore $p = 1/2$. Then $h = \frac{m}{n} \ln 2$, and the error is $(1/2)^h = \left(2^{-\ln 2}\right)^{m/n} \approx 0.6185^{m/n}$. $\blacksquare$
+
+It has a nice reading: the filter works best when **half of its bits are 1**. With 10 bits per element, $h = 6.93$. We take 7, and the first formula gives $(1 - e^{-0.7})^7 \approx 0.0082$: the 0.8% of the lesson. And each time we want to divide the error by 10, we need about 4.8 more bits per element, however long the elements are.
+
+***
+
+## Nobody rents or buys better, without chance
+
+In [rent or buy](./03-deciding-without-the-future.mdx#rent-or-buy), measure the money in days of rent: buying costs $b$ of them (10, in the lesson). A strategy without chance is just a number: buy on day $t$, if we get that far.
+
+**Claim.** Buying on day $b$ never costs more than $2 - \frac{1}{b}$ times the optimum, and no other day has a better guarantee.
+
+*Proof.* If we ski for $d$ days, the optimum is $\min(d, b)$.
+
+**The strategy $t = b$.** With $d \lt b$ days, we have only rented: we pay $d$, the optimum. With $d \ge b$, we pay $b - 1$ days of rent and the skis, $2b - 1$, and the optimum is $b$. The ratio is $2 - \frac{1}{b}$.
+
+**Any other $t$.** Suppose that the last day of skiing is precisely day $t$, when we have just bought. We have paid $t - 1 + b$.
+
+- If $t \le b$, the optimum is $t$, and the ratio is $1 + \frac{b-1}{t} \ge 1 + \frac{b-1}{b} = 2 - \frac{1}{b}$.
+- If $t \gt b$, the optimum is $b$, and we have paid at least $b + b$: the ratio is at least 2.
+
+And never buying has no guarantee at all: the ratio grows with the days. $\blacksquare$
+
+With $b = 10$, it is the $190/100 = 1.9$ of the lesson. The words "without chance" matter. If we toss coins to choose the day, whoever chooses when we stop does not know when we will buy, and the ratio goes down to about 1.58.
+
+***
+
+## The competitive ratio of LRU is k
+
+A [cache](./03-deciding-without-the-future.mdx#what-do-i-throw-out-of-the-cache) with $k$ places begins empty.
+
+**Claim.** For any sequence of requests, LRU fails at most $k$ times as many times as the best possible strategy.
+
+*Proof.* Split the sequence into **phases**. A phase goes on while it has at most $k$ different pages. The request that would add one more begins the next phase.
+
+*LRU fails at most $k$ times in each phase.* It is enough to see that it does not fail twice with the same page $p$. For $p$ to go out after having been requested, it must be the least recently used one: the other $k - 1$ pages in the cache have been requested after it, and the page that takes its place too. With $p$, they are $k + 1$ different pages, too many for one phase.
+
+*The best strategy fails at least once per phase.* In the first phase, the first request fails, because the cache is empty. For each of the others, look at the requests that go from the **second** one of the previous phase to the **first** one of this phase. When they begin, the cache contains the first page of the previous phase, $q$, and at most $k - 1$ more. But in those requests there are $k$ different pages that are not $q$: the other $k - 1$ of that phase, and the new one, which did not fit in it. At least one of them is not there: a failure. These groups of requests do not overlap, so the failures are different.
+
+With $P$ phases, LRU fails at most $kP$ times, and the best strategy at least $P$. $\blacksquare$
+
+**Claim.** No strategy without chance has a ratio better than $k$.
+
+*Proof.* Take $k + 1$ pages, and always request the one that is **not** in the cache. We can do it, because we know what the strategy will do. It fails with every request.
+
+The best strategy throws out the page that will take the longest to be requested. When it fails, it can choose among the $k$ pages in the cache, and the one it throws out will be requested after the other $k - 1$. Until then nothing fails, because there are only $k + 1$ pages. So between two failures there are at least $k - 1$ successes: after filling the cache, it fails at most once in every $k$ requests. In a long sequence, the ratio is as close to $k$ as we like. $\blacksquare$
+
+Read them together: in the worst case, LRU is **as good as possible**, and that "as good as possible" is not much. The worst case punishes all the strategies in the same way, and that is why it does not help us to choose one. The [measurements](./03-deciding-without-the-future.mdx#what-do-i-throw-out-of-the-cache) do.

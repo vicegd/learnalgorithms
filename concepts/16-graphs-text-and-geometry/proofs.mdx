@@ -1,0 +1,94 @@
+---
+title: "Proofs: Graphs, Text and Geometry"
+sidebar_label: Proofs
+sidebar_position: 98
+tags: [Proofs, Edmonds-Karp, Matching, Knuth-Morris-Pratt, Closest Pair]
+description: "Formal proofs for Chapter 16: the number of searches of Edmonds-Karp, why the matching is maximum, why KMP never misses an appearance, and the seven candidates of the closest pair."
+---
+
+# Proofs: Graphs, Text and Geometry
+
+Two of the best proofs of this chapter are in the lessons, next to the algorithms: why the [strongly connected components](./01-strongly-connected-components.mdx#why-does-it-work) come out one by one, and the [max-flow min-cut theorem](./02-maximum-flow.mdx#the-minimum-cut-the-proof-of-the-bottleneck). Here are the facts that the lessons use without a complete proof.
+
+***
+
+## Edmonds–Karp needs at most n · m searches
+
+**Claim.** If every [augmenting path](./02-maximum-flow.mdx#being-able-to-change-your-mind) has the fewest possible edges, at most $n \cdot m$ of them are needed, whatever the capacities are.
+
+Let $d(v)$ be the number of edges of the shortest path from S to $v$ in the residual network.
+
+**First step: the distances never decrease.** Suppose that, after an augmentation, some distances have become smaller. Among those nodes, let $v$ be the one with the smallest **new** distance $d'(v)$, and let $u$ be the node before it on its new shortest path. Then $d'(v) = d'(u) + 1$ and, by the choice of $v$, the distance of $u$ has not decreased: $d'(u) \ge d(u)$. There are two cases.
+
+- The edge $u \to v$ already existed in the residual network. Then $d(v) \le d(u) + 1 \le d'(u) + 1 = d'(v)$, against our supposition.
+- It has just appeared. Then the augmenting path went through $v \to u$. As it was a shortest path, $d(u) = d(v) + 1$, so $d(v) = d(u) - 1 \le d'(u) - 1 = d'(v) - 2$: a contradiction too.
+
+**Second step: each edge is filled few times.** Each augmentation fills at least one edge $u \to v$ of the residual network, the one with the least space, and that edge disappears. At that moment $d(v) = d(u) + 1$. For it to appear again, a later path must go through $v \to u$, and at that moment, with distances $d''$,
+
+$$
+d''(u) = d''(v) + 1 \ge d(v) + 1 = d(u) + 2
+$$
+
+So between two times that the same edge is filled, the distance of $u$ grows by at least 2. That distance begins at 0 or more and, while $u$ can be reached on the way to $v$, it is at most $n - 2$. The same edge is filled, then, at most $n/2$ times.
+
+The residual network has at most $2m$ different edges (each one and its opposite). In total, at most $2m \cdot n/2 = n \cdot m$ augmentations. $\blacksquare$
+
+With $O(m)$ per search, the total cost is $O(n \cdot m^2)$.
+
+***
+
+## Trying each person once is enough
+
+The algorithm for [matching](./02-maximum-flow.mdx#matching-who-does-what) goes through the people one by one. If it does not find a task for somebody, not even by moving others, it never tries again.
+
+**Claim.** The matching that it finds is maximum.
+
+*Proof.* When the search fails for a person $p$, let $R$ be everything it has visited: $p$, all the tasks that $p$ can do, whoever has them, all the tasks that these people can do, and so on. $R$ is **closed**: every task that a person of $R$ can do is in $R$, and all of those tasks are taken, by people of $R$.
+
+*A later change does not touch $R$.* Suppose that another person finds a task later, moving others. The search goes from a person to one of their tasks, and from a task to whoever has it. If it entered $R$, it could never leave, and it would never find a free task, because in $R$ there are none. So the path that it found is completely outside $R$. In $R$ nothing changes, and a new search from $p$ would fail in the same way.
+
+*Nobody can do better.* At the end, let $U$ be the people without a task, and join in a single group $R$ what the search visits from all of them. It is still closed and without free tasks. If it contains $t$ tasks, each of them belongs to a different person of the group, so the group has $t + |U|$ people. But all of them together can only do those $t$ tasks. In **any** matching, at least $|U|$ of them are left without one. Ours leaves exactly $|U|$. $\blacksquare$
+
+The group $R$ is also the explanation that we can give when not everything can be done: "these seven people only know how to do these five tasks".
+
+***
+
+## Knuth–Morris–Pratt does not miss any appearance
+
+When [KMP](./03-searching-in-text.mdx#knuthmorrispratt) fails, it slides the pattern several positions at once. Why are we sure that there was nothing in between? First, a fact about borders. Remember that a border of a text is a beginning of it that is also its end, without being all of it.
+
+**Lemma.** If $b$ is the longest border of $x$, the other borders of $x$ are exactly the borders of $b$.
+
+*Proof.* Let $c$ be a border of $x$ shorter than $b$. Both are beginnings of $x$, so $c$ is a beginning of $b$. Both are ends of $x$, so $c$ is an end of $b$. The other way round, a border of $b$ is a beginning and an end of $b$, and so of $x$. $\blacksquare$
+
+So going from a text to its longest border, and from that one to its own, and so on, goes through **all** the borders, from the longest to the shortest. It is what the `while` does.
+
+**Claim.** After processing each letter of the text, `matched` is the length of the longest beginning of the pattern that is an end of what we have read.
+
+*Proof.* By induction on the letters read. Before the first one, it is 0. Suppose that it is true before reading the letter $c$, and let $x$ be the beginning of the pattern with length `matched`.
+
+Let $y$ be a beginning of the pattern, not empty, that is an end of the text **with** $c$. Remove its last letter, which is $c$. What is left is a beginning of the pattern and an end of the text **without** $c$. By induction it is not longer than $x$, and as both are ends of the same text, it is $x$ itself or one of its borders.
+
+So the candidates are $x$ and its borders, followed by the letter $c$. The algorithm tries them from the longest to the shortest, and stops at the first one that is followed by $c$ in the pattern: it is the longest $y$. If there is none, the answer is 0, or 1 if $c$ is the first letter of the pattern, which is the last thing that it checks.
+
+There is one more detail. When the whole pattern has just been found, no longer beginning exists, so $x$ itself cannot be extended. That is why the algorithm goes down to its longest border before the next letter. $\blacksquare$
+
+**Consequence.** The pattern appears ending at a letter of the text if and only if `matched` is, at that moment, its whole length. So KMP finds all the appearances, also when they overlap. The table of borders is calculated with the same steps, using the pattern from its second letter as the text, and the same proof says that it is correct.
+
+***
+
+## In the closest pair, seven candidates are enough
+
+In the [divide and conquer algorithm](./04-points-in-the-plane.mdx#the-closest-pair), $d \gt 0$ is the smallest distance found in the two halves. We go through the points of the strip from bottom to top, and compare each one with the next ones while the difference in height is less than $d$.
+
+**Claim.** Each point is compared with at most 7 others.
+
+*Proof.* Let $p$ be a point of the strip. The points that are compared with it are not lower, and less than $d$ higher. All of them, and $p$ too, are in a rectangle of width $2d$ and height $d$ that begins at the height of $p$. The dividing line splits it into two squares of side $d$, one for the points of each half.
+
+Split each square into 4 smaller ones, of side $d/2$. Two points in the same small square would be at a distance of at most its diagonal, $\frac{d}{2}\sqrt 2 \approx 0.71\,d$, which is less than $d$. But two points of the same half are at a distance of $d$ or more. So there is at most **one** point in each small square.
+
+In total there are at most 8 points in the rectangle, and one of them is $p$. $\blacksquare$
+
+**Nothing is missed.** If two points on different sides are closer than $d$, both are at less than $d$ from the line, so they are in the strip, and their heights differ in less than $d$. When we reach the lower one, we compare it with the other.
+
+The number 7 does not matter much, and in practice there are fewer. What matters is that it does not depend on $n$: thanks to it, the strip costs $O(n)$ once it is sorted.

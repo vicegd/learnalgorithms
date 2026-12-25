@@ -1,0 +1,106 @@
+---
+title: "Proofs: Advanced Data Structures"
+sidebar_label: Proofs
+sidebar_position: 98
+tags: [Proofs, AVL, B-Tree, Fenwick Tree]
+description: "Formal proofs for Chapter 15: the height of an AVL tree, why adding needs only one repair, the height of a B-tree, and why the Fenwick tree visits the right positions."
+---
+
+# Proofs: Advanced Data Structures
+
+Every structure of this chapter promises a logarithm. Here are the reasons: why an AVL tree and a B-tree cannot be tall, why one repair is enough when adding to an AVL tree, and why the strange jumps of the Fenwick tree land exactly where they should.
+
+***
+
+## The height of an AVL tree
+
+**Claim.** An [AVL tree](./01-balanced-trees.mdx) with $n$ nodes has a height of at most $1.4405 \log_2(n + 1) - 1$.
+
+*Proof.* Let $N(h)$ be the minimum number of nodes of an AVL tree of height $h$. The root has a subtree of height $h - 1$, and the other one has at least height $h - 2$. So
+
+$$
+N(h) = 1 + N(h-1) + N(h-2), \qquad N(0) = 1, \; N(1) = 2
+$$
+
+Add 1 to both sides: $N(h) + 1 = \big(N(h-1) + 1\big) + \big(N(h-2) + 1\big)$. The numbers $N(h) + 1$ are 2, 3, 5, 8… They follow the rule of Fibonacci, and they begin at $F(3) = 2$ and $F(4) = 3$. Therefore
+
+$$
+N(h) = F(h + 3) - 1
+$$
+
+Let $\varphi = \frac{1 + \sqrt 5}{2} \approx 1.618$, the number that satisfies $\varphi^2 = \varphi + 1$. By induction, $F(j) \ge \varphi^{j-2}$ for $j \ge 1$: it is true for $F(1) = F(2) = 1$, and then
+
+$$
+F(j) = F(j-1) + F(j-2) \ge \varphi^{j-3} + \varphi^{j-4} = \varphi^{j-4}(\varphi + 1) = \varphi^{j-2}
+$$
+
+So a tree with $n$ nodes and height $h$ satisfies $n + 1 \ge N(h) + 1 = F(h+3) \ge \varphi^{h+1}$. Taking logarithms, $h + 1 \le \log_\varphi (n + 1) = \frac{\log_2 (n+1)}{\log_2 \varphi}$, and $1 / \log_2 \varphi \approx 1.4404$. $\blacksquare$
+
+With a million elements, $h + 1 \le 28.7$: at most 28 levels, as the lesson says.
+
+***
+
+## Adding to an AVL tree needs only one repair
+
+**Claim.** After adding a node, repairing the deepest node that has lost its balance (with one or two rotations) leaves the **whole** tree balanced.
+
+*Proof.* Let $z$ be that node, and suppose that it is too tall on the left (the other side is its mirror image). Before adding, its right subtree $C$ had height $H$, and its left child $y$, height $H + 1$: one more, but still allowed. So $z$ had height $H + 2$. Now $y$ has height $H + 2$.
+
+The height of $y$ has grown by one, so one of its subtrees has now height $H + 1$, and the other one has height $H$. (If the other one also had $H + 1$, $y$ would have had height $H + 2$ before; and with less than $H$, $y$ would not be balanced, although $z$ is the **deepest** node with a problem.)
+
+- **The tall one is the left subtree, $A$.** We rotate $z$ to the right. Below $z$ there are now $B$ (height $H$) and $C$ (height $H$), so $z$ has height $H + 1$. Above it is $y$, with $A$ (height $H + 1$) and $z$ (height $H + 1$): balanced, with height $H + 2$.
+- **The tall one is the right subtree, with root $w$.** Its two subtrees have heights $H$ and $H$, or $H$ and $H - 1$. After the two rotations, $w$ is at the top. On its left is $y$, with $A$ (height $H$) and the first subtree of $w$. On its right is $z$, with the second one and $C$ (height $H$). Both $y$ and $z$ are balanced and have height $H + 1$, so $w$ is balanced, with height $H + 2$.
+
+(If $w$ is the new node itself, $H = -1$: all these subtrees are empty.)
+
+In both cases the subtree has again height $H + 2$, the one it had **before** adding. The nodes above cannot notice any change, so they are as balanced as they were. $\blacksquare$
+
+When we **remove** a node, the repaired subtree may be one level lower than before, and the problem may pass to the parent. That is why a removal may need a repair at each level.
+
+***
+
+## The height of a B-tree
+
+**Claim.** In a [B-tree](./02-b-trees-and-indexes.mdx) in which every node, except the root, has at least $t$ keys, a tree with $n \ge 1$ keys and height $h$ satisfies
+
+$$
+h \le \log_{t+1} \frac{n + 1}{2}
+$$
+
+*Proof.* Count the fewest keys that a tree of height $h$ can have. The root has at least one key, and so two children. Every other node that is not a leaf has at least $t$ keys, and so $t + 1$ children. All the leaves are at the same depth, so at depth $i \ge 1$ there are at least $2(t+1)^{i-1}$ nodes, with $t$ keys each:
+
+$$
+n \ge 1 + \sum_{i=1}^{h} 2(t+1)^{i-1} \, t = 1 + 2t \cdot \frac{(t+1)^h - 1}{t} = 2(t+1)^h - 1
+$$
+
+Solving for $h$ gives the result. $\blacksquare$
+
+For example, pages with up to 499 keys, all of them half empty ($t = 249$), and a billion keys: $h \le \log_{250}(5 \cdot 10^8) \approx 3.6$. So the height is at most 3, which is **4 levels**, as in the table of the lesson, even in the worst case.
+
+**The splits keep the rules.** A node splits when it has $M + 1$ keys. One goes up, and the other $M$ are shared as evenly as possible, so each half has at least $\lfloor M/2 \rfloor$. The two halves stay at the same depth. And when it is the root that splits, a new one appears above everything, so the depth of all the leaves grows by one **at the same time**. $\blacksquare$
+
+***
+
+## The Fenwick tree visits the right positions
+
+In a [Fenwick tree](./03-fenwick-and-segment-trees.mdx#the-fenwick-tree), let $\text{low}(i)$ be the value of the last 1 in the binary form of $i$. Position $i$ stores the sum of its **group**: the values from $i - \text{low}(i) + 1$ to $i$.
+
+**Claim (sums).** Beginning at $i$ and subtracting $\text{low}(i)$ until reaching 0, the groups that we visit contain each value from 1 to $i$ exactly once.
+
+*Proof.* The group of $i$ ends at $i$ and begins just after $i - \text{low}(i)$, which is the next position that we visit. Its group ends there. So each group begins where the next one ends, without gaps or repetitions, until 0. $\blacksquare$
+
+**Claim (changes).** Beginning at $k$ and adding $\text{low}(k)$ while we are inside the array, we visit **exactly** the positions whose group contains $k$.
+
+*Proof.* Let $x$ be a position and $x' = x + \text{low}(x)$ the next one. Write $x = c \cdot \text{low}(x)$, with $c$ odd. Then $x' = (c + 1) \cdot \text{low}(x)$, and $c + 1$ is even, so $\text{low}(x') \ge 2\,\text{low}(x)$.
+
+*All the positions that we visit contain $k$.* The number just before the group of $x'$ is
+
+$$
+x' - \text{low}(x') \le x + \text{low}(x) - 2\,\text{low}(x) = x - \text{low}(x)
+$$
+
+So each group begins at the same place as the previous one or further to the left. The first one contains $k$, so all of them begin at $k$ or before. And they end at $k$ or after.
+
+*We do not miss any.* Let $j$ be a position whose group contains $k$, and let $x$ be the last position visited that is not greater than $j$. Suppose that $x \lt j$. As $k \le x \lt j$, $x$ is also in the group of $j$. This group has $2^s = \text{low}(j)$ consecutive numbers and ends at a multiple of $2^s$, so $j$ is the only multiple of $2^s$ in it. Therefore $\text{low}(x) \lt 2^s$, and both $x$ and $j$ are multiples of $\text{low}(x)$. The difference $j - x$ is a positive multiple of $\text{low}(x)$, so $x' = x + \text{low}(x) \le j$. But $x'$ is also visited, and $x$ was the last one not greater than $j$: a contradiction. So $x = j$. $\blacksquare$
+
+**The cost.** Each step of a sum removes a 1 from the binary form. Each step of a change at least doubles $\text{low}(x)$. In both cases there are at most $\lfloor \log_2 n \rfloor + 1$ steps.

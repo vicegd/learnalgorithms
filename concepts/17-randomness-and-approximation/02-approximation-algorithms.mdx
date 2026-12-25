@@ -97,6 +97,8 @@ Now look at the machine that finishes last, and at its last task. When it receiv
 
 It is also an [online algorithm](../14-large-data-and-online-decisions/03-deciding-without-the-future.mdx): it does not need to know the tasks that are still to come. If we do know them, it is better to **sort** them from the longest to the shortest. In the example, it gives 7. With this small change, the ratio goes down to 4/3.
 
+<ProofLink to="/concepts/randomness-and-approximation/proofs#sorting-the-tasks-first-43" title="Sorting the tasks first: 4/3" />
+
 <Origin who="Ronald L. Graham" year="1969" title="Bounds on multiprocessing timing anomalies" venue="SIAM Journal on Applied Mathematics 17(2):416–429" url="https://doi.org/10.1137/0117039">
   His first work on this, from 1966, is considered the first analysis of an approximation algorithm, before anybody spoke of NP.
 </Origin>
@@ -220,6 +222,8 @@ So: $\text{our tour} \le 2 \cdot \text{tree} \le 2 \cdot \text{best tour}$, in $
 
 It is necessary that going straight is never longer (the *triangle inequality*). It is true on a map. If the distances can be anything, not even a ratio of 1,000 is possible, unless P = NP.
 
+<ProofLink to="/concepts/randomness-and-approximation/proofs#some-problems-cannot-even-be-approximated" title="Some problems cannot even be approximated" />
+
 ---
 
 ## Covering with few sets
@@ -227,6 +231,8 @@ It is necessary that going straight is never longer (the *triangle inequality*).
 We want a set of radio stations that reaches all the towns, using as few as possible. Each station reaches some of them. It is **set cover**, another NP-hard problem that appears under many names: tests that cover all the errors, suppliers that have all the parts.
 
 The greedy criterion is the natural one: choose, each time, the station that reaches the **most towns not covered yet**. How far can it be from the best? Its ratio is about $\ln n$, for $n$ towns: with a thousand, at most 7.5 times. It is not a constant, and it grows, although very slowly. And it has been proved that nothing better can be done in polynomial time, unless P = NP: this simple algorithm is, in that sense, optimal.
+
+<ProofLink to="/concepts/randomness-and-approximation/proofs#set-cover-the-greedy-algorithm-and-the-logarithm" title="Set cover: the greedy algorithm and the logarithm" />
 
 ---
 

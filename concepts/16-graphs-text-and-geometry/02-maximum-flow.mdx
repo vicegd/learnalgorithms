@@ -167,6 +167,8 @@ function maximumFlow(capacity, source, sink) {
 
 **The cost.** Each search costs $O(m)$ with adjacency lists ($O(n^2)$ with this matrix, which makes the code shorter). It can be proved that, with the shortest paths, $O(n \cdot m)$ searches are enough: in total, $O(n \cdot m^2)$, whatever the capacities are. There are faster algorithms, but this is the one to start with.
 
+<ProofLink to="/concepts/graphs-text-and-geometry/proofs#edmondskarp-needs-at-most-n--m-searches" title="Edmonds–Karp needs at most n · m searches" />
+
 If we chose the paths in any way, the number of searches could depend on the **capacities**. Think of the small network with 1,000 in every edge except A → B, which has 1: paths that go back and forth through that edge would advance one unit at a time, 2,000 times. With the shortest paths, there are two searches.
 
 <Origin who="Lester R. Ford Jr. and Delbert R. Fulkerson" year="1956" title="Maximal flow through a network" venue="Canadian Journal of Mathematics 8:399–404" url="https://doi.org/10.4153/CJM-1956-045-5">
@@ -283,6 +285,8 @@ function findTask(knows, person, doneBy, asked) {
 </CodeTabs>
 
 For each person, the search looks at each edge once at most: with $p$ people, $O(p \cdot m)$. And if there is no way to find a task for somebody, there will not be one later either, so each person is tried only once.
+
+<ProofLink to="/concepts/graphs-text-and-geometry/proofs#trying-each-person-once-is-enough" title="Trying each person once is enough" />
 
 Do not confuse it with the [assignment problem](../11-branch-and-bound/02-classic-problems.mdx#task-assignment), in which everybody can do everything, at **different costs**. That one is also polynomial, with the Hungarian algorithm, another relative of this family.
 

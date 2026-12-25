@@ -1,0 +1,103 @@
+---
+title: "Proofs: Randomness and Approximation"
+sidebar_label: Proofs
+sidebar_position: 98
+tags: [Proofs, Randomized Algorithms, Approximation, Set Cover, Scheduling]
+description: "Formal proofs for Chapter 17: at least half of the numbers are Fermat witnesses, checking a product of matrices, the 4/3 of the sorted tasks, the logarithm of set cover, and why some problems cannot be approximated."
+---
+
+# Proofs: Randomness and Approximation
+
+The lessons prove that giving each task to the freest machine is [never worse than twice the best](./02-approximation-algorithms.mdx#sharing-the-work), and that [the tour from a tree](./02-approximation-algorithms.mdx#the-traveling-salesman-with-a-tree) is not either. This page proves the other guarantees of the chapter. The first two are about chance. The other three, about how close to the best we can get.
+
+***
+
+## One witness is worth half of the numbers
+
+In the [primality test](./01-randomized-algorithms.mdx#a-witness), $a$ is a **witness** that $n$ is not prime if $a^{n-1} \bmod n \ne 1$.
+
+**Claim.** If $n$ is not prime and has a witness that shares no divisor with it, at least half of the numbers from 1 to $n - 1$ are witnesses.
+
+*Proof.* Let $a$ be that witness, and let $b_1, b_2, \dots, b_r$ be all the numbers that are **not** witnesses. Multiply each of them by $a$, and keep the remainder of dividing by $n$. All the results are witnesses:
+
+$$
+(a \cdot b_i)^{n-1} = a^{n-1} \cdot b_i^{\,n-1} \equiv a^{n-1} \cdot 1 \not\equiv 1 \pmod n
+$$
+
+And they are all different: if $a \cdot b_i$ and $a \cdot b_j$ had the same remainder, $n$ would divide $a(b_i - b_j)$ and, as it shares no divisor with $a$, it would divide $b_i - b_j$, which is smaller than $n$. So $b_i = b_j$. (None of the results is 0, for the same reason.)
+
+There are, then, at least as many witnesses as numbers that are not. $\blacksquare$
+
+So each random $a$ discovers the deception with a probability of at least $1/2$, and after $k$ attempts the error is at most $1/2^k$. The condition of the claim is the weak point: numbers such as 561 have no witness of that kind. Miller–Rabin looks more closely, and removes the exception. Its proof, which reaches $3/4$, needs more algebra; it is in Rabin's article, in the [references](./references.mdx).
+
+***
+
+## Checking a product of matrices
+
+To know whether $A \cdot B = C$, the [lesson](./01-randomized-algorithms.mdx#more-examples-that-you-already-know) takes a vector $x$ of random zeros and ones and compares $A(Bx)$ with $Cx$.
+
+**Claim.** If $A \cdot B \ne C$, the two results are different with a probability of at least $1/2$.
+
+*Proof.* Let $D = A \cdot B - C$. It has some element that is not zero, $D_{ij}$. The results are equal only if $Dx = 0$ and, in particular, only if its row $i$ gives zero:
+
+$$
+D_{i1} x_1 + D_{i2} x_2 + \dots + D_{in} x_n = 0
+$$
+
+Toss all the coins except the one of $x_j$, and leave that one for the end. Everything but the term $D_{ij} x_j$ is now a fixed number $s$. With $x_j = 0$ the sum is $s$, and with $x_j = 1$ it is $s + D_{ij}$. They are different, so **at most one** of the two is zero. Whatever the other coins were, the last one gives something other than zero with a probability of at least $1/2$. $\blacksquare$
+
+"Leave one coin for the end" is a trick that appears in many proofs of randomized algorithms.
+
+***
+
+## Sorting the tasks first: 4/3
+
+We [share tasks](./02-approximation-algorithms.mdx#sharing-the-work) among $m$ machines, from the longest to the shortest, $t_1 \ge t_2 \ge \dots \ge t_n$, and always to the machine with the least load.
+
+**Claim.** It finishes at most at $\frac{4}{3}$ of the best possible time.
+
+*Proof.* Look at the machine that finishes last, and at its last task, $t_j$. The tasks after $t_j$ do not change our time, and without them the best time can only be smaller. So we can forget them, and suppose that $t_j$ is the last task, the **shortest** of all. Let $\text{best}$ be the best time.
+
+**If the task is short, $t_j \le \text{best}/3$.** The machine that received it was the one with the least load, which is at most the average: $\text{total}/m \le \text{best}$. So it finishes at most at $\text{best} + \text{best}/3$.
+
+**If it is long, $t_j \gt \text{best}/3$**, our solution is the best one. All the tasks are longer than $\text{best}/3$, so in the best solution no machine has more than two, and $j \le 2m$. If $j \le m$, each task has its own machine, and there is nothing to improve. Otherwise, let $q = 2m + 1 - j$, which is between 1 and $m$.
+
+- *Our time is at most $t_q + t_j$.* The first $m$ tasks go to different machines. When $t_j$ arrives, $j - 1 - m = m - q$ more have been given out, so at least $q$ machines still have only one task. Those $q$ tasks are among the first $m$, so the shortest of them is not longer than $t_q$. The machine with the least load has, then, at most $t_q$.
+- *The best time is at least $t_q + t_j$.* Suppose that, in the best solution, each of the tasks $t_1, \dots, t_q$ is alone in its machine. The other $j - q$ would be in $m - q$ machines, with two in each at most. But $j - q = 2m + 1 - 2q$ is more than $2(m - q)$: they do not fit. So one of the first $q$ shares a machine with another task, and that machine needs at least $t_q + t_j$.
+
+Our time is not greater than the best one. $\blacksquare$
+
+***
+
+## Set cover: the greedy algorithm and the logarithm
+
+**Claim.** If the best solution covers the $n$ towns with $b$ stations, the [greedy algorithm](./02-approximation-algorithms.mdx#covering-with-few-sets) uses at most $H_n \cdot b$, where $H_n = 1 + \frac{1}{2} + \dots + \frac{1}{n} \le 1 + \ln n$.
+
+*Proof.* Each station that we choose costs 1. Let us share that cost among the towns that it covers **for the first time**: if there are $c$ of them, each one pays $1/c$. The number of stations that we use is what all the towns pay together.
+
+Take one station $S$ of the **best** solution, which reaches $s$ towns, and put these towns in the order in which our algorithm covers them. How much does each one pay? When it is the turn of the one that has $i - 1$ after it, there are still at least $i$ towns of $S$ without coverage. We could choose $S$ and cover those $i$, and the greedy algorithm chooses the station that covers the most. So it covers at least $i$, and that town pays at most $1/i$. All the towns of $S$ together pay at most
+
+$$
+\frac{1}{s} + \frac{1}{s-1} + \dots + \frac{1}{2} + 1 = H_s \le H_n
+$$
+
+Every town is in some of the $b$ stations of the best solution. Adding up what the towns of each of them pay, we count all the towns at least once, so our total is at most $b \cdot H_n$. $\blacksquare$
+
+With a thousand towns, $H_{1000} \approx 7.49$: the 7.5 of the lesson. The proof also says something better: if no station reaches more than $s$ towns, the ratio is $H_s$, however many towns there are.
+
+***
+
+## Some problems cannot even be approximated
+
+**Claim.** If the distances of the [traveling salesman](./02-approximation-algorithms.mdx#the-traveling-salesman-with-a-tree) can be anything, no polynomial algorithm guarantees a tour of at most $\rho$ times the best one, for any constant $\rho \ge 1$, unless P = NP.
+
+*Proof.* Suppose that there is one. We will use it to decide whether a graph with $n$ nodes has a **Hamiltonian cycle**, one that passes through every node once, which is an [NP-complete](../12-synthesis/02-hard-problems.mdx) problem.
+
+Turn the nodes into cities. The distance between two of them is 1 if there is an edge in the graph, and $\rho n + 1$ if there is not.
+
+- If the graph has a Hamiltonian cycle, the best tour costs $n$. The algorithm returns one of at most $\rho n$, so it cannot use any of the long distances.
+- If it has none, every tour uses at least one long distance, and costs more than $\rho n$.
+
+So it is enough to run the algorithm and look at the cost of its tour. We would have solved an NP-complete problem in polynomial time. $\blacksquare$
+
+These distances do not respect the triangle inequality: going from one city to another through a third one can be much shorter than going straight. That is exactly the condition that the tour from a tree needs, and what this proof takes away.
