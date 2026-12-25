@@ -7,7 +7,7 @@ The roadmap lives only on the server (/admin/roadmap). There, in the clone of th
       \"select content from doc_versions where name='roadmap' order by id desc limit 1\").fetchone()[0])" \
       | python3 scripts/check-roadmap.py
 
-It looks at the files, pages and numbers named in the roadmap, except in its record of changes (section 9).
+It looks at the files, pages and numbers named in the roadmap, and at the services that are no longer used.
 """
 import re
 import sys
@@ -15,8 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOP = {p.name for p in ROOT.iterdir()} - {"node_modules", "build"}
-text = re.split(r"^## 9\.", sys.stdin.read(), flags=re.M)[0]
-problems = []
+RETIRED = ("mato" "mo",)
+text = sys.stdin.read()
+problems = [f"retired: {name}" for name in RETIRED if name in text.lower()]
 
 for name in sorted(set(re.findall(r"`([\w@.-]+/[\w@./-]*)`", text))):
     if name.split("/")[0] in TOP and not (ROOT / name).exists():

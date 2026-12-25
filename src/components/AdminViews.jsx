@@ -234,7 +234,7 @@ export function VisitorsSection({styles, stats}) {
           </li>
           <li>
             <strong>Visit:</strong> a period of activity of a visitor. A new visit starts after {visits.visitTimeoutMinutes ?? 30}{' '}
-            minutes without activity (the usual rule of web analytics, also used by Matomo), so someone who comes back
+            minutes without activity (the usual rule of web analytics), so someone who comes back
             two hours later makes two visits.
           </li>
           <li>

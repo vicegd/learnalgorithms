@@ -34,9 +34,10 @@ Find the rows of what has changed, and review what they say. **Auto** is checked
 1. Read the course overview, `about.md`, the README, the home page and the site map from beginning to end: do they still describe the site?
 2. If `api/` has changed, update the server: `git pull` and `docker compose up -d --build`, with a copy of the database before; then `GET /health`, and run a Java example on the site.
 3. If the news matters to the readers, a post in the blog.
-4. The private roadmap (`/admin/roadmap`), **always, and whole**, not only its record of changes. For the author it is the most important document, and a change is not finished until it is there. Its texts are copied into official reports, so they must be true:
+4. The private roadmap (`/admin/roadmap`), **always, and whole**. For the author it is the most important document, and a change is not finished until it is there. Its texts are copied into official reports, so they must be true:
    - the table of technologies (section 2) and the long texts with their evidence (section 3): does the change belong to one of the lines, or make one of them false?
-   - the keys of the server (section 6), the state of the commitments (section 7.1), the record of changes and the pending tasks (section 9);
+   - the keys of the server (section 6), the state of the commitments (section 7.1), the decisions and the pending tasks (section 9);
+   - it describes what the site **is** and what is planned, not its history, which is in Git. Do not add a list of changes, and remove what is no longer true instead of explaining that it has changed;
    - `scripts/check-roadmap.py`, run on the server, finds files, pages and numbers that no longer match.
 5. The videos of the chapters that have changed.
 

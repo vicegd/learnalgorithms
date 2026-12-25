@@ -795,7 +795,7 @@ def render_markdown(report):
         lines.append(f"| `{p['page']}` | {p['views']} | {dur} | {sc} | {p['completions']} |")
 
     if report.get("popularPages"):
-        lines.extend(["", "## Popular Lessons (Matomo · Last 7 Days)", ""])
+        lines.extend(["", "## Popular Lessons (Last 7 Days)", ""])
         for p in report["popularPages"]:
             lines.append(f"- `{p['page']}`: {p['visits']} visits")
 
