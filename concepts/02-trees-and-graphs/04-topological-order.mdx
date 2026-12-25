@@ -218,7 +218,7 @@ Which one to use? The queue is easier to follow, and it says which tasks can be 
 
 ## What it is used for
 
-- **Building programs.** Tools such as Maven, npm or make compile each part after the ones it needs. Their error *"circular dependency"* is exactly our `null`.
+- **Building programs.** Tools such as Maven, npm or make compile each part after the ones it needs. Their error *"circular dependency"* is exactly our `null`. (To know **which** ones form the cycles, look for the [strongly connected components](../16-graphs-text-and-geometry/01-strongly-connected-components.mdx).)
 - **Spreadsheets.** A cell is calculated after the cells in its formula. If a formula depends on itself, the program complains about a circular reference.
 - **Planning projects and courses**, as in the figure.
 - **Shortest paths without cycles.** If we go through the nodes of a DAG in topological order, one pass is enough to find the shortest paths, also with negative weights. It is the idea behind [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx): solve each subproblem after the ones it depends on.

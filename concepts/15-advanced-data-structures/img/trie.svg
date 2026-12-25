@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 300" width="660" height="300" role="img">
+  <title>A trie with the words car, card, care, cat, do and dog</title>
+  <line class="ln-ac" x1="315.3" y1="41.2" x2="214.7" y2="83.8"/>
+  <line class="ln" x1="345.0" y1="40.5" x2="465.0" y2="84.5"/>
+  <line class="ln-ac" x1="200.0" y1="106.0" x2="200.0" y2="134.0"/>
+  <line class="ln" x1="480.0" y1="106.0" x2="480.0" y2="134.0"/>
+  <line class="ln-ac" x1="187.9" y1="160.4" x2="142.1" y2="199.6"/>
+  <line class="ln" x1="212.8" y1="159.6" x2="267.2" y2="200.4"/>
+  <line class="ln" x1="480.0" y1="166.0" x2="480.0" y2="194.0"/>
+  <line class="ln" x1="119.8" y1="222.3" x2="90.2" y2="257.7"/>
+  <line class="ln" x1="141.3" y1="221.3" x2="178.7" y2="258.7"/>
+  <circle class="box" cx="330" cy="35" r="16"/>
+  <text class="t-b" x="330" y="35" text-anchor="middle" dominant-baseline="central">•</text>
+  <circle class="box" cx="200" cy="90" r="16"/>
+  <text class="t-b" x="200" y="90" text-anchor="middle" dominant-baseline="central">c</text>
+  <circle class="box" cx="480" cy="90" r="16"/>
+  <text class="t-b" x="480" y="90" text-anchor="middle" dominant-baseline="central">d</text>
+  <circle class="box" cx="200" cy="150" r="16"/>
+  <text class="t-b" x="200" y="150" text-anchor="middle" dominant-baseline="central">a</text>
+  <circle class="box-hl" cx="480" cy="150" r="16"/>
+  <text class="t-b" x="480" y="150" text-anchor="middle" dominant-baseline="central">o</text>
+  <circle class="box-hl" cx="130" cy="210" r="16"/>
+  <text class="t-b" x="130" y="210" text-anchor="middle" dominant-baseline="central">r</text>
+  <circle class="box-hl" cx="280" cy="210" r="16"/>
+  <text class="t-b" x="280" y="210" text-anchor="middle" dominant-baseline="central">t</text>
+  <circle class="box-hl" cx="480" cy="210" r="16"/>
+  <text class="t-b" x="480" y="210" text-anchor="middle" dominant-baseline="central">g</text>
+  <circle class="box-hl" cx="80" cy="270" r="16"/>
+  <text class="t-b" x="80" y="270" text-anchor="middle" dominant-baseline="central">d</text>
+  <circle class="box-hl" cx="190" cy="270" r="16"/>
+  <text class="t-b" x="190" y="270" text-anchor="middle" dominant-baseline="central">e</text>
+  <text class="t-s t-mut" x="104" y="270" text-anchor="start" dominant-baseline="central">card</text>
+  <text class="t-s t-mut" x="304" y="210" text-anchor="start" dominant-baseline="central">cat</text>
+  <text class="t-s t-mut" x="214" y="270" text-anchor="start" dominant-baseline="central">care</text>
+  <text class="t-s t-mut" x="504" y="210" text-anchor="start" dominant-baseline="central">dog</text>
+  <text class="t-s t-mut" x="154" y="210" text-anchor="start" dominant-baseline="central">car</text>
+  <text class="t-s t-mut" x="504" y="150" text-anchor="start" dominant-baseline="central">do</text>
+</svg>

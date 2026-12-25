@@ -159,6 +159,16 @@ The method `grow` is what keeps the table fast. If the elements were ten times m
 
 </details>
 
+### Without lists: looking for the next free position
+
+There is another way of solving collisions, **open addressing**: all the elements are in the array itself, without lists. If the position of an element is taken, try the next one, and the next, until there is a free one. To search, start at the same position and go on until you find the element **or a free position**, which proves that it is not there.
+
+In a table of 7, add 24, 10 and 5. The 24 goes to position 3. The 10 should go to 3 as well, but it is taken: it goes to 4. The 5 goes to 5, its own position.
+
+- It uses less memory and is faster if the table has **plenty of space**, because the elements are together. The dictionaries of Python work in a similar way.
+- As it fills up, groups of taken positions are formed, and each one makes the next searches longer. That is why the table grows before it is full, usually when two thirds or three quarters are taken.
+- **Removing is delicate.** If we removed the 24 and left its position free, the search for 10 would stop there and say that it does not exist. The position has to be marked as "removed", which is not the same as free.
+
 ---
 
 ## What they are good for

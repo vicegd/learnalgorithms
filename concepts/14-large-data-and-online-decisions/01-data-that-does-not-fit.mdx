@@ -1,0 +1,281 @@
+---
+title: "Data That Does Not Fit in Memory"
+sidebar_label: Data That Does Not Fit
+sidebar_position: 1
+tags: [External Memory, Cache, Sorting, MapReduce, Large Data]
+prerequisites:
+  - /concepts/analysis-of-algorithms/complexity-analysis
+  - /concepts/sorting/efficient-sorting
+  - /concepts/trees-and-graphs/heaps
+description: "What changes when moving the data costs more than calculating: caches, disks, external sorting, and MapReduce on many computers."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigExternalSort from './img/external-sort.svg';
+
+# Data That Does Not Fit in Memory
+
+Since [Complexity Analysis](../04-analysis-of-algorithms/02-complexity-analysis.mdx) we have been counting operations, as if reading any piece of data cost the same. For most programs it is a good model. But when there is a lot of data, what takes time is not calculating: it is **bringing the data** to where the calculation is done.
+
+:::note What you will learn in this lesson
+- Why two programs with the same number of operations can differ by a factor of 40.
+- How to count **blocks** instead of operations.
+- How to **sort** a file that does not fit in memory.
+- How the same ideas work with hundreds of computers: **MapReduce**.
+:::
+
+---
+
+## The ladder of the memory
+
+A computer has several memories. The closer to the processor, the faster and the smaller. These are orders of magnitude, and they change from one computer to another:
+
+| Where the data is | Time to reach it | If the cache took one second… |
+| :--- | ---: | :--- |
+| Cache, next to the processor | 1 ns | 1 second |
+| Main memory | 100 ns | almost 2 minutes |
+| Solid-state disk | 100,000 ns | more than a day |
+| Another computer, on another continent | 100,000,000 ns | 3 years |
+
+And in all of them, data travels in **blocks**: about 64 bytes between the memory and the cache, and several KB from a disk. When you ask for one number, its neighbors come with it, for free.
+
+### An experiment: rows or columns?
+
+We add up the elements of a matrix of 8,000 × 8,000 integers. The only difference is the order of the two loops:
+
+| | Additions | Time |
+| :--- | ---: | ---: |
+| Row by row | 64,000,000 | 27 ms |
+| Column by column | 64,000,000 | 1,148 ms |
+
+The same operations, the same result, and more than 40 times slower. By rows, each block that arrives at the cache has 16 consecutive elements, and we use all of them. By columns, the next element is in another block, so we bring 16 to use one, and by the time we need the others they have been thrown away.
+
+Both programs are $O(n^2)$. The big O notation is not wrong: it hides the constant, and this is a constant of 40.
+
+---
+
+## Counting blocks
+
+To compare algorithms for large data we use another model. There is a small and fast memory, where $M$ elements fit, and a large and slow one. They exchange blocks of $B$ elements. We only count **how many blocks move**:
+
+| Operation on $n$ elements | Blocks |
+| :--- | :--- |
+| Going through all of them, in order | $n / B$ |
+| Reading $k$ of them at random | up to $k$ |
+| Searching in a [B-tree](../15-advanced-data-structures/02-b-trees-and-indexes.mdx) | $\log_B n$ |
+
+The lesson is in the first two rows. Suppose that a block has 1,000 elements. Reading **all** the data in order costs the same as reading one element out of every thousand at random. That is why databases sometimes prefer to read the whole table, and why algorithms for large data try to work **in order**.
+
+<Origin who="Alok Aggarwal and Jeffrey S. Vitter" year="1988" title="The input/output complexity of sorting and related problems" venue="Communications of the ACM 31(9):1116–1127" url="https://doi.org/10.1145/48529.48535">
+  The article that established this model, and calculated how many blocks have to be moved to sort.
+</Origin>
+
+---
+
+## Sorting a file that does not fit
+
+We have a file of 100 GB, and 8 GB of memory available. [Quicksort](../05-sorting/05-quicksort.mdx) needs all the data in memory. But [merging](../05-sorting/06-efficient-sorting.mdx) does not: it only looks at the **first** element of each list, and it reads them in order. It is exactly what we need.
+
+1. **Create runs.** Read 8 GB, sort them in memory, and write them to a file. Repeat until the end: 13 sorted files, called *runs*.
+2. **Merge them all at once.** Keep in memory the beginning of each run. Take the smallest of the 13, write it, and move forward in its run.
+
+<Figure caption="External sorting with a memory of three elements. First, sorted runs; then, a single merge that only looks at the first element of each one.">
+  <FigExternalSort />
+</Figure>
+
+To find the smallest of the 13 again and again, there is a structure made for it: a [heap](../02-trees-and-graphs/02-heaps.mdx).
+
+<CodeTabs id="merge-runs">
+
+```java showLineNumbers
+// merges sorted runs; in a real program they are files, read block by block
+List<Integer> mergeRuns(List<List<Integer>> runs) {
+    // {value, run}: the first pending element of each run
+    PriorityQueue<int[]> first = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+    List<Iterator<Integer>> readers = new ArrayList<>();
+    for (List<Integer> run : runs) {
+        Iterator<Integer> reader = run.iterator();
+        if (reader.hasNext()) first.add(new int[] {reader.next(), readers.size()});
+        readers.add(reader);
+    }
+    List<Integer> result = new ArrayList<>();
+    while (!first.isEmpty()) {
+        int[] smallest = first.poll();
+        result.add(smallest[0]);
+        Iterator<Integer> reader = readers.get(smallest[1]);
+        if (reader.hasNext()) first.add(new int[] {reader.next(), smallest[1]});
+    }
+    return result;
+}
+```
+
+```python showLineNumbers
+import heapq
+
+# merges sorted runs; in a real program they are files, read block by block
+def merge_runs(runs: list[list[int]]) -> list[int]:
+    first = []    # (value, run): the first pending element of each run
+    readers = [iter(run) for run in runs]
+    for i, reader in enumerate(readers):
+        value = next(reader, None)
+        if value is not None:
+            heapq.heappush(first, (value, i))
+    result = []
+    while first:
+        smallest, i = heapq.heappop(first)
+        result.append(smallest)
+        value = next(readers[i], None)
+        if value is not None:
+            heapq.heappush(first, (value, i))
+    return result
+```
+
+```javascript showLineNumbers
+// merges sorted runs; in a real program they are files, read block by block
+function mergeRuns(runs) {
+  const next = runs.map(() => 0);    // the first pending position of each run
+  const result = [];
+  while (true) {
+    let smallest = -1;               // with many runs, use a heap instead of this loop
+    for (let i = 0; i < runs.length; i++)
+      if (next[i] < runs[i].length && (smallest === -1 || runs[i][next[i]] < runs[smallest][next[smallest]]))
+        smallest = i;
+    if (smallest === -1) return result;    // all of them are finished
+    result.push(runs[smallest][next[smallest]++]);
+  }
+}
+```
+
+</CodeTabs>
+
+**The cost.** Each element is read and written twice: once to create the runs, and once to merge them. For 100 GB, we move 400 GB. It takes a while, but it is sequential, which is what disks do best. Only with a really enormous file, with more runs than blocks fit in memory, would a second round of merging be necessary.
+
+Try to imagine the same with Quicksort using the disk as if it were memory… It would also work, since it goes through the data in order, but it would read and write everything once per level: a number of times that depends on $\log_2 n$, instead of two.
+
+Databases do this every time you ask for an `ORDER BY` on data that does not fit in memory. So does the `sort` command of Linux.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: How much fits?</strong></summary>
+
+  **Question:** With 8 GB of memory and blocks of 1 MB for each run, which is the largest file that can be sorted with a single merge, more or less?
+
+  **Answer:** 8 GB hold about 8,000 blocks of 1 MB, one for each run (and one for the output). And each run has 8 GB: 8,000 × 8 GB = **64 TB**. In practice, one merge is always enough.
+
+</details>
+
+---
+
+## Many computers: MapReduce
+
+And if the data does not fit in **one computer**? We divide it among hundreds, and the slowest step of the ladder appears: the network. The rule is the same as before, taken to the extreme: do not take the data to the program, take **the program to the data**.
+
+In 2004, Google published a way of organizing it. The programmer writes only two functions:
+
+1. **Map.** Each computer goes through its part, and writes pairs *(key, value)*. To count words, it writes *(word, 1)* for each one.
+2. **Shuffle.** The system sends all the pairs with the same key to the same computer. It is the expensive step: everything travels through the network.
+3. **Reduce.** Each computer combines the values of its keys. Here, it adds them up.
+
+<CodeTabs id="map-reduce">
+
+```java showLineNumbers
+// counts words as MapReduce does; each document could be in a different computer
+Map<String, Integer> countWords(List<String> documents) {
+    // map: each document gives pairs (word, times); shuffle: they are grouped by word
+    Map<String, List<Integer>> groups = new TreeMap<>();
+    for (String document : documents) {
+        Map<String, Integer> here = new HashMap<>();
+        for (String word : document.split(" ")) here.merge(word, 1, Integer::sum);
+        here.forEach((word, times) -> groups.computeIfAbsent(word, x -> new ArrayList<>()).add(times));
+    }
+    // reduce: each word can be added up in a different computer
+    Map<String, Integer> total = new TreeMap<>();
+    groups.forEach((word, times) -> total.put(word, times.stream().mapToInt(x -> x).sum()));
+    return total;
+}
+```
+
+```python showLineNumbers
+from collections import Counter, defaultdict
+
+# counts words as MapReduce does; each document could be in a different computer
+def count_words(documents: list[str]) -> dict[str, int]:
+    # map: each document gives pairs (word, times); shuffle: they are grouped by word
+    groups = defaultdict(list)
+    for document in documents:
+        for word, times in Counter(document.split(" ")).items():
+            groups[word].append(times)
+    # reduce: each word can be added up in a different computer
+    return {word: sum(groups[word]) for word in sorted(groups)}
+```
+
+```javascript showLineNumbers
+// counts words as MapReduce does; each document could be in a different computer
+function countWords(documents) {
+  // map: each document gives pairs (word, times); shuffle: they are grouped by word
+  const groups = new Map();
+  for (const document of documents) {
+    const here = new Map();
+    for (const word of document.split(' ')) here.set(word, (here.get(word) ?? 0) + 1);
+    for (const [word, times] of here) groups.set(word, [...(groups.get(word) ?? []), times]);
+  }
+  // reduce: each word can be added up in a different computer
+  const total = new Map();
+  for (const word of [...groups.keys()].sort())
+    total.set(word, groups.get(word).reduce((a, b) => a + b, 0));
+  return total;
+}
+```
+
+</CodeTabs>
+
+Look at a detail: before sending anything, each computer has already added up **its own** words. Instead of a million pairs *(the, 1)*, it sends only one, *(the, 1000000)*. Moving less data is again the best optimization.
+
+The system also takes care of something that does not happen with one computer: with a thousand of them, some fail every day. As each task depends only on its part of the data, it is enough to repeat it in another one. Today's tools, such as Spark, are more flexible and keep data in memory between steps, but the idea underneath is this one.
+
+<Origin who="Jeffrey Dean and Sanjay Ghemawat" year="2004" title="MapReduce: simplified data processing on large clusters" venue="OSDI ’04, 137–150">
+  A later version appeared in Communications of the ACM 51(1):107–113, 2008.
+</Origin>
+
+:::warning Common mistakes
+
+- **Going through a matrix by columns** in a language that stores it by rows (almost all of them; Fortran and MATLAB do the opposite).
+- **Many small readings.** Reading a file byte by byte, or asking a database for a thousand rows with a thousand questions, multiplies the slowest step.
+- **Distributing data that fits in one computer.** A single one with a good algorithm often beats a small cluster, because it does not use the network at all.
+
+:::
+
+<RepoCode files={['largedata/ExternalSort.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. List or array?</strong> Adding up a million numbers is O(n) in an array and in a linked list. Which one is faster, and why?</summary>
+
+The array. Its elements are together, so each block brings several. The nodes of the list may be anywhere, and each one can cost a trip to the main memory.
+
+</details>
+
+<details>
+<summary><strong>2. Two joins.</strong> You have to combine two enormous files by customer number. How would you do it with what this lesson explains?</summary>
+
+Sort both with **external sorting** by customer number, and then go through them at the same time, as when merging. Everything is read in order. Databases call it *sort-merge join*.
+
+</details>
+
+<details>
+<summary><strong>3. An average.</strong> With MapReduce, can each computer send the average of its part, and the reduce step calculate the average of the averages?</summary>
+
+No: the parts may have different sizes. Each one must send **two** numbers, the sum and how many elements it has.
+
+</details>
+
+---
+
+## Key ideas
+
+- With a lot of data, the cost is in **moving** it, and it moves in **blocks**.
+- Working **in order** uses the whole block. Jumping wastes it.
+- **External sorting** creates sorted runs and merges them all at once: two readings are enough in practice.
+- **MapReduce** takes the program to the data, and only moves what has already been summarized.

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 265" width="660" height="265" role="img">
+  <title>A network of pipes with a maximum flow of 18 and the minimum cut</title>
+  <line class="ln-ac" x1="75.0" y1="132.0" x2="199.7" y2="65.8"/>
+  <polygon class="ah-ac" points="205.0,63.0 197.0,63.5 200.1,69.3"/>
+  <rect class="box" x="115.0" y="85.5" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="140.0" y="97.5" text-anchor="middle" dominant-baseline="central">10/10</text>
+  <line class="ln" x1="75.0" y1="148.0" x2="199.7" y2="214.2"/>
+  <polygon class="ah" points="205.0,217.0 200.1,210.7 197.0,216.5"/>
+  <rect class="box" x="115.0" y="170.5" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="140.0" y="182.5" text-anchor="middle" dominant-baseline="central">8/9</text>
+  <line class="ln-ac" x1="237.0" y1="55.0" x2="397.0" y2="55.0"/>
+  <polygon class="ah-ac" points="403.0,55.0 395.7,51.7 395.7,58.3"/>
+  <rect class="box" x="295.0" y="43.0" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="320.0" y="55.0" text-anchor="middle" dominant-baseline="central">6/6</text>
+  <line class="ln-ac" x1="233.0" y1="66.0" x2="402.5" y2="210.1"/>
+  <polygon class="ah-ac" points="407.0,214.0 403.6,206.8 399.4,211.7"/>
+  <rect class="box" x="260.0" y="98.0" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="285.0" y="110.0" text-anchor="middle" dominant-baseline="central">4/4</text>
+  <line class="ln" x1="237.0" y1="225.0" x2="397.0" y2="225.0"/>
+  <polygon class="ah" points="403.0,225.0 395.7,221.7 395.7,228.3"/>
+  <rect class="box" x="295.0" y="213.0" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="320.0" y="225.0" text-anchor="middle" dominant-baseline="central">8/9</text>
+  <line class="ln" x1="420.0" y1="208.0" x2="420.0" y2="78.0"/>
+  <polygon class="ah" points="420.0,72.0 416.7,79.3 423.3,79.3"/>
+  <rect class="box" x="395.0" y="128.0" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="420.0" y="140.0" text-anchor="middle" dominant-baseline="central">2/5</text>
+  <line class="ln-ac" x1="435.2" y1="62.6" x2="569.4" y2="129.7"/>
+  <polygon class="ah-ac" points="574.8,132.4 569.7,126.2 566.8,132.0"/>
+  <rect class="box" x="480.0" y="85.5" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="505.0" y="97.5" text-anchor="middle" dominant-baseline="central">8/8</text>
+  <line class="ln-ac" x1="435.2" y1="217.4" x2="569.4" y2="150.3"/>
+  <polygon class="ah-ac" points="574.8,147.6 566.8,148.0 569.7,153.8"/>
+  <rect class="box" x="480.0" y="170.5" width="50" height="24" rx="10"/>
+  <text class="t-s t-b" x="505.0" y="182.5" text-anchor="middle" dominant-baseline="central">10/10</text>
+  <circle class="box-hl" cx="60" cy="140" r="17"/>
+  <text class="t-b" x="60" y="140" text-anchor="middle" dominant-baseline="central">S</text>
+  <circle class="box" cx="220" cy="55" r="17"/>
+  <text class="t-b" x="220" y="55" text-anchor="middle" dominant-baseline="central">A</text>
+  <circle class="box" cx="220" cy="225" r="17"/>
+  <text class="t-b" x="220" y="225" text-anchor="middle" dominant-baseline="central">B</text>
+  <circle class="box" cx="420" cy="55" r="17"/>
+  <text class="t-b" x="420" y="55" text-anchor="middle" dominant-baseline="central">C</text>
+  <circle class="box" cx="420" cy="225" r="17"/>
+  <text class="t-b" x="420" y="225" text-anchor="middle" dominant-baseline="central">D</text>
+  <circle class="box-hl" cx="590" cy="140" r="17"/>
+  <text class="t-b" x="590" y="140" text-anchor="middle" dominant-baseline="central">T</text>
+</svg>

@@ -199,6 +199,26 @@ Read it by rows:
 
 ---
 
+## Beyond: what no algorithm can do
+
+The last row of the table deserves a moment, because it is not a question of time. **No** program can say, for any program and any input, whether it will end or run for ever. It is the *halting problem*, and the proof fits in one paragraph.
+
+Suppose that somebody has written `stops(program, input)`, which always answers correctly. Then we write this other one:
+
+```python
+def contrary(program):
+    if stops(program, program):
+        while True:      # it would stop: then never stop
+            pass
+    # it would not stop: then stop
+```
+
+Now run `contrary(contrary)`. If `stops` says that it will stop, it enters the endless loop, and does not. If it says that it will not, it stops at once. Whatever it answers, it is wrong. So `stops` cannot exist. $\blacksquare$
+
+It is said that the problem is **undecidable**. And it is not a curiosity. By reduction, the same happens to almost any interesting question about what a program **does**: whether two programs always give the same result, whether a line will ever be executed, whether there is a virus. That is why the tools that analyze code only warn about *possible* errors: they either miss some, or complain about some that are not real.
+
+---
+
 ## Twins that are not alike
 
 A small change in the statement can move a problem from one side to the other. It is worth knowing these pairs:
@@ -221,9 +241,9 @@ And the pseudo-polynomial algorithms? The knapsack is solved in $O(n \cdot W)$, 
 "It is NP-hard" is not the end of the conversation. It means that we have to give up **one** of these three things: being always exact, being always fast, or accepting any input.
 
 - **The data is small.** With 20 elements, brute force, [backtracking](../10-backtracking/01-backtracking-scheme.mdx) or [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) are enough. With good bounds, often with many more.
-- **The data is special.** Small integer weights: [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx). A graph that is a tree: many hard problems become linear.
-- **A good solution is enough.** A [greedy](../08-greedy-algorithms/01-greedy-method.mdx) heuristic, improved with small changes, usually comes close to the optimum.
-- **A good solution with a guarantee.** An **approximation algorithm** proves how far from the optimum it can be.
+- **The data is special.** Small integer weights: [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx). A graph that is a tree: [many hard problems become linear](../09-dynamic-programming/04-intervals-subsets-and-trees.mdx#trees-from-the-leaves-to-the-root).
+- **A good solution is enough.** A [greedy](../08-greedy-algorithms/01-greedy-method.mdx) heuristic, improved with small changes ([local search](../17-randomness-and-approximation/03-local-search.mdx)), usually comes close to the optimum.
+- **A good solution with a guarantee.** An [**approximation algorithm**](../17-randomness-and-approximation/02-approximation-algorithms.mdx) proves how far from the optimum it can be.
 - **Somebody has already done it.** The solvers of integer programming and of SAT solve enormous real instances, although they are exponential in the worst case.
 
 ### An approximation with a guarantee
@@ -300,6 +320,7 @@ And yet it never uses **more than twice** the necessary cameras. Look at the str
 - **P**: solved fast. **NP**: checked fast. P is inside NP, and nobody knows whether they are equal.
 - A **reduction** translates one problem into another, and shows that the second is at least as hard.
 - **NP-hard**: no easier than any problem in NP. **NP-complete**: NP-hard, and also in NP. A fast algorithm for one NP-complete problem would be a fast algorithm for all of them.
+- Some problems are **undecidable**: no algorithm, however slow, solves them for every input. The halting problem is one of them.
 - With a hard problem, give up something: small inputs, special inputs, or a solution that is only good, if possible with a guarantee.
 
 ---

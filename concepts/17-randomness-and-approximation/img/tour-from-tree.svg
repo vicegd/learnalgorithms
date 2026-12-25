@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 215" width="660" height="215" role="img">
+  <title>From a minimum spanning tree to a tour: visit the nodes in the order of a depth-first search</title>
+  <line class="ln-ac" x1="96.7" y1="57.0" x2="173.3" y2="43.0"/>
+  <line class="ln-ac" x1="205.8" y1="46.3" x2="274.2" y2="73.7"/>
+  <line class="ln-ac" x1="278.9" y1="92.9" x2="241.1" y2="137.1"/>
+  <line class="ln-ac" x1="84.5" y1="76.4" x2="105.5" y2="153.6"/>
+  <circle class="box-hl" cx="80" cy="60" r="17"/>
+  <text class="t-b" x="80" y="60" text-anchor="middle" dominant-baseline="central">0</text>
+  <circle class="box" cx="190" cy="40" r="17"/>
+  <text class="t-b" x="190" y="40" text-anchor="middle" dominant-baseline="central">1</text>
+  <circle class="box" cx="110" cy="170" r="17"/>
+  <text class="t-b" x="110" y="170" text-anchor="middle" dominant-baseline="central">2</text>
+  <circle class="box" cx="230" cy="150" r="17"/>
+  <text class="t-b" x="230" y="150" text-anchor="middle" dominant-baseline="central">3</text>
+  <circle class="box" cx="290" cy="80" r="17"/>
+  <text class="t-b" x="290" y="80" text-anchor="middle" dominant-baseline="central">4</text>
+  <line class="ln-ac" x1="426.7" y1="57.0" x2="497.4" y2="44.1"/>
+  <polygon class="ah-ac" points="503.3,43.0 495.5,41.1 496.7,47.6"/>
+  <line class="ln-ac" x1="535.8" y1="46.3" x2="598.6" y2="71.5"/>
+  <polygon class="ah-ac" points="604.2,73.7 598.6,67.9 596.2,74.0"/>
+  <line class="ln-ac" x1="608.9" y1="92.9" x2="575.0" y2="132.5"/>
+  <polygon class="ah-ac" points="571.1,137.1 578.3,133.7 573.3,129.4"/>
+  <line class="ln-ac" x1="543.2" y1="152.8" x2="462.7" y2="166.2"/>
+  <polygon class="ah-ac" points="456.8,167.2 464.5,169.2 463.4,162.8"/>
+  <line class="ln-ac" x1="435.5" y1="153.6" x2="416.1" y2="82.2"/>
+  <polygon class="ah-ac" points="414.5,76.4 413.2,84.3 419.5,82.6"/>
+  <circle class="box-hl" cx="410" cy="60" r="17"/>
+  <text class="t-b" x="410" y="60" text-anchor="middle" dominant-baseline="central">0</text>
+  <circle class="box" cx="520" cy="40" r="17"/>
+  <text class="t-b" x="520" y="40" text-anchor="middle" dominant-baseline="central">1</text>
+  <circle class="box" cx="440" cy="170" r="17"/>
+  <text class="t-b" x="440" y="170" text-anchor="middle" dominant-baseline="central">2</text>
+  <circle class="box" cx="560" cy="150" r="17"/>
+  <text class="t-b" x="560" y="150" text-anchor="middle" dominant-baseline="central">3</text>
+  <circle class="box" cx="620" cy="80" r="17"/>
+  <text class="t-b" x="620" y="80" text-anchor="middle" dominant-baseline="central">4</text>
+  <text class="t-s t-mut" x="180" y="205" text-anchor="middle" dominant-baseline="central">minimum spanning tree</text>
+  <text class="t-s t-mut" x="510" y="205" text-anchor="middle" dominant-baseline="central">the tour: 0 1 4 3 2 0</text>
+</svg>

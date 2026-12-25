@@ -103,3 +103,13 @@
 .fields input, .select { width: 100%; padding: 0.5rem 0.7rem; font-size: 1rem; border: 1px solid var(--ifm-color-emphasis-400); border-radius: 8px; background: var(--ifm-background-surface-color); color: inherit; }
 .select { width: auto; }
 @media (max-width: 480px) { .table th, .table td { min-width: 1.75rem; padding: 0.1rem 0.25rem; font-size: 0.88rem; } }
+
+/* Text and B-trees */
+.strip { display: block; width: 100%; height: auto; margin: 0 auto 0.4rem; }
+.cell rect { fill: var(--c); stroke: var(--b); stroke-width: 1.6; }
+.cell text { font-size: 18px; font-weight: 700; font-family: var(--ifm-font-family-monospace); fill: var(--ifm-font-color-base); }
+.cell .index { font-size: 11px; font-weight: 600; fill: var(--dg-muted-t); }
+.cell .keyLabel { font-size: 14px; font-family: inherit; }
+.slide { transition: transform 0.25s ease; }
+.wrong { --c: var(--dg-bad-bg); --b: var(--dg-bad); }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }

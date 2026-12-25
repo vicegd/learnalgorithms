@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 222" width="660" height="222" role="img">
+  <title>Knuth-Morris-Pratt: after a mismatch, the pattern moves two positions, because its first two letters are already known to match</title>
+  <rect class="box" x="120" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="143.0" y="47" text-anchor="middle" dominant-baseline="central">a</text>
+  <text class="t-xs t-mut" x="143.0" y="16" text-anchor="middle" dominant-baseline="central">0</text>
+  <rect class="box" x="166" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="189.0" y="47" text-anchor="middle" dominant-baseline="central">b</text>
+  <text class="t-xs t-mut" x="189.0" y="16" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="212" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="235.0" y="47" text-anchor="middle" dominant-baseline="central">a</text>
+  <text class="t-xs t-mut" x="235.0" y="16" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="258" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="281.0" y="47" text-anchor="middle" dominant-baseline="central">b</text>
+  <text class="t-xs t-mut" x="281.0" y="16" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="304" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="327.0" y="47" text-anchor="middle" dominant-baseline="central">a</text>
+  <text class="t-xs t-mut" x="327.0" y="16" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="350" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="373.0" y="47" text-anchor="middle" dominant-baseline="central">b</text>
+  <text class="t-xs t-mut" x="373.0" y="16" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="396" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="419.0" y="47" text-anchor="middle" dominant-baseline="central">c</text>
+  <text class="t-xs t-mut" x="419.0" y="16" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box" x="442" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="465.0" y="47" text-anchor="middle" dominant-baseline="central">a</text>
+  <text class="t-xs t-mut" x="465.0" y="16" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box" x="488" y="30" width="46" height="34" rx="0"/>
+  <text class="t-m" x="511.0" y="47" text-anchor="middle" dominant-baseline="central">b</text>
+  <text class="t-xs t-mut" x="511.0" y="16" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box-hl" x="120" y="90" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="143.0" y="107" text-anchor="middle" dominant-baseline="central">a</text>
+  <rect class="box-hl" x="166" y="90" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="189.0" y="107" text-anchor="middle" dominant-baseline="central">b</text>
+  <rect class="box-hl" x="212" y="90" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="235.0" y="107" text-anchor="middle" dominant-baseline="central">a</text>
+  <rect class="box-hl" x="258" y="90" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="281.0" y="107" text-anchor="middle" dominant-baseline="central">b</text>
+  <rect class="box-bad" x="304" y="90" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="327.0" y="107" text-anchor="middle" dominant-baseline="central">c</text>
+  <rect class="box-blue" x="212" y="150" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="235.0" y="167" text-anchor="middle" dominant-baseline="central">a</text>
+  <rect class="box-blue" x="258" y="150" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="281.0" y="167" text-anchor="middle" dominant-baseline="central">b</text>
+  <rect class="box-hl" x="304" y="150" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="327.0" y="167" text-anchor="middle" dominant-baseline="central">a</text>
+  <rect class="box-hl" x="350" y="150" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="373.0" y="167" text-anchor="middle" dominant-baseline="central">b</text>
+  <rect class="box-hl" x="396" y="150" width="46" height="34" rx="0"/>
+  <text class="t-m t-b" x="419.0" y="167" text-anchor="middle" dominant-baseline="central">c</text>
+  <text class="t-s" x="106" y="47" text-anchor="end" dominant-baseline="central">text</text>
+  <text class="t-s" x="106" y="107" text-anchor="end" dominant-baseline="central">first</text>
+  <text class="t-s" x="106" y="167" text-anchor="end" dominant-baseline="central">then</text>
+  <text class="t-s" x="364" y="107" text-anchor="start" dominant-baseline="central">a is not c: “abab” has matched</text>
+  <text class="t-s t-blue t-b" x="258" y="205" text-anchor="middle" dominant-baseline="central">“ab”: known, not compared again</text>
+  <text class="t-s t-ac t-b" x="456" y="167" text-anchor="start" dominant-baseline="central">found at 2</text>
+</svg>

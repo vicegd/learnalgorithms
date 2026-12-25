@@ -1,7 +1,7 @@
 ---
 title: "Exercises: Analysis of Algorithms"
 sidebar_label: Exercises
-sidebar_position: 7
+sidebar_position: 8
 tags: [Exercises, Complexity, Asymptotic Notation, Searching]
 description: "Exercises with solutions on empirical timing, counting operations, asymptotic notation, growth rates, loops and searching."
 ---
@@ -193,6 +193,12 @@ for (let i = 0; i < n; i++)
 
 <ToSolution n="4.11" id="searching-without-knowing-the-size" />
 
+## Amortized cost
+
+<span id="ex-multipop"></span>**4.12. Removing several at once.** A stack has a third operation, `popMany(k)`, which removes the $k$ elements at the top (or all of them, if there are fewer). A single call may cost $O(n)$. What is the amortized cost of each operation in any sequence of $n$ operations that starts with an empty stack?
+
+<ToSolution n="4.12" id="multipop" />
+
 ***
 
 ## Solutions
@@ -225,7 +231,7 @@ For $p = 1$ it gives $\frac{n+1}{2}$ (the classic average); for $p = 0$, $n$ (al
 <span id="sol-true-or-false"></span>**4.5.**
 - (a) **True**: $2^{n+1} = 2 \cdot 2^n$, a constant times $2^n$.
 - (b) **False**: $2^{2n} = 4^n$, and $4^n / 2^n = 2^n$ is not bounded by any constant.
-- (c) **True**: $\log_2 (n!) = \log_2 1 + \dots + \log_2 n \le n \log_2 n$, and the largest $n/2$ terms are each at least $\log_2 (n/2)$, so it is also at least $\frac{n}{2} \log_2 \frac{n}{2}$. See [Sums, Logarithms and Factorials](../14-mathematical-background/04-sums-and-logarithms.mdx#factorials-and-stirlings-formula).
+- (c) **True**: $\log_2 (n!) = \log_2 1 + \dots + \log_2 n \le n \log_2 n$, and the largest $n/2$ terms are each at least $\log_2 (n/2)$, so it is also at least $\frac{n}{2} \log_2 \frac{n}{2}$. See [Sums, Logarithms and Factorials](../20-mathematical-background/04-sums-and-logarithms.mdx#factorials-and-stirlings-formula).
 - (d) **False**: dividing both by $n$, it would require $n^{0.01} \in O(\log^2 n)$, but every positive power of $n$ eventually exceeds every power of $\log n$. (For this pair, "eventually" means astronomically large $n$, which shows that asymptotic statements can be true but irrelevant in practice.)
 - (e) **True**: $\max(f, g) \le f + g \le 2 \max(f, g)$.
 
@@ -254,3 +260,7 @@ For $p = 1$ it gives $\frac{n+1}{2}$ (the classic average); for $p = 0$, $n$ (al
 <span id="sol-searching-without-knowing-the-size"></span>**4.11.** **Exponential (or galloping) search.** First read positions $1, 2, 4, 8, \dots$ until finding a position $2^k$ whose element is greater than or equal to $x$ (or that does not exist). This takes about $\log_2 p + 1$ reads, since $2^{k-1} \lt p \le 2^k$. Then run binary search between positions $2^{k-1}$ and $2^k$, a range of fewer than $p$ elements: another $O(\log p)$ steps. In total, $O(\log p)$, which is much better than $O(\log N)$ when the target is near the beginning of a huge sequence. Java's `TimSort` (used by `Arrays.sort` for objects) uses this technique to merge runs efficiently.
 
 <ToStatement n="4.11" id="searching-without-knowing-the-size" />
+
+<span id="sol-multipop"></span>**4.12.** **Constant.** An element can only leave the stack if it entered before, and it leaves once. With $n$ operations at most $n$ elements enter, so all the removals together, simple or multiple, take out at most $n$. The total is at most $2n$ steps. With coins: charge 2 for each `push`, one for entering and another one, saved on the element, for leaving. Both removals are free.
+
+<ToStatement n="4.12" id="multipop" />

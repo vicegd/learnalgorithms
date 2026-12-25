@@ -20,14 +20,14 @@ The code of the examples is shown in **Java, Python and JavaScript**: choose a l
 - Every claim about running times has been **measured**, and every example has been **executed**. Where a lesson gives a number of operations or a time, it is a real measurement, not an estimate. The times come from the author's computers, and yours will be different: look at how they **grow** and how they **compare**, not at the exact values. [Measuring Efficiency](./04-analysis-of-algorithms/01-measuring-efficiency.mdx) explains how to repeat them.
 - Every numbered lesson opens with its **estimated reading time**, **prerequisites**, and a **"What you will learn"** objectives box, includes expandable **`🧠 Checkpoint`** questions inline throughout the text (open them to see the answer), and closes with a **Summary** (or **Key ideas**), **Practice** prompts (open tasks, intentionally **without written solutions**, to encourage independent work; the chapter exercises do have them) or **Self-check** questions (with their answers), a **question corrected at once**, new every time, on the lessons where something can be calculated, and **Related lessons** computed automatically by content similarity (TF-IDF).
 - Chapters end with a **summary**, an **exercises** page (with solutions grouped at the end), a **proofs** page (for chapters with formal correctness and complexity proofs), and a **references** page (matching textbook chapters, original papers, and online resources).
-- Mathematical notation is kept to what is needed: sums, logarithms and the asymptotic notation introduced in [chapter 4](./04-analysis-of-algorithms/03-asymptotic-notation.mdx). The mathematics behind it is explained from the beginning in [Appendix A](./14-mathematical-background/01-numbers-and-functions.mdx).
+- Mathematical notation is kept to what is needed: sums, logarithms and the asymptotic notation introduced in [chapter 4](./04-analysis-of-algorithms/03-asymptotic-notation.mdx). The mathematics behind it is explained from the beginning in [Appendix A](./20-mathematical-background/01-numbers-and-functions.mdx).
 - The course is organized in **parts**: what you need before you start, foundations, problem domains, design techniques and execution models. Every chapter follows the same structure so new chapters can be added to any part.
 
 ## Interactive study tools
 
 - **[Practice](/practice):** questions that are new every time and corrected at once, with an explanation of each mistake: complexity of loops, recurrences, traces of algorithms, tables of dynamic programming, bounds, choosing a technique… The ones you miss come up more often. It also makes **exams**, which can be printed or shared with a code.
 - **[Study Paths](/study-paths):** ways of going through the course with a goal: from scratch, calculating complexities, graphs, technical interviews, or the week before an exam. A bar takes you from each step to the next, and remembers where you were.
-- **[Visualizer](/visualizer):** the algorithms of the course step by step, forwards and backwards, with the example of the lesson or with your own data: sorting, searches in graphs, topological order, Dijkstra, Prim, Kruskal, dynamic programming tables and n-queens.
+- **[Visualizer](/visualizer):** the algorithms of the course step by step, forwards and backwards, with the example of the lesson or with your own data: sorting, searches in graphs, topological order, strongly connected components, Dijkstra, Prim, Kruskal, dynamic programming tables, n-queens, searching in text and B-trees.
 - **[Big-O Cheat Sheet](/cheat-sheet):** interactive complexity table covering the course algorithms, with paradigm and property filters (*Stable*, *In-place*, *Optimal*), sortable columns, and side-by-side comparison.
 - **[Dependency Map](/knowledge-graph):** interactive prerequisite map showing how chapters and lessons depend on one another, highlighted with your local completion state.
 - **[Flashcards](/flashcards):** active-recall study deck covering core theory, data structures and every algorithm's complexity and trade-offs, with spaced repetition (Leitner boxes: each card you know comes back after 1, 2, 4, 8 and 16 days), a *Due today* view, paradigm filters and keyboard shortcuts. Progress is stored only in your browser.
@@ -88,10 +88,11 @@ The tools to measure, calculate and predict the cost of an algorithm.
 4. [Growth Rates and Predictions](./04-analysis-of-algorithms/04-growth-rates.mdx): complexity classes and predicting times.
 5. [Complexity of Loops](./04-analysis-of-algorithms/05-complexity-of-loops.mdx): analyzing iterative code.
 6. [Case Studies: Searching](./04-analysis-of-algorithms/06-searching-case-studies.mdx): sequential search, the sentinel, and binary search.
-7. [Summary](./04-analysis-of-algorithms/summary.mdx): the key ideas and an overview table of the chapter.
-8. [Exercises](./04-analysis-of-algorithms/07-exercises.mdx): 11 exercises, with solutions.
-9. [Proofs](./04-analysis-of-algorithms/proofs.mdx): the rules of big O, the correctness and cost of searching, and the amortized cost of a dynamic array.
-10. [References](./04-analysis-of-algorithms/references.mdx): readings, textbooks and original papers.
+7. [Amortized Analysis](./04-analysis-of-algorithms/07-amortized-analysis.mdx): sharing the cost of the expensive operations among the cheap ones.
+8. [Summary](./04-analysis-of-algorithms/summary.mdx): the key ideas and an overview table of the chapter.
+9. [Exercises](./04-analysis-of-algorithms/08-exercises.mdx): 12 exercises, with solutions.
+10. [Proofs](./04-analysis-of-algorithms/proofs.mdx): the rules of big O, the correctness and cost of searching, and the amortized cost of a dynamic array.
+11. [References](./04-analysis-of-algorithms/references.mdx): readings, textbooks and original papers.
 
 ## Part II. Problem Domains
 
@@ -152,19 +153,21 @@ One of the most studied problems in computing.
 1. [The Dynamic Programming Method](./09-dynamic-programming/01-dynamic-programming-method.mdx)
 2. [Classic Problems](./09-dynamic-programming/02-classic-problems.mdx): binomial coefficients, knapsack, change, the river, LCS and edit distance.
 3. [Shortest Paths: Bellman-Ford and Floyd-Warshall](./09-dynamic-programming/03-shortest-paths.mdx): negative weights, and all the pairs of nodes.
-4. [Summary](./09-dynamic-programming/summary.mdx): the key ideas and an overview table of the chapter.
-5. [Exercises](./09-dynamic-programming/04-exercises.mdx): 12 exercises, with solutions.
-6. [Proofs](./09-dynamic-programming/proofs.mdx): why each recurrence is correct, and Bellman-Ford and Floyd-Warshall.
-7. [References](./09-dynamic-programming/references.mdx): readings, textbooks and original papers.
+4. [More Shapes of Table: Intervals, Subsets and Trees](./09-dynamic-programming/04-intervals-subsets-and-trees.mdx): multiplying matrices, the traveling salesman with subsets, and choosing in a tree.
+5. [Summary](./09-dynamic-programming/summary.mdx): the key ideas and an overview table of the chapter.
+6. [Exercises](./09-dynamic-programming/05-exercises.mdx): 14 exercises, with solutions.
+7. [Proofs](./09-dynamic-programming/proofs.mdx): why each recurrence is correct, and Bellman-Ford and Floyd-Warshall.
+8. [References](./09-dynamic-programming/references.mdx): readings, textbooks and original papers.
 
 ### 10. Backtracking
 
 1. [The Backtracking Scheme](./10-backtracking/01-backtracking-scheme.mdx)
 2. [Classic Problems](./10-backtracking/02-classic-problems.mdx): permutations, subset sum, N-queens, the knight's tour, coloring, assignment, magic squares and Sudoku.
-3. [Summary](./10-backtracking/summary.mdx): the key ideas and an overview table of the chapter.
-4. [Exercises](./10-backtracking/03-exercises.mdx): 5 exercises, with solutions.
-5. [Proofs](./10-backtracking/proofs.mdx): pruning soundness and search-tree bounds.
-6. [References](./10-backtracking/references.mdx): readings, textbooks and original papers.
+3. [Games: Minimax and Alpha-Beta Pruning](./10-backtracking/03-games-and-minimax.mdx): playing perfectly against somebody who wants the opposite.
+4. [Summary](./10-backtracking/summary.mdx): the key ideas and an overview table of the chapter.
+5. [Exercises](./10-backtracking/04-exercises.mdx): 6 exercises, with solutions.
+6. [Proofs](./10-backtracking/proofs.mdx): pruning soundness and search-tree bounds.
+7. [References](./10-backtracking/references.mdx): readings, textbooks and original papers.
 
 ### 11. Branch and Bound
 
@@ -195,20 +198,64 @@ One of the most studied problems in computing.
 6. [Proofs](./13-parallel-algorithms/proofs.mdx): work/span and speedup proofs.
 7. [References](./13-parallel-algorithms/references.mdx): readings, textbooks and original papers.
 
+### 14. Large Data and Online Decisions
+
+What changes when the data does not fit in memory, passes only once, or is not known in advance.
+
+1. [Data That Does Not Fit in Memory](./14-large-data-and-online-decisions/01-data-that-does-not-fit.mdx): counting blocks, external sorting and MapReduce.
+2. [Data That Passes Only Once](./14-large-data-and-online-decisions/02-data-that-passes-once.mdx): fair samples, the most frequent elements and Bloom filters.
+3. [Deciding Without Knowing the Future](./14-large-data-and-online-decisions/03-deciding-without-the-future.mdx): online algorithms, renting or buying, and the LRU cache.
+4. [Summary](./14-large-data-and-online-decisions/summary.mdx): the key ideas and an overview table of the chapter.
+5. [Exercises](./14-large-data-and-online-decisions/04-exercises.mdx): 7 exercises, with solutions.
+6. [References](./14-large-data-and-online-decisions/references.mdx): textbooks and original papers.
+
+## Part V. Going Further
+
+What a first course on algorithms usually leaves out, and a professional ends up meeting. The chapters are independent: read the lesson that you need.
+
+### 15. Advanced Data Structures
+
+1. [Balanced Search Trees: AVL](./15-advanced-data-structures/01-balanced-trees.mdx): heights and rotations, and how they compare with red-black trees.
+2. [B-Trees and Database Indexes](./15-advanced-data-structures/02-b-trees-and-indexes.mdx): trees for the disk, and what an index can and cannot do.
+3. [Ranges That Change: Fenwick and Segment Trees](./15-advanced-data-structures/03-fenwick-and-segment-trees.mdx): sums and minimums of data that keeps changing.
+4. [Tries: Trees of Words](./15-advanced-data-structures/04-tries.mdx): searching by the beginning of the word, and autocomplete.
+5. [Summary](./15-advanced-data-structures/summary.mdx): the key ideas and an overview table of the chapter.
+6. [Exercises](./15-advanced-data-structures/05-exercises.mdx): 7 exercises, with solutions.
+7. [References](./15-advanced-data-structures/references.mdx): textbooks and original papers.
+
+### 16. Graphs, Text and Geometry
+
+1. [Strongly Connected Components](./16-graphs-text-and-geometry/01-strongly-connected-components.mdx): who can go and come back, with two depth-first searches.
+2. [Maximum Flow and Matching](./16-graphs-text-and-geometry/02-maximum-flow.mdx): how much fits through a network, where its bottleneck is, and who does what.
+3. [Searching in Text](./16-graphs-text-and-geometry/03-searching-in-text.mdx): Knuth-Morris-Pratt and Rabin-Karp.
+4. [Points in the Plane](./16-graphs-text-and-geometry/04-points-in-the-plane.mdx): the convex hull and the closest pair.
+5. [Summary](./16-graphs-text-and-geometry/summary.mdx): the key ideas and an overview table of the chapter.
+6. [Exercises](./16-graphs-text-and-geometry/05-exercises.mdx): 7 exercises, with solutions.
+7. [References](./16-graphs-text-and-geometry/references.mdx): textbooks and original papers.
+
+### 17. Randomness and Approximation
+
+1. [Randomized Algorithms](./17-randomness-and-approximation/01-randomized-algorithms.mdx): Las Vegas and Monte Carlo, shuffling well, and testing whether a number is prime.
+2. [Approximation Algorithms](./17-randomness-and-approximation/02-approximation-algorithms.mdx): fast solutions to hard problems, with a proof of how good they are.
+3. [Local Search and Simulated Annealing](./17-randomness-and-approximation/03-local-search.mdx): improving a solution with small changes.
+4. [Summary](./17-randomness-and-approximation/summary.mdx): the key ideas, and what to do with a hard problem.
+5. [Exercises](./17-randomness-and-approximation/04-exercises.mdx): 7 exercises, with solutions.
+6. [References](./17-randomness-and-approximation/references.mdx): textbooks and original papers.
+
 ## Appendices
 
 ### A. Mathematical Background
 
 A reference for the mathematics used in the chapters, with the reasons behind each fact.
 
-1. [Numbers, Powers and Functions](./14-mathematical-background/01-numbers-and-functions.mdx): the starting point: reading formulas, powers, rounding, remainders and graphs.
-2. [Logic, Sets and Proofs](./14-mathematical-background/02-logic-and-sets.mdx): conditions, implications, "for all" and "there exists", and how to prove or refute.
-3. [Counting and Basic Probability](./14-mathematical-background/03-counting-and-probability.mdx): permutations, subsets, combinations and averages.
-4. [Sums, Logarithms and Factorials](./14-mathematical-background/04-sums-and-logarithms.mdx): arithmetic, geometric and harmonic series, logarithm rules, Stirling's formula.
-5. [Induction, Correctness and Recurrences](./14-mathematical-background/05-induction-and-recurrences.mdx): induction, loop invariants, and four ways to solve recurrences.
-6. [Summary](./14-mathematical-background/summary.mdx): the key ideas and an overview table of the chapter.
-7. [Exercises](./14-mathematical-background/06-exercises.mdx): 17 exercises, with solutions.
-8. [References](./14-mathematical-background/references.mdx): readings and mathematical references.
+1. [Numbers, Powers and Functions](./20-mathematical-background/01-numbers-and-functions.mdx): the starting point: reading formulas, powers, rounding, remainders and graphs.
+2. [Logic, Sets and Proofs](./20-mathematical-background/02-logic-and-sets.mdx): conditions, implications, "for all" and "there exists", and how to prove or refute.
+3. [Counting and Basic Probability](./20-mathematical-background/03-counting-and-probability.mdx): permutations, subsets, combinations and averages.
+4. [Sums, Logarithms and Factorials](./20-mathematical-background/04-sums-and-logarithms.mdx): arithmetic, geometric and harmonic series, logarithm rules, Stirling's formula.
+5. [Induction, Correctness and Recurrences](./20-mathematical-background/05-induction-and-recurrences.mdx): induction, loop invariants, and four ways to solve recurrences.
+6. [Summary](./20-mathematical-background/summary.mdx): the key ideas and an overview table of the chapter.
+7. [Exercises](./20-mathematical-background/06-exercises.mdx): 17 exercises, with solutions.
+8. [References](./20-mathematical-background/references.mdx): readings and mathematical references.
 
 The [Glossary](./glossary.mdx) collects the main terms of the course, each with a short definition and a link to the lesson where it is explained.
 
@@ -216,4 +263,4 @@ The [Glossary](./glossary.mdx) collects the main terms of the course, each with 
 
 If you have a particular goal, choose a [study path](/study-paths). If not, read on.
 
-If you are new to programming, or have not studied data structures, begin with Part 0: it assumes only that you have written some small programs. Chapters 3 and 4 are the base for everything else: read them first and in order. The design techniques of Part III can then be read in order, since each one compares itself with the previous ones: brute force is the reference, and backtracking and branch and bound refine it. The lesson [Comparing the Design Techniques](./12-synthesis/01-choosing-a-technique.mdx) compares all of them on the same problems, and the one on [hard problems](./12-synthesis/02-hard-problems.mdx) closes Part III with what to do when no fast algorithm is known. Parallel algorithms (chapter 13) only need divide and conquer, so they can be read right after chapter 7. Appendix A is a reference: consult it whenever a lesson relies on a sum, a logarithm or a recurrence, or read it alongside chapters 3 and 4.
+If you are new to programming, or have not studied data structures, begin with Part 0: it assumes only that you have written some small programs. Chapters 3 and 4 are the base for everything else: read them first and in order. The design techniques of Part III can then be read in order, since each one compares itself with the previous ones: brute force is the reference, and backtracking and branch and bound refine it. The lesson [Comparing the Design Techniques](./12-synthesis/01-choosing-a-technique.mdx) compares all of them on the same problems, and the one on [hard problems](./12-synthesis/02-hard-problems.mdx) closes Part III with what to do when no fast algorithm is known. Parallel algorithms (chapter 13) only need divide and conquer, so they can be read right after chapter 7. Chapter 14 needs sorting and hash tables. Part V is not part of a first course: come back to it when a problem asks for it, or when you want to go on. Appendix A is a reference: consult it whenever a lesson relies on a sum, a logarithm or a recurrence, or read it alongside chapters 3 and 4.

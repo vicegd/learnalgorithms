@@ -29,5 +29,6 @@ import {PRINCIPLES} from './principles.mjs';
 import {DIVIDE_AND_CONQUER} from './divide-and-conquer.mjs';
 import {GREEDY_AND_DP} from './greedy-and-dp.mjs';
 import {BACKTRACKING} from './backtracking.mjs';
+import {ADVANCED} from './advanced.mjs';
 
-export const CASES = {...BASICS, ...PRINCIPLES, ...SORTING, ...DIVIDE_AND_CONQUER, ...GREEDY_AND_DP, ...BACKTRACKING};
+export const CASES = {...BASICS, ...PRINCIPLES, ...SORTING, ...DIVIDE_AND_CONQUER, ...GREEDY_AND_DP, ...BACKTRACKING, ...ADVANCED};

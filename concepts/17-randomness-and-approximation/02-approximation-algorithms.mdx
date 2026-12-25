@@ -1,0 +1,303 @@
+---
+title: "Approximation Algorithms"
+sidebar_label: Approximation Algorithms
+sidebar_position: 2
+tags: [Approximation Algorithms, NP-Hard, Load Balancing, Traveling Salesman, Set Cover, Greedy]
+prerequisites:
+  - /concepts/synthesis/hard-problems
+  - /concepts/greedy-algorithms/classic-problems
+description: "Fast solutions to hard problems with a proof of how far from the best they can be: sharing work, the traveling salesman with a spanning tree, and covering with few sets."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigTour from './img/tour-from-tree.svg';
+
+# Approximation Algorithms
+
+A heuristic says: "this solution is usually good". An **approximation algorithm** says something else: "this solution costs at most twice the best one, **always**, and here is the proof". For a [hard problem](../12-synthesis/02-hard-problems.mdx), it is the best promise we can make in a reasonable time.
+
+But how can we compare ourselves with the best solution, if we do not know it, and do not even know how to calculate it? That is the whole art of this lesson.
+
+:::note What you will learn in this lesson
+- What an **approximation ratio** is.
+- The trick behind almost every proof: comparing with something that is **easier** than the best solution.
+- Three examples: sharing work among machines, the traveling salesman, and covering with few sets.
+- That some problems do not allow even this.
+:::
+
+---
+
+## The ratio
+
+An algorithm has an **approximation ratio** of $\rho$ if its solution, for any input, costs at most $\rho$ times the best one. (When we want to maximize, it achieves at least a fraction $1/\rho$.) In [Hard Problems](../12-synthesis/02-hard-problems.mdx#an-approximation-with-a-guarantee) we saw one of ratio 2: placing cameras at both ends of each street that nobody watched.
+
+Remember how the proof worked. We did not know the best solution, but we knew that it needed **at least** one camera for each of those streets. This is the pattern:
+
+1. find an amount that the best solution **cannot improve** (a lower bound);
+2. show that ours is at most $\rho$ times that amount.
+
+It is the same idea as the bounds of [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx#lower-and-upper-bounds). There, they discard branches. Here, they give a guarantee.
+
+---
+
+## Sharing the work
+
+We have $m$ identical machines and a list of tasks, each with its duration. We want everything to finish as soon as possible. Deciding the best distribution is NP-hard, even with two machines (it is almost [subset sum](../10-backtracking/02-classic-problems.mdx#subset-sum)).
+
+The simplest algorithm: take the tasks one by one, and give each one to the machine that **has the least work**.
+
+<CodeTabs id="load-balancing">
+
+```java showLineNumbers
+// returns when the last machine finishes
+int share(int[] tasks, int machines) {
+    int[] load = new int[machines];
+    for (int task : tasks) {
+        int freest = 0;    // with many machines, use a heap
+        for (int m = 1; m < machines; m++)
+            if (load[m] < load[freest]) freest = m;
+        load[freest] += task;
+    }
+    return Arrays.stream(load).max().getAsInt();
+}
+```
+
+```python showLineNumbers
+# returns when the last machine finishes
+def share(tasks: list[int], machines: int) -> int:
+    load = [0] * machines
+    for task in tasks:
+        freest = load.index(min(load))    # with many machines, use a heap
+        load[freest] += task
+    return max(load)
+```
+
+```javascript showLineNumbers
+// returns when the last machine finishes
+function share(tasks, machines) {
+  const load = new Array(machines).fill(0);
+  for (const task of tasks) {
+    const freest = load.indexOf(Math.min(...load));    // with many machines, use a heap
+    load[freest] += task;
+  }
+  return Math.max(...load);
+}
+```
+
+</CodeTabs>
+
+With the tasks 2, 3, 4, 6, 2, 2 and 3 machines, it finishes at **8**. The best is 7.
+
+**It is never worse than twice the best.** Two things that nobody can avoid:
+
+- some machine has to do the longest task: $\text{best} \ge \text{longest}$;
+- the work is shared among $m$ machines: $\text{best} \ge \text{total} / m$.
+
+Now look at the machine that finishes last, and at its last task. When it received it, it was the one with the **least** load, so its load was at most the average, $\text{total}/m$. And the task lasts, at most, the longest one. In total, at most $\text{total}/m + \text{longest} \le 2 \cdot \text{best}$. $\blacksquare$
+
+It is also an [online algorithm](../14-large-data-and-online-decisions/03-deciding-without-the-future.mdx): it does not need to know the tasks that are still to come. If we do know them, it is better to **sort** them from the longest to the shortest. In the example, it gives 7. With this small change, the ratio goes down to 4/3.
+
+<Origin who="Ronald L. Graham" year="1969" title="Bounds on multiprocessing timing anomalies" venue="SIAM Journal on Applied Mathematics 17(2):416–429" url="https://doi.org/10.1137/0117039">
+  His first work on this, from 1966, is considered the first analysis of an approximation algorithm, before anybody spoke of NP.
+</Origin>
+
+---
+
+## The traveling salesman, with a tree
+
+The tour that visits all the cities is a very hard problem. A [minimum spanning tree](../08-greedy-algorithms/02-classic-problems.mdx#minimum-spanning-trees-prim-and-kruskal) is very easy. And they are related: remove an edge from the best tour, and what is left joins all the cities without cycles. It is a spanning tree. So
+
+$$
+\text{minimum spanning tree} \le \text{best tour}
+$$
+
+There is the lower bound. Now let us build a tour from the tree. Walk round it, as if touching it with a hand on the wall: each edge is used twice, once to go and once to come back. That walk costs **twice** the tree, and passes through all the cities, some of them several times. When it is going to repeat one, go straight to the next one that has not been visited. If going straight is never longer than making a detour, the tour can only become shorter:
+
+<Figure caption="The tree joins the cities at the lowest cost. The tour visits them in the order of a depth-first search of the tree.">
+  <FigTour />
+</Figure>
+
+<CodeTabs id="tour-from-tree">
+
+```java showLineNumbers
+// the order in which to visit the cities, starting at 0
+List<Integer> tour(int[][] distance) {
+    int n = distance.length;
+    List<List<Integer>> children = new ArrayList<>();
+    for (int u = 0; u < n; u++) children.add(new ArrayList<>());
+
+    // Prim: the minimum spanning tree
+    boolean[] inTree = new boolean[n];
+    int[] parent = new int[n];         // the closest city of the tree
+    inTree[0] = true;
+    for (int i = 1; i < n; i++) {
+        int next = -1;
+        for (int v = 0; v < n; v++)
+            if (!inTree[v] && (next == -1 || distance[v][parent[v]] < distance[next][parent[next]]))
+                next = v;
+        inTree[next] = true;
+        children.get(parent[next]).add(next);
+        for (int v = 0; v < n; v++)
+            if (!inTree[v] && distance[v][next] < distance[v][parent[v]]) parent[v] = next;
+    }
+
+    List<Integer> order = new ArrayList<>();
+    visit(children, 0, order);
+    return order;
+}
+
+// depth-first: each city, before its children
+void visit(List<List<Integer>> children, int u, List<Integer> order) {
+    order.add(u);
+    for (int v : children.get(u)) visit(children, v, order);
+}
+```
+
+```python showLineNumbers
+# the order in which to visit the cities, starting at 0
+def tour(distance: list[list[int]]) -> list[int]:
+    n = len(distance)
+    children = [[] for _ in range(n)]
+
+    # Prim: the minimum spanning tree
+    pending = set(range(1, n))
+    parent = [0] * n    # the closest city of the tree
+    while pending:
+        nearest = min(sorted(pending), key=lambda v: distance[v][parent[v]])
+        pending.remove(nearest)
+        children[parent[nearest]].append(nearest)
+        for v in pending:
+            if distance[v][nearest] < distance[v][parent[v]]:
+                parent[v] = nearest
+
+    order = []
+    visit(children, 0, order)
+    return order
+
+# depth-first: each city, before its children
+def visit(children, u, order):
+    order.append(u)
+    for v in children[u]:
+        visit(children, v, order)
+```
+
+```javascript showLineNumbers
+// the order in which to visit the cities, starting at 0
+function tour(distance) {
+  const n = distance.length;
+  const children = distance.map(() => []);
+
+  // Prim: the minimum spanning tree
+  const inTree = new Array(n).fill(false);
+  const parent = new Array(n).fill(0);    // the closest city of the tree
+  inTree[0] = true;
+  for (let i = 1; i < n; i++) {
+    let next = -1;
+    for (let v = 0; v < n; v++)
+      if (!inTree[v] && (next === -1 || distance[v][parent[v]] < distance[next][parent[next]]))
+        next = v;
+    inTree[next] = true;
+    children[parent[next]].push(next);
+    for (let v = 0; v < n; v++)
+      if (!inTree[v] && distance[v][next] < distance[v][parent[v]]) parent[v] = next;
+  }
+
+  const order = [];
+  visit(children, 0, order);
+  return order;
+}
+
+// depth-first: each city, before its children
+function visit(children, u, order) {
+  order.push(u);
+  for (const v of children[u]) visit(children, v, order);
+}
+```
+
+</CodeTabs>
+
+So: $\text{our tour} \le 2 \cdot \text{tree} \le 2 \cdot \text{best tour}$, in $O(n^2)$. In 1976, Nicos Christofides went down to **1.5**, replacing the repeated edges with a careful matching. For more than forty years nobody improved it, and in 2021 it was lowered by a tiny amount, which was big news.
+
+It is necessary that going straight is never longer (the *triangle inequality*). It is true on a map. If the distances can be anything, not even a ratio of 1,000 is possible, unless P = NP.
+
+---
+
+## Covering with few sets
+
+We want a set of radio stations that reaches all the towns, using as few as possible. Each station reaches some of them. It is **set cover**, another NP-hard problem that appears under many names: tests that cover all the errors, suppliers that have all the parts.
+
+The greedy criterion is the natural one: choose, each time, the station that reaches the **most towns not covered yet**. How far can it be from the best? Its ratio is about $\ln n$, for $n$ towns: with a thousand, at most 7.5 times. It is not a constant, and it grows, although very slowly. And it has been proved that nothing better can be done in polynomial time, unless P = NP: this simple algorithm is, in that sense, optimal.
+
+---
+
+## Not all hard problems are equally hard
+
+The NP-complete problems are equivalent for exact solutions. For approximate ones, they are not alike at all:
+
+| Problem | What can be guaranteed in polynomial time |
+| :--- | :--- |
+| 0/1 knapsack | As close to the best as we like: 1% worse, 0.1%… (the closer, the slower) |
+| Sharing work | The same |
+| Traveling salesman, on a map | The same (with triangle inequality only, a little less than 1.5) |
+| Vertex cover | 2. Whether anything clearly better is possible is not known |
+| Set cover | About $\ln n$, and nothing better |
+| Traveling salesman, with any distances | Nothing |
+| The largest group of friends, all of them friends with each other | Practically nothing |
+
+(The rows that say that it is impossible suppose that P ≠ NP.)
+
+Knapsack is at the top because of its table. If we **round** the values, for example to thousands, the [dynamic programming](../09-dynamic-programming/02-classic-problems.mdx#the-01-knapsack-problem) table becomes small, and the error is only that of the rounding.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Guarantee and reality</strong></summary>
+
+  **Question:** An algorithm has a ratio of 2, and another one, no guarantee. With 100 real cases, the second one is always better. Which one do you use?
+
+  **Answer:** Usually the second one, or **both**, keeping the better result: that way we have the good behavior and also the guarantee. The ratio speaks of the worst case. In practice, an algorithm of ratio 2 is often at 10 or 20% from the best.
+
+</details>
+
+:::warning Common mistakes
+
+- **Calling any heuristic an approximation.** Without a proof for all the inputs, it has no ratio.
+- **Comparing with the result of another program** instead of with a lower bound. The other one may be bad too.
+- **Forgetting the conditions.** The tour from the tree only has a guarantee with the triangle inequality. Prices of flights do not satisfy it.
+
+:::
+
+<RepoCode files={['approximation/LoadBalancing.java', 'approximation/TourFromTree.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. How good is it?</strong> The minimum spanning tree of some cities measures 800 km, and our tour, 1,000. What can we say about the best tour?</summary>
+
+That it is between 800 and 1,000 km. So ours is **at most 25% longer** than the best: a guarantee for this case, much better than the general one.
+
+</details>
+
+<details>
+<summary><strong>2. The worst case.</strong> With 2 machines, find three tasks for which giving each one to the freest machine is 1.5 times worse than the best.</summary>
+
+**1, 1, 2**, in that order: the first two go to different machines, and the third one ends at 3. The best is 2 (1 + 1, and 2).
+
+</details>
+
+<details>
+<summary><strong>3. Maximizing.</strong> In a graph, we put each node in one of two teams, tossing a coin. On average, how many edges join different teams?</summary>
+
+**Half**: each edge has a probability of 1/2. As the best cannot have more than all of them, it is an approximation of ratio 2 for the problem of the *maximum cut*, without even looking at the graph.
+
+</details>
+
+---
+
+## Key ideas
+
+- An **approximation ratio** is a guarantee for every input: at most $\rho$ times the best.
+- The proof does not need to know the best solution. It compares with a **lower bound** that nobody can improve.
+- **Sharing work**: each task to the freest machine, ratio 2; sorting them first, 4/3.
+- **Traveling salesman** on a map: walk round the minimum spanning tree, ratio 2.
+- Some hard problems can be approximated as closely as we like, and others, not at all.

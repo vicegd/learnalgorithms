@@ -1,0 +1,345 @@
+---
+title: "Ranges That Change: Fenwick and Segment Trees"
+sidebar_label: Fenwick and Segment Trees
+sidebar_position: 3
+tags: [Data Structures, Fenwick Tree, Segment Tree, Prefix Sums, Range Queries]
+prerequisites:
+  - /concepts/brute-force/avoiding-repeated-work
+  - /concepts/divide-and-conquer/divide-and-conquer-scheme
+description: "How to answer questions about ranges of data that keep changing, in logarithmic time, with a Fenwick tree and with a segment tree."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigFenwick from './img/fenwick-tree.svg';
+import FigSegmentTree from './img/segment-tree.svg';
+
+# Ranges That Change: Fenwick and Segment Trees
+
+[Prefix sums](../06-brute-force/02-avoiding-repeated-work.mdx#prefix-sums-prepare-the-data-once) answer how much was sold between two days with a single subtraction. But yesterday's figure was wrong, and somebody corrects it. Now all the sums from that day on are wrong too.
+
+If the data changes between one question and the next, we need something in the middle: neither preparing everything nor nothing.
+
+:::note What you will learn in this lesson
+- Why neither the plain array nor the prefix sums are enough when the data changes.
+- The **Fenwick tree**: sums of ranges, with changes, in six lines of code.
+- The **segment tree**: the same for minimums, maximums and other operations.
+- When it is worth using them.
+:::
+
+---
+
+## Two bad extremes
+
+We have $n$ values and two operations: **change** one of them, and **add up** a range.
+
+| | Change one value | Add up a range |
+| :--- | :---: | :---: |
+| Plain array | $O(1)$ | $O(n)$ |
+| Prefix sums | $O(n)$ | $O(1)$ |
+| What we want | $O(\log n)$ | $O(\log n)$ |
+
+If there are as many changes as questions, both extremes cost $O(n)$ per operation. The solution is to store sums of **some** groups: few enough to update quickly, and enough of them to build any range from a few.
+
+---
+
+## The Fenwick tree
+
+Which groups? The idea comes from the way we write numbers in binary. The number 7 is 4 + 2 + 1, so the first 7 values can be split into a group of 4, one of 2 and one of 1. In a **Fenwick tree**, the position $i$ (counting from 1) keeps the sum of a group that **ends** at $i$. The length of the group is the smallest power of two in the binary form of $i$, its last 1:
+
+| $i$ | In binary | Length of its group | It adds up the positions |
+| ---: | :---: | ---: | :--- |
+| 4 | 100 | 4 | 1 to 4 |
+| 6 | 110 | 2 | 5 to 6 |
+| 7 | 111 | 1 | 7 |
+| 8 | 1000 | 8 | 1 to 8 |
+
+<Figure caption="The values 3, 1, 4, 1, 5, 9, 2, 6 and what each position of the Fenwick tree adds up. The first 7 are obtained from three groups.">
+  <FigFenwick />
+</Figure>
+
+To add up the first 7: take `tree[7]`, whose group has 1 element, and there are 6 left; `tree[6]`, with 2, and there are 4 left; `tree[4]`, with 4, and there are none left. At each step we remove the last 1 of the number.
+
+To change position 5: we have to update every group that contains it. They are 5, 6 and 8. We go from one to the next by **adding** the last 1 instead of removing it.
+
+There is a well-known trick to get the last 1 of a number: `i & -i`. It works because of the way in which computers write negative numbers: `-i` is `i` with all its bits inverted, plus one, so the only 1 that both have in common is the last one.
+
+<CodeTabs id="fenwick-tree">
+
+```java showLineNumbers
+class FenwickTree {
+    private final long[] tree;    // position 0 is not used
+
+    FenwickTree(int n) { tree = new long[n + 1]; }
+
+    // adds `amount` to the value at position i, from 1 to n
+    void add(int i, long amount) {
+        for (; i < tree.length; i += i & -i) tree[i] += amount;
+    }
+
+    // sum of the first i values
+    long sum(int i) {
+        long total = 0;
+        for (; i > 0; i -= i & -i) total += tree[i];
+        return total;
+    }
+
+    // sum from position `from` to position `to`, both included
+    long sum(int from, int to) { return sum(to) - sum(from - 1); }
+}
+```
+
+```python showLineNumbers
+class FenwickTree:
+    def __init__(self, n):
+        self.tree = [0] * (n + 1)    # position 0 is not used
+
+    # adds `amount` to the value at position i, from 1 to n
+    def add(self, i, amount):
+        while i < len(self.tree):
+            self.tree[i] += amount
+            i += i & -i
+
+    # sum of the first i values
+    def prefix(self, i):
+        total = 0
+        while i > 0:
+            total += self.tree[i]
+            i -= i & -i
+        return total
+
+    # sum from position `start` to position `end`, both included
+    def sum(self, start, end):
+        return self.prefix(end) - self.prefix(start - 1)
+```
+
+```javascript showLineNumbers
+class FenwickTree {
+  constructor(n) {
+    this.tree = new Array(n + 1).fill(0);    // position 0 is not used
+  }
+
+  // adds `amount` to the value at position i, from 1 to n
+  add(i, amount) {
+    for (; i < this.tree.length; i += i & -i) this.tree[i] += amount;
+  }
+
+  // sum of the first i values
+  prefix(i) {
+    let total = 0;
+    for (; i > 0; i -= i & -i) total += this.tree[i];
+    return total;
+  }
+
+  // sum from position `from` to position `to`, both included
+  sum(from, to) {
+    return this.prefix(to) - this.prefix(from - 1);
+  }
+}
+```
+
+</CodeTabs>
+
+**The cost.** Each operation visits at most one position per bit of $n$: $O(\log n)$. And the memory is one array, the same as for the prefix sums.
+
+We measured 100,000 operations, half of them changes and half of them sums from the beginning, on 100,000 values:
+
+| | Time |
+| :--- | ---: |
+| Plain array | 1,783 ms |
+| Prefix sums | 328 ms |
+| Fenwick tree | 3 ms |
+
+<Origin who="Peter M. Fenwick" year="1994" title="A new data structure for cumulative frequency tables" venue="Software: Practice and Experience 24(3):327–336" url="https://doi.org/10.1002/spe.4380240306">
+  Also called binary indexed tree. Fenwick needed it to compress data.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Which positions?</strong></summary>
+
+  **Question:** In a tree of 16 positions, which ones does `add(11, 5)` change, and which ones does `sum(11)` read?
+
+  **Answer:** 11 is 1011 in binary. Adding the last 1: **11, 12, 16**. Removing it: **11, 10, 8**, that is, groups of 1, 2 and 8 elements.
+
+</details>
+
+---
+
+## The segment tree
+
+The Fenwick tree has a limit: it calculates a range as a **subtraction** of two beginnings. With minimums that is impossible: if the smallest of the first ten is 3 and the smallest of the first four is 3, what is the smallest from the fifth to the tenth? We do not know.
+
+A **segment tree** does not subtract. It is divide and conquer, turned into a structure: each node has the result of a group, and its two children, those of its two halves.
+
+<Figure caption="A segment tree with minimums. The range from 2 to 6 is covered by three nodes, and its minimum is the smallest of the three.">
+  <FigSegmentTree />
+</Figure>
+
+It is stored in an array, like a [heap](../02-trees-and-graphs/02-heaps.mdx): the children of node $i$ are $2i$ and $2i + 1$, and the $n$ values are at the positions from $n$ to $2n - 1$. To change a value, change its leaf and recalculate its ancestors. To ask about a range, go up from its two ends, taking the nodes that are completely inside:
+
+<CodeTabs id="segment-tree">
+
+```java showLineNumbers
+// the minimum of any range, with changes; positions from 0 to n - 1
+class SegmentTree {
+    private final int n;
+    private final int[] tree;
+
+    SegmentTree(int[] values) {
+        n = values.length;
+        tree = new int[2 * n];
+        System.arraycopy(values, 0, tree, n, n);    // the leaves
+        for (int i = n - 1; i > 0; i--)
+            tree[i] = Math.min(tree[2 * i], tree[2 * i + 1]);
+    }
+
+    void set(int position, int value) {
+        int i = position + n;
+        tree[i] = value;
+        for (i /= 2; i > 0; i /= 2)
+            tree[i] = Math.min(tree[2 * i], tree[2 * i + 1]);
+    }
+
+    // from `from` to `to`, both included
+    int min(int from, int to) {
+        int best = Integer.MAX_VALUE;
+        int left = from + n, right = to + n + 1;    // right is not included
+        while (left < right) {
+            if (left % 2 == 1) best = Math.min(best, tree[left++]);     // a right child: its parent sticks out
+            if (right % 2 == 1) best = Math.min(best, tree[--right]);
+            left /= 2;
+            right /= 2;
+        }
+        return best;
+    }
+}
+```
+
+```python showLineNumbers
+# the minimum of any range, with changes; positions from 0 to n - 1
+class SegmentTree:
+    def __init__(self, values):
+        self.n = len(values)
+        self.tree = [0] * self.n + list(values)    # the leaves, at the end
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def set(self, position, value):
+        i = position + self.n
+        self.tree[i] = value
+        i //= 2
+        while i > 0:
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+            i //= 2
+
+    # from `start` to `end`, both included
+    def min(self, start, end):
+        best = float("inf")
+        left, right = start + self.n, end + self.n + 1    # right is not included
+        while left < right:
+            if left % 2 == 1:    # a right child: its parent sticks out
+                best = min(best, self.tree[left])
+                left += 1
+            if right % 2 == 1:
+                right -= 1
+                best = min(best, self.tree[right])
+            left //= 2
+            right //= 2
+        return best
+```
+
+```javascript showLineNumbers
+// the minimum of any range, with changes; positions from 0 to n - 1
+class SegmentTree {
+  constructor(values) {
+    this.n = values.length;
+    this.tree = [...new Array(this.n).fill(0), ...values];    // the leaves, at the end
+    for (let i = this.n - 1; i > 0; i--)
+      this.tree[i] = Math.min(this.tree[2 * i], this.tree[2 * i + 1]);
+  }
+
+  set(position, value) {
+    let i = position + this.n;
+    this.tree[i] = value;
+    for (i >>= 1; i > 0; i >>= 1)
+      this.tree[i] = Math.min(this.tree[2 * i], this.tree[2 * i + 1]);
+  }
+
+  // from `from` to `to`, both included
+  min(from, to) {
+    let best = Infinity;
+    let left = from + this.n, right = to + this.n + 1;    // right is not included
+    while (left < right) {
+      if (left % 2 === 1) best = Math.min(best, this.tree[left++]);    // a right child: its parent sticks out
+      if (right % 2 === 1) best = Math.min(best, this.tree[--right]);
+      left >>= 1;
+      right >>= 1;
+    }
+    return best;
+  }
+}
+```
+
+</CodeTabs>
+
+At each level we take at most two nodes, so the query costs $O(\log n)$, like the change. Preparing the tree costs $O(n)$.
+
+Replace `min` by `max`, by a sum or by the greatest common divisor, and the same structure works. The only condition is that the operation can be **grouped** in any way: `(a op b) op c` is the same as `a op (b op c)`. (If the order of the elements also matters, as when joining texts, this short version needs a change: keep what comes from the left and from the right separately.)
+
+There is also a version that changes **a whole range** at once ("raise all the prices from here to there by 5"), leaving the work written down in the upper nodes until somebody needs it. It is called *lazy propagation*.
+
+---
+
+## Which one do I use?
+
+| Situation | Use |
+| :--- | :--- |
+| The data does not change | [Prefix sums](../06-brute-force/02-avoiding-repeated-work.mdx) |
+| Sums, with changes | **Fenwick tree** |
+| Minimum, maximum or another operation, with changes | **Segment tree** |
+| The elements themselves are added and removed in order | [Balanced search tree](./01-balanced-trees.mdx) |
+
+A curious use of the Fenwick tree: **counting inversions**, that is, how unordered an array is. Go through it from right to left, asking how many smaller values have already appeared, and noting down the current one. It costs $O(n \log n)$, and there is an [exercise](./05-exercises.mdx#ex-inversions-with-fenwick) about it.
+
+:::warning Common mistakes
+
+- **Position 0 in a Fenwick tree.** `0 & -0` is 0, so the loop of `add` would never end. The positions start at 1.
+- **`add` is not `set`.** It adds an amount. To write a new value, add the difference with the previous one.
+- **Using them "just in case".** If there are few questions, or the data does not change, the simple solution is shorter and faster.
+
+:::
+
+<RepoCode files={['datastructures/trees/FenwickTree.java', 'datastructures/trees/SegmentTree.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. A group.</strong> Which positions does <code>tree[12]</code> add up in a Fenwick tree?</summary>
+
+12 is 1100 in binary: its last 1 is worth 4. It adds up the four that end at 12: from **9 to 12**.
+
+</details>
+
+<details>
+<summary><strong>2. Sum or maximum?</strong> For the highest temperature between two dates, with corrections of past data, which one would you use?</summary>
+
+A **segment tree** with `max`. The maximum of a range cannot be obtained by subtracting, so the Fenwick tree is no use.
+
+</details>
+
+<details>
+<summary><strong>3. How many nodes?</strong> At most, how many nodes does a query in a segment tree of a million values combine?</summary>
+
+Two per level, and about 20 levels: some **40**, instead of up to a million.
+
+</details>
+
+---
+
+## Key ideas
+
+- When the data changes, prefix sums are too rigid: one change spoils all the sums after it.
+- Storing the results of groups whose sizes are **powers of two** makes both operations logarithmic.
+- The **Fenwick tree** is the shortest: sums, one array and `i & -i`.
+- The **segment tree** is the most general: any operation that can be grouped.

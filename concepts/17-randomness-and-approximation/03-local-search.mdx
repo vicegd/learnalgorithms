@@ -1,0 +1,329 @@
+---
+title: "Local Search and Simulated Annealing"
+sidebar_label: Local Search
+sidebar_position: 3
+tags: [Local Search, Hill Climbing, Simulated Annealing, Heuristics, Traveling Salesman, Optimization]
+prerequisites:
+  - /concepts/synthesis/hard-problems
+  - /concepts/mathematical-background/counting-and-probability
+description: "Begin with any solution and improve it with small changes: hill climbing, 2-opt for the traveling salesman, and simulated annealing to escape from local optima."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigLandscape from './img/landscape.svg';
+
+# Local Search and Simulated Annealing
+
+Try to improve the timetable of a school. You do not start from an empty sheet. You take last year's, swap two classes, and if it is better, you keep it. Then another two. You look at **neighbors** of what you have, and move to the best ones.
+
+This is **local search**. It is not elegant and it promises nothing. And yet it is behind a large part of the timetables, delivery routes and shifts of the real world, because it works with problems that are too large, or too irregular, for everything else.
+
+:::note What you will learn in this lesson
+- The three pieces of a local search: a solution, its neighbors and a way of measuring.
+- **2-opt**, which removes the crossings of a route.
+- Why it gets stuck, and how **simulated annealing** gets out.
+- When to use it, and what not to expect.
+:::
+
+---
+
+## Three pieces
+
+1. **A complete solution**, good or bad. It is a big difference from greedy algorithms and backtracking, which build it piece by piece.
+2. **Neighbors**: the solutions that are one small change away.
+3. **A cost**, to compare.
+
+The basic algorithm, **hill climbing** (or descending, if we look for the minimum): while there is a better neighbor, move to it.
+
+It is the same idea as in the [maximum flow](../16-graphs-text-and-geometry/02-maximum-flow.mdx), improving step by step. There, when no improvement was left, the solution was the best. Here, we have no such luck:
+
+<Figure caption="Each point of the curve is a solution, and its height, the cost. Going always downwards, we stop in the first valley: a local optimum.">
+  <FigLandscape />
+</Figure>
+
+---
+
+## 2-opt: removing the crossings of a route
+
+In the [traveling salesman](../11-branch-and-bound/02-classic-problems.mdx#the-traveling-salesman), what is a small change? Take away two edges of the tour, and join the pieces in the other possible way. In the array with the order of the cities, it is as simple as **reversing** a section:
+
+`A B [C D E] F` → `A B [E D C] F`
+
+Only two edges change: B–C and E–F are replaced by B–E and C–F. The cost is updated with two subtractions and two additions, without adding up the whole tour again.
+
+<CodeTabs id="two-opt">
+
+```java showLineNumbers
+// improves the tour until no change of two edges makes it shorter
+void twoOpt(int[][] distance, int[] tour) {
+    int n = tour.length;
+    boolean improved = true;
+    while (improved) {
+        improved = false;
+        for (int i = 0; i < n - 2; i++)
+            for (int j = i + 2; j < n; j++) {
+                int a = tour[i], b = tour[i + 1];
+                int c = tour[j], d = tour[(j + 1) % n];
+                // a-b and c-d are replaced by a-c and b-d
+                if (distance[a][c] + distance[b][d] < distance[a][b] + distance[c][d]) {
+                    reverse(tour, i + 1, j);
+                    improved = true;
+                }
+            }
+    }
+}
+
+void reverse(int[] tour, int from, int to) {
+    for (; from < to; from++, to--) {
+        int previous = tour[from];
+        tour[from] = tour[to];
+        tour[to] = previous;
+    }
+}
+```
+
+```python showLineNumbers
+# improves the tour until no change of two edges makes it shorter
+def two_opt(distance: list[list[int]], tour: list[int]) -> None:
+    n = len(tour)
+    improved = True
+    while improved:
+        improved = False
+        for i in range(n - 2):
+            for j in range(i + 2, n):
+                a, b = tour[i], tour[i + 1]
+                c, d = tour[j], tour[(j + 1) % n]
+                # a-b and c-d are replaced by a-c and b-d
+                if distance[a][c] + distance[b][d] < distance[a][b] + distance[c][d]:
+                    tour[i + 1:j + 1] = tour[i + 1:j + 1][::-1]
+                    improved = True
+```
+
+```javascript showLineNumbers
+// improves the tour until no change of two edges makes it shorter
+function twoOpt(distance, tour) {
+  const n = tour.length;
+  let improved = true;
+  while (improved) {
+    improved = false;
+    for (let i = 0; i < n - 2; i++)
+      for (let j = i + 2; j < n; j++) {
+        const a = tour[i], b = tour[i + 1];
+        const c = tour[j], d = tour[(j + 1) % n];
+        // a-b and c-d are replaced by a-c and b-d
+        if (distance[a][c] + distance[b][d] < distance[a][b] + distance[c][d]) {
+          reverse(tour, i + 1, j);
+          improved = true;
+        }
+      }
+  }
+}
+
+function reverse(tour, from, to) {
+  for (; from < to; from++, to--)
+    [tour[from], tour[to]] = [tour[to], tour[from]];
+}
+```
+
+</CodeTabs>
+
+On a map, two edges that cross can always be replaced by two shorter ones. So the result never has crossings.
+
+It always ends, because each change makes the tour shorter, and there is a finite number of tours. How long it takes is another matter. There are inputs with an exponential number of improvements, although in practice it is fast.
+
+<Origin who="G. A. Croes" year="1958" title="A method for solving traveling-salesman problems" venue="Operations Research 6(6):791–812" url="https://doi.org/10.1287/opre.6.6.791">
+  The version that changes a variable number of edges, by Shen Lin and Brian Kernighan (1973), is still the basis of the best programs.
+</Origin>
+
+---
+
+## Getting out of the valley
+
+Hill climbing stops at the first **local optimum**: a solution that is better than all its neighbors, but perhaps far from the best one. What can we do?
+
+- **Start again** from another random solution, many times, and keep the best. It is very simple, and it should always be the first attempt.
+- **Look further**: neighbors with larger changes. There are more of them, so each step is slower.
+- **Accept, sometimes, a worse solution.** It seems absurd, but it is the only way of getting out of a valley.
+
+When, and how much worse? **Simulated annealing** copies the blacksmiths. If hot metal is cooled down quickly, its atoms are trapped in any position, and it is brittle. If it is cooled down slowly, they find a better one. The algorithm has a **temperature** $T$ that goes down little by little:
+
+- if the neighbor is better, move;
+- if it is worse by $\Delta$, move with probability $e^{-\Delta / T}$.
+
+At the beginning, with a high temperature, it accepts almost anything, and explores. At the end, almost nothing that is worse: it is hill climbing.
+
+<CodeTabs id="simulated-annealing">
+
+```java showLineNumbers
+// returns the best tour found; the temperature goes down from `hot` to `cold`
+int[] anneal(int[][] distance, int[] start, int steps, double hot, double cold, Random random) {
+    int[] tour = start.clone(), best = start.clone();
+    int n = tour.length;
+    long extra = 0;    // cost of the current tour, compared with the best one
+    for (int step = 0; step < steps; step++) {
+        double temperature = hot * Math.pow(cold / hot, (double) step / steps);
+        int i = random.nextInt(n - 2), j = i + 2 + random.nextInt(n - i - 2);
+        int a = tour[i], b = tour[i + 1], c = tour[j], d = tour[(j + 1) % n];
+        int change = distance[a][c] + distance[b][d] - distance[a][b] - distance[c][d];
+        // better: always; worse: sometimes, and less and less
+        if (change <= 0 || random.nextDouble() < Math.exp(-change / temperature)) {
+            for (int from = i + 1, to = j; from < to; from++, to--) {
+                int previous = tour[from];
+                tour[from] = tour[to];
+                tour[to] = previous;
+            }
+            extra += change;
+            if (extra < 0) {
+                extra = 0;
+                best = tour.clone();
+            }
+        }
+    }
+    return best;
+}
+```
+
+```python showLineNumbers
+import math
+import random
+
+# returns the best tour found; the temperature goes down from `hot` to `cold`
+def anneal(distance: list[list[int]], start: list[int], steps: int, hot: float, cold: float) -> list[int]:
+    tour, best = start[:], start[:]
+    n = len(tour)
+    extra = 0    # cost of the current tour, compared with the best one
+    for step in range(steps):
+        temperature = hot * (cold / hot) ** (step / steps)
+        i = random.randrange(n - 2)
+        j = random.randrange(i + 2, n)
+        a, b, c, d = tour[i], tour[i + 1], tour[j], tour[(j + 1) % n]
+        change = distance[a][c] + distance[b][d] - distance[a][b] - distance[c][d]
+        # better: always; worse: sometimes, and less and less
+        if change <= 0 or random.random() < math.exp(-change / temperature):
+            tour[i + 1:j + 1] = tour[i + 1:j + 1][::-1]
+            extra += change
+            if extra < 0:
+                extra = 0
+                best = tour[:]
+    return best
+```
+
+```javascript showLineNumbers
+// returns the best tour found; the temperature goes down from `hot` to `cold`
+function anneal(distance, start, steps, hot, cold) {
+  const tour = [...start];
+  let best = [...start];
+  const n = tour.length;
+  let extra = 0;    // cost of the current tour, compared with the best one
+  for (let step = 0; step < steps; step++) {
+    const temperature = hot * (cold / hot) ** (step / steps);
+    const i = Math.floor(Math.random() * (n - 2));
+    const j = i + 2 + Math.floor(Math.random() * (n - i - 2));
+    const a = tour[i], b = tour[i + 1], c = tour[j], d = tour[(j + 1) % n];
+    const change = distance[a][c] + distance[b][d] - distance[a][b] - distance[c][d];
+    // better: always; worse: sometimes, and less and less
+    if (change <= 0 || Math.random() < Math.exp(-change / temperature)) {
+      for (let from = i + 1, to = j; from < to; from++, to--)
+        [tour[from], tour[to]] = [tour[to], tour[from]];
+      extra += change;
+      if (extra < 0) {
+        extra = 0;
+        best = [...tour];
+      }
+    }
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+Never return the last solution without keeping the **best** one seen: the search may have left it behind.
+
+<Origin who="S. Kirkpatrick, C. D. Gelatt Jr. and M. P. Vecchi" year="1983" title="Optimization by simulated annealing" venue="Science 220(4598):671–680" url="https://doi.org/10.1126/science.220.4598.671">
+  They used it at IBM to place the components of a chip. The rule to accept worse states comes from physics, from the algorithm of Metropolis and others (1953).
+</Origin>
+
+---
+
+## How good are they?
+
+We generated ten maps with 200 cities at random, in a square of 1,000 × 1,000, and calculated the average length of the tours:
+
+| Method | Length | Time |
+| :--- | ---: | ---: |
+| Cities in any order | 106,902 | – |
+| [From the spanning tree](./02-approximation-algorithms.mdx), ratio 2 | 14,394 | 0.8 ms |
+| Greedy: always the nearest city | 13,458 | 0.6 ms |
+| 2-opt, from any order | 11,940 | 1.5 ms |
+| Greedy, and then 2-opt | 11,583 | 1.3 ms |
+| Simulated annealing, 5 million steps | 10,974 | 515 ms |
+
+There are several lessons in this table. The only method with a guarantee is the worst one: the guarantee speaks of the worst case, not of the usual one. Improving a good solution is better than improving a bad one. And the last 5% costs hundreds of times more than everything before.
+
+It is a whole family. **Tabu search** remembers the last changes, so as not to undo them. **Genetic algorithms** keep many solutions, and combine pieces of the best ones. And **gradient descent**, with which neural networks are trained, is also a local search: it looks at the slope and takes a small step downwards, with millions of variables.
+
+---
+
+## When to use it
+
+- The problem is **hard**, and large: backtracking and branch and bound do not finish.
+- The conditions are **strange** and change: "Marta does not work on Tuesdays, unless…". It is enough to be able to measure a solution.
+- There is already a solution, and we want to **improve** it for as long as we have time.
+
+And do not use it if there is an exact and fast algorithm. Nobody should look for the shortest path with simulated annealing.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Too fast, too slow</strong></summary>
+
+  **Question:** What happens if the temperature is always very high? And if it is almost 0 from the beginning?
+
+  **Answer:** Very high, it accepts everything: it is a random walk, which does not improve. Almost 0, it accepts only improvements: it is hill climbing, and it stays in the first valley.
+
+</details>
+
+:::warning Common mistakes
+
+- **Calculating the whole cost at each step.** Calculate only what **changes**. With 200 cities, it is 4 distances instead of 200.
+- **Neighbors that do not allow you to reach everything.** If some solutions cannot be reached with the small changes, they will never be found.
+- **Trusting one execution.** With chance involved, run it several times, and look at the best, the average and the worst.
+- **Saying "optimal".** The result is the best **found**. To know how far it can be from the best, calculate a [lower bound](./02-approximation-algorithms.mdx#the-ratio).
+
+:::
+
+<RepoCode files={['approximation/LocalSearch.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. How many neighbors?</strong> With 100 cities, how many neighbors does a tour have with 2-opt, approximately?</summary>
+
+One for each pair of edges that do not touch: $100 \cdot 97 / 2 = 4{,}850$. In general, about $n^2 / 2$.
+
+</details>
+
+<details>
+<summary><strong>2. The probability.</strong> A change makes the solution 10 units worse. With what probability is it accepted with T = 10? And with T = 2?</summary>
+
+$e^{-1} \approx 37\%$, and $e^{-5} \approx 0.7\%$.
+
+</details>
+
+<details>
+<summary><strong>3. Queens.</strong> How would you solve the N-queens problem with local search?</summary>
+
+A solution: one queen per column, in any row. The cost: how many pairs attack each other. A neighbor: move one queen in its column. We look for cost 0. It works very well: with a million queens, in which backtracking has no chance, it finds a solution in a moment.
+
+</details>
+
+---
+
+## Key ideas
+
+- **Local search** begins with a complete solution and moves to better neighbors.
+- **2-opt** reverses a section of the tour: it removes the crossings, and is simple and fast.
+- It stops in a **local optimum**. To get out: start again, or accept worse solutions now and then.
+- **Simulated annealing** accepts them with a probability that goes down with the temperature.
+- There is no guarantee, but in practice it often gives the best results for large and irregular problems.

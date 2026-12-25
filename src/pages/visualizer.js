@@ -11,16 +11,21 @@ import {ALGORITHMS as SORTING} from '@site/src/practice/sorting';
 import {GRAPHS, GRAPH_ALGORITHMS, randomGraph} from '@site/src/visual/graphs';
 import {MAX_WORD, TABLE_ALGORITHMS, readCoins, readKnapsack, readWords} from '@site/src/visual/tables';
 import {SIZES, queens} from '@site/src/visual/queens';
+import {MAX_PATTERN, MAX_TEXT, TEXT_ALGORITHMS, readText} from '@site/src/visual/text';
+import {MAX_KEYS, START_KEYS, bTree, readKeys} from '@site/src/visual/btree';
 import Player from '@site/src/components/Visualizer/Player';
-import {Bars, BoardView, GraphView, Legend, TableView} from '@site/src/components/Visualizer/Views';
+import {Bars, BoardView, GraphView, Legend, TableView, TextView, TreeView} from '@site/src/components/Visualizer/Views';
 import styles from '@site/src/components/Visualizer/styles.module.css';
 
 const QUEENS = {queens: {name: 'N-queens', idea: 'Places a queen in each column. If there is no safe row, goes back and moves the previous one.', lesson: '/concepts/backtracking/classic-problems#n-queens'}};
+const TREES = {btree: {name: 'B-tree', idea: `Each node has up to ${MAX_KEYS} keys. When there is one too many, it splits, and the key in the middle goes up.`, lesson: '/concepts/advanced-data-structures/b-trees-and-indexes#growing-from-the-root'}};
 const GROUPS = [
   {id: 'sorting', label: 'Sorting', list: SORTING},
   {id: 'graphs', label: 'Graphs', list: GRAPH_ALGORITHMS},
   {id: 'tables', label: 'Dynamic programming', list: TABLE_ALGORITHMS},
   {id: 'board', label: 'Backtracking', list: QUEENS},
+  {id: 'text', label: 'Text', list: TEXT_ALGORITHMS},
+  {id: 'trees', label: 'B-trees', list: TREES},
 ];
 const groupOf = (name) => GROUPS.find((g) => Object.hasOwn(g.list, name));
 
@@ -106,6 +111,7 @@ const GRAPH_LEGEND = {
   bfs: [['key', 'being attended to'], ['swap', 'in the queue'], ['sorted', 'finished']],
   dfs: [['key', 'current call'], ['swap', 'call waiting'], ['sorted', 'finished']],
   topological: [['key', 'being done'], ['swap', 'ready'], ['sorted', 'done']],
+  scc: [['key', 'being visited'], ['swap', 'call waiting'], ['sorted', 'finished']],
   dijkstra: [['key', 'chosen now'], ['swap', 'provisional distance'], ['sorted', 'final distance']],
   prim: [['key', 'just added'], ['sorted', 'in the tree']],
   kruskal: [['key', 'ends of the edge'], ['sorted', 'in some tree']],
@@ -114,6 +120,7 @@ const GRAPH_TIPS = {
   bfs: [<>Before each step, say which node will leave the queue.</>, <>Do the same graph with <strong>depth-first search</strong>: which one reaches the farthest node first?</>],
   dfs: [<>Start at another node: the order changes, and so does the longest chain of calls.</>, <>Do the same graph with <strong>breadth-first search</strong>, and compare the marked edges.</>],
   topological: [<>Look for the moments with several tasks in the queue: they could be done at the same time, or in another order.</>],
+  scc: [<>In the first search, say which node will finish next.</>, <>In the second one, look at the arrows that enter each node: the search goes through them backwards.</>],
   dijkstra: [<>Before each step, say which node will be chosen: the smallest number that is not final yet.</>, <>Look for a node whose distance goes down twice.</>],
   prim: [<>Start at another node: the edges are chosen in another order, but the cost is the same.</>, <>Do the same graph with <strong>Kruskal</strong>, and compare the order.</>],
   kruskal: [<>Before each step, say if the edge will be accepted or rejected.</>, <>Do the same graph with <strong>Prim</strong>: the total is the same.</>],
@@ -121,7 +128,7 @@ const GRAPH_TIPS = {
 
 function GraphPanel({name, custom, setCustom}) {
   const algorithm = GRAPH_ALGORITHMS[name];
-  const kind = `${algorithm.directed ? 'd' : 'u'}${algorithm.weighted ? 'w' : ''}`;
+  const kind = `${algorithm.directed ? 'd' : 'u'}${algorithm.weighted ? 'w' : ''}${algorithm.cycles ? 'c' : ''}`;
   const graph = custom[kind] || GRAPHS[algorithm.graph];
   const [start, setStart] = useState(0);
   const from = Math.min(start, graph.nodes.length - 1);
@@ -146,7 +153,7 @@ function GraphPanel({name, custom, setCustom}) {
         </div>
         <p className={styles.muted}>When there are several options, the algorithm takes the first node in order.</p>
       </section>
-      <Tips topic={['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}>{GRAPH_TIPS[name].map((t, i) => <li key={i}>{t}</li>)}</Tips>
+      <Tips topic={name === 'scc' ? 'further' : ['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}>{GRAPH_TIPS[name].map((t, i) => <li key={i}>{t}</li>)}</Tips>
     </>
   );
 }
@@ -231,12 +238,93 @@ function QueensPanel() {
   );
 }
 
+// -- Text -------------------------------------------------------------------------------------
+
+function TextPanel({name, data, setData}) {
+  const algorithm = TEXT_ALGORITHMS[name];
+  const [values, setValues] = useState([data.text, data.pattern]);
+  const [error, setError] = useState('');
+  const frames = useMemo(() => algorithm.run(data), [algorithm, data]);
+  const use = (d) => { setData(d); setValues([d.text, d.pattern]); setError(''); };
+  const submit = (e) => {
+    e.preventDefault();
+    const d = readText(...values);
+    if (d) use(d); else setError(`Write a text of up to ${MAX_TEXT} letters or digits, and a pattern of up to ${MAX_PATTERN}, not longer than the text.`);
+  };
+  return (
+    <>
+      <section className={styles.card} aria-label={algorithm.name}>
+        <Heading algorithm={algorithm} />
+        <Player frames={frames} jump={{label: 'Next move', find: (f) => f.at === undefined}} counters={[['Comparisons', 'comparisons']]}>{(frame) => <TextView data={data} frame={frame} />}</Player>
+        <Legend items={[['sorted', 'matches'], ['wrong', 'does not match'], ...(name === 'kmp' ? [['compare', 'known: not compared again']] : [])]} />
+      </section>
+      <section className={styles.card} aria-label="Data">
+        <h2>The data</h2>
+        <form className={styles.fields} onSubmit={submit}>
+          {['Text', 'Pattern'].map((label, i) => (
+            <label key={label}><span>{label}</span><input type="text" autoComplete="off" autoCapitalize="none" value={values[i]} onChange={(e) => { setValues(values.map((v, k) => (k === i ? e.target.value : v))); setError(''); }} /></label>
+          ))}
+          <button type="submit" className="button button--secondary">Use them</button>
+        </form>
+        {error ? <p className={styles.error} role="alert">{error}</p> : null}
+        <div className={styles.kinds} style={{marginTop: '0.8rem'}}>
+          <button type="button" className="button button--secondary button--sm" onClick={() => use({text: 'aaaaaaaaaaaaaaab', pattern: 'aaaaaab'})}>The worst case</button>
+          <button type="button" className="button button--secondary button--sm" onClick={() => use({text: 'thequickbrownfox', pattern: 'fox'})}>Normal text</button>
+          <button type="button" className="button button--secondary button--sm" onClick={() => use(algorithm.data)}>The example of the lesson</button>
+        </div>
+      </section>
+      <Tips topic={name === 'kmp' ? 'further' : 'brute'}>
+        <li>Compare the total of comparisons of the two algorithms with the <strong>worst case</strong>, and then with the normal text.</li>
+        <li>In Knuth–Morris–Pratt, look at the position of the text: it never goes back.</li>
+      </Tips>
+    </>
+  );
+}
+
+// -- B-trees ------------------------------------------------------------------------------------
+
+function TreePanel({initial}) {
+  const [data, setData] = useState(readKeys(initial) || START_KEYS);
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const frames = useMemo(() => bTree(data), [data]);
+  const use = (d) => { setData(d); setError(''); };
+  return (
+    <>
+      <section className={styles.card} aria-label="B-tree">
+        <Heading algorithm={TREES.btree} />
+        <Player frames={frames} jump={{label: 'Next split', find: (f) => f.split}}>{(frame) => <TreeView frame={frame} />}</Player>
+        <Legend items={[['key', 'where we are'], ['sorted', 'new key'], ['wrong', 'one key too many'], ['compare', 'the two halves']]} />
+      </section>
+      <section className={styles.card} aria-label="Data">
+        <h2>The keys</h2>
+        <div className={styles.kinds}>
+          <button type="button" className="button button--secondary button--sm" onClick={() => use(Array.from({length: 20}, (_, i) => i + 1))}>From 1 to 20, in order</button>
+          <button type="button" className="button button--secondary button--sm" onClick={() => use(random(20))}>From 1 to 20, at random</button>
+          <button type="button" className="button button--secondary button--sm" onClick={() => use(START_KEYS)}>The first ones</button>
+        </div>
+        <form className={styles.own} onSubmit={(e) => { e.preventDefault(); const d = readKeys(text); if (d) use(d); else setError('Write up to 24 whole numbers from 0 to 99.'); }}>
+          <label><span>Your own keys</span><input type="text" value={text} placeholder="40 7 12 55 31" onChange={(e) => { setText(e.target.value); setError(''); }} /></label>
+          <button type="submit" className="button button--secondary">Use them</button>
+        </form>
+        {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      </section>
+      <Tips topic="advanced">
+        <li>Before each split, say which key will go up.</li>
+        <li>Look for the moment when the tree becomes one level taller: it is always at the root.</li>
+        <li>With the keys <strong>in order</strong>, look at how full the leaves on the left are.</li>
+      </Tips>
+    </>
+  );
+}
+
 // -- Page ------------------------------------------------------------------------------------
 
 export default function VisualizerPage() {
   const [name, setName] = useState('insertion');
   const [initial, setInitial] = useState(null);
   const [custom, setCustom] = useState({}); // random graphs, shared by the algorithms of the same kind
+  const [search, setSearch] = useState(TEXT_ALGORITHMS.kmp.data); // the same text for both algorithms
   const group = groupOf(name);
 
   useEffect(() => {
@@ -257,7 +345,7 @@ export default function VisualizerPage() {
   };
 
   return (
-    <Layout title="Visualizer" description="See the algorithms of the course step by step, forwards and backwards, with your own data: sorting, breadth-first and depth-first search, Dijkstra, Prim, Kruskal, dynamic programming tables and n-queens.">
+    <Layout title="Visualizer" description="See the algorithms of the course step by step, forwards and backwards, with your own data: sorting, breadth-first and depth-first search, Dijkstra, Prim, Kruskal, dynamic programming tables, n-queens, searching in text and B-trees.">
       <main className={styles.main}>
         <h1>Visualizer</h1>
         <p className={styles.intro}>The algorithms of the course, step by step, with the example of the lesson or with your own data. Before each step, try to say what will happen.</p>
@@ -273,6 +361,8 @@ export default function VisualizerPage() {
         {group.id === 'graphs' ? <GraphPanel key={GRAPH_ALGORITHMS[name].graph} name={name} custom={custom} setCustom={setCustom} /> : null}
         {group.id === 'tables' ? <TablePanel key={`${name} ${initial || ''}`} name={name} initial={initial} /> : null}
         {group.id === 'board' ? <QueensPanel /> : null}
+        {group.id === 'text' ? <TextPanel name={name} data={search} setData={setSearch} /> : null}
+        {group.id === 'trees' ? <TreePanel key={initial || ''} initial={initial} /> : null}
       </main>
     </Layout>
   );

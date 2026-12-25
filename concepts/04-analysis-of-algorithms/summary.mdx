@@ -1,7 +1,7 @@
 ---
 title: "Summary: Analysis of Algorithms"
 sidebar_label: Summary
-sidebar_position: 6.5
+sidebar_position: 7.5
 tags: [Summary, Complexity, Asymptotic Notation]
 description: "Chapter 4 summary: key ideas, complexity classes, loop patterns, useful formulas, and searching."
 ---
@@ -16,6 +16,7 @@ Everything on one page, to review the chapter before moving on. Each section lin
 - $T(n)$ is obtained by **counting** elementary operations; when the cost depends on the data, we distinguish the **best**, **worst** and **average** cases ([Complexity Analysis](../04-analysis-of-algorithms/02-complexity-analysis.mdx)).
 - **Asymptotic notation** keeps only the growth rate: $O$ is an upper bound, $\Omega$ a lower bound and $\Theta$ an exact order ([Asymptotic Notation](../04-analysis-of-algorithms/03-asymptotic-notation.mdx)).
 - With the same elementary operations, the language and the hardware change only the **constant**, not the complexity (principle of invariance). Another data structure may change it ([Growth Rates](../04-analysis-of-algorithms/04-growth-rates.mdx)).
+- When an operation is almost always cheap and sometimes very expensive, its **amortized** cost shares the total of any sequence among all of them. It is not an average with probabilities: it always holds ([Amortized Analysis](./07-amortized-analysis.mdx)).
 
 ## Complexity classes
 

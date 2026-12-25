@@ -38,7 +38,7 @@ The number (`n`) is only the visible text. `npm run check` fails if an id is rep
 2. One `chapter(...)` line in `sidebars.js`: label with its number, folder and slug.
 3. Its card in `CHAPTERS` of `src/pages/index.js` (eyebrow "Part … · Chapter N", title, topics and `to: '/concepts/<slug>'`), and its icon and accent in `src/components/Icon.jsx`.
 4. Its section in `concepts/00-index.mdx`.
-5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 1 to 13 and calls folder 14 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `12-synthesis`, "Choosing a Technique").
+5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers folders 1 to 19 as chapters and calls folder 20 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `12-synthesis`, "Choosing a Technique", or `16-graphs-text-and-geometry`, which has a comma).
 6. Text that mentions the chapter number ("Chapter 13 summary…") in the descriptions of its pages, and the visible numbers of its exercises (`5.3.` and `n="5.3"`); their ids do not change.
 7. The README (content tree).
 
@@ -88,7 +88,7 @@ When the three programs must not print the same (an overflow that only exists in
 
 The questions of `/practice` are made in the browser by `src/practice/`. Each type is an object `{id, topic, title, lesson, make(rng)}`:
 
-1. Write it in the file of its area (`analysis.js`, `structures.js`, `sorting.js`, `techniques.js`, `maths.js`), or add a statement to the lists of `bank.js`. Exported generators are found by themselves.
+1. Write it in the file of its area (`analysis.js`, `structures.js`, `sorting.js`, `techniques.js`, `maths.js`, `further.js`), or add a statement to the lists of `bank.js`. Exported generators are found by themselves.
 2. Calculate the answer with the algorithm of the lesson (same tie-breaking, same rounding), never by hand. Each wrong option should come from a real mistake, and say which one in `why`.
 3. `npm test` checks every type with hundreds of seeds: one right answer, different options, links that exist. If there is another way of calculating the answer, add it to `tests/practice.test.mjs`.
 
@@ -96,9 +96,9 @@ The page of a lesson, or of a summary, offers questions at its end if it is in `
 
 Changing a generator changes the questions of the exam codes already created: the page warns about it. The traces of `sorting.js` also feed `/visualizer`.
 
-The other algorithms of the visualizer are recorded in `src/visual/` (`graphs.js`, `tables.js`, `queens.js`), starting with the example of their lesson, and drawn by `src/components/Visualizer/`. If the example of a lesson changes, change it there too: `tests/visualizer.test.mjs` compares the results. The lessons link to `/visualizer?algorithm=…`.
+The other algorithms of the visualizer are recorded in `src/visual/` (`graphs.js`, `tables.js`, `queens.js`, `text.js`, `btree.js`), starting with the example of their lesson, and drawn by `src/components/Visualizer/`. If the example of a lesson changes, change it there too: `tests/visualizer.test.mjs` compares the results. The lessons link to `/visualizer?algorithm=…`.
 
-The topics of the exam codes are positions in `TOPICS`: add new ones at the end.
+The topics of the exam codes are positions in `TOPICS`: add new ones at the end. Those of the chapters of Part V and chapter 14 have `further: true`, and are only asked if the reader chooses them.
 
 The study paths are in `src/data/studyPaths.js`; the test checks that every step exists and that the prerequisites go first.
 

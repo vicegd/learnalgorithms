@@ -4,7 +4,7 @@
  * Sidebar of the course, organized in parts. Each chapter is a folder of
  * concepts/, and its lessons are generated from the files of that folder.
  *
- * To add a chapter: create its folder (for example concepts/14-graph-algorithms)
+ * To add a chapter: create its folder (for example concepts/18-new-chapter)
  * with numbered lessons and exercises, summary.mdx, proofs.mdx and references.mdx, and add
  * one `chapter(...)` line to the right part below. Folder number prefixes do not
  * appear in the URLs, so renumbering chapters never breaks links.
@@ -81,9 +81,19 @@ const sidebars = {
     part('Part IV. Execution Models', [
       chapter('13. Parallel Algorithms', '13-parallel-algorithms', '/parallel-algorithms',
         "Using several processors at once: concurrency and parallelism, processes, threads and tasks, the Java Fork/Join framework for parallel divide and conquer, sequential thresholds, and how to measure and predict performance with speedup, efficiency and Amdahl's law."),
+      chapter('14. Large Data and Online Decisions', '14-large-data-and-online-decisions', '/large-data-and-online-decisions',
+        'What changes when the data does not fit in memory, passes only once, or is not known in advance: the cost of moving blocks, external sorting and MapReduce, sampling, frequent elements and Bloom filters, and online algorithms such as the LRU cache.'),
+    ]),
+    part('Part V. Going Further', [
+      chapter('15. Advanced Data Structures', '15-advanced-data-structures', '/advanced-data-structures',
+        'Structures that solve a specific problem very well: search trees that balance themselves with rotations, B-trees and the indexes of databases, Fenwick and segment trees for ranges that change, and tries for words with the same beginning.'),
+      chapter('16. Graphs, Text and Geometry', '16-graphs-text-and-geometry', '/graphs-text-and-geometry',
+        'Classic problems beyond the basic course: strongly connected components, maximum flow, minimum cut and matching, searching in text with Knuth-Morris-Pratt and Rabin-Karp, and the convex hull and the closest pair of points.'),
+      chapter('17. Randomness and Approximation', '17-randomness-and-approximation', '/randomness-and-approximation',
+        'What we gain by giving up certainty or perfection: Las Vegas and Monte Carlo algorithms, testing whether a number is prime, approximation algorithms with a guarantee, and local search with simulated annealing.'),
     ]),
     part('Appendices', [
-      chapter('A. Mathematical Background', '14-mathematical-background', '/mathematical-background',
+      chapter('A. Mathematical Background', '20-mathematical-background', '/mathematical-background',
         'The mathematics used throughout the course, from the beginning and with explanations of where each fact comes from: powers and functions; logic, sets and proofs; counting and probability; sums, logarithms and factorials; mathematical induction, proofs of correctness and loop invariants; and the methods to solve recurrences.'),
       'glossary',
     ]),

@@ -1,0 +1,213 @@
+---
+title: "Amortized Analysis: Sharing the Expensive Operations"
+sidebar_label: Amortized Analysis
+sidebar_position: 7
+tags: [Analysis, Amortized Cost, Dynamic Array, Binary Counter, Accounting Method]
+prerequisites:
+  - /concepts/analysis-of-algorithms/complexity-analysis
+  - /concepts/analysis-of-algorithms/asymptotic-notation
+  - /concepts/first-steps/arrays-and-linked-lists
+description: "When an operation is almost always cheap and sometimes very expensive: how to calculate its real cost in a sequence, with three methods and no probabilities."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+
+# Amortized Analysis: Sharing the Expensive Operations
+
+A coffee machine costs 300 euros. Nobody says that the first coffee costs 300 and the others nothing. If you are going to make 3,000, each one carries 10 cents of the machine. The expense happened on one day, but it is **shared** among all of them.
+
+With some operations it is the same. Adding to a dynamic array almost always costs one step, and now and then, it has to copy everything. To say "$O(n)$ in the worst case" is true, and gives a very wrong idea of a program that adds a million elements.
+
+:::note What you will learn in this lesson
+- What the **amortized cost** is, and why it is not the average case.
+- Two ways of calculating it: adding everything up, and **saving in advance**.
+- How to recognize it in code that looks quadratic and is not.
+- When it is not good enough.
+:::
+
+***
+
+## The cost of a sequence
+
+The **amortized cost** of an operation is the total cost of a sequence of $n$ operations, in the **worst case**, divided by $n$.
+
+There are no probabilities anywhere. Compare it with its neighbors:
+
+| | What it promises |
+| :--- | :--- |
+| Worst case | No operation costs more than this |
+| Average case | Usually, if the inputs are like we suppose, it costs this |
+| **Amortized cost** | $n$ operations never cost more than $n$ times this, **whatever happens** |
+
+One operation may be much more expensive. But if it is, it is because many cheap ones came before to pay for it.
+
+***
+
+## An example: the counter
+
+The counter of kilometers of a car almost always moves only its last wheel. From 0999 to 1000, all four move. How many wheels move per kilometer?
+
+Let us take a counter in binary, in which each position is 0 or 1. To add one, change the ones at the end to zeros, and the first zero to a one:
+
+<CodeTabs id="binary-counter">
+
+```java
+// adds one to the counter (bits[0] is the last digit); returns how many bits change
+int increment(boolean[] bits) {
+    int i = 0;
+    while (i < bits.length && bits[i]) {
+        bits[i] = false;    // 1 becomes 0, and we carry one
+        i++;
+    }
+    if (i == bits.length) return i;    // it was full: back to zero
+    bits[i] = true;
+    return i + 1;
+}
+```
+
+```python
+# adds one to the counter (bits[0] is the last digit); returns how many bits change
+def increment(bits: list[bool]) -> int:
+    i = 0
+    while i < len(bits) and bits[i]:
+        bits[i] = False    # 1 becomes 0, and we carry one
+        i += 1
+    if i == len(bits):
+        return i    # it was full: back to zero
+    bits[i] = True
+    return i + 1
+```
+
+```javascript
+// adds one to the counter (bits[0] is the last digit); returns how many bits change
+function increment(bits) {
+  let i = 0;
+  while (i < bits.length && bits[i]) {
+    bits[i] = false;    // 1 becomes 0, and we carry one
+    i++;
+  }
+  if (i === bits.length) return i;    // it was full: back to zero
+  bits[i] = true;
+  return i + 1;
+}
+```
+
+</CodeTabs>
+
+| From | To | Bits that change | Total so far |
+| :---: | :---: | ---: | ---: |
+| 0000 | 0001 | 1 | 1 |
+| 0001 | 0010 | 2 | 3 |
+| 0010 | 0011 | 1 | 4 |
+| 0011 | 0100 | 3 | 7 |
+| 0100 | 0101 | 1 | 8 |
+| 0101 | 0110 | 2 | 10 |
+| 0110 | 0111 | 1 | 11 |
+| 0111 | 1000 | 4 | 15 |
+
+With numbers of $\log_2 n$ bits, one increment can change all of them. So counting up to $n$ costs $O(n \log n)$. It is true, but the table shows less: 15 changes for 8 increments, not 32.
+
+### First method: add everything up
+
+Look at the columns instead of the rows. The last bit changes **every** time: $n$ changes. The previous one, every two: $n/2$. The next one, $n/4$:
+
+$$
+n + \frac{n}{2} + \frac{n}{4} + \frac{n}{8} + \dots \lt 2n
+$$
+
+In total, fewer than $2n$. The amortized cost of an increment is **less than 2**, whatever the number of bits. It is called the **aggregate** method.
+
+### Second method: pay in advance
+
+Now imagine that each change costs a coin, and that we charge **2 coins** for each increment. Each increment changes at most **one** bit from 0 to 1, the last one it touches. One coin pays for that change. The other one is left **on top of that bit**.
+
+When a later increment has to change that 1 back to 0, there is a coin waiting on it. All the zeros in the chain are already paid for, however many there are. The money never runs out, so 2 coins per operation are enough: the amortized cost is at most 2.
+
+It is the **accounting** method. The cheap operations pay a little more than they cost, and the savings pay for the expensive ones. The only rule is that the balance can never be negative.
+
+There is a third one, the **potential** method, which measures the savings with a function of the state of the structure. The [proofs](./proofs.mdx#adding-to-a-dynamic-array-has-a-constant-amortized-cost) of the chapter use all three with the dynamic array.
+
+***
+
+## The dynamic array, again
+
+When there is no space left, copy everything to an array **twice** as large. With the accounting method: charge 3 coins for each addition. One is for writing the element. The other two are saved. When an array of size $n$ is full, the $n/2$ elements added since the last copy have saved 2 each: $n$ coins, just enough to copy the $n$ elements.
+
+And if it grew by 1,000 positions each time, instead of doubling? The copies would cost 1,000, 2,000, 3,000…: for $n$ elements, about $n^2 / 2{,}000$. It is **quadratic**. The array has to grow in proportion to its size. It may be double or 50% more (as `ArrayList` in Java), but not a constant.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Shrinking</strong></summary>
+
+  **Question:** To save memory, we reduce the array to half as soon as half of it is empty. Is the cost still amortized constant?
+
+  **Answer:** No. With an array of 8 that is full, add one (it grows to 16, copying 8), remove one (it is half empty: it shrinks, copying 8), add one… **Every** operation copies everything. The solution is to leave a margin: shrink only when **three quarters** are empty.
+
+</details>
+
+***
+
+## Loops that look quadratic
+
+The idea is also useful for ordinary code. When you see a `while` inside a `for`, do not multiply without thinking. Ask **how many times the inner loop can run in total**:
+
+- In a [sliding window](../06-brute-force/02-avoiding-repeated-work.mdx) of variable size, the start only moves forward: $n$ times in total, not per turn.
+- In the [convex hull](../16-graphs-text-and-geometry/04-points-in-the-plane.mdx), each point leaves the stack once at most.
+- In [Knuth–Morris–Pratt](../16-graphs-text-and-geometry/03-searching-in-text.mdx), a counter cannot go down more times than it has gone up.
+- In a [depth-first search](../02-trees-and-graphs/03-graphs.mdx), the loop over the neighbors goes through each edge a constant number of times: $O(n + m)$, not $O(n \cdot m)$.
+
+There is always the same argument underneath: **something is spent that had to be earned before**.
+
+***
+
+## When it is not enough
+
+The amortized cost is a promise about the **sum**. If each separate operation matters, it is not good enough:
+
+- a game that must draw 60 images per second cannot stop for 50 ms to copy an array;
+- the brakes of a car cannot be fast "over a sequence";
+- a server with thousands of users does not want one of them to wait for all the others.
+
+There, we need structures with a guarantee for **each** operation, such as a [balanced tree](../15-advanced-data-structures/01-balanced-trees.mdx), or sharing the work: instead of copying everything at once, copy two elements in each operation.
+
+:::warning Common mistakes
+
+- **Confusing it with the average case.** Here there are no usual inputs or luck. The promise is for any sequence.
+- **Multiplying the worst case by the number of operations.** The bound is correct, but it may be far from reality.
+- **Amortizing a single operation.** "This addition costs $O(1)$ amortized" says nothing about **that** addition, which may be the one that copies a million elements.
+
+:::
+
+***
+
+## Self-check
+
+<details>
+<summary><strong>1. Decimal.</strong> In a normal counter, with digits from 0 to 9, how many wheels move per kilometer, on average over a long distance?</summary>
+
+$1 + \frac{1}{10} + \frac{1}{100} + \dots = \frac{10}{9} \approx 1.11$.
+
+</details>
+
+<details>
+<summary><strong>2. A queue with two stacks.</strong> We add to the first one. To remove, take from the second; if it is empty, first move everything from the first one. How many coins do we charge for each addition?</summary>
+
+**3**: one to enter the first stack, and two saved for leaving it and entering the second one. Removing pays its own coin. So both are amortized constant.
+
+</details>
+
+<details>
+<summary><strong>3. Every hundred.</strong> A structure takes 1 step per operation, except every 100 operations, when it reorganizes itself in $n$ steps. Is it amortized constant?</summary>
+
+No. Each group of 100 operations costs about $100 + n$: $n/100$ per operation, which is $O(n)$. For it to be constant, the reorganizations should become rarer as $n$ grows.
+
+</details>
+
+***
+
+## Key ideas
+
+- The **amortized cost** shares the total cost of a sequence, in the worst case, among its operations.
+- **Aggregate** method: add everything up and divide. **Accounting** method: the cheap operations save for the expensive ones.
+- Doubling an array is amortized constant; growing by a fixed amount is not.
+- In nested loops, count how many times the inner one runs **in total**.
+- It is a guarantee for the sum, not for each operation.

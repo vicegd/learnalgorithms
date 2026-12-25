@@ -171,7 +171,7 @@ There are several classic variants of the merging phase: **direct merge** (runs 
 - The simple algorithms are $O(n^2)$ (insertion and bubble with sentinel are linear on sorted data); the efficient ones are $O(n \log n)$ (Quicksort only on average, and Shellsort depending on its gaps); counting sort and radix sort are linear for suitable keys.
 - Measurements confirm the theory: doubling $n$ quadruples the time of the simple algorithms and roughly doubles that of the efficient ones. The differences between both families become enormous as $n$ grows.
 - Choose according to the size, the initial order of the data, the need for stability, the available memory and the cost of moves, and prefer the library implementation in real programs.
-- **External sorting** handles data that does not fit in memory, by generating sorted runs and merging them with sequential accesses.
+- **External sorting** handles data that does not fit in memory, by generating sorted runs and merging them with sequential accesses. [Chapter 14](../14-large-data-and-online-decisions/01-data-that-does-not-fit.mdx) has its code and its cost.
 
 ---
 

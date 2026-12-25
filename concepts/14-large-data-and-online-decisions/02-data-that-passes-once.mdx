@@ -1,0 +1,356 @@
+---
+title: "Data That Passes Only Once"
+sidebar_label: Data Streams
+sidebar_position: 2
+tags: [Streaming, Sampling, Reservoir Sampling, Bloom Filter, Misra-Gries, Large Data]
+prerequisites:
+  - /concepts/first-steps/hash-tables
+  - /concepts/mathematical-background/counting-and-probability
+description: "Algorithms that see each piece of data once and remember very little: fair samples, the most frequent elements, and Bloom filters."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigBloom from './img/bloom-filter.svg';
+
+# Data That Passes Only Once
+
+A router sees millions of packets per second. A web receives clicks without stopping. A sensor sends one measurement after another. We cannot keep everything, and what has passed does not come back. It is a **data stream**.
+
+What can be calculated like this? The maximum and the average, of course: two or three variables are enough. But there is much more, and some of it seems impossible at first sight.
+
+:::note What you will learn in this lesson
+- How to choose a **fair sample** without knowing how much data there will be.
+- How to find the **most frequent** elements with a handful of counters.
+- How a **Bloom filter** remembers millions of elements with about 10 bits each, in exchange for a small error.
+- When an approximate answer is worth more than an exact one.
+:::
+
+---
+
+## A fair sample
+
+**Problem.** From all the visits of the day, choose 100 at random, so that all of them have the same probability of being chosen. If we knew that there would be a million, it would be easy. But the stream does not say when it is going to end.
+
+Begin with one element. Keep the first. When the second arrives, replace it with probability 1/2. When the third does, with probability 1/3. In general, the $i$-th one takes the place with probability $1/i$.
+
+Is it fair? The last one, number $n$, stays with probability $1/n$. And any previous one? It was chosen with probability $1/i$, and then it survived all the others:
+
+$$
+\frac{1}{i} \cdot \frac{i}{i+1} \cdot \frac{i+1}{i+2} \cdots \frac{n-1}{n} = \frac{1}{n}
+$$
+
+Everything cancels out, and all of them have the same probability. At **every** moment, whenever the stream stops. For a sample of $k$, it is the same with $k$ places:
+
+<CodeTabs id="reservoir-sampling">
+
+```java showLineNumbers
+// k elements of the stream, all with the same probability
+List<Integer> sample(Iterator<Integer> stream, int k, Random random) {
+    List<Integer> chosen = new ArrayList<>();
+    int seen = 0;
+    while (stream.hasNext()) {
+        int value = stream.next();
+        seen++;
+        if (chosen.size() < k) {
+            chosen.add(value);                  // the first k, always
+        } else {
+            int place = random.nextInt(seen);   // from 0 to seen - 1
+            if (place < k) chosen.set(place, value);    // probability k / seen
+        }
+    }
+    return chosen;
+}
+```
+
+```python showLineNumbers
+import random
+
+# k elements of the stream, all with the same probability
+def sample(stream, k: int) -> list[int]:
+    chosen = []
+    for seen, value in enumerate(stream, start=1):
+        if len(chosen) < k:
+            chosen.append(value)              # the first k, always
+        else:
+            place = random.randrange(seen)    # from 0 to seen - 1
+            if place < k:
+                chosen[place] = value         # probability k / seen
+    return chosen
+```
+
+```javascript showLineNumbers
+// k elements of the stream, all with the same probability
+function sample(stream, k) {
+  const chosen = [];
+  let seen = 0;
+  for (const value of stream) {
+    seen++;
+    if (chosen.length < k) {
+      chosen.push(value);    // the first k, always
+    } else {
+      const place = Math.floor(Math.random() * seen);    // from 0 to seen - 1
+      if (place < k) chosen[place] = value;              // probability k / seen
+    }
+  }
+  return chosen;
+}
+```
+
+</CodeTabs>
+
+It is called **reservoir sampling**. It costs $O(n)$ time and $O(k)$ memory. And a sample is worth a lot: with 1,000 elements chosen fairly, a percentage is estimated with an error of about 3 points, whether the stream has a hundred thousand elements or a trillion.
+
+<Origin who="Jeffrey S. Vitter" year="1985" title="Random sampling with a reservoir" venue="ACM Transactions on Mathematical Software 11(1):37–57" url="https://doi.org/10.1145/3147.3165">
+  Vitter attributes the basic version to Alan Waterman, and gives a faster one that skips elements without looking at them.
+</Origin>
+
+---
+
+## The most frequent ones
+
+**Problem.** Which addresses send more than a tenth of all the traffic? With a counter per address, we would need millions of them.
+
+Think of a vote. If a candidate has **more than half** of the votes, we can throw away pairs of votes for different people, and that candidate will still win: each pair takes away at most one of their votes. With $k - 1$ counters we can do the same in groups of $k$ different elements:
+
+- if the element has a counter, add one;
+- if it does not, and there is a free counter, use it;
+- if there is none, **subtract one from all**, and free those that reach zero.
+
+<CodeTabs id="misra-gries">
+
+```java showLineNumbers
+// candidates to appear more than n / k times, with only k - 1 counters
+Map<String, Integer> frequent(Iterable<String> stream, int k) {
+    Map<String, Integer> counters = new TreeMap<>();
+    for (String x : stream) {
+        if (counters.containsKey(x) || counters.size() < k - 1) {
+            counters.merge(x, 1, Integer::sum);
+        } else {
+            counters.replaceAll((key, count) -> count - 1);    // k different ones go away
+            counters.values().removeIf(count -> count == 0);
+        }
+    }
+    return counters;
+}
+```
+
+```python showLineNumbers
+# candidates to appear more than n / k times, with only k - 1 counters
+def frequent(stream, k: int) -> dict[str, int]:
+    counters = {}
+    for x in stream:
+        if x in counters or len(counters) < k - 1:
+            counters[x] = counters.get(x, 0) + 1
+        else:
+            # k different ones go away
+            counters = {key: count - 1 for key, count in counters.items() if count > 1}
+    return dict(sorted(counters.items()))
+```
+
+```javascript showLineNumbers
+// candidates to appear more than n / k times, with only k - 1 counters
+function frequent(stream, k) {
+  const counters = new Map();
+  for (const x of stream) {
+    if (counters.has(x) || counters.size < k - 1) {
+      counters.set(x, (counters.get(x) ?? 0) + 1);
+    } else {
+      for (const [key, count] of counters) {    // k different ones go away
+        if (count === 1) counters.delete(key);
+        else counters.set(key, count - 1);
+      }
+    }
+  }
+  return counters;
+}
+```
+
+</CodeTabs>
+
+**Why does it work?** Each subtraction removes $k$ elements at once: one from each of the $k - 1$ counters, and the one that has just arrived. With $n$ elements there can be at most $n/k$ subtractions. So an element that appears **more than** $n/k$ times cannot disappear.
+
+The opposite is not true. An element that survives is only a **candidate**, and its counter may be lower than its real number of appearances. If the exact answer matters and the data can be read again, a second pass counts the few candidates.
+
+<Origin who="Jayadev Misra and David Gries" year="1982" title="Finding repeated elements" venue="Science of Computer Programming 2(2):143–152" url="https://doi.org/10.1016/0167-6423(82)90012-0">
+  With k = 2 it is the majority vote of Robert Boyer and J Strother Moore, the simplest solution to the <a href="/concepts/divide-and-conquer/majority-mode-and-median#the-majority-element">majority element</a>.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Follow it</strong></summary>
+
+  **Question:** With $k = 3$, what counters remain after `a b a c a d`?
+
+  **Answer:** a: 1; b: 1; a: 2; *c* arrives and there are no free counters, so everything loses one: only a: 1 is left; a: 2; d: 1. In the end, **a: 2, d: 1**. The *a* appears 3 times, more than 6/3 = 2, and it is there. The *d* is there only because it arrived late.
+
+</details>
+
+---
+
+## Bloom filters: remembering without storing
+
+**Problem.** A browser wants to warn you if a page is on a list of millions of dangerous addresses. Storing the list takes up too much memory, and asking a server about every page is slow and says a lot about you.
+
+A **Bloom filter** is an array of bits, all of them 0 at the beginning, and several hash functions:
+
+- to **add** an element, calculate its positions, one per function, and set those bits to 1;
+- to **ask** about an element, look at its positions. If any of them is 0, it was **never** added. If all of them are 1, it was **probably** added.
+
+<Figure caption="A Bloom filter with 16 bits and 3 functions. “cat” and “dog” have been added. “cow” finds a 0, so it is not there. “hen” finds three ones that others set: a false positive.">
+  <FigBloom />
+</Figure>
+
+<CodeTabs id="bloom-filter">
+
+```java showLineNumbers
+class BloomFilter {
+    private final boolean[] bits;    // in a real one, 8 of them in each byte
+    private final int functions;
+
+    BloomFilter(int size, int functions) {
+        bits = new boolean[size];
+        this.functions = functions;
+    }
+
+    void add(String text) {
+        for (int i = 1; i <= functions; i++) bits[position(text, i)] = true;
+    }
+
+    // false: surely not. true: probably yes
+    boolean mayContain(String text) {
+        for (int i = 1; i <= functions; i++)
+            if (!bits[position(text, i)]) return false;
+        return true;
+    }
+
+    // a different function for each i
+    private int position(String text, int i) {
+        int h = i * 0x9E3779B1;
+        for (char c : text.toCharArray()) h = (h ^ c) * 16777619;
+        h ^= h >>> 15;
+        return Integer.remainderUnsigned(h, bits.length);
+    }
+}
+```
+
+```python showLineNumbers
+class BloomFilter:
+    def __init__(self, size, functions):
+        self.bits = [False] * size    # in a real one, 8 of them in each byte
+        self.functions = functions
+
+    def add(self, text):
+        for i in range(1, self.functions + 1):
+            self.bits[self._position(text, i)] = True
+
+    # False: surely not. True: probably yes
+    def may_contain(self, text):
+        return all(self.bits[self._position(text, i)] for i in range(1, self.functions + 1))
+
+    # a different function for each i
+    def _position(self, text, i):
+        h = i * 0x9E3779B1 & 0xFFFFFFFF
+        for c in text:
+            h = (h ^ ord(c)) * 16777619 & 0xFFFFFFFF
+        h ^= h >> 15
+        return h % len(self.bits)
+```
+
+```javascript showLineNumbers
+class BloomFilter {
+  constructor(size, functions) {
+    this.bits = new Array(size).fill(false);    // in a real one, 8 of them in each byte
+    this.functions = functions;
+  }
+
+  add(text) {
+    for (let i = 1; i <= this.functions; i++) this.bits[this.position(text, i)] = true;
+  }
+
+  // false: surely not. true: probably yes
+  mayContain(text) {
+    for (let i = 1; i <= this.functions; i++)
+      if (!this.bits[this.position(text, i)]) return false;
+    return true;
+  }
+
+  // a different function for each i
+  position(text, i) {
+    let h = Math.imul(i, 0x9E3779B1);
+    for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    h ^= h >>> 15;
+    return (h >>> 0) % this.bits.length;
+  }
+}
+```
+
+</CodeTabs>
+
+It never forgets anything that was added: there are no false negatives. The false positives depend on the space. With **10 bits per element** and 7 functions, the theory says 0.8%. We added 100,000 addresses to the filter of this lesson, and asked about another 100,000: it was wrong with 819, a 0.8%. The filter takes up 122 KB; the addresses, about 2.6 MB.
+
+So it is used as a **first filter**: if it says no, we are done, without looking at the slow place. If it says yes, we check. Many databases have one for each file on the disk, to avoid opening those that do not have the key.
+
+<Origin who="Burton H. Bloom" year="1970" title="Space/time trade-offs in hash coding with allowable errors" venue="Communications of the ACM 13(7):422–426" url="https://doi.org/10.1145/362686.362692">
+  His example was a program that hyphenates words. For most words a rule is enough, and only the exceptions have to be looked up on the disk.
+</Origin>
+
+---
+
+## Approximate, on purpose
+
+The three algorithms have something in common: they give up **a little precision** to use very little memory. There is a whole family like them. The best known is **HyperLogLog**, which estimates how many **different** elements there are in a stream with an error of about 2% and less than 2 KB. The idea: if we turn each element into a random number in binary, the more different elements there are, the longer the longest run of initial zeros that we will see.
+
+| Question | Exact | Approximate |
+| :--- | :--- | :--- |
+| What percentage of visits comes from phones? | Two counters | Not necessary |
+| Which are typical visits? | Keep all of them | **Sample**, $O(k)$ |
+| Which ones appear the most? | One counter per element | **Misra–Gries**, $k - 1$ counters |
+| Have I seen this one? | A hash set | **Bloom filter**, 10 bits per element |
+| How many different ones are there? | A hash set | **HyperLogLog**, less than 2 KB |
+
+Two of them, the sample and the filter, use chance. The next step in that direction is the lesson on [randomized algorithms](../17-randomness-and-approximation/01-randomized-algorithms.mdx).
+
+:::warning Common mistakes
+
+- **Taking the first ones as a sample.** The first 1,000 visits of the day are those of the small hours.
+- **Removing elements from a Bloom filter** by setting their bits to 0. They may belong to other elements, which would disappear.
+- **Filling a Bloom filter beyond its size.** With twice the elements it was designed for, the errors go up much more than twice.
+- **Using them with little data.** A hash set with ten thousand elements fits anywhere, and does not make mistakes.
+
+:::
+
+<RepoCode files={['largedata/Streams.java', 'largedata/BloomFilter.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Probabilities.</strong> With a sample of 10, what is the probability that element number 50 enters? And that it is still there when 200 have passed?</summary>
+
+It enters with probability $10/50 = 1/5$. At the end, all have the same: $10/200 = 1/20$.
+
+</details>
+
+<details>
+<summary><strong>2. A majority?</strong> With <em>k</em> = 2, the algorithm ends with a counter for "a". Does "a" have more than half of the votes?</summary>
+
+Not necessarily. If there **is** a majority, it is "a". To know whether there is one, count "a" in a second pass.
+
+</details>
+
+<details>
+<summary><strong>3. What it says.</strong> A Bloom filter answers "no" for a name of user. Can we create the account without asking the database?</summary>
+
+Yes, if all the existing names were added to the filter: a "no" is always right. With a "yes", we have to ask, because it may be a false positive.
+
+</details>
+
+---
+
+## Key ideas
+
+- In a **stream**, each element is seen once and there is no memory for all of them.
+- **Reservoir sampling** keeps a fair sample at every moment.
+- **Misra–Gries** finds every element that appears more than $n/k$ times, with $k - 1$ counters.
+- A **Bloom filter** answers "surely not" or "probably yes" with a few bits per element.
+- Accepting a small, known error can reduce the memory thousands of times.

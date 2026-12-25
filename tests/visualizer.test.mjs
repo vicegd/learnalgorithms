@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import {GRAPHS, GRAPH_ALGORITHMS, neighbors, randomGraph} from '../src/visual/graphs.js';
 import {TABLE_ALGORITHMS, readCoins, readKnapsack, readWords} from '../src/visual/tables.js';
 import {queens} from '../src/visual/queens.js';
+import {TEXT_ALGORITHMS, readText} from '../src/visual/text.js';
+import {START_KEYS, bTree, readKeys} from '../src/visual/btree.js';
+import {strongComponents} from '../src/practice/further.js';
 import {makeRandom} from '../src/practice/random.js';
 import {dijkstra, fewestCoins, knapsackTable, kruskalCost, lcsTable, editTable} from '../src/practice/techniques.js';
 
@@ -76,6 +79,45 @@ test('n-queens gives the solutions and the nodes of the lesson', () => {
   for (const f of queens(6)) f.queens.forEach((r, c) => f.queens.slice(0, c).forEach((q, k) => assert.ok(q !== r && Math.abs(q - r) !== c - k)));
 });
 
+test('strongly connected components: the ones of the lesson, and as many as with another method', () => {
+  assert.equal(result('scc', GRAPHS.oneWay), '0 1 2 | 3 4 5 | 6 | 7');
+  for (let s = 0; s < 200; s += 1) {
+    const g = randomGraph({directed: true, cycles: true}, random(`c${s}`));
+    assert.equal(result('scc', g).split(' | ').length, strongComponents(g.nodes.length, g.edges));
+  }
+});
+
+test('searching in text: both algorithms find the same, and KMP never compares more than twice per letter', () => {
+  const last = (id, d) => TEXT_ALGORITHMS[id].run(d).at(-1);
+  assert.deepEqual(last('kmp', TEXT_ALGORITHMS.kmp.data).found, [2]);
+  const r = makeRandom('text');
+  for (let k = 0; k < 400; k += 1) {
+    const word = (n) => Array.from({length: n}, () => r.pick(['a', 'b'])).join('');
+    const pattern = word(r.int(1, 5)); const text = word(r.int(5, 16));
+    const all = [...text].map((_, i) => i).filter((i) => text.startsWith(pattern, i));
+    const a = last('naive', {text, pattern}); const b = last('kmp', {text, pattern});
+    assert.deepEqual(a.found, all); assert.deepEqual(b.found, all); assert.ok(b.comparisons <= 2 * text.length);
+  }
+  assert.deepEqual(readText(' ABab ', 'ab'), {text: 'abab', pattern: 'ab'});
+  assert.equal(readText('ab', 'abc'), null); assert.equal(readText('a b', 'a'), null); assert.equal(readText('', 'a'), null);
+});
+
+test('the B-tree is always in order, with its leaves at the same depth and no node too full', () => {
+  assert.deepEqual(bTree([10, 20, 30, 40, 50, 60, 70, 80]).at(-1).result, ['30 60', '10 20 | 40 50 | 70 80']);
+  const r = makeRandom('btree');
+  for (let k = 0; k < 200; k += 1) {
+    const keys = Array.from({length: r.int(1, 24)}, () => r.int(0, 99));
+    const {levels} = bTree(keys).at(-1);
+    levels.forEach((l, d) => l.forEach((b) => {
+      assert.ok(b.keys.length <= 4 && (d === 0 || b.keys.length >= 2));
+      assert.equal(b.children.length, d === levels.length - 1 ? 0 : b.keys.length + 1);
+    }));
+    const inOrder = (b) => (b.children.length ? b.children.flatMap((c, i) => [...inOrder(c), ...(i < b.keys.length ? [b.keys[i]] : [])]) : b.keys);
+    assert.deepEqual(inOrder(levels[0][0]), [...new Set(keys)].sort((x, y) => x - y));
+  }
+  assert.deepEqual(readKeys('4, 7 1'), [4, 7, 1]); assert.equal(readKeys('100'), null); assert.equal(readKeys(''), null);
+});
+
 test('what the reader types is checked', () => {
   assert.deepEqual(readWords(' heap', 'Help '), {a: 'HEAP', b: 'HELP'});
   assert.equal(readWords('', 'x'), null); assert.equal(readWords('two words', 'x'), null); assert.equal(readWords('ABCDEFGHIJ', 'x'), null);
@@ -86,9 +128,9 @@ test('what the reader types is checked', () => {
 });
 
 test('no frame has a broken text, and the lessons exist', () => {
-  const all = [...Object.values(GRAPH_ALGORITHMS).flatMap((a) => a.run(GRAPHS[a.graph], 0)), ...Object.values(TABLE_ALGORITHMS).flatMap((a) => a.run(a.data)), ...queens(5)];
+  const all = [...Object.values(GRAPH_ALGORITHMS).flatMap((a) => a.run(GRAPHS[a.graph], 0)), ...Object.values(TABLE_ALGORITHMS).flatMap((a) => a.run(a.data)), ...queens(5), ...Object.values(TEXT_ALGORITHMS).flatMap((a) => a.run(a.data)), ...bTree(START_KEYS)];
   for (const f of all) assert.doesNotMatch(f.text, /undefined|NaN|Infinity|null/, f.text);
-  for (const a of [...Object.values(GRAPH_ALGORITHMS), ...Object.values(TABLE_ALGORITHMS)]) {
+  for (const a of [...Object.values(GRAPH_ALGORITHMS), ...Object.values(TABLE_ALGORITHMS), ...Object.values(TEXT_ALGORITHMS)]) {
     const [, , chapter, page] = a.lesson.split('#')[0].split('/');
     const dir = fs.readdirSync('concepts').find((d) => d.replace(/^\d+-/, '') === chapter);
     assert.ok(fs.readdirSync(`concepts/${dir}`).some((x) => x.replace(/^\d+-/, '') === `${page}.mdx`), a.lesson);

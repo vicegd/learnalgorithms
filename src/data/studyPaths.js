@@ -21,7 +21,7 @@ export const STUDY_PATHS = [
     goal: 'You want to look at a piece of code, with loops or with recursion, and know how much it costs.',
     steps: [
       'mathematical-background/sums-and-logarithms', {to: '/practice?topic=maths', label: 'Practice: sums, logarithms and counting'}, 'analysis-of-algorithms/complexity-analysis', 'analysis-of-algorithms/asymptotic-notation', 'analysis-of-algorithms/growth-rates',
-      'analysis-of-algorithms/complexity-of-loops', 'analysis-of-algorithms/searching-case-studies', 'analysis-of-algorithms/exercises',
+      'analysis-of-algorithms/complexity-of-loops', 'analysis-of-algorithms/searching-case-studies', 'analysis-of-algorithms/amortized-analysis', 'analysis-of-algorithms/exercises',
       {to: '/practice?topic=analysis', label: 'Practice: analysis and complexity'},
       'first-steps/recursion', 'divide-and-conquer/divide-and-conquer-scheme', 'divide-and-conquer/analysis', 'divide-and-conquer/maximum-subarray',
       {to: '/practice?topic=dc', label: 'Practice: recurrences'},
@@ -32,8 +32,8 @@ export const STUDY_PATHS = [
     goal: 'You know how to analyze an algorithm, and you want to learn how to design one.',
     steps: [
       'brute-force/brute-force-and-exhaustive-search', 'divide-and-conquer/divide-and-conquer-scheme', 'divide-and-conquer/analysis', 'divide-and-conquer/classic-problems',
-      'greedy-algorithms/greedy-method', 'greedy-algorithms/classic-problems', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems',
-      'backtracking/backtracking-scheme', 'backtracking/classic-problems', 'branch-and-bound/branch-and-bound-scheme', 'branch-and-bound/classic-problems',
+      'greedy-algorithms/greedy-method', 'greedy-algorithms/classic-problems', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems', 'dynamic-programming/intervals-subsets-and-trees',
+      'backtracking/backtracking-scheme', 'backtracking/classic-problems', 'backtracking/games-and-minimax', 'branch-and-bound/branch-and-bound-scheme', 'branch-and-bound/classic-problems',
       'synthesis/choosing-a-technique', 'synthesis/hard-problems',
       {to: '/practice?topic=dc,greedy,dp,backtracking,bnb,choosing', label: 'Practice: all the techniques'},
     ],
@@ -45,6 +45,7 @@ export const STUDY_PATHS = [
       'first-steps/stacks-and-queues', 'trees-and-graphs/heaps', 'trees-and-graphs/graphs', 'trees-and-graphs/topological-order', 'trees-and-graphs/disjoint-sets',
       {to: '/concepts/greedy-algorithms/classic-problems#minimum-spanning-trees-prim-and-kruskal', label: 'Minimum spanning trees: Prim and Kruskal'},
       'greedy-algorithms/shortest-paths', 'dynamic-programming/shortest-paths',
+      'graphs-text-and-geometry/strongly-connected-components', 'graphs-text-and-geometry/maximum-flow',
       {to: '/concepts/backtracking/classic-problems#graph-coloring', label: 'Graph coloring'},
       {to: '/concepts/branch-and-bound/classic-problems#the-traveling-salesman', label: 'The traveling salesman'},
       {to: '/concepts/trees-and-graphs/choosing-a-structure#which-graph-algorithm-do-i-need', label: 'Which graph algorithm do I need?'},
@@ -57,7 +58,20 @@ export const STUDY_PATHS = [
       'analysis-of-algorithms/complexity-of-loops', 'first-steps/hash-tables', 'brute-force/avoiding-repeated-work', 'analysis-of-algorithms/searching-case-studies',
       'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'trees-and-graphs/graphs', 'trees-and-graphs/topological-order', 'trees-and-graphs/disjoint-sets', 'sorting/comparing-sorting-algorithms',
       'divide-and-conquer/maximum-subarray', 'greedy-algorithms/greedy-method', 'greedy-algorithms/shortest-paths', 'dynamic-programming/dynamic-programming-method', 'dynamic-programming/classic-problems', 'backtracking/backtracking-scheme',
+      'advanced-data-structures/tries', 'large-data-and-online-decisions/deciding-without-the-future',
       {to: '/practice', label: 'Practice: all the topics'},
+    ],
+  },
+  {
+    id: 'professional', title: 'Algorithms at work', icon: '🏗️',
+    goal: 'You already program for a living, and you want to understand what is behind databases, caches, search boxes and large amounts of data.',
+    steps: [
+      'first-steps/hash-tables', 'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'analysis-of-algorithms/asymptotic-notation', 'analysis-of-algorithms/amortized-analysis',
+      'advanced-data-structures/b-trees-and-indexes', 'advanced-data-structures/tries', 'graphs-text-and-geometry/searching-in-text',
+      'large-data-and-online-decisions/data-that-does-not-fit', 'large-data-and-online-decisions/data-that-passes-once', 'large-data-and-online-decisions/deciding-without-the-future',
+      'trees-and-graphs/topological-order', 'graphs-text-and-geometry/strongly-connected-components',
+      'randomness-and-approximation/randomized-algorithms', 'synthesis/hard-problems', 'randomness-and-approximation/approximation-algorithms', 'randomness-and-approximation/local-search',
+      {to: '/practice?topic=large,advanced,further,random', label: 'Practice: going further'},
     ],
   },
   {

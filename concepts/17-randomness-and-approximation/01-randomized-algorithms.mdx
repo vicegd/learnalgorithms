@@ -1,0 +1,303 @@
+---
+title: "Randomized Algorithms"
+sidebar_label: Randomized Algorithms
+sidebar_position: 1
+tags: [Randomized Algorithms, Las Vegas, Monte Carlo, Primality, Miller-Rabin, Shuffle]
+prerequisites:
+  - /concepts/mathematical-background/counting-and-probability
+  - /concepts/sorting/quicksort
+  - /concepts/divide-and-conquer/numbers-and-searches
+description: "Algorithms that toss coins: always right and usually fast, or always fast and almost always right. Shuffling, random pivots and testing whether a number is prime."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+
+# Randomized Algorithms
+
+It sounds like a bad idea. We want programs that are correct and predictable, and we let them toss a coin. But we have already done it once: a [Quicksort](../05-sorting/05-quicksort.mdx) that chooses its pivot at random has no bad inputs. Chance does not make the algorithm worse. It takes away from everybody, even from an enemy, the possibility of knowing what it is going to do.
+
+:::note What you will learn in this lesson
+- The two families: **Las Vegas** and **Monte Carlo**.
+- How to shuffle well, and how it is usually done badly.
+- How to know whether a number of 300 digits is **prime**, without factoring it.
+- How to make an error as small as you like.
+:::
+
+---
+
+## Two ways of using chance
+
+| | The answer | The time |
+| :--- | :--- | :--- |
+| **Las Vegas** | Always right | Depends on chance |
+| **Monte Carlo** | Wrong with a small probability | Always the same |
+
+Quicksort with a random pivot is **Las Vegas**: it always sorts, and it takes $O(n \log n)$ on average (if the elements are different). [Quickselect](../07-divide-and-conquer/05-majority-mode-and-median.mdx) is too. The primality test that we will see below is **Monte Carlo**.
+
+Be careful with "on average", because it can mean two things:
+
+- **The average over the inputs.** "With data in random order, it takes…" If your data is not in random order, the promise says nothing.
+- **The average over the coins.** "With **any** input, it takes on average…" The chance is inside the algorithm, not in the data. It is a much stronger promise, and the reason for tossing coins. It is called the **expected** cost.
+
+With a fixed pivot, Quicksort has only the first one. With a random pivot, the second one.
+
+---
+
+## Shuffling well
+
+To shuffle a deck of cards, choose one at random for the last place, among all of them. Then another for the last but one, among those that are left. And so on:
+
+<CodeTabs id="shuffle">
+
+```java showLineNumbers
+void shuffle(int[] a, Random random) {
+    for (int i = a.length - 1; i > 0; i--) {
+        int j = random.nextInt(i + 1);    // from 0 to i, both included
+        int previous = a[i];
+        a[i] = a[j];
+        a[j] = previous;
+    }
+}
+```
+
+```python showLineNumbers
+import random
+
+def shuffle(a: list[int]) -> None:
+    for i in range(len(a) - 1, 0, -1):
+        j = random.randint(0, i)    # from 0 to i, both included
+        a[i], a[j] = a[j], a[i]
+```
+
+```javascript showLineNumbers
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));    // from 0 to i, both included
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+```
+
+</CodeTabs>
+
+There are $n \cdot (n - 1) \cdots 2 = n!$ ways of making the choices, and $n!$ possible orders: one each. So all the orders have the **same probability**.
+
+Now change one thing: at each step, choose `j` among **all** the positions, from 0 to $n - 1$. It looks even more random, and it is wrong. With 3 cards there are $3^3 = 27$ ways of choosing and 6 orders, and 27 is not a multiple of 6: some orders **must** come out more often than others. Sorting with a comparator that answers at random (`sort(() => Math.random() - 0.5)`, very popular on the Internet) is wrong too, and nobody knows with which probabilities.
+
+<Origin who="Richard Durstenfeld" year="1964" title="Algorithm 235: Random permutation" venue="Communications of the ACM 7(7):420" url="https://doi.org/10.1145/364520.364540">
+  It is known as the Fisher–Yates shuffle, because Ronald Fisher and Frank Yates had described how to do it with pencil and paper in 1938.
+</Origin>
+
+---
+
+## Is this number prime?
+
+When your browser opens a secure connection, it often depends on enormous prime numbers, of hundreds of digits. How do you find one? Choose a number at random, and ask whether it is prime. If not, another one. (Among the numbers of 300 digits, about one of every 700 is.)
+
+But how do you ask? Dividing by everything up to the square root is impossible: it would take more steps than there are atoms in the universe. We need to know whether it is prime **without finding its divisors**.
+
+### A witness
+
+There is a property that all primes have. If $p$ is prime, for any $a$ from 1 to $p - 1$:
+
+$$
+a^{p-1} \bmod p = 1
+$$
+
+It is Fermat's little theorem. Read it the other way round. If for some $a$ the result is **not** 1, then the number is not prime, with total certainty. The number $a$ is a **witness**: it proves that there are divisors, without saying which. And the power is calculated with few multiplications, as in [fast exponentiation](../07-divide-and-conquer/03-numbers-and-searches.mdx): about a thousand steps for a number of 300 digits.
+
+For example, 15: $2^{14} \bmod 15 = 4$. It is not 1, so 15 is not prime.
+
+And if the result is 1? Perhaps it is prime, or perhaps $a$ was a bad witness. $4^{14} \bmod 15 = 1$, and 15 is still not prime. We try another $a$, at random. The problem is that a few numbers, such as $561 = 3 \cdot 11 \cdot 17$, deceive Fermat with **every** $a$ that shares no divisor with them.
+
+### Miller–Rabin
+
+The solution is to look more closely. If $p$ is prime, the only numbers whose square gives 1 (in the remainders of $p$) are 1 and $p - 1$. So we do not jump to the final power. We write $p - 1 = d \cdot 2^s$, with $d$ odd, calculate $a^d$, and square it again and again, up to $a^{p-1}$. If the 1 arrives from anything other than $p - 1$, there is a trap: the number is **not** prime.
+
+<CodeTabs id="miller-rabin">
+
+```java showLineNumbers
+// is n prime? "false" is certain; "true", wrong with probability below 1 / 4^rounds
+boolean probablyPrime(int n, int rounds, Random random) {
+    if (n < 4) return n == 2 || n == 3;
+    if (n % 2 == 0) return false;
+    int d = n - 1;
+    while (d % 2 == 0) d /= 2;    // n - 1 = d · 2^s
+    for (int i = 0; i < rounds; i++) {
+        int a = 2 + random.nextInt(n - 3);    // from 2 to n - 2
+        if (isWitness(a, d, n)) return false;
+    }
+    return true;
+}
+
+// does a prove that n is not prime?
+boolean isWitness(int a, int d, int n) {
+    long x = power(a, d, n);
+    if (x == 1 || x == n - 1) return false;
+    for (long e = d; e < n - 1; e *= 2) {
+        if (x == n - 1) return false;    // the next square, 1, is legitimate
+        x = x * x % n;
+    }
+    return true;
+}
+
+// a^exponent mod n, with few multiplications
+long power(long a, int exponent, int n) {
+    long result = 1;
+    for (; exponent > 0; exponent /= 2) {
+        if (exponent % 2 == 1) result = result * a % n;
+        a = a * a % n;
+    }
+    return result;
+}
+```
+
+```python showLineNumbers
+import random
+
+# is n prime? False is certain; True, wrong with probability below 1 / 4^rounds
+def probably_prime(n: int, rounds: int) -> bool:
+    if n < 4:
+        return n in (2, 3)
+    if n % 2 == 0:
+        return False
+    d = n - 1
+    while d % 2 == 0:
+        d //= 2    # n - 1 = d · 2^s
+    # from 2 to n - 2
+    return not any(is_witness(random.randint(2, n - 2), d, n) for _ in range(rounds))
+
+# does a prove that n is not prime?
+def is_witness(a: int, d: int, n: int) -> bool:
+    x = pow(a, d, n)    # a^d mod n, with few multiplications
+    if x in (1, n - 1):
+        return False
+    while d < n - 1:
+        if x == n - 1:
+            return False    # the next square, 1, is legitimate
+        x = x * x % n
+        d *= 2
+    return True
+```
+
+```javascript showLineNumbers
+// is n prime? "false" is certain; "true", wrong with probability below 1 / 4^rounds
+function probablyPrime(n, rounds) {
+  if (n < 4) return n === 2 || n === 3;
+  if (n % 2 === 0) return false;
+  let d = n - 1;
+  while (d % 2 === 0) d /= 2;    // n - 1 = d · 2^s
+  for (let i = 0; i < rounds; i++) {
+    const a = 2 + Math.floor(Math.random() * (n - 3));    // from 2 to n - 2
+    if (isWitness(BigInt(a), BigInt(d), BigInt(n))) return false;
+  }
+  return true;
+}
+
+// does a prove that n is not prime? (BigInt: the squares need more than 53 bits)
+function isWitness(a, d, n) {
+  let x = power(a, d, n);
+  if (x === 1n || x === n - 1n) return false;
+  for (let e = d; e < n - 1n; e *= 2n) {
+    if (x === n - 1n) return false;    // the next square, 1, is legitimate
+    x = x * x % n;
+  }
+  return true;
+}
+
+// a^exponent mod n, with few multiplications
+function power(a, exponent, n) {
+  let result = 1n;
+  for (; exponent > 0n; exponent /= 2n) {
+    if (exponent % 2n === 1n) result = result * a % n;
+    a = a * a % n;
+  }
+  return result;
+}
+```
+
+</CodeTabs>
+
+It can be proved that, for **any** number that is not prime, at least three quarters of the possible $a$ are witnesses. There are no difficult numbers like 561. So a round is wrong with a probability of at most 1/4, and $k$ independent rounds, with at most $1/4^k$. With 20 rounds, less than one in a trillion. It is more likely that the computer makes a mistake because of a cosmic ray.
+
+Look at how different this is from the average case. The error does not depend on the number that we are asked about, only on **our** coins.
+
+(In 2002, three Indian researchers, Agrawal, Kayal and Saxena, found a test that is polynomial and never wrong: the problem is in **P**. But it is much slower, and in practice everybody uses this one.)
+
+<Origin who="Michael O. Rabin" year="1980" title="Probabilistic algorithm for testing primality" venue="Journal of Number Theory 12(1):128–138" url="https://doi.org/10.1016/0022-314X(80)90084-0">
+  It is based on a test without chance by Gary Miller (1976), whose correctness depends on a hypothesis that nobody has proved yet.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Who can you trust?</strong></summary>
+
+  **Question:** The test says "not prime" once and "probably prime" nine times, for the same number. What do we conclude?
+
+  **Answer:** That it is **not prime**, with certainty. One witness is enough, and a witness does not lie. The votes are not counted: the error is only possible on one side.
+
+</details>
+
+---
+
+## Making the error small
+
+The trick of Miller–Rabin works for many Monte Carlo algorithms: **repeat** with new coins.
+
+- If the error is only on one side, as here, one certain answer is enough. The probability of being wrong is multiplied in each round.
+- If it can be wrong on both sides, but is right more than half of the time (say, 2/3), repeat and choose the **most voted** answer. The error also goes down exponentially with the number of repetitions.
+
+And a Las Vegas algorithm can be turned into a Monte Carlo one: set a time limit, and if it does not finish, answer anything. The other way round also works if there is a fast way of **checking** the answer: repeat until it is right.
+
+---
+
+## More examples that you already know
+
+- **[Hash tables](../01-first-steps/05-hash-tables.mdx)**: several languages choose something at random at the start of the program, so that nobody can prepare keys that all collide.
+- **[Reservoir sampling](../14-large-data-and-online-decisions/02-data-that-passes-once.mdx)** and **Bloom filters**: chance to save memory.
+- **[Rabin–Karp](../16-graphs-text-and-geometry/03-searching-in-text.mdx)** with a random prime number.
+- **Checking a multiplication of matrices.** To know whether $A \cdot B = C$, do not multiply. Take a vector $x$ of random zeros and ones, and check whether $A(Bx) = Cx$, in $O(n^2)$. If the product was wrong, each attempt notices it with a probability of at least 1/2.
+
+:::warning Common mistakes
+
+- **Starting the generator with the same seed** in production. The "random" numbers will be the same every time. (In the tests, on the contrary, it is very useful.)
+- **Using the ordinary generator for security.** Passwords and keys need one that cannot be guessed: `SecureRandom`, `secrets`, `crypto.getRandomValues`.
+- **Repeating with the same coins.** Ten rounds with the same $a$ are worth one.
+
+:::
+
+<RepoCode files={['randomized/Shuffle.java', 'randomized/MillerRabin.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Which family?</strong> We look for a free parking space by trying random places until we find one. And if we give up after ten attempts?</summary>
+
+The first is **Las Vegas**: the space found is always free, and the time depends on chance. The second is **Monte Carlo**: at most ten attempts, and it can say "there are none" when there was one.
+
+</details>
+
+<details>
+<summary><strong>2. How many rounds?</strong> An algorithm is wrong half of the time, but only when it says "yes". How many repetitions are needed for an error below one in a million?</summary>
+
+**20**: $2^{20}$ is a little more than a million. We answer "yes" only if all of them said it.
+
+</details>
+
+<details>
+<summary><strong>3. The average.</strong> "Insertion Sort takes $n^2/4$ comparisons on average." Average of what? And how could it be turned into the other kind?</summary>
+
+Of the **inputs**, supposing that all the orders are equally likely. If we **shuffle** the array first, the cost will be that on average for any input. (It would be a bad idea with this algorithm, since it would ruin its best case.)
+
+</details>
+
+---
+
+## Key ideas
+
+- **Las Vegas**: always right, random time. **Monte Carlo**: fixed time, small probability of error.
+- With the chance **inside** the algorithm, there are no bad inputs, only bad luck.
+- To shuffle, each position chooses among those that are left. Choosing among all of them is a mistake.
+- **Miller–Rabin** looks for witnesses that a number is not prime. Each round divides the error by 4.
+- Repeating with new coins makes the error as small as we want.

@@ -49,6 +49,11 @@ Part III. Design Techniques
     12. Choosing a Technique
 Part IV. Execution Models
     13. Parallel Algorithms
+    14. Large Data and Online Decisions
+Part V. Going Further
+    15. Advanced Data Structures
+    16. Graphs, Text and Geometry
+    17. Randomness and Approximation
 Appendices
     A. Mathematical Background
 Glossary

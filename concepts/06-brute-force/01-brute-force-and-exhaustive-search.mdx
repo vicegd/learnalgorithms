@@ -78,6 +78,10 @@ These numbers grow **exponentially** or **factorially**, and that is the real pr
 
 The brute-force algorithm places the pattern at each position of the text, compares character by character, and moves the pattern **one position** to the right as soon as a character does not match:
 
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=naive) shows the pattern moving under the text, with your own words, and counts the comparisons.
+:::
+
 <CodeTabs id="string-matching-naive">
 
 ```java
@@ -143,7 +147,7 @@ We measured the algorithm with a text of one million characters:
 | Worst case `AAA...AB`, pattern of 1,000 characters | about 999 million | 0.37 s |
 | Worst case `AAA...AB`, pattern of 10,000 characters | about 9.9 billion | 4.1 s |
 
-The same algorithm is a thousand times slower on the adversarial input. Interestingly, Java's own `String.indexOf` uses essentially this brute-force method (heavily optimized by the virtual machine), and it showed the same behavior: about 4.6 s for the last row. It is fast for everyday texts, but not protected against the worst case. The **Knuth-Morris-Pratt** algorithm guarantees $O(n + m)$ by never re-examining characters of the text that have already been matched, and **Boyer-Moore** is often faster still in practice, because it skips part of the text.
+The same algorithm is a thousand times slower on the adversarial input. Interestingly, Java's own `String.indexOf` uses essentially this brute-force method (heavily optimized by the virtual machine), and it showed the same behavior: about 4.6 s for the last row. It is fast for everyday texts, but not protected against the worst case. The [**Knuth-Morris-Pratt**](../16-graphs-text-and-geometry/03-searching-in-text.mdx) algorithm guarantees $O(n + m)$ by never re-examining characters of the text that have already been matched, and **Boyer-Moore** is often faster still in practice, because it skips part of the text.
 
 ***
 

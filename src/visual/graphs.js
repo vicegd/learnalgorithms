@@ -17,6 +17,10 @@ export const GRAPHS = {
     directed: true, nodes: [N('Maths', 80, 60), N('Prog.', 80, 200), N('Data S.', 220, 200), N('Algor.', 350, 60), N('Datab.', 350, 200), N('Project', 460, 130)],
     edges: [[0, 3], [1, 2], [2, 3], [2, 4], [3, 5], [4, 5]],
   },
+  oneWay: {
+    directed: true, nodes: [N(0, 60, 50), N(1, 165, 145), N(2, 60, 240), N(3, 270, 50), N(4, 420, 50), N(5, 345, 145), N(6, 230, 250), N(7, 420, 250)],
+    edges: [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 3], [2, 6], [5, 7], [6, 7]],
+  },
   paths: {
     directed: true, nodes: [N('A', 50, 150), N('B', 180, 55), N('C', 180, 245), N('D', 320, 150), N('E', 470, 150)],
     edges: [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1], [2, 3, 5], [1, 4, 6], [3, 4, 3]],
@@ -40,7 +44,7 @@ const shuffled = (list, random) => {
 };
 
 /** Another graph of 8 nodes, connected (and, if directed, with every node reachable from A). */
-export function randomGraph({directed = false, weighted = false} = {}, random = Math.random) {
+export function randomGraph({directed = false, weighted = false, cycles = false} = {}, random = Math.random) {
   const n = MESH.at.length;
   const chosen = new Set();
   for (let v = 1; v < n; v += 1) { const into = MESH.edges.filter((e) => e[1] === v); chosen.add(into[Math.floor(random() * into.length)]); }
@@ -49,7 +53,7 @@ export function randomGraph({directed = false, weighted = false} = {}, random = 
   return {
     directed,
     nodes: MESH.at.map(([x, y], i) => N('ABCDEFGH'[i], x, y)),
-    edges: MESH.edges.filter((e) => chosen.has(e)).map(([u, v], i) => (weighted ? [u, v, weights[i]] : [u, v])),
+    edges: MESH.edges.filter((e) => chosen.has(e)).map(([u, v], i) => (weighted ? [u, v, weights[i]] : cycles && random() < 0.45 ? [v, u] : [u, v])),
   };
 }
 
@@ -154,6 +158,54 @@ export function topological(g) {
   return r.frames;
 }
 
+/** Kosaraju: the order in which a depth-first search finishes, and another search with the edges reversed. */
+export function components(g) {
+  const r = new Recorder(g); const adj = neighbors(g);
+  const back = g.nodes.map(() => []);
+  g.edges.forEach(([u, v], i) => back[v].push([u, i]));
+  back.forEach((l) => l.sort((a, b) => a[0] - b[0]));
+  const finished = []; const groups = []; const seen = g.nodes.map(() => false); const of = g.nodes.map(() => -1);
+  const lists = () => [
+    {name: 'Finished, in order', items: finished.map((v) => ({t: r.name(v), s: of[v] === -1 ? 'wait' : 'done'}))},
+    {name: 'Components', items: items(groups.map((c) => c.map((v) => r.name(v)).join(' ')), 'done')},
+  ];
+  r.frame('First search: we want to know in which order the nodes finish.', lists());
+  const visit = (u) => {
+    seen[u] = true; r.nodes[u] = 'now';
+    r.frame(`Visit ${r.name(u)}.`, lists());
+    for (const [v, e] of adj[u]) {
+      if (seen[v]) { r.frame(`${r.name(v)} was already visited.`, lists(), {edge: {[e]: 'look'}}); continue; }
+      r.nodes[u] = 'wait'; r.edges[e] = 'tree';
+      visit(v);
+      r.nodes[u] = 'now';
+    }
+    finished.push(u); r.nodes[u] = 'done'; r.notes[u] = String(finished.length);
+    r.frame(`${r.name(u)} has nothing left to visit: it finishes, number ${finished.length}.`, lists());
+  };
+  g.nodes.forEach((_, u) => { if (!seen[u]) visit(u); });
+  r.nodes.fill(''); r.edges.fill('');
+  r.frame('Second search: from the last to finish to the first, and going through the arrows backwards.', lists());
+  const mark = (u, c) => {
+    of[u] = c; groups[c].push(u); r.nodes[u] = 'now';
+    r.frame(`${r.name(u)} belongs to component ${c + 1}. Who points to it?`, lists());
+    for (const [v, e] of back[u]) {
+      if (of[v] === -1) { r.edges[e] = 'tree'; r.nodes[u] = 'wait'; mark(v, c); r.nodes[u] = 'now'; } else if (of[v] !== c) r.frame(`${r.name(v)} points to it, but it is already in component ${of[v] + 1}.`, lists(), {edge: {[e]: 'look'}});
+    }
+    r.nodes[u] = 'done';
+  };
+  for (let i = finished.length - 1; i >= 0; i -= 1) {
+    const u = finished[i];
+    if (of[u] !== -1) continue;
+    groups.push([]);
+    mark(u, groups.length - 1);
+    r.frame(`Nobody else can be reached: component ${groups.length} is complete.`, lists());
+  }
+  g.edges.forEach(([u, v], i) => { r.edges[i] = of[u] === of[v] ? 'tree' : 'out'; });
+  of.forEach((c, v) => { r.notes[v] = `c${c + 1}`; });
+  r.frame(`There are ${groups.length} strongly connected components. The dotted arrows go from one to another, always forwards.`, lists(), {result: groups.map((c) => [...c].sort((a, b) => a - b).map((v) => r.name(v)).join(' ')).join(' | ')});
+  return r.frames;
+}
+
 export function dijkstra(g, start) {
   const r = new Recorder(g); const adj = neighbors(g);
   const d = g.nodes.map(() => Infinity); const via = g.nodes.map(() => -1); const done = [];
@@ -235,6 +287,7 @@ export const GRAPH_ALGORITHMS = {
   bfs: {name: 'Breadth-first search', idea: 'Visits the nodes from the closest to the farthest. The pending ones wait in a queue.', lesson: '/concepts/trees-and-graphs/graphs#breadth-first-like-a-wave', graph: 'search', start: true, run: bfs},
   dfs: {name: 'Depth-first search', idea: 'Follows a path as far as it can, and then goes back. The pending ones wait in the stack of calls.', lesson: '/concepts/trees-and-graphs/graphs#depth-first-like-a-maze', graph: 'search', start: true, run: dfs},
   topological: {name: 'Topological order', idea: 'Orders tasks that depend on others: do the ones that wait for nobody, and discount them.', lesson: '/concepts/trees-and-graphs/topological-order', graph: 'subjects', directed: true, run: topological},
+  scc: {name: 'Strongly connected components', idea: 'Groups of nodes that can all reach each other: a depth-first search, and another one with the arrows reversed.', lesson: '/concepts/graphs-text-and-geometry/strongly-connected-components', graph: 'oneWay', directed: true, cycles: true, run: components},
   dijkstra: {name: 'Dijkstra', idea: 'Shortest paths: choose the closest node, and improve its neighbors through it.', lesson: '/concepts/greedy-algorithms/shortest-paths', graph: 'paths', directed: true, weighted: true, start: true, run: dijkstra},
   prim: {name: 'Prim', idea: 'Minimum spanning tree: a single tree grows with the cheapest edge that leaves it.', lesson: '/concepts/greedy-algorithms/classic-problems#prims-algorithm', graph: 'tree', weighted: true, start: true, run: prim},
   kruskal: {name: 'Kruskal', idea: 'Minimum spanning tree: takes the edges from the cheapest one, except those that close a cycle.', lesson: '/concepts/greedy-algorithms/classic-problems#kruskals-algorithm', graph: 'tree', weighted: true, run: kruskal},

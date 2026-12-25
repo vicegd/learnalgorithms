@@ -103,7 +103,7 @@ The implicit graph explored by backtracking is usually drawn as a tree, the **tr
 - Each **child** of a node is one way of making the next decision.
 - **Leaves** are either complete solutions or dead ends.
 
-A familiar example is tic-tac-toe ("three in a row"). The root is the empty board, its 9 children are the 9 possible first moves of X, each of those has 8 children for the replies of O, and so on. Game-playing programs for chess or Go explore trees like this one; techniques such as **minimax**, **alpha-beta pruning** and **Monte Carlo tree search** are all refinements of the same idea.
+A familiar example is tic-tac-toe ("three in a row"). The root is the empty board, its 9 children are the 9 possible first moves of X, each of those has 8 children for the replies of O, and so on. Game-playing programs for chess or Go explore trees like this one; techniques such as [**minimax** and **alpha-beta pruning**](./03-games-and-minimax.mdx) are refinements of the same idea.
 
 <Figure caption="The first levels of the tree of states of tic-tac-toe. The root is the empty board, its children are the 9 first moves of X, and each of them has 8 children for the replies of O.">
   <FigTictactoeTree />

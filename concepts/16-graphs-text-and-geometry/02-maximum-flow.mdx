@@ -1,0 +1,345 @@
+---
+title: "Maximum Flow and Matching"
+sidebar_label: Maximum Flow and Matching
+sidebar_position: 2
+tags: [Graph, Maximum Flow, Minimum Cut, Bipartite Matching, Ford-Fulkerson, Edmonds-Karp, Iterative Improvement]
+prerequisites:
+  - /concepts/trees-and-graphs/graphs
+  - /concepts/greedy-algorithms/greedy-method
+description: "How much fits through a network, where its bottleneck is, and how to assign people to tasks: improving a solution step by step until it is optimal."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigFlow from './img/maximum-flow.svg';
+import FigMatching from './img/matching.svg';
+
+# Maximum Flow and Matching
+
+A network of pipes joins a reservoir with a city, and each pipe carries at most a certain amount of water. How much can arrive per second? It is the question of the **maximum flow**, and it is also asked about roads, data networks and electricity.
+
+What makes it special in this course is how it is solved. Not by dividing, nor with a table. We begin with a bad solution and **improve it** again and again. And, against what usually happens with this strategy, at the end we can **prove** that it cannot be improved any more.
+
+:::note What you will learn in this lesson
+- What a flow is, and why choosing paths greedily is not enough.
+- The idea of the **residual network**: leaving a door open to change your mind.
+- Why the maximum flow is the same as the **minimum cut**.
+- How to assign people to tasks with the same idea.
+:::
+
+---
+
+## The problem
+
+We have a directed graph with a **source** S, a **sink** T, and a **capacity** on each edge. A **flow** says how much goes through each edge, with two rules: no edge carries more than its capacity, and in every node except S and T, everything that enters leaves.
+
+<Figure caption="Each edge shows its flow and its capacity. In total, 18 units arrive at T. The edges in orange are full.">
+  <FigFlow />
+</Figure>
+
+The first idea is greedy. Look for a path from S to T with free space, send as much as fits, and repeat. In the figure:
+
+1. By S → A → C → T fit 6.
+2. By S → A → D → T fit 4.
+3. By S → B → D → T fit 6.
+4. By S → B → D → C → T fit 2.
+
+In total, 18. It worked. But it depends on the choice. Suppose a smaller network, in which every edge has capacity 1: S → A, S → B, A → B, A → T, B → T. If the first path is S → A → B → T, there is no other path left: we have sent 1, and the maximum is 2.
+
+---
+
+## Being able to change your mind
+
+The solution is to allow the algorithm to **undo**. When we send flow through an edge from `u` to `v`, we write down that the same amount could be **returned** from `v` to `u`. The graph of what can still be done, with the free space of each edge and what can be returned, is the **residual network**.
+
+In the small network, after the wrong path, there is a new one: S → B, B → A (returning the unit that A had sent to B), A → T. The result: S → A → T and S → B → T, 2 units. We have not looked for a new solution from scratch: the "backward" edge has corrected the bad decision.
+
+A path from S to T in the residual network is called an **augmenting path**. The **Ford–Fulkerson** method is to look for them until there are none left. If we always choose the one with the **fewest edges**, with a [breadth-first search](../02-trees-and-graphs/03-graphs.mdx#breadth-first-like-a-wave), it is the **Edmonds–Karp** algorithm:
+
+<CodeTabs id="maximum-flow">
+
+```java showLineNumbers
+// capacity[u][v]: how much fits from u to v (0 if there is no edge)
+int maximumFlow(int[][] capacity, int source, int sink) {
+    int n = capacity.length;
+    int[][] free = new int[n][];    // the residual network
+    for (int u = 0; u < n; u++) free[u] = capacity[u].clone();
+
+    int total = 0;
+    while (true) {
+        // the shortest path with free space, with a breadth-first search
+        int[] previous = new int[n];
+        Arrays.fill(previous, -1);
+        previous[source] = source;
+        Queue<Integer> queue = new ArrayDeque<>(List.of(source));
+        while (!queue.isEmpty() && previous[sink] == -1) {
+            int u = queue.poll();
+            for (int v = 0; v < n; v++)
+                if (previous[v] == -1 && free[u][v] > 0) {
+                    previous[v] = u;
+                    queue.add(v);
+                }
+        }
+        if (previous[sink] == -1) return total;    // there is no path: it is the maximum
+
+        // as much as fits through its narrowest edge
+        int amount = Integer.MAX_VALUE;
+        for (int v = sink; v != source; v = previous[v])
+            amount = Math.min(amount, free[previous[v]][v]);
+        for (int v = sink; v != source; v = previous[v]) {
+            free[previous[v]][v] -= amount;
+            free[v][previous[v]] += amount;    // it can be returned
+        }
+        total += amount;
+    }
+}
+```
+
+```python showLineNumbers
+from collections import deque
+
+# capacity[u][v]: how much fits from u to v (0 if there is no edge)
+def maximum_flow(capacity: list[list[int]], source: int, sink: int) -> int:
+    n = len(capacity)
+    free = [row[:] for row in capacity]    # the residual network
+    total = 0
+    while True:
+        # the shortest path with free space, with a breadth-first search
+        previous = [-1] * n
+        previous[source] = source
+        queue = deque([source])
+        while queue and previous[sink] == -1:
+            u = queue.popleft()
+            for v in range(n):
+                if previous[v] == -1 and free[u][v] > 0:
+                    previous[v] = u
+                    queue.append(v)
+        if previous[sink] == -1:
+            return total    # there is no path: it is the maximum
+
+        # as much as fits through its narrowest edge
+        path = []
+        v = sink
+        while v != source:
+            path.append((previous[v], v))
+            v = previous[v]
+        amount = min(free[u][v] for u, v in path)
+        for u, v in path:
+            free[u][v] -= amount
+            free[v][u] += amount    # it can be returned
+        total += amount
+```
+
+```javascript showLineNumbers
+// capacity[u][v]: how much fits from u to v (0 if there is no edge)
+function maximumFlow(capacity, source, sink) {
+  const n = capacity.length;
+  const free = capacity.map((row) => [...row]);    // the residual network
+  let total = 0;
+  while (true) {
+    // the shortest path with free space, with a breadth-first search
+    const previous = new Array(n).fill(-1);
+    previous[source] = source;
+    const queue = [source];
+    for (let i = 0; i < queue.length && previous[sink] === -1; i++) {
+      const u = queue[i];
+      for (let v = 0; v < n; v++)
+        if (previous[v] === -1 && free[u][v] > 0) {
+          previous[v] = u;
+          queue.push(v);
+        }
+    }
+    if (previous[sink] === -1) return total;    // there is no path: it is the maximum
+
+    // as much as fits through its narrowest edge
+    let amount = Infinity;
+    for (let v = sink; v !== source; v = previous[v])
+      amount = Math.min(amount, free[previous[v]][v]);
+    for (let v = sink; v !== source; v = previous[v]) {
+      free[previous[v]][v] -= amount;
+      free[v][previous[v]] += amount;    // it can be returned
+    }
+    total += amount;
+  }
+}
+```
+
+</CodeTabs>
+
+**The cost.** Each search costs $O(m)$ with adjacency lists ($O(n^2)$ with this matrix, which makes the code shorter). It can be proved that, with the shortest paths, $O(n \cdot m)$ searches are enough: in total, $O(n \cdot m^2)$, whatever the capacities are. There are faster algorithms, but this is the one to start with.
+
+If we chose the paths in any way, the number of searches could depend on the **capacities**. Think of the small network with 1,000 in every edge except A → B, which has 1: paths that go back and forth through that edge would advance one unit at a time, 2,000 times. With the shortest paths, there are two searches.
+
+<Origin who="Lester R. Ford Jr. and Delbert R. Fulkerson" year="1956" title="Maximal flow through a network" venue="Canadian Journal of Mathematics 8:399–404" url="https://doi.org/10.4153/CJM-1956-045-5">
+  Jack Edmonds and Richard Karp proved that the shortest paths are enough, in “Theoretical improvements in algorithmic efficiency for network flow problems”, Journal of the ACM 19(2):248–264, 1972.
+</Origin>
+
+---
+
+## The minimum cut: the proof of the bottleneck
+
+How do we know that 18 is the maximum? Because we can show **where** it is impossible for more to pass.
+
+Divide the nodes into two groups, one with S and the other with T. The edges that go from the first group to the second form a **cut**, and its capacity is the sum of theirs. All the water has to cross any cut, so **no flow can be greater than any cut**. In the figure, separate T from all the others: C → T has 8 and D → T has 10. More than 18 can never arrive.
+
+And the surprising part: there is always a cut that is **exactly equal** to the maximum flow.
+
+*Proof.* When the algorithm ends, there is no path from S to T in the residual network. Let $R$ be the nodes that can still be reached from S. Every edge that leaves $R$ is **full**: otherwise, its end would also be reachable. And every edge that enters $R$ carries **nothing**: otherwise it could be returned, and its origin would be reachable. So what crosses from $R$ to the rest is the sum of the capacities of the cut, and nothing comes back: the flow is equal to the capacity of the cut. As no flow is greater than any cut, this flow is the maximum, and this cut is the minimum. $\blacksquare$
+
+This is the **max-flow min-cut theorem**. Two problems that seemed different, "how much fits" and "where is it cheapest to cut", have the same answer. For free, we get the list of edges that would have to be widened.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Widening a pipe</strong></summary>
+
+  **Question:** In the figure, we can add 5 units of capacity to a single edge. Is it worth widening S → A, which is full?
+
+  **Answer:** No. The bottleneck is the minimum cut, C → T and D → T, and S → A does not belong to it. If we widen D → T, 19 arrive: then S is the limit, because only 19 can leave it.
+
+</details>
+
+---
+
+## Matching: who does what
+
+A company has people and tasks, and each person knows how to do some of them. We want to assign as many tasks as possible, one per person. It is a **matching** in a *bipartite* graph: there are two groups, and the edges only go from one to the other.
+
+It is a maximum flow in disguise: join S with all the people, all the tasks with T, and put capacity 1 on everything. But the idea can be programmed directly, and it is shorter. To find a task for a person:
+
+- if one of their tasks is free, take it;
+- if it is taken, ask whoever has it to **look for another one**, and take it if they manage.
+
+<Figure caption="Ben only knows how to do X, which is Ana's. Ana can move to Y if Eva moves to Z. Three pairs instead of two: it is an augmenting path.">
+  <FigMatching />
+</Figure>
+
+<CodeTabs id="bipartite-matching">
+
+```java showLineNumbers
+// knows[p]: the tasks that person p can do; returns who does each task, or -1
+int[] assign(int[][] knows, int tasks) {
+    int[] doneBy = new int[tasks];
+    Arrays.fill(doneBy, -1);
+    for (int person = 0; person < knows.length; person++)
+        findTask(knows, person, doneBy, new boolean[tasks]);
+    return doneBy;
+}
+
+boolean findTask(int[][] knows, int person, int[] doneBy, boolean[] asked) {
+    for (int task : knows[person]) {
+        if (asked[task]) continue;
+        asked[task] = true;
+        // free, or the one who has it can find another
+        if (doneBy[task] == -1 || findTask(knows, doneBy[task], doneBy, asked)) {
+            doneBy[task] = person;
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+```python showLineNumbers
+# knows[p]: the tasks that person p can do; returns who does each task, or -1
+def assign(knows: list[list[int]], tasks: int) -> list[int]:
+    done_by = [-1] * tasks
+    for person in range(len(knows)):
+        find_task(knows, person, done_by, [False] * tasks)
+    return done_by
+
+def find_task(knows, person, done_by, asked):
+    for task in knows[person]:
+        if asked[task]:
+            continue
+        asked[task] = True
+        # free, or the one who has it can find another
+        if done_by[task] == -1 or find_task(knows, done_by[task], done_by, asked):
+            done_by[task] = person
+            return True
+    return False
+```
+
+```javascript showLineNumbers
+// knows[p]: the tasks that person p can do; returns who does each task, or -1
+function assign(knows, tasks) {
+  const doneBy = new Array(tasks).fill(-1);
+  for (let person = 0; person < knows.length; person++)
+    findTask(knows, person, doneBy, new Array(tasks).fill(false));
+  return doneBy;
+}
+
+function findTask(knows, person, doneBy, asked) {
+  for (const task of knows[person]) {
+    if (asked[task]) continue;
+    asked[task] = true;
+    // free, or the one who has it can find another
+    if (doneBy[task] === -1 || findTask(knows, doneBy[task], doneBy, asked)) {
+      doneBy[task] = person;
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+</CodeTabs>
+
+For each person, the search looks at each edge once at most: with $p$ people, $O(p \cdot m)$. And if there is no way to find a task for somebody, there will not be one later either, so each person is tried only once.
+
+Do not confuse it with the [assignment problem](../11-branch-and-bound/02-classic-problems.mdx#task-assignment), in which everybody can do everything, at **different costs**. That one is also polynomial, with the Hungarian algorithm, another relative of this family.
+
+---
+
+## More problems in disguise
+
+What makes maximum flow valuable is not the pipes. It is how many problems can be **translated** into it:
+
+- **Separating an image** into object and background: each pixel is a node, and the minimum cut finds the border.
+- **Paths without shared edges** between two points of a network: with capacity 1 on each edge, the maximum flow says how many there are. The minimum cut says how many cables have to fail to separate them.
+- **Schedules and shifts** with limits: this doctor, at most three nights; each night, at least two doctors.
+- **Choosing projects** that share investments, to earn as much as possible.
+
+All of them, and maximum flow too, are special cases of something more general: **linear programming**, optimizing a sum with conditions that are also sums. There are excellent libraries for it. When a problem does not fit any of the algorithms of this course, but can be written like that, use one of them.
+
+:::warning Common mistakes
+
+- **Forgetting the backward edge.** Without `free[v][u] += amount`, the algorithm is greedy, and it can stop too early.
+- **Assigning greedily** and stopping when somebody has no task. Perhaps it is enough for another person to change.
+- **Several sources or sinks.** No new algorithm is needed: add one source joined to all of them, with unlimited capacity.
+
+:::
+
+<RepoCode files={['datastructures/graphs/MaximumFlow.java', 'datastructures/graphs/BipartiteMatching.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. The best possible.</strong> 30 units of capacity leave the source of a network, and 25 enter its sink. What can you say about the maximum flow?</summary>
+
+That it is **25 at most**: both groups of edges are cuts, and no flow is greater than any of them. It may be less, if there is a bottleneck in the middle.
+
+</details>
+
+<details>
+<summary><strong>2. Is it the maximum?</strong> A flow leaves no path from S to T with free space, if we only look at the edges forwards. Is it the maximum?</summary>
+
+Not necessarily. We also have to look at what can be **returned**. In the small network, the flow of 1 is like this.
+
+</details>
+
+<details>
+<summary><strong>3. Impossible.</strong> Four people know only the same three tasks. What does it have to do with the minimum cut?</summary>
+
+At most three can work: the edges of those three tasks to the sink are a cut of capacity 3. In general, everybody can have a task only if every group of people knows, among all of them, at least as many tasks as people it has. It is **Hall's theorem**.
+
+</details>
+
+---
+
+## Key ideas
+
+- The **maximum flow** is found by improving: look for a path with free space, use it, and repeat.
+- The **residual network** allows the algorithm to undo what it did. Without it, it would be greedy, and it would fail.
+- With the shortest paths (**Edmonds–Karp**) it costs $O(n \cdot m^2)$.
+- The maximum flow is equal to the **minimum cut**, which shows where the bottleneck is and proves that the solution is optimal.
+- **Matching** people and tasks is the same problem with capacities of 1.

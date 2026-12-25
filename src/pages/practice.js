@@ -8,7 +8,7 @@ import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {
-  EXAM_SIZES, TOPICS, addResult, answerText, byTopic, isRight, makeExam, makeQuestion, newExamCode, nextType, readExamCode, readNumber,
+  CORE_TOPICS, EXAM_SIZES, TOPICS, addResult, answerText, byTopic, isRight, makeExam, makeQuestion, newExamCode, nextType, readExamCode, readNumber,
 } from '@site/src/practice/engine';
 import {loadStats, saveStats} from '@site/src/utils/practiceStats';
 import {Answers, Feedback, Statement} from '@site/src/components/Practice/Question';
@@ -17,20 +17,28 @@ import styles from './practice.module.css';
 
 const ALL = TOPICS.map((t) => t.id);
 
+const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+
 function TopicPicker({selected, onChange}) {
-  const all = selected.length === ALL.length;
+  const core = same(selected, CORE_TOPICS); const all = same(selected, ALL);
   const toggle = (id) => {
-    if (all) return onChange([id]); // from "all", the first click chooses only that one
+    if (core || all) return onChange([id]); // from a whole group, the first click chooses only that one
     const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
-    return onChange(next.length ? ALL.filter((x) => next.includes(x)) : ALL);
+    return onChange(next.length ? ALL.filter((x) => next.includes(x)) : CORE_TOPICS);
   };
+  const pill = (key, label, on, click) => <button key={key} type="button" className={clsx(styles.pill, on && styles.pillOn)} aria-pressed={on} onClick={click}>{label}</button>;
+  const topicPill = (t) => pill(t.id, t.label, !core && !all && selected.includes(t.id), () => toggle(t.id));
   return (
-    <div className={styles.pills} role="group" aria-label="Topics">
-      <button type="button" className={clsx(styles.pill, all && styles.pillOn)} aria-pressed={all} onClick={() => onChange(ALL)}>All</button>
-      {TOPICS.map((t) => (
-        <button key={t.id} type="button" className={clsx(styles.pill, !all && selected.includes(t.id) && styles.pillOn)}
-          aria-pressed={!all && selected.includes(t.id)} onClick={() => toggle(t.id)}>{t.label}</button>
-      ))}
+    <div role="group" aria-label="Topics">
+      <div className={styles.pills}>
+        {pill('core', 'The whole course', core, () => onChange(CORE_TOPICS))}
+        {TOPICS.filter((t) => !t.further).map(topicPill)}
+      </div>
+      <p className={styles.further} id="going-further">Going further (chapters 14 to 17)</p>
+      <div className={styles.pills}>
+        {TOPICS.filter((t) => t.further).map(topicPill)}
+        {pill('all', 'Everything', all, () => onChange(ALL))}
+      </div>
     </div>
   );
 }
@@ -180,7 +188,7 @@ function ExamMode({code, close, record}) {
     <div ref={top} className={styles.exam}>
       <section className={clsx(styles.card, styles.examHead)}>
         <h2>Exam <code>{code}</code></h2>
-        <p className={styles.muted}>{questions.length} questions · {exam.topics.length === ALL.length ? 'all the topics' : exam.topics.map(topicLabel).join(', ')}</p>
+        <p className={styles.muted}>{questions.length} questions · {same(exam.topics, CORE_TOPICS) ? 'the whole course' : exam.topics.length === ALL.length ? 'all the topics' : exam.topics.map(topicLabel).join(', ')}</p>
         {done ? <p className={styles.result} role="status">You got <strong>{right}</strong> of {questions.length} right.</p> : null}
         <div className={clsx(styles.actions, styles.noPrint)}>
           <button type="button" className="button button--sm button--secondary" onClick={copy}>Copy the link</button>
@@ -244,7 +252,7 @@ function Results({stats, reset}) {
 }
 
 export default function PracticePage() {
-  const [topics, setTopics] = useState(ALL);
+  const [topics, setTopics] = useState(CORE_TOPICS);
   const [mode, setMode] = useState(null); // 'practice' | 'exam', once the address has been read
   const [exam, setExam] = useState(null);
   const [stats, setStats] = useState({});

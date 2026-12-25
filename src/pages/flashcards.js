@@ -122,6 +122,210 @@ const THEORY_CARDS = [
   },
 ];
 
+// Lessons added to chapters 4, 9 and 10, and chapters 14 to 17
+const FURTHER_CARDS = [
+  {
+    id: 'theory-amortized',
+    paradigm: 'Core Theory',
+    front: 'What is the amortized cost of an operation, and how is it different from the average case?',
+    answer:
+      'The cost of a sequence of n operations in the worst case, divided by n. There are no probabilities: it holds for any sequence, although one single operation may be expensive.',
+    lessonUrl: '/concepts/analysis-of-algorithms/amortized-analysis',
+  },
+  {
+    id: 'concept-dp-shapes',
+    paradigm: 'Dynamic Programming',
+    front: 'Name four shapes of subproblem in dynamic programming, with an example of each.',
+    answer:
+      'A beginning (knapsack), an interval (multiplying matrices), a subset (traveling salesman) and a branch of a tree (choosing nodes that are not neighbors).',
+    lessonUrl: '/concepts/dynamic-programming/intervals-subsets-and-trees',
+  },
+  {
+    id: 'concept-minimax',
+    paradigm: 'Backtracking',
+    front: 'What does minimax calculate, and what does alpha-beta pruning add?',
+    answer:
+      'The best result that can be guaranteed if the rival also plays perfectly: I choose the maximum, and he chooses the minimum. Alpha-beta gives the same result without looking at what one of the two would never allow.',
+    lessonUrl: '/concepts/backtracking/games-and-minimax',
+  },
+  {
+    id: 'large-blocks',
+    paradigm: 'Large Data',
+    front: 'What is counted when the data does not fit in memory?',
+    answer:
+      'The blocks that move between the slow and the fast memory, not the operations. Working in order uses the whole block; jumping wastes it.',
+    lessonUrl: '/concepts/large-data-and-online-decisions/data-that-does-not-fit',
+  },
+  {
+    id: 'large-external-sort',
+    paradigm: 'Large Data',
+    front: 'How is a file larger than the memory sorted?',
+    answer:
+      'Read what fits, sort it and write it: a sorted run. Then merge all the runs at once, keeping only the first element of each one in a heap. Two passes over the data are usually enough.',
+    lessonUrl: '/concepts/large-data-and-online-decisions/data-that-does-not-fit#sorting-a-file-that-does-not-fit',
+  },
+  {
+    id: 'large-reservoir',
+    paradigm: 'Large Data',
+    front: 'How do you choose a fair sample of k elements from a stream of unknown length?',
+    answer:
+      'Keep the first k. Element number i enters with probability k/i, in the place of one of them at random. At every moment, all of them have had the same probability.',
+    lessonUrl: '/concepts/large-data-and-online-decisions/data-that-passes-once#a-fair-sample',
+  },
+  {
+    id: 'large-bloom',
+    paradigm: 'Large Data',
+    front: 'What can a Bloom filter answer, and with which errors?',
+    answer:
+      '“Surely not” or “probably yes”. It never forgets an element that was added, and it has some false positives: about 1% with 10 bits per element.',
+    lessonUrl: '/concepts/large-data-and-online-decisions/data-that-passes-once#bloom-filters-remembering-without-storing',
+  },
+  {
+    id: 'large-competitive',
+    paradigm: 'Large Data',
+    front: 'What is the competitive ratio of an online algorithm?',
+    answer:
+      'How many times worse than somebody who knows the future it can be, in the worst case. Renting skis until you have spent their price, and then buying them, is less than 2.',
+    lessonUrl: '/concepts/large-data-and-online-decisions/deciding-without-the-future',
+  },
+  {
+    id: 'large-lru',
+    paradigm: 'Large Data',
+    front: 'How does an LRU cache work in constant time?',
+    answer:
+      'A hash table finds the element, and a doubly linked list keeps the order of use. Each use moves the element to the end; when it is full, the first one leaves.',
+    lessonUrl: '/concepts/large-data-and-online-decisions/deciding-without-the-future#an-lru-cache-in-constant-time',
+  },
+  {
+    id: 'advanced-avl',
+    paradigm: 'Advanced Structures',
+    front: 'What does an AVL tree guarantee, and how?',
+    answer:
+      'That the heights of the two sides of every node differ by at most 1, so the height is logarithmic. After each change, rotations repair the nodes of the path.',
+    lessonUrl: '/concepts/advanced-data-structures/balanced-trees',
+  },
+  {
+    id: 'advanced-rotation',
+    paradigm: 'Advanced Structures',
+    front: 'What does a rotation do, and why does it not break the search tree?',
+    answer:
+      'It raises a child and lowers its parent, changing three references. The subtree in the middle changes its parent, and the in-order traversal stays the same.',
+    lessonUrl: '/concepts/advanced-data-structures/balanced-trees#rotations',
+  },
+  {
+    id: 'advanced-b-tree',
+    paradigm: 'Advanced Structures',
+    front: 'Why do databases use B-trees, and how do they grow?',
+    answer:
+      'Each page read from the disk has hundreds of keys, so a billion keys fit in about 4 levels. A full node splits and its middle key goes up: the tree only gets taller at the root.',
+    lessonUrl: '/concepts/advanced-data-structures/b-trees-and-indexes',
+  },
+  {
+    id: 'advanced-index',
+    paradigm: 'Advanced Structures',
+    front: 'Which questions does an index on (surname, name) help with?',
+    answer:
+      'A surname, a surname and a name, or the beginning of a surname. Not a name on its own, nor the end of a surname, nor a function of the column.',
+    lessonUrl: '/concepts/advanced-data-structures/b-trees-and-indexes#it-is-a-sorted-list-with-its-limits',
+  },
+  {
+    id: 'advanced-fenwick',
+    paradigm: 'Advanced Structures',
+    front: 'Prefix sums, Fenwick tree or segment tree?',
+    answer:
+      'Data that does not change: prefix sums. Sums of data that changes: Fenwick tree. Minimum, maximum or other operations on data that changes: segment tree.',
+    lessonUrl: '/concepts/advanced-data-structures/fenwick-and-segment-trees',
+  },
+  {
+    id: 'advanced-trie',
+    paradigm: 'Advanced Structures',
+    front: 'When is a trie better than a hash table?',
+    answer:
+      'When you search by the beginning of the word: autocomplete, or the longest rule that matches an address. Only to know if a word exists, a hash set uses less memory.',
+    lessonUrl: '/concepts/advanced-data-structures/tries',
+  },
+  {
+    id: 'further-scc',
+    paradigm: 'Graphs, Text & Geometry',
+    front: 'What is a strongly connected component, and how does Kosaraju find all of them?',
+    answer:
+      'A group of nodes that can all reach each other. A depth-first search writes down the order in which the nodes finish; another one, with the edges reversed, starts from the last to finish.',
+    lessonUrl: '/concepts/graphs-text-and-geometry/strongly-connected-components',
+  },
+  {
+    id: 'further-flow',
+    paradigm: 'Graphs, Text & Geometry',
+    front: 'Why does the maximum flow algorithm need edges that go backwards?',
+    answer:
+      'To undo what it did. Without the residual network it would be greedy, and it could stop before the maximum.',
+    lessonUrl: '/concepts/graphs-text-and-geometry/maximum-flow#being-able-to-change-your-mind',
+  },
+  {
+    id: 'further-min-cut',
+    paradigm: 'Graphs, Text & Geometry',
+    front: 'What does the max-flow min-cut theorem say?',
+    answer:
+      'That the maximum flow is equal to the capacity of the minimum cut. The cut is the bottleneck, and it proves that the flow cannot be improved.',
+    lessonUrl: '/concepts/graphs-text-and-geometry/maximum-flow#the-minimum-cut-the-proof-of-the-bottleneck',
+  },
+  {
+    id: 'further-kmp',
+    paradigm: 'Graphs, Text & Geometry',
+    front: 'What is the border of a word, and what does Knuth–Morris–Pratt use it for?',
+    answer:
+      'The longest beginning that is also its end, without being all of it. After a mismatch, those letters are already known to match, so the text is never read again: O(n + m).',
+    lessonUrl: '/concepts/graphs-text-and-geometry/searching-in-text',
+  },
+  {
+    id: 'further-rolling-hash',
+    paradigm: 'Graphs, Text & Geometry',
+    front: 'What is special about the hash of Rabin–Karp?',
+    answer:
+      'It is updated in constant time when the window moves: one letter leaves and another enters. If two hashes are equal, the letters have to be checked.',
+    lessonUrl: '/concepts/graphs-text-and-geometry/searching-in-text#rabinkarp-comparing-numbers',
+  },
+  {
+    id: 'further-closest',
+    paradigm: 'Graphs, Text & Geometry',
+    front: 'In the closest pair of points, why is combining the two halves cheap?',
+    answer:
+      'Only the points at a distance smaller than d from the line matter, and in that strip each one has at most 7 candidates above it, because on each side all of them are at least d apart.',
+    lessonUrl: '/concepts/graphs-text-and-geometry/points-in-the-plane#the-closest-pair',
+  },
+  {
+    id: 'random-families',
+    paradigm: 'Randomness & Approximation',
+    front: 'What is the difference between a Las Vegas and a Monte Carlo algorithm?',
+    answer:
+      'Las Vegas: always right, random time (Quicksort with a random pivot). Monte Carlo: fixed time, wrong with a small probability (Miller–Rabin).',
+    lessonUrl: '/concepts/randomness-and-approximation/randomized-algorithms',
+  },
+  {
+    id: 'random-amplify',
+    paradigm: 'Randomness & Approximation',
+    front: 'How do you make the error of a Monte Carlo algorithm smaller?',
+    answer:
+      'Repeating it with new coins. If it only fails on one side, an error of 1/4 becomes 1/4^k with k rounds; if it fails on both, choose the most voted answer.',
+    lessonUrl: '/concepts/randomness-and-approximation/randomized-algorithms#making-the-error-small',
+  },
+  {
+    id: 'random-ratio',
+    paradigm: 'Randomness & Approximation',
+    front: 'How can you prove that a solution is at most twice the best one, if you do not know the best?',
+    answer:
+      'Comparing both with a lower bound that nobody can improve: the longest task, the average work, or the minimum spanning tree for the traveling salesman.',
+    lessonUrl: '/concepts/randomness-and-approximation/approximation-algorithms',
+  },
+  {
+    id: 'random-annealing',
+    paradigm: 'Randomness & Approximation',
+    front: 'Why does simulated annealing accept worse solutions?',
+    answer:
+      'To get out of local optima. The probability is e^(−Δ/T), and the temperature T goes down little by little: at the end it only improves.',
+    lessonUrl: '/concepts/randomness-and-approximation/local-search#getting-out-of-the-valley',
+  },
+];
+
 // Data structures and other basics (Part 0)
 const BASICS_CARDS = [
   {
@@ -956,7 +1160,7 @@ function buildDeck() {
     notes: alg.notes || '',
     lessonUrl: alg.lessonUrl,
   }));
-  return [...THEORY_CARDS, ...BASICS_CARDS, ...CONCEPT_CARDS, ...algoCards];
+  return [...THEORY_CARDS, ...BASICS_CARDS, ...CONCEPT_CARDS, ...FURTHER_CARDS, ...algoCards];
 }
 
 function loadLeitner() {

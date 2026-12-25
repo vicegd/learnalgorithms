@@ -1,0 +1,75 @@
+---
+title: "Exercises: Randomness and Approximation"
+sidebar_label: Exercises
+sidebar_position: 4
+tags: [Exercises, Randomized Algorithms, Approximation Algorithms, Local Search]
+description: "Exercises with solutions on Las Vegas and Monte Carlo algorithms, shuffling, approximation ratios, lower bounds and local search."
+---
+
+# Exercises: Randomness and Approximation
+
+These exercises review the whole chapter. Most of them only need paper. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+
+For questions that are new every time and corrected at once, go to [Practice](/practice?topic=random).
+
+***
+
+<span id="ex-find-a-one"></span>**17.1. Find a one.** An array has $n$ positions, half with a 0 and half with a 1, in an unknown order. Look for a position with a 1. How many positions are looked at in the worst case (a) from left to right, and (b) on average, if we look at random positions?
+
+<ToSolution n="17.1" id="find-a-one" />
+
+<span id="ex-a-bad-shuffle"></span>**17.2. A bad shuffle.** To shuffle three cards, somebody exchanges each position with a random one among **all** three. Calculate the probability of getting the original order, and compare it with the correct one.
+
+<ToSolution n="17.2" id="a-bad-shuffle" />
+
+<span id="ex-an-unfair-coin"></span>**17.3. An unfair coin.** We have a coin that gives heads with an unknown probability $p$, neither 0 nor 1. How do you obtain with it a **fair** result, with the same probability for two options? Is it Las Vegas or Monte Carlo?
+
+<ToSolution n="17.3" id="an-unfair-coin" />
+
+<span id="ex-repeat-to-improve"></span>**17.4. Repeating.** A Monte Carlo algorithm looks for the shortest route, and finds it with a probability of 1/10. If it does not, it gives a longer one. How many times do you have to run it so that the probability of never having found it is below 1%?
+
+<ToSolution n="17.4" id="repeat-to-improve" />
+
+<span id="ex-share-by-hand"></span>**17.5. Sharing work by hand.** The tasks last 5, 5, 4, 4, 3, 3 and 3, and there are 3 machines. What does the algorithm give (already sorted from the longest)? What is the best? Is the guarantee of 4/3 met?
+
+<ToSolution n="17.5" id="share-by-hand" />
+
+<span id="ex-a-greedy-cover"></span>**17.6. A bad day for the greedy criterion.** The towns are 1 to 6. The stations reach: P = \{1, 2, 3\}, Q = \{4, 5, 6\}, R = \{2, 3, 4, 5\}. How many stations does the greedy algorithm choose, and how many are enough?
+
+<ToSolution n="17.6" id="a-greedy-cover" />
+
+<span id="ex-local-optimum"></span>**17.7. A local optimum.** We want to split 3, 3, 2, 2 and 2 into two groups with sums as similar as possible. A neighbor is obtained by moving **one** number to the other group. Is \{3, 2\} and \{3, 2, 2\} a local optimum? And the best solution? What neighbor would help?
+
+<ToSolution n="17.7" id="local-optimum" />
+
+***
+
+## Solutions
+
+<span id="sol-find-a-one"></span>**17.1.** (a) $n/2 + 1$: somebody may have put all the zeros first. (b) Each attempt is right with a probability of 1/2, so on average **2**, whatever $n$ is and whatever the order is. It is a Las Vegas algorithm. The order chosen by an enemy does not matter, because he does not know where we are going to look.
+
+<ToStatement n="17.1" id="find-a-one" />
+
+<span id="sol-a-bad-shuffle"></span>**17.2.** There are $3^3 = 27$ equally probable choices. The three exchanges leave the original order in **4** of them: when no card moves (0, 1, 2), and when exactly two of the exchanges undo each other: (0, 2, 1), (1, 0, 2) and (2, 1, 0). Probability $4/27 \approx 0.148$, instead of $1/6 \approx 0.167$. As 27 is not a multiple of 6, some orders had to be different.
+
+<ToStatement n="17.2" id="a-bad-shuffle" />
+
+<span id="sol-an-unfair-coin"></span>**17.3.** Toss it **twice**. Heads and tails has a probability of $p(1-p)$, and tails and heads, of $(1-p)p$: the same. If the two are different, the first one is the result. If they are the same, start again. It is **Las Vegas**: the result is always perfectly fair, and what depends on chance is how many tosses are needed. The idea is by John von Neumann.
+
+<ToStatement n="17.3" id="an-unfair-coin" />
+
+<span id="sol-repeat-to-improve"></span>**17.4.** We keep the shortest of all the results, so it is enough to be right once. The probability of failing $k$ times is $0.9^k$. $0.9^{43} \approx 0.0108$ and $0.9^{44} \approx 0.0097$: **44** times.
+
+<ToStatement n="17.4" id="repeat-to-improve" />
+
+<span id="sol-share-by-hand"></span>**17.5.** First, 5, 5 and 4. The second 4 goes to the third machine: 5, 5, 8. The first 3, to the first one: 8, 5, 8; the second 3: 8, 8, 8; and the last one: **11**. The best is **9**: 5 + 4, 5 + 4 and 3 + 3 + 3, and it cannot be improved, because the total is 27. The ratio is $11/9 \approx 1.22$, below 4/3.
+
+<ToStatement n="17.5" id="share-by-hand" />
+
+<span id="sol-a-greedy-cover"></span>**17.6.** It starts with R, which covers 4. Towns 1 and 6 are left, and no station has both: it needs P and Q too. **3** stations, and P and Q were enough: **2**.
+
+<ToStatement n="17.6" id="a-greedy-cover" />
+
+<span id="sol-local-optimum"></span>**17.7.** The sums are 5 and 7, a difference of **2**. Moving a 2 to the first group gives 7 and 5: the same. Moving a 3, 8 and 4: worse. Moving from the first group to the second, worse too. So it is a **local optimum**. The best is \{3, 3\} and \{2, 2, 2\}, with a difference of **0**. It would be found by also allowing two numbers to be **exchanged**: the 2 of the first group for the 3 of the second.
+
+<ToStatement n="17.7" id="local-optimum" />

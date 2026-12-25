@@ -1,0 +1,37 @@
+---
+title: "Summary: Graphs, Text and Geometry"
+sidebar_label: Summary
+sidebar_position: 4.5
+tags: [Summary, Graph, Strings, Geometry, Maximum Flow]
+description: "Chapter 16 summary: strongly connected components, maximum flow and matching, searching in text, convex hull and closest pair."
+---
+
+# Summary: Graphs, Text and Geometry
+
+Four classic problems, and the idea that solves each of them.
+
+## Key ideas
+
+- Two nodes are in the same **strongly connected component** if each one can reach the other. Joining each component into a node leaves a graph without cycles. They are found with two depth-first searches, in $O(n + m)$ ([Strongly Connected Components](./01-strongly-connected-components.mdx)).
+- The **maximum flow** is reached by improving: look for a path with free space, use it, and leave the door open to **undo** it. At the end, the **minimum cut** proves that nothing better exists ([Maximum Flow and Matching](./02-maximum-flow.mdx)).
+- **Matching** people and tasks is a flow with capacities of 1.
+- When looking for a pattern in a text, brute force forgets what it has read. The **borders** of the pattern remember it (KMP). A hash that is **updated** compares numbers instead of letters (Rabin–Karp) ([Searching in Text](./03-searching-in-text.mdx)).
+- In geometry, almost everything is based on the **turn** of three points. The convex hull is sorting and a stack; the closest pair, divide and conquer with a narrow strip ([Points in the Plane](./04-points-in-the-plane.mdx)).
+
+## At a glance
+
+| Problem | Algorithm | Cost | Technique |
+| :--- | :--- | :--- | :--- |
+| Groups that can reach each other | Kosaraju | $O(n + m)$ | Two depth-first searches |
+| How much fits through a network | Edmonds–Karp | $O(n \cdot m^2)$ | Iterative improvement |
+| People and tasks | Augmenting paths | $O(n \cdot m)$ | Iterative improvement |
+| A pattern in a text | Knuth–Morris–Pratt | $O(n + m)$ | Preparing the pattern |
+| Many patterns of the same length | Rabin–Karp | $O(n + m)$ on average | Hashing |
+| The smallest fence | Convex hull | $O(n \log n)$ | Sorting, stack |
+| The two closest points | Closest pair | $O(n \log n)$ | Divide and conquer |
+
+In the graphs, $n$ is the number of nodes and $m$ the number of edges. In the text, $n$ is the length of the text, and $m$, the total length of the patterns.
+
+## Translating problems
+
+The most useful lesson of this chapter is not any of the algorithms, but how many problems can be **turned into** them. A timetable is a matching. An image that has to be separated from its background is a minimum cut. A rotation of a word is a search in the word repeated twice. Before inventing an algorithm, ask whether your problem is one of these in disguise.

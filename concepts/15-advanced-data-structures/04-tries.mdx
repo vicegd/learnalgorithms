@@ -1,0 +1,274 @@
+---
+title: "Tries: Trees of Words"
+sidebar_label: Tries
+sidebar_position: 4
+tags: [Data Structures, Tree, Trie, Strings, Prefix, Autocomplete]
+prerequisites:
+  - /concepts/trees-and-graphs/trees
+  - /concepts/first-steps/hash-tables
+description: "A tree in which words share their beginnings: searching by prefix, autocomplete, and how routers and dictionaries use it."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigTrie from './img/trie.svg';
+
+# Tries: Trees of Words
+
+You type "alg", and the phone suggests *algae*, *algebra* and *algorithm*. A hash table answers at once whether a word exists, but it spreads the words that look alike, so it cannot say which ones **begin** with something. A sorted array can, but adding a word means moving all the others.
+
+There is a structure made for this. Words that begin in the same way share the **same path**.
+
+:::note What you will learn in this lesson
+- What a **trie** is, and why its cost does not depend on how many words there are.
+- How to add, search and **autocomplete**, with code.
+- When it is better than a hash table or a sorted array, and what it costs in memory.
+:::
+
+---
+
+## The structure
+
+In a trie, the words are not inside the nodes. They are the **paths** from the root: each edge is a letter.
+
+<Figure caption="A trie with car, card, care, cat, do and dog. The green nodes are the end of a word. The path c-a-r is shared by three of them.">
+  <FigTrie />
+</Figure>
+
+The **mark** of the end is necessary. "car" is a word although the path continues, and "ca" is only the beginning of others. Without marks we could not tell one from the other.
+
+The name comes from the middle of re**trie**val. Many people pronounce it like "try", so that it does not sound like "tree".
+
+---
+
+## The code
+
+Each node has a map from letters to children. Adding is walking and creating what is missing. Searching is walking until the end of the word, or until there is no way to go on:
+
+<CodeTabs id="trie">
+
+```java showLineNumbers
+class TrieNode {
+    Map<Character, TrieNode> children = new TreeMap<>();    // in alphabetical order
+    boolean isWord = false;
+}
+
+class Trie {
+    private final TrieNode root = new TrieNode();
+
+    void add(String word) {
+        TrieNode node = root;
+        for (char letter : word.toCharArray())
+            node = node.children.computeIfAbsent(letter, x -> new TrieNode());
+        node.isWord = true;
+    }
+
+    boolean contains(String word) {
+        TrieNode node = walk(word);
+        return node != null && node.isWord;
+    }
+
+    // all the words that begin with `prefix`, in alphabetical order
+    List<String> startingWith(String prefix) {
+        List<String> words = new ArrayList<>();
+        TrieNode node = walk(prefix);
+        if (node != null) collect(node, prefix, words);
+        return words;
+    }
+
+    // the node at the end of the path, or null if the path does not exist
+    private TrieNode walk(String text) {
+        TrieNode node = root;
+        for (char letter : text.toCharArray()) {
+            node = node.children.get(letter);
+            if (node == null) return null;
+        }
+        return node;
+    }
+
+    private void collect(TrieNode node, String path, List<String> words) {
+        if (node.isWord) words.add(path);
+        for (var child : node.children.entrySet())
+            collect(child.getValue(), path + child.getKey(), words);
+    }
+}
+```
+
+```python showLineNumbers
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def add(self, word):
+        node = self.root
+        for letter in word:
+            if letter not in node.children:
+                node.children[letter] = TrieNode()
+            node = node.children[letter]
+        node.is_word = True
+
+    def contains(self, word):
+        node = self._walk(word)
+        return node is not None and node.is_word
+
+    # all the words that begin with `prefix`, in alphabetical order
+    def starting_with(self, prefix):
+        words = []
+        node = self._walk(prefix)
+        if node is not None:
+            self._collect(node, prefix, words)
+        return words
+
+    # the node at the end of the path, or None if the path does not exist
+    def _walk(self, text):
+        node = self.root
+        for letter in text:
+            node = node.children.get(letter)
+            if node is None:
+                return None
+        return node
+
+    def _collect(self, node, path, words):
+        if node.is_word:
+            words.append(path)
+        for letter in sorted(node.children):
+            self._collect(node.children[letter], path + letter, words)
+```
+
+```javascript showLineNumbers
+class TrieNode {
+  children = new Map();
+  isWord = false;
+}
+
+class Trie {
+  root = new TrieNode();
+
+  add(word) {
+    let node = this.root;
+    for (const letter of word) {
+      if (!node.children.has(letter)) node.children.set(letter, new TrieNode());
+      node = node.children.get(letter);
+    }
+    node.isWord = true;
+  }
+
+  contains(word) {
+    const node = this.walk(word);
+    return node !== null && node.isWord;
+  }
+
+  // all the words that begin with `prefix`, in alphabetical order
+  startingWith(prefix) {
+    const words = [];
+    const node = this.walk(prefix);
+    if (node !== null) this.collect(node, prefix, words);
+    return words;
+  }
+
+  // the node at the end of the path, or null if the path does not exist
+  walk(text) {
+    let node = this.root;
+    for (const letter of text) {
+      node = node.children.get(letter);
+      if (node === undefined) return null;
+    }
+    return node;
+  }
+
+  collect(node, path, words) {
+    if (node.isWord) words.push(path);
+    for (const letter of [...node.children.keys()].sort())
+      this.collect(node.children.get(letter), path + letter, words);
+  }
+}
+```
+
+</CodeTabs>
+
+**The cost.** Adding or searching a word of length $L$ takes $L$ steps, with ten words or with ten million. To autocomplete, walk the prefix, and then visit the part of the tree below it: only the words that we are going to show, and none of the others.
+
+<Origin who="Edward Fredkin" year="1960" title="Trie memory" venue="Communications of the ACM 3(9):490–499" url="https://doi.org/10.1145/367390.367400">
+  He proposed both the idea and the name.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Removing a word</strong></summary>
+
+  **Question:** How would you remove "card" from the figure? And "car"?
+
+  **Answer:** For **"card"**, remove the mark and the node *d*, which is now useless. We would go on upwards while the node had no children and was not the end of a word: *r* is one ("car"), so we stop. For **"car"**, only remove the mark: its path is still needed by "card" and "care".
+
+</details>
+
+---
+
+## Compared with the others
+
+For $n$ words of length up to $L$:
+
+| | Is the word there? | Words with a prefix | Add | Memory |
+| :--- | :--- | :--- | :--- | :--- |
+| Hash table | $O(L)$ on average | All the words, one by one | $O(L)$ on average | Little |
+| Sorted array | $O(L \log n)$ | $O(L \log n)$, and the results | $O(n)$ | The least |
+| Trie | $O(L)$ | $O(L)$, and the results | $O(L)$ | A lot |
+
+Do not forget that the hash table also costs $O(L)$: to calculate the hash of a word, it has to read all of it.
+
+**The weak point is the memory.** A node per letter, each with its own map, takes much more than the letters themselves. The solution is to join the nodes with a single child: instead of *a → l → g → o*, one edge with the text "algo". It is the **compressed trie**, or *radix tree*.
+
+---
+
+## What it is used for
+
+- **Autocomplete and spelling.** Real ones also keep, in each node, its most popular words, so as not to visit the whole branch.
+- **The Internet.** A router has hundreds of thousands of rules such as "what begins with these bits goes this way", and must find the **longest** one that matches each packet. That is walking down a trie of bits, and remembering the last mark seen.
+- **Looking for many words at once** in a text. The **Aho–Corasick** algorithm puts them in a trie and goes through the text a single time, using the idea of the lesson on [searching in text](../16-graphs-text-and-geometry/03-searching-in-text.mdx).
+- **Games with words.** When looking for words in a grid of letters with [backtracking](../10-backtracking/01-backtracking-scheme.mdx), the trie says at once that no word begins with "xq", and the whole branch is cut.
+
+:::warning Common mistakes
+
+- **Forgetting the mark** of the end of the word. Then "ca" would be in the dictionary.
+- **Using a trie only to know if a word exists.** A hash set does it with less memory and is usually faster, because its data is not so spread.
+- **An array of 26 children in each node.** It is fast, but it takes up a lot of space, and fails with the first accent.
+
+:::
+
+<RepoCode files={['datastructures/trees/Trie.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Count the nodes.</strong> How many nodes, without the root, does a trie with <em>to</em>, <em>tea</em>, <em>ten</em> and <em>ted</em> have?</summary>
+
+Six: t, o, e, a, n, d. The words have 11 letters in total, and the shared beginnings save five.
+
+</details>
+
+<details>
+<summary><strong>2. Sorting.</strong> How would you sort a list of words with a trie?</summary>
+
+Add all of them and ask for the ones that begin with the empty text. It costs time proportional to the total number of letters (with a small alphabet), and it is a relative of [radix sort](../05-sorting/08-sorting-without-comparisons.mdx).
+
+</details>
+
+<details>
+<summary><strong>3. The longest rule.</strong> A router has the rules 10, 101 and 1011. Where does an address that begins with 10100 go?</summary>
+
+To the rule **101**. The path 1-0-1 finishes at a mark, and then the next bit, 0, has no way to continue: the last mark seen wins.
+
+</details>
+
+---
+
+## Key ideas
+
+- In a **trie**, words are paths, and the ones with the same beginning share it.
+- The cost depends on the **length of the word**, not on the number of words.
+- Its strength is searching by **prefix**. Its weakness is memory, which is reduced by joining the nodes with a single child.

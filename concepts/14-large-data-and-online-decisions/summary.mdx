@@ -1,0 +1,35 @@
+---
+title: "Summary: Large Data and Online Decisions"
+sidebar_label: Summary
+sidebar_position: 3.5
+tags: [Summary, Large Data, Streaming, Online Algorithms]
+description: "Chapter 14 summary: moving blocks of data, external sorting, MapReduce, data streams, and decisions without knowing the future."
+---
+
+# Summary: Large Data and Online Decisions
+
+The rest of the course supposes that all the data is in memory, and that we have it from the beginning. This chapter removes those two conditions.
+
+## Key ideas
+
+- With a lot of data, what costs is **moving** it, and it moves in **blocks**. Working in order uses the whole block, and jumping wastes it ([Data That Does Not Fit](./01-data-that-does-not-fit.mdx)).
+- **External sorting** creates sorted runs that fit in memory, and merges all of them at once with a heap.
+- **MapReduce** takes the program to the data: each computer summarizes its part, and only the summaries travel.
+- In a **stream**, each element is seen once. A fair **sample**, the most frequent elements (**Misra–Gries**) and "have I seen it?" (**Bloom filter**) need very little memory ([Data Streams](./02-data-that-passes-once.mdx)).
+- An **online** algorithm decides without knowing the future. Its **competitive ratio** compares it, in the worst case, with somebody who knows it ([Online Algorithms](./03-deciding-without-the-future.mdx)).
+- An **LRU** cache throws out what has not been used for the longest time: a hash table and a linked list, in constant time.
+
+## At a glance
+
+| Problem | Algorithm | Cost | What it gives up |
+| :--- | :--- | :--- | :--- |
+| Sorting a file larger than the memory | External sorting | Two passes over the file, in practice | Nothing |
+| A fair sample of $k$ | Reservoir sampling | $O(k)$ memory | The rest of the data |
+| More than $n/k$ appearances | Misra–Gries | $k - 1$ counters | Exact counts |
+| Is it in the set? | Bloom filter | About 10 bits per element | Some false positives |
+| Rent or buy | Rent until you have paid the price | Less than twice the optimum | The optimum |
+| What to remove from a cache | LRU | $O(1)$ per request | The optimum |
+
+## The question to ask yourself
+
+Before choosing an algorithm: **does the data fit in memory? Will it pass again? Do I know all of it?** If the three answers are yes, the rest of the course is enough. If not, begin here.

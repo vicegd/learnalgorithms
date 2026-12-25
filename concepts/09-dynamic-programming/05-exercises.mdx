@@ -1,7 +1,7 @@
 ---
 title: "Exercises: Dynamic Programming"
 sidebar_label: Exercises
-sidebar_position: 4
+sidebar_position: 5
 tags: [Exercises, Dynamic Programming, Memoization, Principle of Optimality]
 description: "Exercises with solutions on counting, optimization, and designing dynamic programming recurrences and tables."
 ---
@@ -78,6 +78,14 @@ What is the maximum income, and how should the rod be cut?
 <span id="ex-order-of-the-loops"></span>**9.12. The order of the loops.** In Floyd-Warshall, a student writes the loops in the order `i`, `j`, `k`, with `k` inside. Give a small graph for which the result is wrong.
 
 <ToSolution n="9.12" id="order-of-the-loops" />
+
+<span id="ex-fewest-insertions"></span>**9.13. Turning a word into a palindrome.** How many letters have to be inserted, at least, at any position, to turn a word into a palindrome? For example, `radr` needs 1 (`radar` or `rdadr`). Choose the subproblems, write the recurrence and calculate it for `casa`.
+
+<ToSolution n="9.13" id="fewest-insertions" />
+
+<span id="ex-assigning-with-subsets"></span>**9.14. Assigning with subsets.** Four workers do four tasks, one each, and we know the cost of each pair. Backtracking examines up to $n!$ assignments. Design a dynamic programming algorithm with subsets. How many subproblems does it have with $n = 20$?
+
+<ToSolution n="9.14" id="assigning-with-subsets" />
 
 ***
 
@@ -200,3 +208,11 @@ The answer is **41**, choosing $7 + 30 + 4$. Note that greedily taking the large
 <span id="sol-order-of-the-loops"></span>**9.12.** Take the path 1→4→3→2, with edges 1→4, 4→3 and 3→2 of weight 1, and no others. The pair (1, 2) is processed before the pair (1, 3), and it is processed only once. At that moment, the middle nodes give nothing: 3 would need the distance from 1 to 3, still unknown, and 4 the one from 4 to 2, also unknown. So the result for (1, 2) stays at infinity, and the correct distance is **3**. With `k` outside, when each node is allowed, all the pairs are updated, and the result is right.
 
 <ToStatement n="9.12" id="order-of-the-loops" />
+
+<span id="sol-fewest-insertions"></span>**9.13.** The subproblems are **intervals**: $p(i, j)$, the fewest letters for the section from $i$ to $j$. If its two ends are equal, they already match: $p(i, j) = p(i+1, j-1)$. If not, one of them needs a copy on the other side: $p(i, j) = 1 + \min(p(i+1, j), p(i, j-1))$. The sections of 0 or 1 letters need none. The table is filled by lengths, in $O(n^2)$. For `casa`: the section `asa` is already a palindrome, 0. As *c* and *a* are different, $1 + \min(p(\text{asa}), p(\text{cas})) = 1 + \min(0, 2) =$ **1**: `casac`.
+
+<ToStatement n="9.13" id="fewest-insertions" />
+
+<span id="sol-assigning-with-subsets"></span>**9.14.** Assign the workers in order. If $k$ workers have already been assigned, all that matters about the past is **which** tasks are taken, and $k$ is how many there are. So the subproblem is only the set: $f(S)$, the minimum cost of doing the tasks of $S$ with the first $\lvert S \rvert$ workers. The last one of them did some task $t$ of the set: $f(S) = \min_{t \in S} (f(S - \{t\}) + \text{cost}(\lvert S \rvert, t))$. There are $2^n$ subproblems with $n$ options each: $O(2^n \cdot n)$. With $n = 20$, about **a million** subproblems and 20 million steps, instead of $20! \approx 2.4 \times 10^{18}$. (The Hungarian algorithm solves it in $O(n^3)$.)
+
+<ToStatement n="9.14" id="assigning-with-subsets" />

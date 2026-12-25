@@ -137,3 +137,69 @@ export function BoardView({n, frame}) {
 export function Legend({items}) {
   return <ul className={styles.legend}>{items.map(([c, label]) => <li key={c} className={styles[c]}><i />{label}</li>)}</ul>;
 }
+
+/** A pattern that slides under a text. */
+export function TextView({data, frame}) {
+  const {text, pattern} = data; const W = 36; const H = 36;
+  const width = text.length * W + 4;
+  const place = (i) => 2 + i * W;
+  const role = (j) => (j === frame.at ? (frame.state === 'ok' ? 'sorted' : 'wrong') : frame.known > j ? 'compare' : frame.border === undefined && frame.at > j ? 'sorted' : 'rest');
+  const inFound = (i) => frame.found.some((f) => i >= f && i < f + pattern.length);
+  return (
+    <>
+      <div className={styles.tableWrap} tabIndex={0} role="group" aria-label="Text and pattern">
+        <svg className={styles.strip} viewBox={`0 0 ${width} 132`} style={{minWidth: `${Math.min(width, 26 * text.length)}px`, maxWidth: `${width * 1.2}px`}} role="img" aria-label={`Text ${text}. The pattern ${pattern} is at position ${frame.shift}.`}>
+          {[...text].map((c, i) => (
+            <g key={i} className={clsx(styles.cell, styles[inFound(i) ? 'sorted' : 'rest'])}>
+              <text className={styles.index} x={place(i) + W / 2} y="9" textAnchor="middle">{i}</text>
+              <rect x={place(i)} y="16" width={W} height={H} /><text x={place(i) + W / 2} y={16 + H / 2 + 1} textAnchor="middle" dominantBaseline="central">{c}</text>
+            </g>
+          ))}
+          <g style={{transform: `translateX(${frame.shift * W}px)`}} className={styles.slide}>
+            {[...pattern].map((c, j) => (
+              <g key={j} className={clsx(styles.cell, styles[role(j)])}>
+                <rect x={place(j)} y="66" width={W} height={H} /><text x={place(j) + W / 2} y={66 + H / 2 + 1} textAnchor="middle" dominantBaseline="central">{c}</text>
+                {frame.border ? <text className={styles.index} x={place(j) + W / 2} y="117" textAnchor="middle">{frame.border[j]}</text> : null}
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
+      {frame.border ? <p className={styles.muted}>Under each letter of the pattern, the length of the longest border up to it.</p> : null}
+    </>
+  );
+}
+
+/** The levels of a B-tree. */
+export function TreeView({frame}) {
+  const K = 30; const GAP = 14; const Y = 72;
+  const {levels} = frame;
+  const width = (b) => Math.max(1, b.keys.length) * K;
+  // the leaves one after another, and each parent in the middle of its children
+  let x = 0;
+  const at = new Map();
+  levels.at(-1).forEach((b) => { at.set(b, x + width(b) / 2); x += width(b) + GAP; });
+  for (let d = levels.length - 2; d >= 0; d -= 1) levels[d].forEach((b) => at.set(b, (at.get(b.children[0]) + at.get(b.children.at(-1))) / 2));
+  const total = Math.max(x - GAP, 120); const left = (total - (x - GAP)) / 2 + 4;
+  const said = levels.map((l, d) => `Level ${d + 1}: ${l.map((b) => (b.keys.length ? b.keys.join(' ') : 'empty')).join('; ')}`).join('. ');
+  return (
+    <div className={styles.tableWrap} tabIndex={0} role="group" aria-label="Tree">
+      <svg className={styles.strip} viewBox={`0 0 ${total + 8} ${levels.length * Y - Y + 40}`} style={{minWidth: `${Math.min(total, total * 0.72)}px`, maxWidth: `${Math.max(260, total * 1.25)}px`}} role="img" aria-label={said}>
+        {levels.flat().map((b, i) => {
+          const d = levels.findIndex((l) => l.includes(b)); const cx = left + at.get(b); const y = d * Y + 4;
+          const p = b.parent;
+          return (
+            <g key={i}>
+              {p ? <line className={clsx(styles.line, styles.edge)} x1={left + at.get(p) - width(p) / 2 + b.childIndex * K} y1={y - Y + 30} x2={cx} y2={y} /> : null}
+              {(b.keys.length ? b.keys : ['']).map((k, j) => (
+                <g key={j} className={clsx(styles.cell, styles[{bad: 'wrong'}[b.state] || b.state || 'rest'])}>
+                  <rect x={cx - width(b) / 2 + j * K} y={y} width={K} height="30" /><text className={styles.keyLabel} x={cx - width(b) / 2 + j * K + K / 2} y={y + 16} textAnchor="middle" dominantBaseline="central">{k}</text>
+                </g>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 212" width="660" height="212" role="img">
+  <title>Improving a matching with an augmenting path that alternates</title>
+  <line class="ln-ac" x1="87.0" y1="55.0" x2="223.0" y2="55.0"/>
+  <line class="ln" x1="87.0" y1="55.0" x2="223.0" y2="120.0"/>
+  <line class="ln" x1="87.0" y1="120.0" x2="223.0" y2="55.0"/>
+  <line class="ln-ac" x1="87.0" y1="185.0" x2="223.0" y2="120.0"/>
+  <line class="ln" x1="87.0" y1="185.0" x2="223.0" y2="185.0"/>
+  <circle class="box-ac" cx="70" cy="55" r="20"/>
+  <text class="t-b" x="70" y="55" text-anchor="middle" dominant-baseline="central">Ana</text>
+  <circle class="box-ac" cx="240" cy="55" r="17"/>
+  <text class="t-b" x="240" y="55" text-anchor="middle" dominant-baseline="central">X</text>
+  <circle class="box" cx="70" cy="120" r="20"/>
+  <text class="t-b" x="70" y="120" text-anchor="middle" dominant-baseline="central">Ben</text>
+  <circle class="box-ac" cx="240" cy="120" r="17"/>
+  <text class="t-b" x="240" y="120" text-anchor="middle" dominant-baseline="central">Y</text>
+  <circle class="box-ac" cx="70" cy="185" r="20"/>
+  <text class="t-b" x="70" y="185" text-anchor="middle" dominant-baseline="central">Eva</text>
+  <circle class="box" cx="240" cy="185" r="17"/>
+  <text class="t-b" x="240" y="185" text-anchor="middle" dominant-baseline="central">Z</text>
+  <text class="t-s t-b" x="155" y="20" text-anchor="middle" dominant-baseline="central">2 pairs; Ben has none</text>
+  <line class="ln-ac" x1="280.0" y1="120.0" x2="339.0" y2="120.0"/>
+  <polygon class="ah-ac" points="345.0,120.0 337.7,116.7 337.7,123.3"/>
+  <line class="ln" x1="417.0" y1="55.0" x2="553.0" y2="55.0"/>
+  <line class="ln-ac" x1="417.0" y1="55.0" x2="553.0" y2="120.0"/>
+  <line class="ln-ac" x1="417.0" y1="120.0" x2="553.0" y2="55.0"/>
+  <line class="ln" x1="417.0" y1="185.0" x2="553.0" y2="120.0"/>
+  <line class="ln-ac" x1="417.0" y1="185.0" x2="553.0" y2="185.0"/>
+  <circle class="box-ac" cx="400" cy="55" r="20"/>
+  <text class="t-b" x="400" y="55" text-anchor="middle" dominant-baseline="central">Ana</text>
+  <circle class="box-ac" cx="570" cy="55" r="17"/>
+  <text class="t-b" x="570" y="55" text-anchor="middle" dominant-baseline="central">X</text>
+  <circle class="box-ac" cx="400" cy="120" r="20"/>
+  <text class="t-b" x="400" y="120" text-anchor="middle" dominant-baseline="central">Ben</text>
+  <circle class="box-ac" cx="570" cy="120" r="17"/>
+  <text class="t-b" x="570" y="120" text-anchor="middle" dominant-baseline="central">Y</text>
+  <circle class="box-ac" cx="400" cy="185" r="20"/>
+  <text class="t-b" x="400" y="185" text-anchor="middle" dominant-baseline="central">Eva</text>
+  <circle class="box-ac" cx="570" cy="185" r="17"/>
+  <text class="t-b" x="570" y="185" text-anchor="middle" dominant-baseline="central">Z</text>
+  <text class="t-s t-b" x="485" y="20" text-anchor="middle" dominant-baseline="central">3 pairs</text>
+</svg>

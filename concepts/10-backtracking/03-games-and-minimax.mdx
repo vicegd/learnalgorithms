@@ -1,0 +1,299 @@
+---
+title: "Games: Minimax and Alpha-Beta Pruning"
+sidebar_label: Games and Minimax
+sidebar_position: 3
+tags: [Backtracking, Games, Minimax, Alpha-Beta Pruning, Pruning, Artificial Intelligence]
+prerequisites:
+  - /concepts/backtracking/backtracking-scheme
+description: "Backtracking against somebody who wants the opposite: how to play perfectly with minimax, and how alpha-beta pruning gives the same answer looking at a small part of the tree."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigGameTree from './img/game-tree.svg';
+
+# Games: Minimax and Alpha-Beta Pruning
+
+In a Sudoku, the empty cells do not answer back. In chess, they do. Each move of yours is followed by that of a rival who wants exactly the **opposite** of what you want. The tree of states is the same as in [backtracking](./01-backtracking-scheme.mdx), but now half of the levels belong to somebody else.
+
+:::note What you will learn in this lesson
+- How to choose a move thinking that the rival will also choose well: **minimax**.
+- A program that never loses at tic-tac-toe.
+- **Alpha-beta pruning**: the same answer, looking at 3% of the tree.
+- What is done when the tree is impossible to explore, as in chess.
+:::
+
+---
+
+## Minimax
+
+We consider games of two players, by turns, without chance or hidden information, in which what one wins the other loses: tic-tac-toe, chess, checkers.
+
+Give a value to each final position from **my** point of view: 1 if I win, −1 if I lose, 0 if it is a draw. And the others?
+
+- If it is **my** turn, I will choose the move that leads to the **largest** value.
+- If it is my **rival's**, he will choose the one that leads to the **smallest**.
+
+So the value of a position is the maximum or the minimum of the values of its children, and the values go up from the leaves to the root. That is **minimax**.
+
+<Figure caption="On the left, my rival would choose 3. In the middle, at most 2, because he has seen a 2. On the right, 1. I choose the left: 3. The two leaves marked “?” do not change anything, whatever they are.">
+  <FigGameTree />
+</Figure>
+
+Notice what it does **not** do. It does not go for the 8 on the left, the best leaf that we have seen: the rival would never let us get there. It looks for the best of the **worst** cases.
+
+---
+
+## A program that does not lose
+
+With tic-tac-toe, the complete tree can be explored. The board is an array of 9 cells: 1 for my pieces, −1 for those of my rival, and 0 for the empty ones. It is the scheme of backtracking, with its three steps: **do** the move, explore, and **undo** it.
+
+<CodeTabs id="minimax">
+
+```java showLineNumbers
+final int[][] LINES = {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}, {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, {0, 4, 8}, {2, 4, 6}};
+
+// 1 or -1 if somebody has a complete line; 0 if not
+int winner(int[] board) {
+    for (int[] line : LINES) {
+        int sum = board[line[0]] + board[line[1]] + board[line[2]];
+        if (Math.abs(sum) == 3) return sum / 3;
+    }
+    return 0;
+}
+
+// the value of the board if it is the turn of `player` (1: me; -1: my rival)
+int minimax(int[] board, int player) {
+    int result = winner(board);
+    if (result != 0) return result;
+    int best = -2 * player;    // worse than any result
+    for (int cell = 0; cell < 9; cell++)
+        if (board[cell] == 0) {
+            board[cell] = player;                    // do the move
+            int value = minimax(board, -player);
+            board[cell] = 0;                         // undo it
+            best = player == 1 ? Math.max(best, value) : Math.min(best, value);
+        }
+    return Math.abs(best) == 2 ? 0 : best;           // no cells left: a draw
+}
+```
+
+```python showLineNumbers
+LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+# 1 or -1 if somebody has a complete line; 0 if not
+def winner(board: list[int]) -> int:
+    for a, b, c in LINES:
+        if board[a] != 0 and board[a] == board[b] == board[c]:
+            return board[a]
+    return 0
+
+# the value of the board if it is the turn of `player` (1: me; -1: my rival)
+def minimax(board: list[int], player: int) -> int:
+    result = winner(board)
+    if result != 0:
+        return result
+    values = []
+    for cell in range(9):
+        if board[cell] == 0:
+            board[cell] = player                      # do the move
+            values.append(minimax(board, -player))
+            board[cell] = 0                           # undo it
+    if not values:
+        return 0                                      # no cells left: a draw
+    return max(values) if player == 1 else min(values)
+```
+
+```javascript showLineNumbers
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+// 1 or -1 if somebody has a complete line; 0 if not
+function winner(board) {
+  for (const [a, b, c] of LINES)
+    if (board[a] !== 0 && board[a] === board[b] && board[b] === board[c]) return board[a];
+  return 0;
+}
+
+// the value of the board if it is the turn of `player` (1: me; -1: my rival)
+function minimax(board, player) {
+  const result = winner(board);
+  if (result !== 0) return result;
+  let best = null;
+  for (let cell = 0; cell < 9; cell++)
+    if (board[cell] === 0) {
+      board[cell] = player;                    // do the move
+      const value = minimax(board, -player);
+      board[cell] = 0;                         // undo it
+      if (best === null) best = value;
+      else best = player === 1 ? Math.max(best, value) : Math.min(best, value);
+    }
+  return best ?? 0;                            // no cells left: a draw
+}
+```
+
+</CodeTabs>
+
+To play, try each possible move and choose the one with the largest value. From the empty board, the value is **0**: if both play well, it is always a draw. To know it, the program looks at **549,946** positions.
+
+---
+
+## Alpha-beta pruning
+
+Go back to the figure. We have seen that the move on the left is worth 3. We begin to look at the middle one, and the first answer of the rival is worth 2. Do we need to look at the others?
+
+No. The rival chooses the smallest, so the middle move will be worth **2 or less**. We already have a 3. Whatever the other two answers are worth, we are not going to choose it. We cut.
+
+During the search we keep two numbers:
+
+- **alpha**: the best value that **I** have already guaranteed;
+- **beta**: the best value that **my rival** has already guaranteed.
+
+As soon as alpha reaches beta, the rest of the node is useless: one of the two will never let the game get there.
+
+<CodeTabs id="alpha-beta">
+
+```java showLineNumbers
+// like minimax, but it does not look at what cannot change the result
+int alphaBeta(int[] board, int player, int alpha, int beta) {
+    int result = winner(board);
+    if (result != 0) return result;
+    boolean full = true;
+    for (int cell = 0; cell < 9; cell++) {
+        if (board[cell] != 0) continue;
+        full = false;
+        board[cell] = player;
+        int value = alphaBeta(board, -player, alpha, beta);
+        board[cell] = 0;
+        if (player == 1) alpha = Math.max(alpha, value);
+        else beta = Math.min(beta, value);
+        if (alpha >= beta) break;    // nobody will let us get here
+    }
+    if (full) return 0;
+    return player == 1 ? alpha : beta;
+}
+```
+
+```python showLineNumbers
+# like minimax, but it does not look at what cannot change the result
+def alpha_beta(board: list[int], player: int, alpha: int, beta: int) -> int:
+    result = winner(board)
+    if result != 0:
+        return result
+    if 0 not in board:
+        return 0
+    for cell in range(9):
+        if board[cell] != 0:
+            continue
+        board[cell] = player
+        value = alpha_beta(board, -player, alpha, beta)
+        board[cell] = 0
+        if player == 1:
+            alpha = max(alpha, value)
+        else:
+            beta = min(beta, value)
+        if alpha >= beta:
+            break    # nobody will let us get here
+    return alpha if player == 1 else beta
+```
+
+```javascript showLineNumbers
+// like minimax, but it does not look at what cannot change the result
+function alphaBeta(board, player, alpha, beta) {
+  const result = winner(board);
+  if (result !== 0) return result;
+  if (!board.includes(0)) return 0;
+  for (let cell = 0; cell < 9; cell++) {
+    if (board[cell] !== 0) continue;
+    board[cell] = player;
+    const value = alphaBeta(board, -player, alpha, beta);
+    board[cell] = 0;
+    if (player === 1) alpha = Math.max(alpha, value);
+    else beta = Math.min(beta, value);
+    if (alpha >= beta) break;    // nobody will let us get here
+  }
+  return player === 1 ? alpha : beta;
+}
+```
+
+</CodeTabs>
+
+The first call is `alphaBeta(board, 1, -2, 2)`: nobody has guaranteed anything yet.
+
+| From the empty board | Positions | Value |
+| :--- | ---: | :---: |
+| Minimax | 549,946 | 0 |
+| Alpha-beta | 18,297 | 0 |
+
+The **same answer**, with 3.3% of the work. And it is not a heuristic: what is cut cannot change the result.
+
+**How much does it save?** It depends on the **order**. If the best move is looked at first, the others are cut soon. If each position has $b$ moves and we look $d$ moves ahead, minimax costs $O(b^d)$. In the best case, alpha-beta costs around $b^{d/2}$: in the same time, it sees **twice as far**. In the worst case, with the moves from worst to best, it does not save anything. That is why programs sort the moves before looking at them: captures first, for example.
+
+It is a [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) with two bounds, one for each player.
+
+<Origin who="Donald E. Knuth and Ronald W. Moore" year="1975" title="An analysis of alpha-beta pruning" venue="Artificial Intelligence 6(4):293–326" url="https://doi.org/10.1016/0004-3702(75)90019-3">
+  Several people had discovered the technique in the fifties and sixties. This article proved that it is correct, and calculated how much it saves. Minimax comes from John von Neumann’s theory of games (1928).
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: What if the rival plays badly?</strong></summary>
+
+  **Question:** Minimax supposes that the rival always chooses the best. If he makes mistakes, can we do worse than expected?
+
+  **Answer:** No: we will get the same or **more**. The value of minimax is a guarantee, the least that we can obtain. What it does not do is set traps: with two moves that lead to a draw, it does not prefer the one in which the rival can go wrong more easily.
+
+</details>
+
+---
+
+## When the tree does not fit
+
+In chess there are about 35 moves in each position. To see 10 moves ahead (5 of each player), $35^{10} \approx 3 \times 10^{15}$ positions. The complete game is out of the question. What programs do is:
+
+1. **Stop** at a certain depth.
+2. **Estimate** who is winning there, with an evaluation function: pieces, safety of the king…
+3. Use minimax with those estimates, and alpha-beta to go deeper.
+
+For decades it was the recipe, and with it, in 1997, Deep Blue beat the world champion, Garry Kasparov. In Go it did not work. There are about 250 moves in each position, and nobody knew how to write a good evaluation. The solution came from joining chance and learning. **Monte Carlo tree search** estimates a position by continuing the game many times, partly at random, and spends more time on the most promising moves. In 2016, AlphaGo combined it with neural networks that had learned to evaluate, and beat Lee Sedol, one of the best players in the world.
+
+:::warning Common mistakes
+
+- **Mixing up the points of view.** The values must always be from the same player's. If each level sees them from its own side, change the sign when going up.
+- **Forgetting to undo the move.** It is the classic mistake of backtracking, and here it also gives wrong answers in silence.
+- **Exploring the same position many times.** Different orders of the moves lead to the same board. A [hash table](../01-first-steps/05-hash-tables.mdx) with the positions already solved saves a lot of work: in tic-tac-toe there are only 5,478 different ones.
+
+:::
+
+<RepoCode files={['backtracking/games/TicTacToe.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. By hand.</strong> I move, and then my rival. My three moves lead to [4, 7], [6, 5] and [9, 2]. What is the value, and which move do I choose?</summary>
+
+The rival would leave 4, 5 and 2. I choose the second one: **5**.
+
+</details>
+
+<details>
+<summary><strong>2. What is cut?</strong> In the same tree, from left to right, which leaves does alpha-beta not look at?</summary>
+
+**None**. After the first move, alpha is 4. In the second one, 6 and then 5: neither is 4 or less. Now alpha is 5. In the third one, 9 does not cut, and then we see the 2, which was the last one. If they had been in the order [2, 9], the 9 would not have been looked at.
+
+</details>
+
+<details>
+<summary><strong>3. With dice.</strong> How would you change minimax for backgammon, in which dice are thrown before each move?</summary>
+
+Add a third kind of level, that of **chance**, whose value is the **average** of its children, weighted by their probability. It is called *expectiminimax*. Pruning becomes harder, because an average depends on all of them.
+
+</details>
+
+---
+
+## Key ideas
+
+- In a game, the levels of the tree alternate: I look for the **maximum**, and my rival, for the **minimum**.
+- **Minimax** gives the best result that can be guaranteed against a perfect rival.
+- **Alpha-beta** gives exactly the same, without looking at what one of the two would never allow. With a good order, it sees twice as far.
+- When the tree is too large, programs stop at a certain depth and **estimate**.

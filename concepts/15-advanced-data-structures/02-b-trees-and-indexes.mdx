@@ -1,0 +1,368 @@
+---
+title: "B-Trees and Database Indexes"
+sidebar_label: B-Trees and Indexes
+sidebar_position: 2
+tags: [Data Structures, Tree, B-Tree, Database Index, External Memory]
+prerequisites:
+  - /concepts/trees-and-graphs/trees
+  - /concepts/analysis-of-algorithms/searching-case-studies
+description: "Why databases use trees with hundreds of keys in each node, how a B-tree grows, and what an index can and cannot do, measured with a real database."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigBTree from './img/b-tree.svg';
+import FigBTreeSplit from './img/b-tree-split.svg';
+
+# B-Trees and Database Indexes
+
+A web page asks a database for the user with a given e-mail. There are a million users, and the answer arrives in a few millionths of a second. Remove one line from the design of that database, and the same question takes thousands of times longer. That line creates an **index**, and an index is almost always a **B-tree**.
+
+:::note What you will learn in this lesson
+- Why a balanced binary tree is a bad idea on a disk.
+- What a **B-tree** is, and how it stays balanced by growing **from the root**.
+- What a database **index** does, measured with a real one.
+- Which questions an index can answer, which it cannot, and what it costs.
+:::
+
+---
+
+## The disk changes the rules
+
+So far we have counted steps as if all of them cost the same. With data that is on a disk, they do not. Reading a value from memory takes around a tenth of a **micro**second. Reading from a solid-state disk takes around a hundred microseconds: about a thousand times more. (In one with moving parts, a hundred times more again.)
+
+But there is a compensation: the disk does not give us one value. It gives a whole **page**, typically 4 to 16 KB, for the same price.
+
+A balanced binary tree with a billion keys has about 30 levels. If each node is in a different page, a search reads 30 pages, and uses one key of each. What a waste. The idea of the B-tree is to **fill the page**: a node with hundreds of keys, and hundreds of children.
+
+| Keys | Levels of a binary tree | Levels with 500 children per node |
+| ---: | ---: | ---: |
+| 1,000 | 10 | 2 |
+| 1,000,000 | 20 | 3 |
+| 1,000,000,000 | 30 | 4 |
+
+And the first levels are so small that they are always in memory. So finding one key among a billion needs one or two real readings.
+
+---
+
+## The B-tree
+
+A **B-tree** is a search tree in which each node has **many** sorted keys. A node with $k$ keys has $k + 1$ children, and the keys separate them: the first child has everything smaller than the first key, the second one what is between the first two keys, and so on.
+
+<Figure caption="A B-tree with up to 4 keys per node. To look for 65, we read the root, see that it is larger than 60, and go to the last child.">
+  <FigBTree />
+</Figure>
+
+Three rules keep it in shape. If a node can have at most $M$ keys:
+
+1. every node, except the root, has at least $M/2$ keys (rounding down): no page is less than half full;
+2. the keys of each node are sorted;
+3. **all the leaves are at the same depth**.
+
+Inside a node, [binary search](../04-analysis-of-algorithms/06-searching-case-studies.mdx) finds the key or the child to visit. It is so fast compared with reading the page that it hardly matters.
+
+### Growing from the root
+
+We always add in a **leaf**. If there is space, that is all. And if the node was full? It **splits** into two halves, and the key in the middle goes **up** to the parent, to separate them:
+
+<Figure caption="Adding 50 to a full node of 4 keys. The middle key goes up. Here there was no parent, so a new root is created: it is the only way in which a B-tree gets taller.">
+  <FigBTreeSplit />
+</Figure>
+
+The parent has now one more key, so it may be full too, and split in its turn. In the worst case the splits reach the root, and a new root is born above it. All the leaves go one level down **at the same time**, and that is why they are always at the same depth. An ordinary tree grows from the leaves and has to be repaired; a B-tree grows from the root and never loses its balance.
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=btree) adds keys one by one, and shows each split.
+:::
+
+<CodeTabs id="b-tree">
+
+```java showLineNumbers
+class BNode {
+    List<Integer> keys = new ArrayList<>();
+    List<BNode> children = new ArrayList<>();    // empty in a leaf
+}
+
+class BTree {
+    static final int MAX = 4;    // keys per node; in a database, hundreds
+    BNode root = new BNode();
+
+    boolean contains(int key) {
+        BNode node = root;
+        while (true) {
+            int i = position(node, key);
+            if (i < node.keys.size() && node.keys.get(i) == key) return true;
+            if (node.children.isEmpty()) return false;
+            node = node.children.get(i);    // one more page
+        }
+    }
+
+    void add(int key) {
+        add(root, key);
+        if (root.keys.size() > MAX) {       // the root is too full: one more level
+            BNode newRoot = new BNode();
+            newRoot.children.add(root);
+            split(newRoot, 0);
+            root = newRoot;
+        }
+    }
+
+    private void add(BNode node, int key) {
+        int i = position(node, key);
+        if (i < node.keys.size() && node.keys.get(i) == key) return;    // already there
+        if (node.children.isEmpty()) {
+            node.keys.add(i, key);
+        } else {
+            add(node.children.get(i), key);
+            if (node.children.get(i).keys.size() > MAX) split(node, i);
+        }
+    }
+
+    // splits the child i of `parent`; its middle key goes up
+    private void split(BNode parent, int i) {
+        BNode left = parent.children.get(i), right = new BNode();
+        int middle = left.keys.size() / 2;
+        parent.keys.add(i, left.keys.get(middle));
+        parent.children.add(i + 1, right);
+        moveFrom(left.keys, middle + 1, right.keys);
+        left.keys.remove(middle);
+        if (!left.children.isEmpty()) moveFrom(left.children, middle + 1, right.children);
+    }
+
+    // moves the elements from position `start` to another list
+    private <T> void moveFrom(List<T> list, int start, List<T> other) {
+        List<T> tail = list.subList(start, list.size());
+        other.addAll(tail);
+        tail.clear();
+    }
+
+    // first position whose key is not smaller (in a database, with binary search)
+    private int position(BNode node, int key) {
+        int i = 0;
+        while (i < node.keys.size() && node.keys.get(i) < key) i++;
+        return i;
+    }
+}
+```
+
+```python showLineNumbers
+from bisect import bisect_left
+
+class BNode:
+    def __init__(self):
+        self.keys = []
+        self.children = []    # empty in a leaf
+
+class BTree:
+    MAX = 4    # keys per node; in a database, hundreds
+
+    def __init__(self):
+        self.root = BNode()
+
+    def contains(self, key):
+        node = self.root
+        while True:
+            i = bisect_left(node.keys, key)    # first position whose key is not smaller
+            if i < len(node.keys) and node.keys[i] == key:
+                return True
+            if not node.children:
+                return False
+            node = node.children[i]            # one more page
+
+    def add(self, key):
+        self._add(self.root, key)
+        if len(self.root.keys) > self.MAX:     # the root is too full: one more level
+            new_root = BNode()
+            new_root.children.append(self.root)
+            self._split(new_root, 0)
+            self.root = new_root
+
+    def _add(self, node, key):
+        i = bisect_left(node.keys, key)
+        if i < len(node.keys) and node.keys[i] == key:
+            return    # already there
+        if not node.children:
+            node.keys.insert(i, key)
+        else:
+            self._add(node.children[i], key)
+            if len(node.children[i].keys) > self.MAX:
+                self._split(node, i)
+
+    # splits the child i of `parent`; its middle key goes up
+    def _split(self, parent, i):
+        left, right = parent.children[i], BNode()
+        middle = len(left.keys) // 2
+        parent.keys.insert(i, left.keys[middle])
+        parent.children.insert(i + 1, right)
+        right.keys = left.keys[middle + 1:]
+        left.keys = left.keys[:middle]
+        right.children = left.children[middle + 1:]
+        left.children = left.children[:middle + 1]
+```
+
+```javascript showLineNumbers
+class BNode {
+  keys = [];
+  children = [];    // empty in a leaf
+}
+
+class BTree {
+  static MAX = 4;    // keys per node; in a database, hundreds
+  root = new BNode();
+
+  contains(key) {
+    let node = this.root;
+    while (true) {
+      const i = this.position(node, key);
+      if (node.keys[i] === key) return true;
+      if (node.children.length === 0) return false;
+      node = node.children[i];    // one more page
+    }
+  }
+
+  add(key) {
+    this.addTo(this.root, key);
+    if (this.root.keys.length > BTree.MAX) {    // the root is too full: one more level
+      const newRoot = new BNode();
+      newRoot.children.push(this.root);
+      this.split(newRoot, 0);
+      this.root = newRoot;
+    }
+  }
+
+  addTo(node, key) {
+    const i = this.position(node, key);
+    if (node.keys[i] === key) return;    // already there
+    if (node.children.length === 0) {
+      node.keys.splice(i, 0, key);
+    } else {
+      this.addTo(node.children[i], key);
+      if (node.children[i].keys.length > BTree.MAX) this.split(node, i);
+    }
+  }
+
+  // splits the child i of `parent`; its middle key goes up
+  split(parent, i) {
+    const left = parent.children[i], right = new BNode();
+    const middle = Math.floor(left.keys.length / 2);
+    right.keys = left.keys.splice(middle + 1);
+    right.children = left.children.splice(middle + 1);
+    parent.keys.splice(i, 0, left.keys.pop());
+    parent.children.splice(i + 1, 0, right);
+  }
+
+  // first position whose key is not smaller (in a database, with binary search)
+  position(node, key) {
+    let i = 0;
+    while (i < node.keys.length && node.keys[i] < key) i++;
+    return i;
+  }
+}
+```
+
+</CodeTabs>
+
+**Removing** is the opposite. If a node is left with too few keys, it borrows one from a neighbor through the parent; if the neighbor has none to spare, the two nodes **merge**. When the root is left without keys, the tree loses a level.
+
+**The cost.** Searching, adding and removing visit one node per level: $O(\log_M n)$ pages. In big O notation it is the same as $O(\log n)$, because the base of the logarithm is a constant. It is a good example of a constant that changes everything.
+
+<Origin who="Rudolf Bayer and Edward M. McCreight" year="1972" title="Organization and maintenance of large ordered indexes" venue="Acta Informatica 1:173–189" url="https://doi.org/10.1007/BF00288683">
+  They worked at Boeing, and never explained what the B stands for.
+</Origin>
+
+### The version of the databases
+
+Most databases use a variant, the **B+ tree**: all the data is in the leaves, the inner nodes only guide the search, and each leaf has a reference to the next one. So more keys fit in the inner nodes, and going through a **range** in order ("the orders of March") is finding the first one and following the leaves.
+
+---
+
+## What an index does
+
+Without an index, a database has to read the **whole table** to find a row by its e-mail: it cannot know where it is. An index is a separate B-tree, with the e-mails sorted, and next to each one the place of its row:
+
+```sql
+CREATE INDEX users_email ON users (email);
+```
+
+We created a table with a million users in SQLite, and measured the same questions with and without an index on each column:
+
+| Question | Without index | With index |
+| :--- | ---: | ---: |
+| The user with this e-mail (1 row) | 45 ms | 0.006 ms |
+| The users with between 5,000 and 5,100 points (about 100 rows) | 41 ms | 0.1 ms |
+| How many users of this city have some points (about 100,000 rows visited) | 58 ms | 33 ms |
+
+The first one is about 7,500 times faster. But look at the last one: when the question needs a tenth of the table, the index hardly helps, because it jumps from one row to another. For even larger fractions, the database prefers to read the whole table, and it is right.
+
+### It is a sorted list, with its limits
+
+Think of a paper phone book, sorted by surname and then by first name. It is an index on `(surname, first_name)`:
+
+| Question | Does the index help? |
+| :--- | :--- |
+| Surname "García" | Yes |
+| Surname "García" and first name "Ana" | Yes, both parts |
+| Surname that **begins** with "Gar" | Yes: they are together |
+| Surname that **ends** with "ía" | No: they are everywhere |
+| First name "Ana", any surname | No: it is sorted by surname first |
+| Surname written in lower case, `lower(surname) = 'garcía'` | No: it is sorted by the original value, not by the result of the function |
+
+In our table, looking for `lower(email)` took 100 ms **with** the index on `email`: it was not used at all.
+
+### It is not free
+
+Each index is another tree that has to be updated with every change. Inserting the million rows took 0.6 s without indexes, 3.5 s with one, and 7.5 s with three, and the file grew from 39 to 99 MB. So create indexes for the questions that your program repeats, not for all the columns.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Which index?</strong></summary>
+
+  **Question:** A shop asks all the time for "the orders of this customer, from the newest one". Which index would you create?
+
+  **Answer:** One on `(customer, date)`, in that order. The orders of each customer are together, and already sorted by date, so there is nothing to sort. With `(date, customer)`, the orders of one customer would be spread over the whole index.
+
+</details>
+
+:::warning Common mistakes
+
+- **"It is slow, so I will add an index."** First ask the database what it is doing: `EXPLAIN` shows whether it uses an index or reads the whole table.
+- **Applying a function to the column** in the condition. Transform the value you are looking for instead, or create the index on the function.
+- **An index on a column with two different values**, such as "active". It does not discard enough.
+- **Using a B-tree in memory just because databases do.** With all the data in memory, a hash table or the tree of your library is usually enough. (Although small B-trees also make good use of the processor's cache, and Rust uses them in its `BTreeMap`.)
+
+:::
+
+<RepoCode files={['datastructures/trees/BTree.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. How many fit?</strong> Each node has at most 99 keys and 100 children. How many keys fit in a tree of three levels?</summary>
+
+$1 + 100 + 10{,}000 = 10{,}101$ nodes of 99 keys: **999,999**. Any of them is found with three pages.
+
+</details>
+
+<details>
+<summary><strong>2. Hash index.</strong> Some databases also offer indexes based on hash tables. What can they not do?</summary>
+
+Anything that needs **order**: ranges, beginnings of words, or returning the rows sorted. They only answer "equal to".
+
+</details>
+
+<details>
+<summary><strong>3. Adding in order.</strong> We add increasing keys to a B-tree. Which node receives them, and how full are the nodes at the end?</summary>
+
+Always the last leaf. When it splits, the left half never receives more keys, so the nodes are about **half full**. Real databases notice this case, and split unevenly to leave the pages full.
+
+</details>
+
+---
+
+## Key ideas
+
+- On a disk, what costs is the number of **pages** read, not the number of comparisons.
+- A **B-tree** has hundreds of keys per node: a billion keys in four levels.
+- It grows by **splitting** full nodes, and gets taller only at the root, so all the leaves are always at the same depth.
+- A database **index** is a sorted copy of some columns. It helps with equality, ranges and beginnings, when they select **few** rows.
+- Each index makes the changes slower and takes up space.

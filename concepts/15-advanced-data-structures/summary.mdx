@@ -1,0 +1,33 @@
+---
+title: "Summary: Advanced Data Structures"
+sidebar_label: Summary
+sidebar_position: 4.5
+tags: [Summary, Data Structures, AVL, B-Tree, Fenwick Tree, Segment Tree, Trie]
+description: "Chapter 15 summary: balanced trees, B-trees and database indexes, Fenwick and segment trees, and tries, with their costs and uses."
+---
+
+# Summary: Advanced Data Structures
+
+[Trees and Graphs](../02-trees-and-graphs/01-trees.mdx) explains the structures that everybody needs. This chapter, the ones that solve a more specific problem very well.
+
+## Key ideas
+
+- An **AVL** tree keeps the heights of the two sides of each node within 1 of each other. After each change, one or more **rotations** repair it, in constant time each ([Balanced Trees](./01-balanced-trees.mdx)).
+- On a disk, the cost is the number of **pages**. A **B-tree** has hundreds of keys per node, and grows by splitting full nodes, so all its leaves are at the same depth ([B-Trees and Indexes](./02-b-trees-and-indexes.mdx)).
+- An **index** of a database is a sorted copy of some columns: very good for equality, ranges and beginnings that select few rows. Each one makes the changes slower.
+- To ask about **ranges of data that changes**, store the results of some groups. The **Fenwick tree** does it for sums; the **segment tree**, for any operation that can be grouped ([Fenwick and Segment Trees](./03-fenwick-and-segment-trees.mdx)).
+- In a **trie**, words with the same beginning share a path. Its cost depends on the length of the word, not on how many there are ([Tries](./04-tries.mdx)).
+
+## At a glance
+
+| Structure | Operations | Cost | Use it for |
+| :--- | :--- | :--- | :--- |
+| AVL or red-black tree | Search, add, remove, next | $O(\log n)$ | Data in order that changes, in memory |
+| B-tree | The same | $O(\log_M n)$ pages | Data on a disk |
+| Fenwick tree | Add to a value, sum of a range | $O(\log n)$ | Sums that change |
+| Segment tree | Change a value, result of a range | $O(\log n)$ | Minimum, maximum… that change |
+| Trie | Search, add, words with a prefix | $O(L)$, the length of the word | Autocomplete, routes |
+
+## Which one do I need?
+
+Almost always, **none**: an array, a hash table and the tree of your library solve most problems. Look here when the operation that you repeat the most is one of these: *the sum of a range that changes*, *what begins with this*, or *find it on the disk*.

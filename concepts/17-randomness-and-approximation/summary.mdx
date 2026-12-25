@@ -1,0 +1,37 @@
+---
+title: "Summary: Randomness and Approximation"
+sidebar_label: Summary
+sidebar_position: 3.5
+tags: [Summary, Randomized Algorithms, Approximation Algorithms, Local Search]
+description: "Chapter 17 summary: Las Vegas and Monte Carlo algorithms, approximation with a guarantee, and local search, with when to use each one."
+---
+
+# Summary: Randomness and Approximation
+
+So far, an algorithm had to be exact, and always do the same. This chapter gives up one of those two things, and gets a lot in return.
+
+## Key ideas
+
+- A **Las Vegas** algorithm is always right, and its time depends on chance. A **Monte Carlo** one always takes the same, and is wrong with a small probability, which goes down by **repeating** ([Randomized Algorithms](./01-randomized-algorithms.mdx)).
+- With the chance inside the algorithm there are no bad inputs, only bad luck. The promise is valid for **any** data.
+- **Miller–Rabin** looks for witnesses that a number is not prime. It never accuses a prime by mistake.
+- An **approximation algorithm** has a proof: its solution is at most $\rho$ times worse than the best, for any input. The proof compares with a **lower bound**, not with the best solution, which nobody knows ([Approximation Algorithms](./02-approximation-algorithms.mdx)).
+- **Local search** begins with a complete solution and improves it with small changes, until it reaches a **local optimum**. **Simulated annealing** sometimes accepts getting worse, to get out of it ([Local Search](./03-local-search.mdx)).
+
+## At a glance
+
+| Problem | Algorithm | What it guarantees |
+| :--- | :--- | :--- |
+| Shuffling | Fisher–Yates | All the orders, with the same probability |
+| Is it prime? | Miller–Rabin, $k$ rounds | An error of at most $1/4^k$, only if it says yes |
+| Sharing work among machines | To the freest one | At most twice the best; 4/3 if the tasks are sorted |
+| Traveling salesman, on a map | From the minimum spanning tree | At most twice the best |
+| Set cover | The one that covers the most | About $\ln n$ times the best |
+| Traveling salesman | 2-opt, simulated annealing | Nothing, but usually very good |
+
+## What do I do with a hard problem?
+
+1. **Is it really hard?** Look for it in the table of [twins](../12-synthesis/02-hard-problems.mdx#twins-that-are-not-alike).
+2. **Is it small?** Then solve it exactly: [backtracking](../10-backtracking/01-backtracking-scheme.mdx), [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) or [dynamic programming with subsets](../09-dynamic-programming/04-intervals-subsets-and-trees.mdx#subsets-the-traveling-salesman).
+3. **Do you need a guarantee?** An approximation algorithm.
+4. **Do you want the best you can get in a minute?** Local search, starting from a good solution. And calculate a lower bound, to know how far you may be.

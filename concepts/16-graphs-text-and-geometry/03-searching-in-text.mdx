@@ -1,0 +1,336 @@
+---
+title: "Searching in Text: Knuth-Morris-Pratt and Rabin-Karp"
+sidebar_label: Searching in Text
+sidebar_position: 3
+tags: [Strings, String Matching, Knuth-Morris-Pratt, Rabin-Karp, Rolling Hash]
+prerequisites:
+  - /concepts/brute-force/brute-force-and-exhaustive-search
+  - /concepts/first-steps/hash-tables
+description: "How to look for a word in a text without going back, with the borders of the pattern (KMP) or comparing hashes (Rabin-Karp), and which one to use."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigKmp from './img/kmp.svg';
+
+# Searching in Text: Knuth-Morris-Pratt and Rabin-Karp
+
+In [Brute Force](../06-brute-force/01-brute-force-and-exhaustive-search.mdx#example-naive-string-matching) we looked for a pattern in a text by trying every position. With normal text it is fast. But with `AAAA…AB` it compares almost the whole pattern at each position, and its cost is $O(n \cdot m)$.
+
+What does it do twice? When it fails after matching ten letters, it moves one position and looks at those same letters of the text **again**. But we already know which ones they are: they are the first ten of the pattern.
+
+:::note What you will learn in this lesson
+- What the **borders** of a word are, and how they say how far we can move.
+- The **Knuth–Morris–Pratt** algorithm, which never goes back in the text.
+- The **Rabin–Karp** algorithm, which compares numbers instead of letters.
+- Which one to use, and what libraries do.
+:::
+
+---
+
+## Do not forget what you have seen
+
+We look for `ababc`, and the text begins with `abababcab`. The first four letters match, and the fifth does not:
+
+<Figure caption="After the mismatch, the pattern moves two positions at once. Its first two letters fall on an “ab” that we have already read: there is no need to compare them again.">
+  <FigKmp />
+</Figure>
+
+Why two positions? We have read `abab`. The pattern can only fit further on if the **end** of what we have read is also a **beginning** of the pattern. The longest one is `ab`. So we keep those two letters, and go on comparing from the third one.
+
+A text that is at the same time the beginning and the end of another (without being all of it) is a **border**. `ab` is the longest border of `abab`. And the important thing: borders depend **only on the pattern**. We can calculate them once, before looking at the text:
+
+| Beginning of the pattern | a | ab | aba | abab | ababc |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Its longest border | – | – | a | ab | – |
+| Length | 0 | 0 | 1 | 2 | 0 |
+
+---
+
+## Knuth–Morris–Pratt
+
+With the table of borders, the search goes through the text once. A variable `matched` says how many letters of the pattern match right now:
+
+- if the next letter matches, `matched` grows;
+- if not, it goes down to the longest border of what matched, and we try again **with the same letter of the text**;
+- when it reaches the length of the pattern, we have found it.
+
+The table is calculated in the same way: looking for the pattern inside itself.
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=kmp) shows how the pattern slides, and counts the comparisons. Try the same text with the [brute-force version](/visualizer?algorithm=naive).
+:::
+
+<CodeTabs id="kmp">
+
+```java showLineNumbers
+// border[i]: length of the longest border of the first i + 1 letters
+int[] borders(String pattern) {
+    int[] border = new int[pattern.length()];
+    int matched = 0;
+    for (int i = 1; i < pattern.length(); i++) {
+        while (matched > 0 && pattern.charAt(i) != pattern.charAt(matched))
+            matched = border[matched - 1];    // try with a shorter border
+        if (pattern.charAt(i) == pattern.charAt(matched)) matched++;
+        border[i] = matched;
+    }
+    return border;
+}
+
+// all the positions at which the pattern (not empty) appears
+List<Integer> search(String text, String pattern) {
+    int[] border = borders(pattern);
+    List<Integer> found = new ArrayList<>();
+    int matched = 0;
+    for (int i = 0; i < text.length(); i++) {    // i never goes back
+        while (matched > 0 && text.charAt(i) != pattern.charAt(matched))
+            matched = border[matched - 1];
+        if (text.charAt(i) == pattern.charAt(matched)) matched++;
+        if (matched == pattern.length()) {
+            found.add(i - matched + 1);
+            matched = border[matched - 1];       // the next one may overlap
+        }
+    }
+    return found;
+}
+```
+
+```python showLineNumbers
+# border[i]: length of the longest border of the first i + 1 letters
+def borders(pattern: str) -> list[int]:
+    border = [0] * len(pattern)
+    matched = 0
+    for i in range(1, len(pattern)):
+        while matched > 0 and pattern[i] != pattern[matched]:
+            matched = border[matched - 1]    # try with a shorter border
+        if pattern[i] == pattern[matched]:
+            matched += 1
+        border[i] = matched
+    return border
+
+# all the positions at which the pattern (not empty) appears
+def search(text: str, pattern: str) -> list[int]:
+    border = borders(pattern)
+    found = []
+    matched = 0
+    for i, letter in enumerate(text):    # i never goes back
+        while matched > 0 and letter != pattern[matched]:
+            matched = border[matched - 1]
+        if letter == pattern[matched]:
+            matched += 1
+        if matched == len(pattern):
+            found.append(i - matched + 1)
+            matched = border[matched - 1]    # the next one may overlap
+    return found
+```
+
+```javascript showLineNumbers
+// border[i]: length of the longest border of the first i + 1 letters
+function borders(pattern) {
+  const border = new Array(pattern.length).fill(0);
+  let matched = 0;
+  for (let i = 1; i < pattern.length; i++) {
+    while (matched > 0 && pattern[i] !== pattern[matched])
+      matched = border[matched - 1];    // try with a shorter border
+    if (pattern[i] === pattern[matched]) matched++;
+    border[i] = matched;
+  }
+  return border;
+}
+
+// all the positions at which the pattern (not empty) appears
+function search(text, pattern) {
+  const border = borders(pattern);
+  const found = [];
+  let matched = 0;
+  for (let i = 0; i < text.length; i++) {    // i never goes back
+    while (matched > 0 && text[i] !== pattern[matched])
+      matched = border[matched - 1];
+    if (text[i] === pattern[matched]) matched++;
+    if (matched === pattern.length) {
+      found.push(i - matched + 1);
+      matched = border[matched - 1];         // the next one may overlap
+    }
+  }
+  return found;
+}
+```
+
+</CodeTabs>
+
+**The cost.** There is a `while` inside a `for`, but it is not quadratic. `matched` goes up by one at most once per letter, and each turn of the `while` makes it go down. It cannot go down more times than it has gone up, so in total there are at most $n$ turns. It is an [amortized](../04-analysis-of-algorithms/07-amortized-analysis.mdx) cost: $O(n)$ for the search, $O(m)$ for the table, and $O(n + m)$ altogether, **whatever the text is**.
+
+<Origin who="Donald E. Knuth, James H. Morris and Vaughan R. Pratt" year="1977" title="Fast pattern matching in strings" venue="SIAM Journal on Computing 6(2):323–350" url="https://doi.org/10.1137/0206024">
+  Morris found it while writing a text editor, and Knuth and Pratt found it independently. They published it together, years later.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Borders of borders</strong></summary>
+
+  **Question:** Calculate the table of borders of `aabaaa`. What does the algorithm do with the last letter?
+
+  **Answer:** **0, 1, 0, 1, 2, 2**. Before the last `a`, two letters match (`aa`), and the third one of the pattern is `b`: it fails. The longest border of `aa` is `a`, so it tries with one: the second letter is `a`, and it matches. That gives 2.
+
+</details>
+
+---
+
+## Rabin–Karp: comparing numbers
+
+Another idea: calculate a [hash](../01-first-steps/05-hash-tables.mdx) of the pattern, a number, and compare it with the hash of each piece of the text of the same length. If the numbers are different, the texts are too. If they are the same, check letter by letter, because it may be a collision.
+
+But calculating the hash of each piece costs $m$, and we would gain nothing. The trick is to choose a hash that can be **updated**, like a [sliding window](../06-brute-force/02-avoiding-repeated-work.mdx#sliding-windows-update-do-not-recalculate). Read the letters as the digits of a number. With digits, to go from 3141 to 1415 in 31415: remove the 3 (3141 − 3000 = 141), multiply by 10 (1410), and add the 5 (1415). With letters it is the same, in base 256, and keeping only the remainder of dividing by a prime number, so that it does not grow:
+
+<CodeTabs id="rabin-karp">
+
+```java showLineNumbers
+// all the positions at which the pattern appears (letters with codes below 256)
+List<Integer> search(String text, String pattern) {
+    final long BASE = 256, PRIME = 1_000_003;
+    int n = text.length(), m = pattern.length();
+    List<Integer> found = new ArrayList<>();
+    if (m > n) return found;
+
+    long highest = 1;    // the value of the first digit: BASE^(m - 1)
+    for (int i = 1; i < m; i++) highest = highest * BASE % PRIME;
+    long wanted = 0, window = 0;
+    for (int i = 0; i < m; i++) {
+        wanted = (wanted * BASE + pattern.charAt(i)) % PRIME;
+        window = (window * BASE + text.charAt(i)) % PRIME;
+    }
+
+    for (int start = 0; ; start++) {
+        // the same number: check the letters, in case it is a coincidence
+        if (window == wanted && text.startsWith(pattern, start)) found.add(start);
+        if (start + m == n) return found;
+        window = (window - text.charAt(start) * highest % PRIME + PRIME) % PRIME;    // one leaves
+        window = (window * BASE + text.charAt(start + m)) % PRIME;                   // another enters
+    }
+}
+```
+
+```python showLineNumbers
+# all the positions at which the pattern appears (letters with codes below 256)
+def search(text: str, pattern: str) -> list[int]:
+    BASE, PRIME = 256, 1_000_003
+    n, m = len(text), len(pattern)
+    found = []
+    if m > n:
+        return found
+
+    highest = pow(BASE, m - 1, PRIME)    # the value of the first digit
+    wanted = window = 0
+    for i in range(m):
+        wanted = (wanted * BASE + ord(pattern[i])) % PRIME
+        window = (window * BASE + ord(text[i])) % PRIME
+
+    for start in range(n - m + 1):
+        # the same number: check the letters, in case it is a coincidence
+        if window == wanted and text.startswith(pattern, start):
+            found.append(start)
+        if start + m < n:
+            window = (window - ord(text[start]) * highest) % PRIME         # one leaves
+            window = (window * BASE + ord(text[start + m])) % PRIME        # another enters
+    return found
+```
+
+```javascript showLineNumbers
+// all the positions at which the pattern appears (letters with codes below 256)
+function search(text, pattern) {
+  const BASE = 256, PRIME = 1_000_003;
+  const n = text.length, m = pattern.length;
+  const found = [];
+  if (m > n) return found;
+
+  let highest = 1;    // the value of the first digit: BASE^(m - 1)
+  for (let i = 1; i < m; i++) highest = highest * BASE % PRIME;
+  let wanted = 0, window = 0;
+  for (let i = 0; i < m; i++) {
+    wanted = (wanted * BASE + pattern.charCodeAt(i)) % PRIME;
+    window = (window * BASE + text.charCodeAt(i)) % PRIME;
+  }
+
+  for (let start = 0; ; start++) {
+    // the same number: check the letters, in case it is a coincidence
+    if (window === wanted && text.startsWith(pattern, start)) found.push(start);
+    if (start + m === n) return found;
+    window = (window - text.charCodeAt(start) * highest % PRIME + PRIME) % PRIME;    // one leaves
+    window = (window * BASE + text.charCodeAt(start + m)) % PRIME;                   // another enters
+  }
+}
+```
+
+</CodeTabs>
+
+On average it costs $O(n + m)$, if there are few appearances. In the worst case, with a coincidence at every position, $O(n \cdot m)$.
+
+For a single pattern, KMP is better. The strong point of Rabin–Karp is **looking for many at once**: put the hashes of a thousand patterns of the same length in a set, and each window is checked against all of them in constant time. It is the basis of the programs that detect copied text: they compare the hashes of all the groups of a few consecutive words.
+
+<Origin who="Richard M. Karp and Michael O. Rabin" year="1987" title="Efficient randomized pattern-matching algorithms" venue="IBM Journal of Research and Development 31(2):249–260" url="https://doi.org/10.1147/rd.312.0249">
+  In the original, the prime number is chosen at random, so that nobody can prepare a text full of collisions.
+</Origin>
+
+---
+
+## Which one do I use?
+
+We looked for a pattern of 1,000 letters in a text of a million, with Java:
+
+| | Random letters | `aaa…a`, pattern `aaa…ab` |
+| :--- | ---: | ---: |
+| Brute force | 1.6 ms | 1,523 ms |
+| `indexOf`, from the library | 0.8 ms | 1,529 ms |
+| Knuth–Morris–Pratt | 4.5 ms | 10 ms |
+
+With normal text, brute force **wins**. The first letter almost never matches, so there is hardly any repeated work to avoid, and KMP does more calculations per letter. In the worst case, the difference is 150 times in favor of KMP.
+
+- **To find a word in a normal text**, use the function of your language.
+- **If the text may be prepared by somebody to harm you**, or it is very repetitive (DNA, binary data), you need a guarantee: KMP.
+- **If the text arrives little by little** and cannot be read again, KMP: it never goes back.
+- **Many patterns** at once: Rabin–Karp, or a [trie](../15-advanced-data-structures/04-tries.mdx) with links like the borders of KMP (the Aho–Corasick algorithm).
+- **Many searches in the same text**: prepare the text, not the pattern. Search engines keep, for each word, the list of the documents that contain it, an *inverted index*.
+
+Editors and tools such as `grep` use relatives of a third algorithm, **Boyer–Moore**. It compares the pattern from the **end**. If the letter of the text does not appear in the pattern, it jumps the whole pattern at once. With a pattern of 10 letters and some luck, it looks at little more than one of every ten letters of the text: less than reading it.
+
+:::warning Common mistakes
+
+- **Going back to 0 when it fails**, instead of to the border. It would miss `aab` in `aaab`.
+- **Forgetting to check the letters** in Rabin–Karp. Two different texts may have the same hash.
+- **Negative remainders.** When a letter leaves, the subtraction may be negative, and in Java and JavaScript the remainder of a negative number is negative. That is why `PRIME` is added.
+
+:::
+
+<RepoCode files={['strings/KnuthMorrisPratt.java', 'strings/RabinKarp.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. No borders.</strong> The pattern <code>abcde</code> has all its letters different. What is its table, and what does KMP do when it fails?</summary>
+
+All zeros. When it fails, it starts again with the pattern from the beginning, but **not** the text: none of the letters already read could be the start of an appearance, except the current one, which it tries again.
+
+</details>
+
+<details>
+<summary><strong>2. A rotation.</strong> Is <code>erbottlewat</code> a rotation of <code>waterbottle</code>? Find out with a single search.</summary>
+
+Look for the first one in `waterbottlewaterbottle`. All the rotations of a word are inside the word repeated twice. It is there: yes. With KMP, $O(n)$.
+
+</details>
+
+<details>
+<summary><strong>3. Repetition.</strong> The longest border of <code>abcabcabc</code> has length 6. What does it say about the word?</summary>
+
+That it is made of a repeated piece of $9 - 6 = 3$ letters. In general, if $n$ is a multiple of $n - \text{border}$, the word is the repetition of a piece of that length.
+
+</details>
+
+---
+
+## Key ideas
+
+- Brute force forgets what it has read. The **borders** of the pattern remember it.
+- **KMP** never goes back in the text, and costs $O(n + m)$ always.
+- **Rabin–Karp** compares hashes that are updated in constant time, and is good for many patterns.
+- With normal text, the simple function of the library is usually the fastest. A guarantee is needed when the worst case may really happen.

@@ -1,0 +1,224 @@
+---
+title: "Deciding Without Knowing the Future: Online Algorithms"
+sidebar_label: Online Algorithms
+sidebar_position: 3
+tags: [Online Algorithms, Competitive Analysis, Cache, LRU, Ski Rental]
+prerequisites:
+  - /concepts/greedy-algorithms/greedy-method
+  - /concepts/first-steps/arrays-and-linked-lists
+description: "Decisions that cannot wait for all the data: renting or buying, which page to remove from a cache, and how to measure them against somebody who knows the future."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+
+# Deciding Without Knowing the Future
+
+Every algorithm so far has begun in the same way: here is the input. All of it. In real life, many decisions cannot wait. A cache has to throw something away **now**, without knowing what will be asked for in a second. A taxi company assigns a car to the first call without knowing where the next one will come from.
+
+These are **online** algorithms (the word has nothing to do with the Internet): they receive the input piece by piece, and decide at each step without being able to go back.
+
+:::note What you will learn in this lesson
+- How to measure an algorithm that cannot be perfect: the **competitive ratio**.
+- The problem of the skis: when to stop renting and buy.
+- How a **cache** decides what to remove, with the code of an **LRU** cache.
+:::
+
+---
+
+## Rent or buy?
+
+You are going skiing. Renting skis costs 10 euros a day, and buying them, 100. If you knew that you would ski for 30 days, you would buy them on the first one. If you were going to break a leg on the third, you would rent. But you do not know.
+
+- **Always rent.** If you ski for 300 days, you pay 3,000 when 100 was enough. There is no limit to how badly it can go.
+- **Buy on the first day.** If you ski only once, you pay 100 instead of 10: ten times more.
+- **Rent until you have spent what they cost, and then buy.** Nine days renting, and buying on the tenth.
+
+Look at the third one. If you ski for 9 days or fewer, you have paid exactly the minimum. If you ski for longer, you have paid 90 + 100 = 190, and the best possible was 100. In the worst case, **less than twice** the best, whatever happens.
+
+That number is the **competitive ratio**: how many times worse than somebody who **knows the future**, in the worst case. It plays the role that the big O notation plays for time: a guarantee for any input.
+
+And no strategy that decides without chance does better than this one. Whatever day you choose to buy, the worst that can happen is that you never ski again. If you buy earlier than the tenth day, the optimum was to rent for a few days, and your 100 euros weigh more. If you buy later, you have already wasted more on renting.
+
+You make this decision more often than it seems: a program that waits for a lock (keep trying, or go to sleep?), a phone that turns off its screen, a company that hires servers.
+
+---
+
+## What do I throw out of the cache?
+
+A **cache** keeps, in a small and fast memory, copies of what is in a large and slow one: pages of a disk, images of a web, results of a database. When it is full and something new is requested, one of the elements has to go. Which one?
+
+- **FIFO**: the one that has been there the longest.
+- **LRU** (*least recently used*): the one that has not been used for the longest time.
+- **The best possible**: the one that will take the longest to be requested again. It is optimal, but it needs to know the future. It is only useful to compare.
+
+LRU bets that the near future will be like the recent past, and it is usually right. With places for 3 elements, and the requests `A B C A D A B`:
+
+| Request | FIFO | LRU |
+| :---: | :--- | :--- |
+| A, B, C | 3 failures: A B C | 3 failures: A B C |
+| A | It is there | It is there, and it becomes the most recent: B C A |
+| D | Failure. **A** goes out, the oldest: B C D | Failure. **B** goes out: C A D |
+| A | Failure. B goes out: C D A | It is there: C D A |
+| B | Failure: D A B | Failure: D A B |
+| **Failures** | **6** | **5** |
+
+We simulated 100,000 requests on 1,000 pages, some of them much more popular than others:
+
+| Places in the cache | FIFO | LRU | The best possible |
+| ---: | ---: | ---: | ---: |
+| 10 | 83,641 failures | 80,404 | 63,807 |
+| 50 | 69,210 | 66,086 | 44,257 |
+| 200 | 48,229 | 44,310 | 23,368 |
+
+LRU makes fewer mistakes than FIFO, and in this test it was never twice as bad as the optimum. Its guarantee, however, is much weaker: with $k$ places, its competitive ratio is $k$. Imagine a cache of 3 and the requests `A B C D A B C D…`: LRU fails **always**, because it throws out exactly the one that is about to be requested. Any strategy that decides without chance has a sequence like this, made on purpose to spoil it. That is why it is worth measuring with real data too.
+
+<Origin who="Daniel D. Sleator and Robert E. Tarjan" year="1985" title="Amortized efficiency of list update and paging rules" venue="Communications of the ACM 28(2):202–208" url="https://doi.org/10.1145/2786.2793">
+  They proposed comparing online algorithms with the one that knows the future. The optimal strategy for a cache had been described by László Bélády in 1966.
+</Origin>
+
+### An LRU cache in constant time
+
+It needs two things at once: finding an element by its key, and knowing which one has not been used for the longest time. One structure is not enough. The answer is to [combine two](../02-trees-and-graphs/06-choosing-a-structure.mdx): a **hash table** to find it, and a **doubly linked list** to keep the order of use. Moving a node to the end of the list costs constant time, if we already know where it is.
+
+The libraries have this combination ready: `LinkedHashMap` in Java, `OrderedDict` in Python, and in JavaScript, `Map`, which remembers the order in which keys were added:
+
+<CodeTabs id="lru-cache">
+
+```java showLineNumbers
+class LruCache {
+    private final int places;
+    private final LinkedHashMap<String, Integer> data = new LinkedHashMap<>();    // from the oldest use to the newest
+
+    LruCache(int places) { this.places = places; }
+
+    // the value, or null if it is not in the cache
+    Integer get(String key) {
+        Integer value = data.remove(key);
+        if (value != null) data.put(key, value);    // now it is the most recent
+        return value;
+    }
+
+    void put(String key, int value) {
+        data.remove(key);
+        if (data.size() == places) {
+            String oldest = data.keySet().iterator().next();
+            data.remove(oldest);
+        }
+        data.put(key, value);
+    }
+
+    @Override public String toString() { return String.join(" ", data.keySet()); }
+}
+```
+
+```python showLineNumbers
+from collections import OrderedDict
+
+class LruCache:
+    def __init__(self, places):
+        self.places = places
+        self.data = OrderedDict()    # from the oldest use to the newest
+
+    # the value, or None if it is not in the cache
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)    # now it is the most recent
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data.pop(key, None)
+        if len(self.data) == self.places:
+            self.data.popitem(last=False)    # the oldest
+        self.data[key] = value
+
+    def __str__(self):
+        return " ".join(self.data)
+```
+
+```javascript showLineNumbers
+class LruCache {
+  data = new Map();    // from the oldest use to the newest
+
+  constructor(places) {
+    this.places = places;
+  }
+
+  // the value, or null if it is not in the cache
+  get(key) {
+    if (!this.data.has(key)) return null;
+    const value = this.data.get(key);
+    this.data.delete(key);
+    this.data.set(key, value);    // now it is the most recent
+    return value;
+  }
+
+  put(key, value) {
+    this.data.delete(key);
+    if (this.data.size === this.places) {
+      const oldest = this.data.keys().next().value;
+      this.data.delete(oldest);
+    }
+    this.data.set(key, value);
+  }
+
+  toString() {
+    return [...this.data.keys()].join(' ');
+  }
+}
+```
+
+</CodeTabs>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Greedy and online</strong></summary>
+
+  **Question:** A greedy algorithm does not reconsider its decisions either. Is it the same as an online one?
+
+  **Answer:** No. A greedy algorithm usually **sees all the input**, and many begin by sorting it. An online one could not: the smallest element may still be on its way. What they have in common is that neither goes back.
+
+</details>
+
+:::warning Common mistakes
+
+- **Comparing with the impossible.** An online algorithm that costs 1.5 times the optimum may be excellent. The question is whether another online one does better.
+- **A cache without a limit.** It is not a cache, it is a memory leak.
+- **Trusting only the worst case, or only the average.** LRU has a poor guarantee and a very good behavior. Always buying the skis on the first day may be the other way round.
+
+:::
+
+<RepoCode files={['largedata/LruCache.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. More expensive skis.</strong> Renting costs 20 euros, and buying, 300. On which day do you buy, and how much can you regret it?</summary>
+
+On day **15**, after 14 days of renting (280). In the worst case you pay 580 instead of 300: **1.93** times.
+
+</details>
+
+<details>
+<summary><strong>2. Which one leaves?</strong> A cache of 3 places with LRU receives <code>X Y Z Y X W</code>. Which one goes out when W arrives? And with FIFO?</summary>
+
+With LRU, **Z**: the last uses, from the oldest to the newest, are Z, Y, X. With FIFO, **X**, the first one that entered.
+
+</details>
+
+<details>
+<summary><strong>3. Is it online?</strong> Insertion Sort, Selection Sort and Kadane's algorithm: which ones could work with data that arrives little by little?</summary>
+
+**Insertion Sort** and **Kadane's algorithm**: at each moment they have the solution for what has arrived. Selection Sort needs all the data from the start, to find the smallest.
+
+</details>
+
+---
+
+## Key ideas
+
+- An **online** algorithm decides without knowing what comes next, and cannot go back.
+- Its **competitive ratio** says how many times worse than the optimum it can be, in the worst case.
+- With the skis: rent until you have spent the price of buying. Less than twice the optimum, always.
+- An **LRU** cache throws out what has not been used for the longest time. A hash table and a linked list make it work in constant time.

@@ -301,7 +301,7 @@ On average, we inspect about **half** of the array: still proportional to $n$. I
 </details>
 
 :::info Amortized cost
-There is a fourth way of looking at cost, which we mentioned when studying `ArrayList`: the **amortized** cost, which is the average cost **per operation over a sequence of operations**, in the worst case. An `ArrayList` occasionally performs an expensive copy when it grows, but over any long sequence of insertions the average cost per insertion is constant.
+There is a fourth way of looking at cost, explained in [Amortized Analysis](./07-amortized-analysis.mdx), which we mentioned when studying `ArrayList`: the **amortized** cost, which is the average cost **per operation over a sequence of operations**, in the worst case. An `ArrayList` occasionally performs an expensive copy when it grows, but over any long sequence of insertions the average cost per insertion is constant.
 :::
 
 <ProofLink to="/concepts/analysis-of-algorithms/proofs#adding-to-a-dynamic-array-has-a-constant-amortized-cost" title="Adding to a dynamic array has a constant amortized cost" />

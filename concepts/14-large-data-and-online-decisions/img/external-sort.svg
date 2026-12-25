@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 210" width="660" height="210" role="img">
+  <title>External sorting of nine numbers with a memory of three: three sorted runs and one merge</title>
+  <text class="t-s" x="20" y="30" text-anchor="start" dominant-baseline="central">file</text>
+  <rect class="box" x="80" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="98" y="30" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box" x="116" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="134" y="30" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="152" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="170" y="30" text-anchor="middle" dominant-baseline="central">9</text>
+  <rect class="box" x="212" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="230" y="30" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="248" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="266" y="30" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box" x="284" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="302" y="30" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="344" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="362" y="30" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box" x="380" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="398" y="30" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="416" y="15" width="36" height="30" rx="0"/>
+  <text class="t-b" x="434" y="30" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="ln" x1="134.0" y1="47.0" x2="134.0" y2="72.0"/>
+  <polygon class="ah" points="134.0,78.0 137.3,70.7 130.7,70.7"/>
+  <rect class="box-hl" x="80" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="98" y="95" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="116" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="134" y="95" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box" x="152" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="170" y="95" text-anchor="middle" dominant-baseline="central">9</text>
+  <line class="ln" x1="98.0" y1="112.0" x2="192.3" y2="144.1"/>
+  <polygon class="ah" points="198.0,146.0 192.1,140.6 190.0,146.7"/>
+  <line class="ln" x1="266.0" y1="47.0" x2="266.0" y2="72.0"/>
+  <polygon class="ah" points="266.0,78.0 269.3,70.7 262.7,70.7"/>
+  <rect class="box-hl" x="212" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="230" y="95" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="248" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="266" y="95" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="284" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="302" y="95" text-anchor="middle" dominant-baseline="central">8</text>
+  <line class="ln-ac" x1="230.0" y1="112.0" x2="265.4" y2="142.1"/>
+  <polygon class="ah-ac" points="270.0,146.0 266.5,138.8 262.3,143.8"/>
+  <line class="ln" x1="398.0" y1="47.0" x2="398.0" y2="72.0"/>
+  <polygon class="ah" points="398.0,78.0 401.3,70.7 394.7,70.7"/>
+  <rect class="box-hl" x="344" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="362" y="95" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="380" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="398" y="95" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="416" y="80" width="36" height="30" rx="0"/>
+  <text class="t-b" x="434" y="95" text-anchor="middle" dominant-baseline="central">6</text>
+  <line class="ln" x1="362.0" y1="112.0" x2="345.0" y2="140.8"/>
+  <polygon class="ah" points="342.0,146.0 348.5,141.4 342.9,138.0"/>
+  <text class="t-s" x="20" y="95" text-anchor="start" dominant-baseline="central">runs</text>
+  <text class="t-s t-mut" x="480" y="30" text-anchor="start" dominant-baseline="central">read three, sort them, write them</text>
+  <text class="t-s t-mut" x="480" y="95" text-anchor="start" dominant-baseline="central">only the green ones in memory</text>
+  <rect class="box-ac" x="100" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="118" y="165" text-anchor="middle" dominant-baseline="central">1</text>
+  <rect class="box" x="136" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="154" y="165" text-anchor="middle" dominant-baseline="central">2</text>
+  <rect class="box" x="172" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="190" y="165" text-anchor="middle" dominant-baseline="central">3</text>
+  <rect class="box" x="208" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="226" y="165" text-anchor="middle" dominant-baseline="central">4</text>
+  <rect class="box" x="244" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="262" y="165" text-anchor="middle" dominant-baseline="central">5</text>
+  <rect class="box" x="280" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="298" y="165" text-anchor="middle" dominant-baseline="central">6</text>
+  <rect class="box" x="316" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="334" y="165" text-anchor="middle" dominant-baseline="central">7</text>
+  <rect class="box" x="352" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="370" y="165" text-anchor="middle" dominant-baseline="central">8</text>
+  <rect class="box" x="388" y="150" width="36" height="30" rx="0"/>
+  <text class="t-b" x="406" y="165" text-anchor="middle" dominant-baseline="central">9</text>
+  <text class="t-s" x="20" y="165" text-anchor="start" dominant-baseline="central">result</text>
+  <text class="t-s t-mut" x="440" y="165" text-anchor="start" dominant-baseline="central">the smallest of the three, again and again</text>
+</svg>

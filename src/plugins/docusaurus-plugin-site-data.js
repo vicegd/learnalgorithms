@@ -160,8 +160,11 @@ export default function pluginSiteData(context, options = {}) {
         category = category.replace(/ (And|Of|In|The|For|With) /g, (w) => w.toLowerCase());
         // The synthesis folder is chapter 12, named after its lesson as in the sidebar.
         if (category === 'Synthesis') category = 'Choosing a Technique';
-        if (n <= 13) return `${n}. ${category}`;
-        if (n === 14) return `A. ${category}`;
+        // The folder names have no commas.
+        if (category === 'Graphs Text and Geometry') category = 'Graphs, Text and Geometry';
+        // Folders 1 to 19 are chapters, and 20 is the appendix.
+        if (n < 20) return `${n}. ${category}`;
+        if (n === 20) return `A. ${category}`;
         return category;
       }
 

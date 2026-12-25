@@ -1,7 +1,7 @@
 ---
 title: "Exercises: Backtracking"
 sidebar_label: Exercises
-sidebar_position: 3
+sidebar_position: 4
 tags: [Exercises, Backtracking, Pruning]
 description: "Exercises with solutions on designing state vectors, pruning conditions, and backtracking algorithms."
 ---
@@ -36,6 +36,10 @@ For questions that are new every time and corrected at once, go to [Practice](/p
 - (c) The cheapest way to assign 12 tasks to 12 agents.
 
 <ToSolution n="10.5" id="which-scheme" />
+
+<span id="ex-nim"></span>**10.6. The game of the matches.** There are 10 matches on the table. In turns, each player removes 1, 2 or 3, and the one who removes the last one wins. If you start, can you always win? How many should you remove? Solve it thinking about which numbers of matches are good for whoever has to move.
+
+<ToSolution n="10.6" id="nim" />
 
 ***
 
@@ -172,3 +176,7 @@ There are **2** solutions: `cat sand dog` and `cats and dog`. The number of spli
 - (c) **All solutions**, keeping the best assignment found so far and its cost, which is also used to prune.
 
 <ToStatement n="10.5" id="which-scheme" />
+
+<span id="sol-nim"></span>**10.6.** With 0 matches, whoever has to move has lost: the other took the last one. A number is **good** if some move leaves the rival in a bad one, and **bad** if all the moves leave him in a good one. With 1, 2 and 3 we take all of them: good. With 4, we leave 3, 2 or 1, all of them good for him: **bad**. With 5, 6 and 7 we leave 4: good. With 8, bad. So the bad ones are the multiples of 4, and with 10 you win by removing **2**, which leaves 8. After that, whatever he removes, complete it up to 4. It is minimax with a table: there are $3^{10}$ possible games, more or less, but only 11 different positions.
+
+<ToStatement n="10.6" id="nim" />

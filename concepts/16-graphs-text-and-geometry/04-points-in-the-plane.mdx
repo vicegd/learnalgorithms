@@ -1,0 +1,297 @@
+---
+title: "Points in the Plane: Convex Hull and Closest Pair"
+sidebar_label: Points in the Plane
+sidebar_position: 4
+tags: [Geometry, Convex Hull, Closest Pair, Divide and Conquer, Sorting]
+prerequisites:
+  - /concepts/divide-and-conquer/analysis
+  - /concepts/sorting/comparing-sorting-algorithms
+  - /concepts/first-steps/stacks-and-queues
+description: "Two classic problems of geometry, from quadratic to n log n: the fence that surrounds some points, with a stack, and the two closest points, with divide and conquer."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigPoints from './img/points.svg';
+
+# Points in the Plane: Convex Hull and Closest Pair
+
+Which are the two planes closest to each other? What is the smallest area that covers all the cases of a disease? Does this route cross that one? They are questions about points and lines, and a person answers the small ones at a glance. A program cannot look. It has to calculate, and with a million points it has to calculate well.
+
+:::note What you will learn in this lesson
+- The operation on which almost everything is based: **which side does it turn to?**
+- The **convex hull**, sorting the points and using a stack.
+- The **closest pair**, with a very elegant divide and conquer.
+:::
+
+---
+
+## Left or right?
+
+You walk from A to B, and then you go to C. Do you turn left, turn right or go straight on? There is no need for angles or for square roots. A product of differences is enough:
+
+$$
+\text{turn}(A, B, C) = (B_x - A_x)(C_y - A_y) - (B_y - A_y)(C_x - A_x)
+$$
+
+If it is **positive**, you turn left; if it is **negative**, right; if it is **zero**, the three points are on a line. It is twice the area of the triangle ABC, with a sign. With integer coordinates it is exact, and that is important: in geometry, a small rounding error may change a left into a right.
+
+For example, with A = (0, 0), B = (4, 0) and C = (3, 2): $4 \cdot 2 - 0 \cdot 3 = 8$, positive: left.
+
+With this operation alone we can know whether two segments cross, whether a point is inside a triangle, and what comes next.
+
+---
+
+## The convex hull
+
+Hammer nails into a board, surround them with a rubber band, and let it go. The shape it takes is the **convex hull**: the smallest polygon without inward corners that contains all the points.
+
+<Figure caption="On the left, the convex hull of ten points: six of them are its corners. On the right, the strip in which the closest pair may hide, which we will see below.">
+  <FigPoints />
+</Figure>
+
+By brute force: a segment between two points is part of the border if all the others are on the same side. There are $n^2$ segments and $n$ points: $O(n^3)$.
+
+A better idea is to go round the border. **Sort** the points from left to right, and build the lower half: walk through the points, and always turn **left**. If the new point forces us to turn right, the previous one was not a corner: remove it, and check again with the one before. The candidates are a [stack](../01-first-steps/04-stacks-and-queues.mdx). Then do the same from right to left for the upper half.
+
+<CodeTabs id="convex-hull">
+
+```java showLineNumbers
+// the corners, counterclockwise; points {x, y}, all different, at least 3
+List<int[]> convexHull(int[][] points) {
+    int[][] sorted = points.clone();
+    Arrays.sort(sorted, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+    List<int[]> hull = half(sorted);       // the lower half
+    Collections.reverse(Arrays.asList(sorted));
+    hull.addAll(half(sorted));             // the upper half
+    return hull;
+}
+
+List<int[]> half(int[][] points) {
+    List<int[]> stack = new ArrayList<>();
+    for (int[] p : points) {
+        while (stack.size() >= 2
+                && turn(stack.get(stack.size() - 2), stack.get(stack.size() - 1), p) <= 0)
+            stack.remove(stack.size() - 1);    // it was not a corner
+        stack.add(p);
+    }
+    stack.remove(stack.size() - 1);        // the last one begins the other half
+    return stack;
+}
+
+// positive: left; negative: right; zero: straight on
+long turn(int[] a, int[] b, int[] c) {
+    return (long) (b[0] - a[0]) * (c[1] - a[1]) - (long) (b[1] - a[1]) * (c[0] - a[0]);
+}
+```
+
+```python showLineNumbers
+# the corners, counterclockwise; points [x, y], all different, at least 3
+def convex_hull(points: list[list[int]]) -> list[list[int]]:
+    ordered = sorted(points)
+    return half(ordered) + half(ordered[::-1])    # the lower half and the upper half
+
+def half(points):
+    stack = []
+    for p in points:
+        while len(stack) >= 2 and turn(stack[-2], stack[-1], p) <= 0:
+            stack.pop()    # it was not a corner
+        stack.append(p)
+    return stack[:-1]      # the last one begins the other half
+
+# positive: left; negative: right; zero: straight on
+def turn(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+```
+
+```javascript showLineNumbers
+// the corners, counterclockwise; points [x, y], all different, at least 3
+function convexHull(points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const lower = half(sorted);
+  return [...lower, ...half(sorted.reverse())];
+}
+
+function half(points) {
+  const stack = [];
+  for (const p of points) {
+    while (stack.length >= 2 && turn(stack.at(-2), stack.at(-1), p) <= 0)
+      stack.pop();    // it was not a corner
+    stack.push(p);
+  }
+  stack.pop();        // the last one begins the other half
+  return stack;
+}
+
+// positive: left; negative: right; zero: straight on
+function turn(a, b, c) {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+```
+
+</CodeTabs>
+
+**The cost.** Sorting is $O(n \log n)$. The rest is linear: each point enters the stack once in each half, and leaves it once at most, although there is a loop inside another.
+
+Can it be done faster? In general, no. Put $n$ numbers on a parabola, as points $(x, x^2)$: all of them are corners, and the hull gives them back **sorted**. If there were a faster method based on comparisons, it would also be a faster way of [sorting](../05-sorting/06-efficient-sorting.mdx). It is a reduction, the same tool that is used with [hard problems](../12-synthesis/02-hard-problems.mdx).
+
+<Origin who="A. M. Andrew" year="1979" title="Another efficient algorithm for convex hulls in two dimensions" venue="Information Processing Letters 9(5):216–219" url="https://doi.org/10.1016/0020-0190(79)90072-3">
+  It simplifies the algorithm of Ronald Graham (1972), which sorted the points by angle.
+</Origin>
+
+---
+
+## The closest pair
+
+**Problem.** Given $n$ points, find the two that are closest to each other. Brute force compares all the pairs, $O(n^2)$: with a million points, half a trillion distances.
+
+Let us try with divide and conquer. Sort the points from left to right, and split them into two halves with a vertical line. Solve each half. If $d$ is the smallest distance found, the solution is one of three: the pair of the left, the pair of the right, or a pair that **crosses the line**.
+
+The third case is the difficult one. There could be $n/2 \cdot n/2$ pairs that cross. But only those at a distance smaller than $d$ matter, so both points are in a **strip** of width $d$ on each side of the line. And if in the strip we go through the points from bottom to top, each one only has to be compared with the next ones **until the difference in height is $d$ or more**.
+
+How many are they? A constant number, and this is the beautiful part. In a square of side $d$ on one side of the line, there cannot be more than 4 points: on the same side, all of them are at least $d$ apart. So above each point there are at most 7 candidates. Not $n$: **7**.
+
+<CodeTabs id="closest-pair">
+
+```java showLineNumbers
+// the square of the smallest distance between two points {x, y}
+long closest(int[][] points) {
+    int[][] sorted = points.clone();
+    Arrays.sort(sorted, (a, b) -> Integer.compare(a[0], b[0]));    // by x
+    return closest(sorted, 0, sorted.length - 1);
+}
+
+long closest(int[][] p, int left, int right) {
+    if (left >= right) return Long.MAX_VALUE;    // there is no pair
+    int center = left + (right - left) / 2;
+    long best = Math.min(closest(p, left, center), closest(p, center + 1, right));
+
+    // the pairs that cross the line: only the points of the strip
+    List<int[]> strip = new ArrayList<>();
+    for (int i = left; i <= right; i++)
+        if (square(p[i][0] - p[center][0]) < best) strip.add(p[i]);
+    strip.sort((a, b) -> Integer.compare(a[1], b[1]));             // by y
+    for (int i = 0; i < strip.size(); i++)
+        for (int j = i + 1; j < strip.size(); j++) {
+            if (square(strip.get(j)[1] - strip.get(i)[1]) >= best) break;    // at most 7 turns
+            best = Math.min(best, square(strip.get(j)[0] - strip.get(i)[0])
+                                + square(strip.get(j)[1] - strip.get(i)[1]));
+        }
+    return best;
+}
+
+long square(long x) {
+    return x * x;
+}
+```
+
+```python showLineNumbers
+# the square of the smallest distance between two points [x, y]
+def closest(points: list[list[int]]) -> float:
+    return closest_in(sorted(points))    # by x
+
+def closest_in(p):
+    if len(p) < 2:
+        return float("inf")    # there is no pair
+    center = (len(p) - 1) // 2
+    best = min(closest_in(p[:center + 1]), closest_in(p[center + 1:]))
+
+    # the pairs that cross the line: only the points of the strip
+    strip = [q for q in p if (q[0] - p[center][0]) ** 2 < best]
+    strip.sort(key=lambda q: q[1])    # by y
+    for i in range(len(strip)):
+        for j in range(i + 1, len(strip)):
+            height = strip[j][1] - strip[i][1]
+            if height ** 2 >= best:
+                break    # at most 7 turns
+            best = min(best, (strip[j][0] - strip[i][0]) ** 2 + height ** 2)
+    return best
+```
+
+```javascript showLineNumbers
+// the square of the smallest distance between two points [x, y]
+function closest(points) {
+  return closestIn([...points].sort((a, b) => a[0] - b[0]));    // by x
+}
+
+function closestIn(p) {
+  if (p.length < 2) return Infinity;    // there is no pair
+  const center = Math.floor((p.length - 1) / 2);
+  let best = Math.min(closestIn(p.slice(0, center + 1)), closestIn(p.slice(center + 1)));
+
+  // the pairs that cross the line: only the points of the strip
+  const strip = p.filter((q) => (q[0] - p[center][0]) ** 2 < best);
+  strip.sort((a, b) => a[1] - b[1]);    // by y
+  for (let i = 0; i < strip.length; i++)
+    for (let j = i + 1; j < strip.length; j++) {
+      const height = strip[j][1] - strip[i][1];
+      if (height ** 2 >= best) break;    // at most 7 turns
+      best = Math.min(best, (strip[j][0] - strip[i][0]) ** 2 + height ** 2);
+    }
+  return best;
+}
+```
+
+</CodeTabs>
+
+It compares squares of distances, because the order is the same and there is no need for square roots.
+
+**The cost.** Two halves, and at each level the strip has to be sorted: $T(n) = 2T(n/2) + O(n \log n)$, which gives $O(n \log^2 n)$. With a small change it goes down to $O(n \log n)$: instead of sorting the strip, each call returns its points already sorted by height, and the two halves are **merged**, as in [Mergesort](../07-divide-and-conquer/04-classic-problems.mdx#mergesort).
+
+It is a good example of what divide and conquer needs. The two halves were easy. What decides the cost is **combining** them, and there we had to find something that was special to the problem.
+
+<Origin who="Michael I. Shamos and Dan Hoey" year="1975" title="Closest-point problems" venue="16th Annual Symposium on Foundations of Computer Science, 151–162" url="https://doi.org/10.1109/SFCS.1975.8">
+  With this and other works, Shamos started computational geometry as a field of its own.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Why both halves first?</strong></summary>
+
+  **Question:** Could we look at the strip **before** solving the halves?
+
+  **Answer:** We would not know its width. The strip is narrow, with few candidates per point, thanks to the $d$ found by the halves. Without it, the strip would be the whole plane, and we would be back at brute force.
+
+</details>
+
+:::warning Common mistakes
+
+- **Comparing decimal numbers with zero** to know whether three points are on a line. Use integers, or a small margin, knowing that it is a decision.
+- **Overflow.** The product of two differences may not fit in an `int`. The code uses `long`.
+- **Forgetting special cases**: repeated points, all of them on a line, or fewer than three. In geometry, half the errors are there.
+
+:::
+
+<RepoCode files={['geometry/ConvexHull.java', 'geometry/ClosestPair.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Which side?</strong> A = (1, 1), B = (3, 2), C = (5, 3). Where do you turn?</summary>
+
+$(3-1)(3-1) - (2-1)(5-1) = 4 - 4 = 0$. Nowhere: the three are on a line.
+
+</details>
+
+<details>
+<summary><strong>2. Do they cross?</strong> How do you know whether the segments AB and CD cross, using only turns?</summary>
+
+If C and D are on **different sides** of AB, and A and B are on different sides of CD. That is, the signs of turn(A, B, C) and turn(A, B, D) are opposite, and so are those of turn(C, D, A) and turn(C, D, B). (Zeros are special cases: some point touches the other line.)
+
+</details>
+
+<details>
+<summary><strong>3. The two farthest.</strong> How would you find the two points that are farthest from each other?</summary>
+
+Both are corners of the convex hull. Calculate it, and compare only the corners, which are usually few. (Going round the hull with two pointers, it can be done in linear time after that.)
+
+</details>
+
+---
+
+## Key ideas
+
+- The **turn** of three points, a product without divisions or roots, is the basic operation of geometry.
+- **Convex hull**: sort, and keep a stack of corners that always turn the same way. $O(n \log n)$.
+- **Closest pair**: two halves and a strip in which each point has at most 7 candidates. $O(n \log n)$, or $O(n \log^2 n)$ in its simplest version.
+- Both begin by **sorting**: it is often the first step to stop comparing everything with everything.

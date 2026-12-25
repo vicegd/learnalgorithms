@@ -1,0 +1,361 @@
+---
+title: "Balanced Search Trees: AVL"
+sidebar_label: Balanced Trees
+sidebar_position: 1
+tags: [Data Structures, Tree, Binary Search Tree, AVL, Red-Black Tree, Rotation]
+prerequisites:
+  - /concepts/trees-and-graphs/trees
+  - /concepts/analysis-of-algorithms/asymptotic-notation
+description: "How a search tree keeps itself balanced: heights, rotations, AVL trees with code, and how they compare with red-black trees."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigAvlRotation from './img/avl-rotation.svg';
+
+# Balanced Search Trees: AVL
+
+In [Trees and Search Trees](../02-trees-and-graphs/01-trees.mdx) we saw that a search tree is as fast as it is short, and that adding sorted data turns it into a list. We also said that the libraries use trees that **balance themselves**. This lesson opens that box.
+
+The surprise is how little it takes: one more number in each node, and an operation that changes three references.
+
+:::note What you will learn in this lesson
+- What "balanced" means for an **AVL tree**, and why it guarantees a logarithmic height.
+- What a **rotation** is, and why it never breaks the order.
+- How to add elements and keep the balance, with code.
+- How AVL trees compare with **red-black** trees, the ones in most libraries.
+:::
+
+---
+
+## What does balanced mean?
+
+A perfect tree, with all its levels full, is too much to ask: it would need to be rebuilt all the time. The **AVL** condition is more relaxed:
+
+> In **every** node, the heights of the two subtrees differ by at most 1.
+
+It is enough. How tall can such a tree be? Turn the question round: how **few** nodes can an AVL tree of height $h$ have? Its root needs a subtree of height $h - 1$, and the other one can have, at least, height $h - 2$:
+
+$$
+N(h) = 1 + N(h - 1) + N(h - 2), \qquad N(0) = 1, \; N(1) = 2
+$$
+
+It is almost the Fibonacci sequence: 1, 2, 4, 7, 12, 20, 33… So it grows **exponentially** with the height, and the height only logarithmically with the nodes. Doing the calculation, the height is never more than about $1.44 \log_2 n$: with a million elements, 28 levels at most, and in practice about 20.
+
+---
+
+## Rotations
+
+Suppose that the node 60 has become too heavy on its left. A **rotation to the right** raises its left child, 30, and lowers 60:
+
+<Figure caption="A rotation to the right. A, B and C are complete subtrees. Subtree B, with the values between 30 and 60, changes its parent; the other two do not even notice.">
+  <FigAvlRotation />
+</Figure>
+
+Read both trees from left to right: *A, 30, B, 60, C*. It is **the same order**, so it is still a search tree. But the subtree A is now one level higher, and C one level lower. And the cost is constant: three references change, however large the subtrees are.
+
+The rotation to the left is its mirror image.
+
+### Four cases
+
+When a node loses its balance, look at which side is too tall, and then at which side of **that child** is too tall:
+
+| The extra height is… | Repair |
+| :--- | :--- |
+| Left of the left child | Rotate the node to the right |
+| Right of the right child | Rotate the node to the left |
+| **Right** of the left child | First rotate the child to the left, then the node to the right |
+| **Left** of the right child | First rotate the child to the right, then the node to the left |
+
+The last two need two rotations because the tall part is subtree B, the one in the middle, and a single rotation would only move it to the other side.
+
+---
+
+## The code
+
+Each node remembers its **height**. After adding below a node, we update it on the way back from the recursion, and repair the node if necessary:
+
+<CodeTabs id="avl-tree">
+
+```java showLineNumbers
+class AvlNode {
+    int value, height = 0;
+    AvlNode left, right;
+    AvlNode(int value) { this.value = value; }
+}
+
+class AvlTree {
+    AvlNode root = null;
+
+    void add(int value) {
+        root = add(root, value);
+    }
+
+    // adds to the subtree of `node` and returns its new root
+    private AvlNode add(AvlNode node, int value) {
+        if (node == null) return new AvlNode(value);
+        if (value < node.value) node.left = add(node.left, value);
+        else if (value > node.value) node.right = add(node.right, value);
+        return balance(node);
+    }
+
+    private AvlNode balance(AvlNode node) {
+        update(node);
+        int difference = height(node.left) - height(node.right);
+        if (difference > 1) {                        // too tall on the left
+            if (height(node.left.left) < height(node.left.right))
+                node.left = rotateLeft(node.left);   // the tall part is in the middle
+            return rotateRight(node);
+        }
+        if (difference < -1) {                       // too tall on the right
+            if (height(node.right.right) < height(node.right.left))
+                node.right = rotateRight(node.right);
+            return rotateLeft(node);
+        }
+        return node;
+    }
+
+    private AvlNode rotateRight(AvlNode node) {
+        AvlNode up = node.left;
+        node.left = up.right;    // subtree B changes its parent
+        up.right = node;
+        update(node);
+        update(up);
+        return up;
+    }
+
+    private AvlNode rotateLeft(AvlNode node) {
+        AvlNode up = node.right;
+        node.right = up.left;
+        up.left = node;
+        update(node);
+        update(up);
+        return up;
+    }
+
+    private void update(AvlNode node) {
+        node.height = 1 + Math.max(height(node.left), height(node.right));
+    }
+
+    int height(AvlNode node) {
+        return node == null ? -1 : node.height;
+    }
+}
+```
+
+```python showLineNumbers
+class AvlNode:
+    def __init__(self, value):
+        self.value = value
+        self.height = 0
+        self.left = self.right = None
+
+class AvlTree:
+    def __init__(self):
+        self.root = None
+
+    def add(self, value):
+        self.root = self._add(self.root, value)
+
+    # adds to the subtree of `node` and returns its new root
+    def _add(self, node, value):
+        if node is None:
+            return AvlNode(value)
+        if value < node.value:
+            node.left = self._add(node.left, value)
+        elif value > node.value:
+            node.right = self._add(node.right, value)
+        return self._balance(node)
+
+    def _balance(self, node):
+        self._update(node)
+        difference = self.height(node.left) - self.height(node.right)
+        if difference > 1:                              # too tall on the left
+            if self.height(node.left.left) < self.height(node.left.right):
+                node.left = self._rotate_left(node.left)    # the tall part is in the middle
+            return self._rotate_right(node)
+        if difference < -1:                             # too tall on the right
+            if self.height(node.right.right) < self.height(node.right.left):
+                node.right = self._rotate_right(node.right)
+            return self._rotate_left(node)
+        return node
+
+    def _rotate_right(self, node):
+        up = node.left
+        node.left = up.right    # subtree B changes its parent
+        up.right = node
+        self._update(node)
+        self._update(up)
+        return up
+
+    def _rotate_left(self, node):
+        up = node.right
+        node.right = up.left
+        up.left = node
+        self._update(node)
+        self._update(up)
+        return up
+
+    def _update(self, node):
+        node.height = 1 + max(self.height(node.left), self.height(node.right))
+
+    def height(self, node):
+        return -1 if node is None else node.height
+```
+
+```javascript showLineNumbers
+class AvlNode {
+  constructor(value) {
+    this.value = value;
+    this.height = 0;
+    this.left = this.right = null;
+  }
+}
+
+class AvlTree {
+  root = null;
+
+  add(value) {
+    this.root = this.addTo(this.root, value);
+  }
+
+  // adds to the subtree of `node` and returns its new root
+  addTo(node, value) {
+    if (node === null) return new AvlNode(value);
+    if (value < node.value) node.left = this.addTo(node.left, value);
+    else if (value > node.value) node.right = this.addTo(node.right, value);
+    return this.balance(node);
+  }
+
+  balance(node) {
+    this.update(node);
+    const difference = this.height(node.left) - this.height(node.right);
+    if (difference > 1) {                            // too tall on the left
+      if (this.height(node.left.left) < this.height(node.left.right))
+        node.left = this.rotateLeft(node.left);      // the tall part is in the middle
+      return this.rotateRight(node);
+    }
+    if (difference < -1) {                           // too tall on the right
+      if (this.height(node.right.right) < this.height(node.right.left))
+        node.right = this.rotateRight(node.right);
+      return this.rotateLeft(node);
+    }
+    return node;
+  }
+
+  rotateRight(node) {
+    const up = node.left;
+    node.left = up.right;    // subtree B changes its parent
+    up.right = node;
+    this.update(node);
+    this.update(up);
+    return up;
+  }
+
+  rotateLeft(node) {
+    const up = node.right;
+    node.right = up.left;
+    up.left = node;
+    this.update(node);
+    this.update(up);
+    return up;
+  }
+
+  update(node) {
+    node.height = 1 + Math.max(this.height(node.left), this.height(node.right));
+  }
+
+  height(node) {
+    return node === null ? -1 : node.height;
+  }
+}
+```
+
+</CodeTabs>
+
+Searching does not change at all: it is the same as in any search tree.
+
+Let us add 10, 20, 30, 40, 50 and 60, the worst order for a simple tree:
+
+| Add | What happens | Root | Height |
+| ---: | :--- | :---: | ---: |
+| 10, 20 | Nothing | 10 | 1 |
+| 30 | 10 is too tall on the right: rotate it to the left | 20 | 1 |
+| 40 | Nothing | 20 | 2 |
+| 50 | 30 is too tall on the right: rotate it to the left | 20 | 2 |
+| 60 | The root, 20, is too tall on the right: rotate it to the left | 40 | 2 |
+
+A simple tree would have height 5. We added the numbers from 1 to 1,000,000 in order to both: the AVL tree has height **19**, the smallest possible. The simple tree would have height 999,999, and our recursive version cannot even build it: the call stack overflows long before.
+
+**The cost.** Adding goes down one path and comes back: $O(\log n)$. One addition needs at most one repair (one or two rotations), because after it the subtree has the height it had at the beginning. When removing, there may be a repair at each level of the path, which is still $O(\log n)$.
+
+<Origin who="G. M. Adelson-Velsky and E. M. Landis" year="1962" title="An algorithm for the organization of information" venue="Doklady Akademii Nauk SSSR 146:263–266 (in Russian)">
+  The first search tree that balances itself, and the reason for the name: AVL are the initials of its two authors.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: One or two?</strong></summary>
+
+  **Question:** We add 50, 20 and 30 to an empty AVL tree. Which repair is necessary, and what is the result?
+
+  **Answer:** The root, 50, is too tall on the left, and its left child, 20, is taller on the **right**. Two rotations: 20 to the left, and then 50 to the right. The result has 30 at the root, with 20 and 50 as children.
+
+</details>
+
+---
+
+## Red-black trees
+
+Most libraries (`TreeMap` in Java, `std::map` in the usual versions of C++) use another kind: the **red-black tree**. Each node has a color, and some rules about the colors guarantee that the longest path from the root is at most twice as long as the shortest one. They also use rotations.
+
+| | AVL | Red-black |
+| :--- | :--- | :--- |
+| Height, at most | about $1.44 \log_2 n$ | about $2 \log_2 n$ |
+| Searching | A little faster: it is shorter | A little slower |
+| Repairs when removing | Up to one per level | At most three rotations |
+| Good for | Many searches, few changes | A mixture of everything |
+
+Both are $O(\log n)$ in everything, and in a real program the difference is small. The important decision is not which of them, but whether you need **order**: if not, a [hash table](../01-first-steps/05-hash-tables.mdx) is faster.
+
+:::warning Common mistakes
+
+- **Writing your own in a real program.** The one of your library is faster and has been tested for years. Write one to understand it.
+- **Updating the heights in the wrong order.** In a rotation, first the node that went down, and then the one that went up, because the second depends on the first.
+- **Forgetting to return the new root.** A rotation changes which node is at the top, and its parent has to know it.
+
+:::
+
+<RepoCode files={['datastructures/trees/AvlTree.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Is it AVL?</strong> The root has a left subtree of height 3 and a right one of height 2. Is it enough to say that the tree is AVL?</summary>
+
+No. The condition must hold in **every** node, and here we only know the root.
+
+</details>
+
+<details>
+<summary><strong>2. The smallest one.</strong> What is the minimum number of nodes of an AVL tree of height 4?</summary>
+
+$N(4) = 1 + N(3) + N(2) = 1 + 7 + 4 = 12$. A full tree of the same height has 31.
+
+</details>
+
+<details>
+<summary><strong>3. Sorted for free.</strong> We add $n$ values to an AVL tree and then visit it in order. What have we written, and how much does it cost?</summary>
+
+A sorting algorithm, $O(n \log n)$ also in the worst case. It is slower in practice than Mergesort, because of the nodes in memory.
+
+</details>
+
+---
+
+## Key ideas
+
+- An **AVL** tree keeps the heights of the two subtrees of every node within 1 of each other. That is enough for a logarithmic height.
+- A **rotation** raises one node and lowers another in constant time, without changing the order.
+- If the extra height is in the middle subtree, two rotations are needed.
+- **Red-black** trees are a little taller and need fewer repairs. Libraries usually choose them.

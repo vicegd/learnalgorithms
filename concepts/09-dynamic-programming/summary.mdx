@@ -1,7 +1,7 @@
 ---
 title: "Summary: Dynamic Programming"
 sidebar_label: Summary
-sidebar_position: 3.5
+sidebar_position: 4.5
 tags: [Summary, Dynamic Programming]
 description: "Chapter 9 summary: key ideas, classic DP recurrences at a glance, and when to use dynamic programming."
 ---
@@ -20,6 +20,7 @@ Everything on one page, to review the chapter before moving on.
 - In optimization problems it relies on the **principle of optimality**: optimal solutions are made of optimal solutions of subproblems.
 - Design steps: characterize the subproblems, write the recurrence and its base cases, choose the table and its filling order, compute the value, reconstruct the solution, and analyze the cost.
 - If a cell depends only on the previous row, one or two rows are enough instead of the whole table.
+- The subproblem does not have to be a beginning. It can be an **interval**, a **subset** (written as a number, with its bits) or a **branch** of a tree. The question is always what we need to know about the past to go on deciding ([Intervals, Subsets and Trees](./04-intervals-subsets-and-trees.mdx)).
 
 ## At a glance
 
@@ -34,8 +35,11 @@ Everything on one page, to review the chapter before moving on.
 | Edit distance | $D(i, j)$: prefixes of both strings | $O(\lvert a \rvert \cdot \lvert b \rvert)$ |
 | Shortest paths from one node (Bellman-Ford) | $D(k, v)$: at most $k$ edges | $O(n \cdot m)$ |
 | Shortest paths between all the pairs (Floyd-Warshall) | $D(k, i, j)$: nodes $1$ to $k$ in the middle | $O(n^3)$ |
+| Order of a product of matrices | $c(i, j)$: from matrix $i$ to matrix $j$ | $O(n^3)$ |
+| Traveling salesman | $f(S, v)$: cities visited, and the last one | $O(2^n \cdot n^2)$ |
+| Choosing in a tree | Each branch, with and without its root | $O(n)$ |
 
-The recurrences are in [Classic Problems](./02-classic-problems.mdx) and [Shortest Paths](./03-shortest-paths.mdx).
+The recurrences are in [Classic Problems](./02-classic-problems.mdx), [Shortest Paths](./03-shortest-paths.mdx) and [Intervals, Subsets and Trees](./04-intervals-subsets-and-trees.mdx).
 
 ## When to use it
 

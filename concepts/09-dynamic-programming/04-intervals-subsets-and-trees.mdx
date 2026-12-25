@@ -1,0 +1,352 @@
+---
+title: "More Shapes of Table: Intervals, Subsets and Trees"
+sidebar_label: Intervals, Subsets and Trees
+sidebar_position: 4
+tags: [Dynamic Programming, Matrix Chain, Traveling Salesman, Bitmask, Trees, Intervals]
+prerequisites:
+  - /concepts/dynamic-programming/classic-problems
+  - /concepts/trees-and-graphs/trees
+description: "Dynamic programming when the subproblems are not beginnings: the best order for multiplying matrices, the traveling salesman with subsets, and choosing nodes in a tree."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+
+# More Shapes of Table: Intervals, Subsets and Trees
+
+In the [classic problems](./02-classic-problems.mdx) almost all the subproblems had the same shape: a **beginning**. The first $i$ objects, the first $i$ letters. It is the most common shape, but not the only one. The hard part of dynamic programming is finding the right one, so it is worth having a larger collection.
+
+In this lesson, the subproblem is a **section in the middle**, a **group** and a **branch**.
+
+:::note What you will learn in this lesson
+- **Intervals**: the best order for multiplying matrices.
+- **Subsets**: the traveling salesman in $O(2^n \cdot n^2)$ instead of $O(n!)$, and how to write a set as a number.
+- **Trees**: results that go from the leaves to the root.
+- How to recognize each shape.
+:::
+
+---
+
+## Intervals: multiplying matrices
+
+Multiplying a matrix of $p \times q$ by one of $q \times r$ costs $p \cdot q \cdot r$ products. With three or more matrices we can choose **the order**, because the result is the same: $(A B) C = A (B C)$. But not the cost.
+
+Take A of 10 × 100, B of 100 × 5 and C of 5 × 50:
+
+- $(A B) C$: $10 \cdot 100 \cdot 5 + 10 \cdot 5 \cdot 50 = 5{,}000 + 2{,}500 = 7{,}500$
+- $A (B C)$: $100 \cdot 5 \cdot 50 + 10 \cdot 100 \cdot 50 = 25{,}000 + 50{,}000 = 75{,}000$
+
+Ten times more, for the same result. With $n$ matrices, the number of orders grows exponentially.
+
+**The subproblem.** Think of the **last** multiplication that will be done. It separates the matrices into two groups: those before some point, and those after it. And each group has to be multiplied in its best order. But the group on the right does not start at the first matrix: we need any **interval**. Let $c(i, j)$ be the minimum cost of multiplying from matrix $i$ to matrix $j$. If matrix $k$ has size $d_k \times d_{k+1}$:
+
+$$
+c(i, j) = \min_{i \le k \lt j} \left( c(i, k) + c(k + 1, j) + d_i \cdot d_{k+1} \cdot d_{j+1} \right), \qquad c(i, i) = 0
+$$
+
+**The order.** Each interval depends on **shorter** ones. So we fill the table by lengths: first those of 2 matrices, then of 3, and so on.
+
+<CodeTabs id="matrix-chain">
+
+```java showLineNumbers
+// matrix k has size sizes[k] × sizes[k + 1]; the minimum number of products
+long matrixChain(int[] sizes) {
+    int n = sizes.length - 1;    // how many matrices
+    long[][] cost = new long[n][n];
+    for (int length = 2; length <= n; length++)
+        for (int i = 0; i + length <= n; i++) {
+            int j = i + length - 1;
+            cost[i][j] = Long.MAX_VALUE;
+            for (int k = i; k < j; k++)    // the last multiplication: i..k by k+1..j
+                cost[i][j] = Math.min(cost[i][j],
+                        cost[i][k] + cost[k + 1][j] + (long) sizes[i] * sizes[k + 1] * sizes[j + 1]);
+        }
+    return cost[0][n - 1];
+}
+```
+
+```python showLineNumbers
+# matrix k has size sizes[k] × sizes[k + 1]; the minimum number of products
+def matrix_chain(sizes: list[int]) -> int:
+    n = len(sizes) - 1    # how many matrices
+    cost = [[0] * n for _ in range(n)]
+    for length in range(2, n + 1):
+        for i in range(n - length + 1):
+            j = i + length - 1
+            # the last multiplication: i..k by k+1..j
+            cost[i][j] = min(cost[i][k] + cost[k + 1][j] + sizes[i] * sizes[k + 1] * sizes[j + 1]
+                             for k in range(i, j))
+    return cost[0][n - 1]
+```
+
+```javascript showLineNumbers
+// matrix k has size sizes[k] × sizes[k + 1]; the minimum number of products
+function matrixChain(sizes) {
+  const n = sizes.length - 1;    // how many matrices
+  const cost = Array.from({length: n}, () => new Array(n).fill(0));
+  for (let length = 2; length <= n; length++)
+    for (let i = 0; i + length <= n; i++) {
+      const j = i + length - 1;
+      cost[i][j] = Infinity;
+      for (let k = i; k < j; k++)    // the last multiplication: i..k by k+1..j
+        cost[i][j] = Math.min(cost[i][j],
+          cost[i][k] + cost[k + 1][j] + sizes[i] * sizes[k + 1] * sizes[j + 1]);
+    }
+  return cost[0][n - 1];
+}
+```
+
+</CodeTabs>
+
+With a fourth matrix D of 50 × 20, the table is:
+
+| | A | B | C | D |
+| :--- | ---: | ---: | ---: | ---: |
+| **A** | 0 | 5,000 | 7,500 | **11,000** |
+| **B** | | 0 | 25,000 | 15,000 |
+| **C** | | | 0 | 5,000 |
+| **D** | | | | 0 |
+
+The last cell compares three options: A·(BCD) costs $0 + 15{,}000 + 20{,}000$; (AB)·(CD), $5{,}000 + 5{,}000 + 1{,}000$; and (ABC)·D, $7{,}500 + 0 + 10{,}000$. The second one wins.
+
+There are about $n^2 / 2$ intervals, and each one tries up to $n$ points: $O(n^3)$ time and $O(n^2)$ memory. The [river](./02-classic-problems.mdx#cheaper-travel-on-the-river) was also solved like this.
+
+**When is it an interval?** When the solution of a section is made by **splitting it at some point**, or by removing something from its ends: parentheses, cutting a bar at several marks, palindromes, joining neighboring files.
+
+---
+
+## Subsets: the traveling salesman
+
+Visit $n$ cities once and return to the start, with the shortest tour. By brute force, there are $(n - 1)!$ orders. With 15 cities, 87 billion.
+
+But think of two routes that have already passed through the **same cities**, in a different order, and are now in the **same place**. What is left to do is identical for both. Only the shorter one is interesting, and the other can be forgotten. The order in which they arrived does not matter: only **which** cities have been visited, and **where** we are.
+
+**The subproblem.** Let $f(S, v)$ be the shortest path that leaves city 0, passes through all the cities of the group $S$, and ends in $v$. The last step came from some other city of the group:
+
+$$
+f(S, v) = \min_{u \in S,\; u \ne v} \left( f(S - \{v\}, u) + d(u, v) \right)
+$$
+
+### A set in a number
+
+How do we use a set as the index of a table? With its bits. With 4 cities, the number 13 is 1101 in binary: it has the cities 0, 2 and 3. This is all we need:
+
+- only the city `v`: `1 << v`;
+- is `v` in the set? `(set >> v & 1) == 1`;
+- add `v`: `set | 1 << v`;
+- all the cities: `(1 << n) - 1`.
+
+There is one more advantage. If a set is part of another, its number is **smaller**. So going through the numbers from smallest to largest is already a valid order for filling the table.
+
+<CodeTabs id="held-karp">
+
+```java showLineNumbers
+// the length of the shortest tour through all the cities
+int shortestTour(int[][] distance) {
+    int n = distance.length, all = (1 << n) - 1;
+    final int NONE = Integer.MAX_VALUE / 2;
+    // best[set][v]: from city 0, through all the set, ending in v
+    int[][] best = new int[1 << n][n];
+    for (int[] row : best) Arrays.fill(row, NONE);
+    best[1][0] = 0;    // only city 0
+    for (int set = 1; set <= all; set++)
+        for (int u = 0; u < n; u++) {
+            if (best[set][u] == NONE) continue;
+            for (int v = 0; v < n; v++)
+                if ((set >> v & 1) == 0) {    // go from u to a new city, v
+                    int next = set | 1 << v;
+                    best[next][v] = Math.min(best[next][v], best[set][u] + distance[u][v]);
+                }
+        }
+    int shortest = NONE;
+    for (int v = 0; v < n; v++)    // and back home
+        shortest = Math.min(shortest, best[all][v] + distance[v][0]);
+    return shortest;
+}
+```
+
+```python showLineNumbers
+# the length of the shortest tour through all the cities
+def shortest_tour(distance: list[list[int]]) -> int:
+    n = len(distance)
+    everything = (1 << n) - 1
+    NONE = float("inf")
+    # best[group][v]: from city 0, through all the group, ending in v
+    best = [[NONE] * n for _ in range(1 << n)]
+    best[1][0] = 0    # only city 0
+    for group in range(1, everything + 1):
+        for u in range(n):
+            if best[group][u] == NONE:
+                continue
+            for v in range(n):
+                if group >> v & 1 == 0:    # go from u to a new city, v
+                    following = group | 1 << v
+                    best[following][v] = min(best[following][v], best[group][u] + distance[u][v])
+    # and back home
+    return min(best[everything][v] + distance[v][0] for v in range(n))
+```
+
+```javascript showLineNumbers
+// the length of the shortest tour through all the cities
+function shortestTour(distance) {
+  const n = distance.length, all = (1 << n) - 1;
+  // best[set][v]: from city 0, through all the set, ending in v
+  const best = Array.from({length: 1 << n}, () => new Array(n).fill(Infinity));
+  best[1][0] = 0;    // only city 0
+  for (let set = 1; set <= all; set++)
+    for (let u = 0; u < n; u++) {
+      if (best[set][u] === Infinity) continue;
+      for (let v = 0; v < n; v++)
+        if ((set >> v & 1) === 0) {    // go from u to a new city, v
+          const next = set | 1 << v;
+          best[next][v] = Math.min(best[next][v], best[set][u] + distance[u][v]);
+        }
+    }
+  let shortest = Infinity;
+  for (let v = 0; v < n; v++)    // and back home
+    shortest = Math.min(shortest, best[all][v] + distance[v][0]);
+  return shortest;
+}
+```
+
+</CodeTabs>
+
+**The cost.** There are $2^n$ groups, $n$ final cities and $n$ previous ones: $O(2^n \cdot n^2)$ time, and $O(2^n \cdot n)$ memory. It is still exponential, but far from the factorial:
+
+| Cities | Orders, $(n-1)!$ | Dynamic programming, $2^n \cdot n^2$ |
+| ---: | ---: | ---: |
+| 10 | 362,880 | 102,400 |
+| 15 | $8.7 \times 10^{10}$ | 7,372,800 |
+| 20 | $1.2 \times 10^{17}$ | 419,430,400 |
+
+With 20 cities, it goes from years to about a second. The limit is usually the **memory**: with 25, the table already needs more than 3 GB. After more than sixty years, nobody knows an exact algorithm that is clearly better in the worst case. (In practice, [branch and bound](../11-branch-and-bound/02-classic-problems.mdx#the-traveling-salesman) with good bounds goes much further.)
+
+<Origin who="Michael Held and Richard M. Karp" year="1962" title="A dynamic programming approach to sequencing problems" venue="Journal of the Society for Industrial and Applied Mathematics 10(1):196–210" url="https://doi.org/10.1137/0110015">
+  Richard Bellman published the same idea in the same year, independently.
+</Origin>
+
+**When is it a subset?** When it matters **which** elements have been used, but not in which order, and there are few of them (about 20).
+
+---
+
+## Trees: from the leaves to the root
+
+A company is organizing a party. Each employee has a number that says how much fun they are. Nobody enjoys it if their **direct boss** is there too. Whom do we invite?
+
+The company is a [tree](../02-trees-and-graphs/01-trees.mdx), and the subproblem is each **branch**. But one number per branch is not enough: whether we can invite somebody depends on their boss. We keep **two**, the best result **with** and **without** the root of the branch:
+
+- **with** her: her value, plus the result *without* of each of her children;
+- **without** her: for each child, the better of the two.
+
+<CodeTabs id="party">
+
+```java showLineNumbers
+// children[u]: the people directly under u; returns {with u, without u}
+int[] party(int[][] children, int[] fun, int u) {
+    int with = fun[u], without = 0;
+    for (int child : children[u]) {
+        int[] branch = party(children, fun, child);
+        with += branch[1];                             // the child cannot come
+        without += Math.max(branch[0], branch[1]);     // whatever is better
+    }
+    return new int[] {with, without};
+}
+```
+
+```python showLineNumbers
+# children[u]: the people directly under u; returns (with u, without u)
+def party(children: list[list[int]], fun: list[int], u: int) -> tuple[int, int]:
+    with_u, without_u = fun[u], 0
+    for child in children[u]:
+        with_child, without_child = party(children, fun, child)
+        with_u += without_child                        # the child cannot come
+        without_u += max(with_child, without_child)    # whatever is better
+    return with_u, without_u
+```
+
+```javascript showLineNumbers
+// children[u]: the people directly under u; returns [with u, without u]
+function party(children, fun, u) {
+  let withU = fun[u], withoutU = 0;
+  for (const child of children[u]) {
+    const [withChild, withoutChild] = party(children, fun, child);
+    withU += withoutChild;                             // the child cannot come
+    withoutU += Math.max(withChild, withoutChild);     // whatever is better
+  }
+  return [withU, withoutU];
+}
+```
+
+</CodeTabs>
+
+There is no table in sight, but it is dynamic programming: each branch is solved once, and its parent uses the result. The recursion itself goes in the right order, from the leaves to the root. It costs $O(n)$.
+
+It deserves a moment of attention. Choosing nodes that are not neighbors, with the largest total value, is **NP-hard** in a general graph. In a tree, it is linear. It is what we meant in [Hard Problems](../12-synthesis/02-hard-problems.mdx) by "the data is special".
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Why two numbers?</strong></summary>
+
+  **Question:** What would go wrong if we only kept the best result of each branch?
+
+  **Answer:** The boss would not know whether the best result of the branch includes the child. If it does, she could not go, and we would not know how much we lose without the child. When the parent needs to know something about the solution of the child, that something has to be **part of the subproblem**.
+
+</details>
+
+---
+
+## How to choose the shape
+
+| The subproblem is… | Signal | Examples |
+| :--- | :--- | :--- |
+| A beginning | We decide on the elements in order | Knapsack, change, longest increasing subsequence |
+| Two beginnings | We compare two sequences | LCS, edit distance |
+| An **interval** | Something is split at a point, or gets shorter at both ends | Matrices, the river, palindromes |
+| A **subset** | It matters which have been used, not in what order, and there are few | Traveling salesman, assignment |
+| A **branch** | The data is a tree | The party, covering a tree |
+| A node and a number of edges | Paths with limits | [Bellman-Ford](./03-shortest-paths.mdx) |
+
+And the question that always helps is the same: **what do I need to know about the past to go on deciding?** That is the subproblem. If something is missing, the recurrence will be wrong. If there is something extra, the table will be larger than necessary.
+
+:::warning Common mistakes
+
+- **Filling the intervals by rows from the first one.** $c(0, j)$ needs intervals that start later and are not calculated yet. Go by lengths (or from the last row to the first).
+- **Precedence of the bit operators.** In JavaScript, `set & 1 == 0` is read as `set & (1 == 0)`, and in Java it does not even compile. Use parentheses. (Python reads it as you expect.)
+- **Subsets with 40 elements.** $2^{40}$ is a trillion: the table does not exist.
+
+:::
+
+<RepoCode files={['dynamic/matrixchain/MatrixChain.java', 'dynamic/tsp/HeldKarp.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Which shape?</strong> (a) The fewest letters to insert in a word to turn it into a palindrome. (b) Assigning 15 workers to 15 tasks at the lowest cost. (c) The longest path in a tree.</summary>
+
+(a) An **interval**: compare its two ends. (b) A **subset**: the first $k$ workers have done a group of $k$ tasks. (c) A **branch**: for each node, the longest path downwards.
+
+</details>
+
+<details>
+<summary><strong>2. In bits.</strong> The set is 22. Which elements does it have, and what number is it after adding element 0?</summary>
+
+22 is 10110 in binary: elements **1, 2 and 4**. With element 0, **23**.
+
+</details>
+
+<details>
+<summary><strong>3. The party.</strong> The boss is worth 10. She has two children worth 6 and 7, without children of their own. Whom do we invite?</summary>
+
+With her, 10. Without her, 6 + 7 = **13**. So the two children, and not the boss.
+
+</details>
+
+---
+
+## Key ideas
+
+- The subproblem does not have to be a beginning: it can be an **interval**, a **subset** or a **branch**.
+- **Intervals**: think of the last operation, and fill the table by lengths. $O(n^3)$ for the matrices.
+- **Subsets**: only which ones matters, not the order. From $n!$ to $2^n \cdot n^2$ in the traveling salesman, with sets written as numbers.
+- **Trees**: a recursive function that returns everything the parent needs to know.
+- The subproblem is what you have to know about the past to go on deciding.

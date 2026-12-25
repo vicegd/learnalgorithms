@@ -9,6 +9,7 @@ import {countOperations, solveDivision, solveSubtraction} from '../src/practice/
 import {ALGORITHMS} from '../src/practice/sorting.js';
 import {makeRandom} from '../src/practice/random.js';
 import {LESSON_PRACTICE} from '../src/data/lessonPractice.js';
+import {alphaBetaLeaves, borders, fenwickPath, maxFlow, share, strongComponents} from '../src/practice/further.js';
 import {dijkstra, fewestCoins, kruskalCost, selectActivities} from '../src/practice/techniques.js';
 
 const SEEDS = 400;
@@ -151,6 +152,27 @@ test('the answers of the techniques agree with exhaustive search', () => {
   });
 });
 
+test('chapters 14 to 17: the answers agree with another way of calculating them', () => {
+  const rng = makeRandom('further');
+  each('max-flow', (q) => assert.equal(q.correct, Math.min(...q.meta.cuts))); // max-flow min-cut
+  assert.equal(maxFlow(6, [[0, 1, 10], [0, 2, 9], [1, 3, 6], [1, 4, 4], [2, 4, 9], [4, 3, 5], [3, 5, 8], [4, 5, 10]], 0, 5), 18);
+  assert.equal(strongComponents(8, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 3], [2, 6], [5, 7], [6, 7]]), 4);
+  assert.equal(share([2, 3, 4, 6, 2, 2], 3), 8);
+  for (let s = 0; s < 300; s += 1) {
+    const groups = Array.from({length: 3}, () => rng.distinct(3, 1, 20));
+    const {value, seen} = alphaBetaLeaves(groups);
+    assert.equal(value, Math.max(...groups.map((g) => Math.min(...g)))); assert.ok(seen >= 5 && seen <= 9);
+    const p = Array.from({length: 8}, () => rng.pick(['a', 'b'])).join('');
+    borders(p).forEach((b, i) => {
+      const w = p.slice(0, i + 1); let best = 0;
+      for (let k = 1; k < w.length; k += 1) if (w.startsWith(w.slice(-k))) best = k;
+      assert.equal(b, best);
+    });
+  }
+  // in a Fenwick tree, a sum reads exactly one position of those that a change updates, if it is inside
+  for (let i = 1; i <= 16; i += 1) for (let j = 1; j <= 16; j += 1) assert.equal(fenwickPath(j, 16).read.filter((x) => fenwickPath(i, 16).changed.includes(x)).length, i <= j ? 1 : 0);
+});
+
 test('numbers are read as people write them', () => {
   assert.equal(readNumber(' −12 '), -12);
   assert.equal(readNumber('1,024'), 1024);
@@ -170,7 +192,7 @@ test('an exam code gives always the same exam, with the topics asked for', () =>
     for (const t of topics) assert.ok(a.questions.some((q) => q.topic === t));
   }
   for (const t of TOPICS) assert.equal(makeExam(newExamCode([t.id], 10)).questions.length, 10, t.id);
-  for (const bad of ['', 'x', '0-10-ABCDE', '7FF-11-ABCDE', '1FFF-10-ABCDE', '7FF-10-ABCD0']) assert.equal(readExamCode(bad), null, bad);
+  for (const bad of ['', 'x', '0-10-ABCDE', '7FF-11-ABCDE', '1FFFF-10-ABCDE', '7FF-10-ABCD0']) assert.equal(readExamCode(bad), null, bad);
 });
 
 test('results: added, summed by topic, and cleaned when damaged', () => {

@@ -294,6 +294,8 @@ Why is it correct not to go back? If a run has a repeated letter, **every longer
 | Fixed window | The best $k$ **consecutive** elements | Being able to undo what leaves | $O(n)$ |
 | Variable window | The longest or shortest **run** that meets a condition | A failure that cannot be repaired by growing (or by shrinking) | $O(n)$ |
 
+If the data of the ranges **changes**, prefix sums are not enough: use a [Fenwick or a segment tree](../15-advanced-data-structures/03-fenwick-and-segment-trees.mdx).
+
 They do not replace the design techniques of the next chapters: they are the first thing to try before them. The [maximum subarray](../07-divide-and-conquer/06-maximum-subarray.mdx), for example, looks like a window, but its numbers can be negative, and it needs another idea.
 
 :::warning Common mistakes

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 660 230" width="660" height="230" role="img">
+  <title>A rotation to the right: the left child goes up, the old root goes down, and the middle subtree changes its parent</title>
+  <line class="ln" x1="177.5" y1="51.6" x2="132.5" y2="93.4"/>
+  <line class="ln" x1="107.4" y1="116.4" x2="82.6" y2="138.6"/>
+  <line class="ln" x1="132.0" y1="117.0" x2="153.0" y2="138.0"/>
+  <line class="ln" x1="201.5" y1="52.5" x2="238.5" y2="92.5"/>
+  <circle class="box-bad" cx="190" cy="40" r="17"/>
+  <text class="t-b" x="190" y="40" text-anchor="middle" dominant-baseline="central">60</text>
+  <circle class="box-hl" cx="120" cy="105" r="17"/>
+  <text class="t-b" x="120" y="105" text-anchor="middle" dominant-baseline="central">30</text>
+  <polygon class="box" points="62,150 38,210 86,210"/>
+  <text class="t-s t-b" x="62" y="189.6" text-anchor="middle" dominant-baseline="central">A</text>
+  <polygon class="box" points="166,150 140,194 192,194"/>
+  <text class="t-s t-b" x="166" y="179.04" text-anchor="middle" dominant-baseline="central">B</text>
+  <polygon class="box" points="256,108 230,152 282,152"/>
+  <text class="t-s t-b" x="256" y="137.04" text-anchor="middle" dominant-baseline="central">C</text>
+  <line class="ln-ac" x1="305.0" y1="100.0" x2="359.0" y2="100.0"/>
+  <polygon class="ah-ac" points="365.0,100.0 357.7,96.7 357.7,103.3"/>
+  <text class="t-s t-ac t-b" x="335" y="82" text-anchor="middle" dominant-baseline="central">rotate right</text>
+  <line class="ln" x1="482.8" y1="51.1" x2="532.2" y2="93.9"/>
+  <line class="ln" x1="458.5" y1="52.5" x2="426.5" y2="87.5"/>
+  <line class="ln" x1="533.0" y1="117.0" x2="512.0" y2="138.0"/>
+  <line class="ln" x1="557.3" y1="116.8" x2="579.7" y2="138.2"/>
+  <circle class="box-hl" cx="470" cy="40" r="17"/>
+  <text class="t-b" x="470" y="40" text-anchor="middle" dominant-baseline="central">30</text>
+  <circle class="box" cx="545" cy="105" r="17"/>
+  <text class="t-b" x="545" y="105" text-anchor="middle" dominant-baseline="central">60</text>
+  <polygon class="box" points="408,103 384,163 432,163"/>
+  <text class="t-s t-b" x="408" y="142.6" text-anchor="middle" dominant-baseline="central">A</text>
+  <polygon class="box" points="498,150 472,194 524,194"/>
+  <text class="t-s t-b" x="498" y="179.04" text-anchor="middle" dominant-baseline="central">B</text>
+  <polygon class="box" points="596,150 570,194 622,194"/>
+  <text class="t-s t-b" x="596" y="179.04" text-anchor="middle" dominant-baseline="central">C</text>
+</svg>

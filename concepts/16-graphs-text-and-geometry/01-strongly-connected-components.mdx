@@ -1,0 +1,271 @@
+---
+title: "Strongly Connected Components"
+sidebar_label: Strongly Connected Components
+sidebar_position: 1
+tags: [Graph, Strongly Connected Components, Depth-First Search, Cycle Detection, Topological Order]
+prerequisites:
+  - /concepts/trees-and-graphs/graphs
+  - /concepts/trees-and-graphs/topological-order
+description: "How to find the groups of nodes that can all reach each other in a directed graph, with two depth-first searches, and how to see any graph as one without cycles."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigComponents from './img/strong-components.svg';
+
+# Strongly Connected Components
+
+A [topological order](../02-trees-and-graphs/04-topological-order.mdx) tells us that a project has a circular dependency: "there is no valid order". But with 500 modules, that is not much help. **Which ones** are tangled up with each other? We would like the exact list of the groups that have to be separated.
+
+:::note What you will learn in this lesson
+- What a **strongly connected component** is.
+- Why, seen from far enough, every directed graph is a graph **without cycles**.
+- How to find all the components with two depth-first searches, and why it works.
+- What it is used for.
+:::
+
+---
+
+## The problem
+
+In a graph without directions, if I can go from A to B, I can also come back. With directions, like one-way streets, it is no longer true. Two nodes are **strongly connected** if there is a path from the first to the second **and** another one back. The nodes are divided into groups in which this happens between all of them: the **strongly connected components**.
+
+<Figure caption="A graph with four components. Inside each one, you can go from any node to any other. On the right, each component as a single node: there are no cycles left.">
+  <FigComponents />
+</Figure>
+
+A node that belongs to no cycle is a component on its own, like 6 and 7.
+
+Look at the drawing on the right. If we join each component into a single node, the result **never** has cycles. If it had one, we could go round it, and all its components would really be one. So any directed graph is, at a large scale, a DAG, and it has a topological order.
+
+---
+
+## The algorithm
+
+Start a depth-first search at node 7: it visits only 7, a complete component. Start one at 0: it visits everything, mixing the four. The difference is the starting point. If we begin with a component from which there is **no way out**, the search cannot escape. Then we cross it out, and look for the next one.
+
+How do we find that starting point? **Kosaraju's algorithm** has an elegant answer, in three steps:
+
+1. Do a depth-first search of the whole graph, and write down the nodes in the order in which they **finish**.
+2. **Reverse** all the edges. The components do not change (whoever could go and come back still can), but the exits are now entrances.
+3. Go through the nodes from the **last** to finish to the first. From each one that has no component yet, search in the reversed graph: everything new that it reaches is one component.
+
+:::tip See it moving
+The [visualizer](/visualizer?algorithm=scc) shows the two searches with this graph, or with others.
+:::
+
+<CodeTabs id="strong-components">
+
+```java showLineNumbers
+// for each node, the number of its component, in topological order
+int[] components(int[][] graph) {
+    int n = graph.length;
+
+    // 1. the order in which the nodes finish
+    boolean[] visited = new boolean[n];
+    List<Integer> finished = new ArrayList<>();
+    for (int u = 0; u < n; u++)
+        if (!visited[u]) finish(graph, u, visited, finished);
+
+    // 2. the same graph with the edges reversed
+    List<List<Integer>> reversed = new ArrayList<>();
+    for (int u = 0; u < n; u++) reversed.add(new ArrayList<>());
+    for (int u = 0; u < n; u++)
+        for (int v : graph[u]) reversed.get(v).add(u);
+
+    // 3. from the last to finish, each search is a component
+    int[] component = new int[n];
+    Arrays.fill(component, -1);
+    int count = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        int u = finished.get(i);
+        if (component[u] == -1) mark(reversed, u, count++, component);
+    }
+    return component;
+}
+
+void finish(int[][] graph, int u, boolean[] visited, List<Integer> finished) {
+    visited[u] = true;
+    for (int v : graph[u])
+        if (!visited[v]) finish(graph, v, visited, finished);
+    finished.add(u);
+}
+
+void mark(List<List<Integer>> reversed, int u, int number, int[] component) {
+    component[u] = number;
+    for (int v : reversed.get(u))
+        if (component[v] == -1) mark(reversed, v, number, component);
+}
+```
+
+```python showLineNumbers
+# for each node, the number of its component, in topological order
+def components(graph: list[list[int]]) -> list[int]:
+    n = len(graph)
+
+    # 1. the order in which the nodes finish
+    visited = [False] * n
+    finished = []
+    for u in range(n):
+        if not visited[u]:
+            finish(graph, u, visited, finished)
+
+    # 2. the same graph with the edges reversed
+    reversed_graph = [[] for _ in range(n)]
+    for u in range(n):
+        for v in graph[u]:
+            reversed_graph[v].append(u)
+
+    # 3. from the last to finish, each search is a component
+    component = [-1] * n
+    count = 0
+    for u in reversed(finished):
+        if component[u] == -1:
+            mark(reversed_graph, u, count, component)
+            count += 1
+    return component
+
+def finish(graph, u, visited, finished):
+    visited[u] = True
+    for v in graph[u]:
+        if not visited[v]:
+            finish(graph, v, visited, finished)
+    finished.append(u)
+
+def mark(reversed_graph, u, number, component):
+    component[u] = number
+    for v in reversed_graph[u]:
+        if component[v] == -1:
+            mark(reversed_graph, v, number, component)
+```
+
+```javascript showLineNumbers
+// for each node, the number of its component, in topological order
+function components(graph) {
+  const n = graph.length;
+
+  // 1. the order in which the nodes finish
+  const visited = new Array(n).fill(false);
+  const finished = [];
+  for (let u = 0; u < n; u++)
+    if (!visited[u]) finish(graph, u, visited, finished);
+
+  // 2. the same graph with the edges reversed
+  const reversed = graph.map(() => []);
+  for (let u = 0; u < n; u++)
+    for (const v of graph[u]) reversed[v].push(u);
+
+  // 3. from the last to finish, each search is a component
+  const component = new Array(n).fill(-1);
+  let count = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    const u = finished[i];
+    if (component[u] === -1) mark(reversed, u, count++, component);
+  }
+  return component;
+}
+
+function finish(graph, u, visited, finished) {
+  visited[u] = true;
+  for (const v of graph[u])
+    if (!visited[v]) finish(graph, v, visited, finished);
+  finished.push(u);
+}
+
+function mark(reversed, u, number, component) {
+  component[u] = number;
+  for (const v of reversed[u])
+    if (component[v] === -1) mark(reversed, v, number, component);
+}
+```
+
+</CodeTabs>
+
+With the graph of the figure, the nodes finish in the order 7, 6, 2, 5, 4, 3, 1, 0. We go through them backwards:
+
+| Start | It reaches, with the edges reversed | Component |
+| ---: | :--- | :--- |
+| 0 | 2 (because of 2 → 0), and from it, 1 | 0: `{0, 1, 2}` |
+| 1 | It already has one | |
+| 3 | 5, and from it, 4. (1 also points to 3, but it already has a component) | 1: `{3, 4, 5}` |
+| 4, 5, 2 | They already have one | |
+| 6 | Nothing new | 2: `{6}` |
+| 7 | Nothing new | 3: `{7}` |
+
+**The cost.** Two searches and one pass through the edges: $O(n + m)$. It is as cheap as reading the graph.
+
+### Why does it work?
+
+Everything depends on one fact: **if there is an edge from component A to component B, the last node to finish in A finishes after all those of B**. There are two cases:
+
+- The search enters **A** first. Then, before the first node of A finishes, it has gone through everything it can reach, including the whole of B. So that node finishes after all of B.
+- It enters **B** first. From B there is no way back to A (they would be the same component). So all of B finishes before A has even been visited.
+
+So the last node to finish of all belongs to a component A that **no other** one points to. With the edges reversed, no edge leaves A towards other components: the search from that node visits exactly A. We cross it out, and the same argument works with what is left. $\blacksquare$
+
+It also explains the numbers: the components come out in **topological order**.
+
+<Origin who="Micha Sharir" year="1981" title="A strong-connectivity algorithm and its applications in data flow analysis" venue="Computers & Mathematics with Applications 7(1):67–72" url="https://doi.org/10.1016/0898-1221(81)90008-0">
+  S. Rao Kosaraju had found the same algorithm in 1978, and did not publish it. Before them, Robert Tarjan had already solved the problem with a single search, in “Depth-first search and linear graph algorithms”, SIAM Journal on Computing 1(2):146–160, 1972.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Is the whole city connected?</strong></summary>
+
+  **Question:** We only want to know whether, in a city with one-way streets, it is possible to go from any crossing to any other. Is the complete algorithm necessary?
+
+  **Answer:** No. Choose any crossing. Search from it, and search from it again with the streets reversed. If both searches reach **everything**, the answer is yes: anybody can go to that crossing, and from there to anywhere.
+
+</details>
+
+---
+
+## What it is used for
+
+- **Circular dependencies.** Each component with more than one node is a group of modules that need each other. Tools that analyze code show exactly this list.
+- **Simplifying a graph** before another algorithm. Many problems are easy without cycles: join each component, and solve the problem on the DAG.
+- **Two options.** Suppose that we have many conditions such as "either this one or that one", each about two yes-or-no decisions. It is the problem *2-SAT*. Each condition becomes two edges ("if not this, then that"), and there is a solution exactly when no decision is in the same component as its opposite. With conditions about **three** decisions, it is [NP-complete](../12-synthesis/02-hard-problems.mdx).
+- **Networks.** Groups of accounts that follow each other, or groups of pages from which you never leave by following links.
+
+:::warning Common mistakes
+
+- **Confusing it with connected components.** Those are for graphs without directions, and one search (or [union-find](../02-trees-and-graphs/05-disjoint-sets.mdx)) is enough.
+- **Going through the nodes in any order in the second search.** The order of finishing is the whole algorithm.
+- **Recursion with very large graphs.** A path with a hundred thousand nodes needs as many nested calls. In a real program, use an explicit [stack](../01-first-steps/04-stacks-and-queues.mdx).
+
+:::
+
+<RepoCode files={['datastructures/graphs/StrongComponents.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. One more edge.</strong> We add the edge 7 → 3 to the graph of the figure. What components are there now?</summary>
+
+Three: 7 joins 3, 4 and 5, because now there is a way back. The other two do not change: `{0, 1, 2}` and `{6}`.
+
+</details>
+
+<details>
+<summary><strong>2. Without cycles.</strong> How many components does a DAG with 20 nodes have?</summary>
+
+**20**. Two nodes in the same component would form a cycle.
+
+</details>
+
+<details>
+<summary><strong>3. The minimum.</strong> How many edges have to be added to the figure so that the whole graph is one component?</summary>
+
+**One**: 7 → 0. From 0 everything can be reached, and everything reaches 7.
+
+</details>
+
+---
+
+## Key ideas
+
+- Two nodes are in the same **strongly connected component** if each one can reach the other.
+- Joining each component into one node gives a graph **without cycles**.
+- **Kosaraju:** a depth-first search to know in which order the nodes finish, and another one, with the edges reversed, from the last to the first.
+- It costs $O(n + m)$, and gives the components in topological order.

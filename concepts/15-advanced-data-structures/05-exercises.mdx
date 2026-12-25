@@ -1,0 +1,126 @@
+---
+title: "Exercises: Advanced Data Structures"
+sidebar_label: Exercises
+sidebar_position: 5
+tags: [Exercises, Data Structures, AVL, B-Tree, Fenwick Tree, Trie]
+description: "Exercises with solutions on AVL rotations, B-trees, database indexes, Fenwick trees, segment trees and tries."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+
+# Exercises: Advanced Data Structures
+
+These exercises review the whole chapter. Almost all of them only need paper. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+
+For questions that are new every time and corrected at once, go to [Practice](/practice?topic=advanced).
+
+***
+
+<span id="ex-avl-by-hand"></span>**15.1. AVL by hand.** Add 40, 20, 10, 30, 50 and 25 to an empty AVL tree, in this order. Draw the tree each time there is a rotation. Which kind of repair is the last one?
+
+<ToSolution n="15.1" id="avl-by-hand" />
+
+<span id="ex-fewest-nodes"></span>**15.2. The thinnest tree.** How many nodes does an AVL tree of height 6 have at least? And how many levels can an AVL tree with 50 nodes have at most?
+
+<ToSolution n="15.2" id="fewest-nodes" />
+
+<span id="ex-b-tree-by-hand"></span>**15.3. A B-tree by hand.** In a B-tree with at most 2 keys per node, add 1, 2, 3, 4, 5, 6 and 7, in this order. What does the tree look like at the end?
+
+<ToSolution n="15.3" id="b-tree-by-hand" />
+
+<span id="ex-which-index"></span>**15.4. Which index?.** A table of messages has the columns `sender`, `receiver`, `date` and `text`. The program continuously asks for (a) the messages received by a person this month, and (b) the messages between two given people. Which indexes would you create? And would any of them help to look for messages whose text contains "invoice"?
+
+<ToSolution n="15.4" id="which-index" />
+
+<span id="ex-inversions-with-fenwick"></span>**15.5. Counting inversions.** An inversion is a pair of positions $i \lt j$ with $a[i] \gt a[j]$. Count the inversions of an array with the numbers from 1 to $n$, in any order, in $O(n \log n)$ with a Fenwick tree.
+
+<ToSolution n="15.5" id="inversions-with-fenwick" />
+
+<span id="ex-first-below"></span>**15.6. The first one below.** A segment tree keeps the minimum of each group. How would you find the **first** position whose value is smaller than $x$, in $O(\log n)$?
+
+<ToSolution n="15.6" id="first-below" />
+
+<span id="ex-phone-keyboard"></span>**15.7. The old phone keyboard.** On old phones, each number key had several letters: 2 was abc, 3 was def, and so on. Typing 4663, the phone suggested *good*, *home* and *gone*. How would you do it with a dictionary of 100,000 words?
+
+<ToSolution n="15.7" id="phone-keyboard" />
+
+***
+
+## Solutions
+
+<span id="sol-avl-by-hand"></span>**15.1.** With 10, the node 40 is too tall on the left of the left: a rotation to the right leaves 20 at the root, with 10 and 40. Then 30 and 50 become the children of 40, without problems. The 25 goes to the left of 30. Now the root, 20, has height 0 on its left and 2 on its right, and the tall part of 40 is on its **left**: two rotations are needed. 40 rotates to the right, and then 20 to the left. The root is **30**, with 20 on the left (children 10 and 25) and 40 on the right (right child 50).
+
+<ToStatement n="15.1" id="avl-by-hand" />
+
+<span id="sol-fewest-nodes"></span>**15.2.** $N(5) = 1 + 12 + 7 = 20$, and $N(6) = 1 + 20 + 12 =$ **33**. For height 7, $1 + 33 + 20 = 54$ are needed, so with 50 nodes the height is at most 6: **7 levels**. The best possible with 50 nodes would be 6 levels.
+
+<ToStatement n="15.2" id="fewest-nodes" />
+
+<span id="sol-b-tree-by-hand"></span>**15.3.** Each time a leaf reaches 3 keys, it splits and its middle key goes up. With 3: root [2], leaves [1] and [3]. With 5: root [2, 4], leaves [1], [3] and [5]. With 7, the leaf [5, 6, 7] sends the 6 up, and the root would be [2, 4, 6]: it is too full, and also splits. The result has **three levels**: root **[4]**, below it **[2]** and **[6]**, and the leaves **[1] [3] [5] [7]**.
+
+<ToStatement n="15.3" id="b-tree-by-hand" />
+
+<span id="sol-which-index"></span>**15.4.** (a) One on `(receiver, date)`: equality first, and then the range. (b) One on `(sender, receiver)`; the question has two parts, one in each direction, and both use it. Searching inside the text, **none**: a sorted copy only helps with the beginning of the text. It needs a *full-text* index, which keeps, for each word, the list of the messages that contain it.
+
+<ToStatement n="15.4" id="which-index" />
+
+<span id="sol-inversions-with-fenwick"></span>**15.5.** Go through the array from right to left. For each value, the ones already seen are on its right, so its inversions are the **smaller** ones among them: a prefix sum over the values.
+
+<CodeTabs id="solution-inversions-with-fenwick">
+
+```java
+long inversions(int[] a) {
+    int n = a.length;
+    int[] tree = new int[n + 1];                      // how many of each value have been seen
+    long count = 0;
+    for (int k = n - 1; k >= 0; k--) {
+        for (int i = a[k] - 1; i > 0; i -= i & -i) count += tree[i];    // the smaller ones
+        for (int i = a[k]; i <= n; i += i & -i) tree[i]++;
+    }
+    return count;
+}
+```
+
+```python
+def inversions(a: list[int]) -> int:
+    n = len(a)
+    tree = [0] * (n + 1)    # how many of each value have been seen
+    count = 0
+    for value in reversed(a):
+        i = value - 1
+        while i > 0:        # the smaller ones
+            count += tree[i]
+            i -= i & -i
+        i = value
+        while i <= n:
+            tree[i] += 1
+            i += i & -i
+    return count
+```
+
+```javascript
+function inversions(a) {
+  const n = a.length;
+  const tree = new Array(n + 1).fill(0);    // how many of each value have been seen
+  let count = 0;
+  for (let k = n - 1; k >= 0; k--) {
+    for (let i = a[k] - 1; i > 0; i -= i & -i) count += tree[i];    // the smaller ones
+    for (let i = a[k]; i <= n; i += i & -i) tree[i]++;
+  }
+  return count;
+}
+```
+
+</CodeTabs>
+
+For `4 1 3 2` it gives 4: (4, 1), (4, 3), (4, 2) and (3, 2). If the values are not from 1 to $n$, replace each one with its position in the sorted array. [Mergesort](../07-divide-and-conquer/04-classic-problems.mdx#mergesort) can count them too, while merging.
+
+<ToStatement n="15.5" id="inversions-with-fenwick" />
+
+<span id="sol-first-below"></span>**15.6.** Start at the root. If its minimum is not smaller than $x$, there is none. If it is, look at the left child: if its minimum is smaller than $x$, the first one is there, so go down to it; if not, go down to the right one. At each level we only look at one node, until we reach a leaf. (It is a [binary search](../04-analysis-of-algorithms/06-searching-case-studies.mdx) on something that is not sorted.)
+
+<ToStatement n="15.6" id="first-below" />
+
+<span id="sol-phone-keyboard"></span>**15.7.** Put the words in a **trie of digits**: translate each word into its numbers (*good* → 4-6-6-3), and keep in the last node the list of the words that end there. Typing is walking down one level per key, in constant time, and the list of the node is the suggestion. Keeping also in each node the most frequent word below it, the phone can guess the end of a word that is still half written.
+
+<ToStatement n="15.7" id="phone-keyboard" />

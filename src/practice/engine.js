@@ -12,6 +12,7 @@ import * as structures from './structures.js';
 import * as sorting from './sorting.js';
 import * as techniques from './techniques.js';
 import * as maths from './maths.js';
+import * as further from './further.js';
 import {TRAP_GENERATORS, hardProblems, technique} from './bank.js';
 import {makeRandom} from './random.js';
 
@@ -29,12 +30,19 @@ export const TOPICS = [
   {id: 'choosing', label: 'Choosing a technique'},
   {id: 'parallel', label: 'Parallel algorithms'},
   {id: 'maths', label: 'Mathematics'},
+  // chapters 14 to 17: they have to be asked for
+  {id: 'large', label: 'Large data and online decisions', further: true},
+  {id: 'advanced', label: 'Advanced data structures', further: true},
+  {id: 'further', label: 'Graphs, text and geometry', further: true},
+  {id: 'random', label: 'Randomness and approximation', further: true},
 ];
+/** The topics of a course on algorithms: the ones chosen at the beginning. */
+export const CORE_TOPICS = TOPICS.filter((t) => !t.further).map((t) => t.id);
 
 const isGenerator = (x) => x && typeof x === 'object' && typeof x.make === 'function';
 const order = Object.fromEntries(TOPICS.map((t, i) => [t.id, i]));
 export const GENERATORS = [
-  ...[analysis, structures, sorting, techniques, maths].flatMap((m) => Object.values(m).filter(isGenerator)),
+  ...[analysis, structures, sorting, techniques, maths, further].flatMap((m) => Object.values(m).filter(isGenerator)),
   technique, hardProblems, ...TRAP_GENERATORS,
 ].sort((a, b) => order[a.topic] - order[b.topic]);
 
@@ -95,7 +103,7 @@ export function newExamCode(topics, size, random = Math.random) {
 }
 
 export function readExamCode(code) {
-  const m = /^([0-9A-F]{1,3})-(\d{1,2})-([2-9A-HJKMNP-Z]{5})$/.exec(String(code || '').trim().toUpperCase());
+  const m = /^([0-9A-F]{1,4})-(\d{1,2})-([2-9A-HJKMNP-Z]{5})$/.exec(String(code || '').trim().toUpperCase());
   if (!m) return null;
   const mask = parseInt(m[1], 16);
   const topics = TOPICS.filter((_, i) => mask & (1 << i)).map((t) => t.id);

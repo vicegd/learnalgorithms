@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 680 250" width="680" height="250" role="img">
+  <title>A B-tree with eleven keys in four nodes, and the search for 65</title>
+  <rect class="box" x="290.0" y="30" width="40" height="30" rx="0"/>
+  <text class="t-b" x="310.0" y="45" text-anchor="middle" dominant-baseline="central">30</text>
+  <rect class="box-hl" x="330.0" y="30" width="40" height="30" rx="0"/>
+  <text class="t-b" x="350.0" y="45" text-anchor="middle" dominant-baseline="central">60</text>
+  <line class="ln" x1="290.0" y1="60.0" x2="115.3" y2="149.3"/>
+  <polygon class="ah" points="110.0,152.0 118.0,151.6 115.0,145.8"/>
+  <line class="ln" x1="330.0" y1="60.0" x2="330.0" y2="146.0"/>
+  <polygon class="ah" points="330.0,152.0 333.3,144.7 326.7,144.7"/>
+  <line class="ln-ac" x1="370.0" y1="60.0" x2="544.7" y2="149.3"/>
+  <polygon class="ah-ac" points="550.0,152.0 545.0,145.8 542.0,151.6"/>
+  <rect class="box" x="59.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="76.0" y="170" text-anchor="middle" dominant-baseline="central">10</text>
+  <rect class="box" x="93.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="110.0" y="170" text-anchor="middle" dominant-baseline="central">20</text>
+  <rect class="box" x="127.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="144.0" y="170" text-anchor="middle" dominant-baseline="central">25</text>
+  <rect class="box" x="296.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="313.0" y="170" text-anchor="middle" dominant-baseline="central">40</text>
+  <rect class="box" x="330.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="347.0" y="170" text-anchor="middle" dominant-baseline="central">50</text>
+  <rect class="box-ac" x="482.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="499.0" y="170" text-anchor="middle" dominant-baseline="central">65</text>
+  <rect class="box" x="516.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="533.0" y="170" text-anchor="middle" dominant-baseline="central">70</text>
+  <rect class="box" x="550.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="567.0" y="170" text-anchor="middle" dominant-baseline="central">80</text>
+  <rect class="box" x="584.0" y="155" width="34" height="30" rx="0"/>
+  <text class="t-b" x="601.0" y="170" text-anchor="middle" dominant-baseline="central">90</text>
+  <text class="t-s t-mut" x="110" y="205" text-anchor="middle" dominant-baseline="central">smaller than 30</text>
+  <text class="t-s t-mut" x="330" y="205" text-anchor="middle" dominant-baseline="central">between 30 and 60</text>
+  <text class="t-s t-mut" x="550" y="205" text-anchor="middle" dominant-baseline="central">larger than 60</text>
+  <text class="t-s t-ac" x="470" y="45" text-anchor="start" dominant-baseline="central">65 is larger than 60: last child</text>
+  <text class="t-s t-b" x="340" y="238" text-anchor="middle" dominant-baseline="central">each rectangle is one page of the disk: the search reads two</text>
+</svg>

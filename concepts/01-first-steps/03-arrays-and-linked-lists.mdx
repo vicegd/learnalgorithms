@@ -95,7 +95,7 @@ The important decision is **how much larger**. Suppose that we add a million ele
 | add 10 positions | about 50,000,000,000 |
 | double the size | about 1,000,000 |
 
-Doubling, some additions are slow, but they become rarer and rarer, and the average is about one copy per element. We say that the cost is **amortized** constant: one operation may be expensive, but a long sequence of them is cheap, always. It is not the same as "constant on average", which depends on chance or on the data, as in the [hash tables](./05-hash-tables.mdx). (Three ways of proving it are in the [proofs of chapter 4](../04-analysis-of-algorithms/proofs.mdx#adding-to-a-dynamic-array-has-a-constant-amortized-cost).)
+Doubling, some additions are slow, but they become rarer and rarer, and the average is about one copy per element. We say that the cost is [**amortized**](../04-analysis-of-algorithms/07-amortized-analysis.mdx) constant: one operation may be expensive, but a long sequence of them is cheap, always. It is not the same as "constant on average", which depends on chance or on the data, as in the [hash tables](./05-hash-tables.mdx). (Three ways of proving it are in the [proofs of chapter 4](../04-analysis-of-algorithms/proofs.mdx#adding-to-a-dynamic-array-has-a-constant-amortized-cost).)
 
 ---
 
