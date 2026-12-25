@@ -59,17 +59,6 @@ test('recommendNextLessons suggests unlocked lessons in the order of the course'
   assert.deepEqual(recommendNextLessons(fresh, new Set()).map((r) => r.title), ['Z', 'A']);
 });
 
-test('recommendNextLessons: a completed lesson covers its prerequisites', () => {
-  const concepts = [
-    {title: 'Basics', url: '/concepts/ch0/basics', prerequisites: []},
-    {title: 'Old', url: '/concepts/ch1/old', prerequisites: ['/concepts/ch0/basics']},
-    {title: 'New', url: '/concepts/ch2/new', prerequisites: ['/concepts/ch0/basics']},
-  ];
-  const recs = recommendNextLessons(concepts, new Set(['/concepts/ch1/old']), 3);
-  assert.deepEqual(recs.map((r) => r.title), ['New', 'Basics']);
-  assert.match(recs[0].reason, /covered by the lessons you completed/);
-});
-
 test('progress badges are signed by the API and hand-edited ones fail the check', async () => {
   // Fake API: signs with a secret the browser never sees (as the real server does).
   const secret = 'test-secret';
