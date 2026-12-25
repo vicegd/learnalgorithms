@@ -19,6 +19,10 @@ Sometimes the website shows, at random, one of two versions of the same feature 
 
 Please do not write personal data in comments or questions.
 
+## If you write an email
+
+The website works without knowing who you are, but an email is different: if you write to [hello@learnalgorithms.dev](mailto:hello@learnalgorithms.dev), the author receives your address and what you tell him. They are used only to answer you, and are never joined to the usage data of the website. The mailbox is hosted by Apple (iCloud Mail). You can ask at any time for your messages to be deleted. To ask something without giving your address, use the [anonymous questions](/ask).
+
 When you run code from a lesson, Python and JavaScript run in your own browser. Java code is sent to the server of this website, run in an isolated environment and discarded: it is not stored.
 
 ## How it is used

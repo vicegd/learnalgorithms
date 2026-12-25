@@ -11,7 +11,7 @@ This policy covers:
 
 Please **do not open a public issue** for security problems.
 
-Report them privately through [GitHub's private vulnerability reporting](https://github.com/vicegd/learnalgorithms/security/advisories/new). Include:
+Report them privately through [GitHub's private vulnerability reporting](https://github.com/vicegd/learnalgorithms/security/advisories/new) or, if you do not have a GitHub account, by email to hello@learnalgorithms.dev. Include:
 
 - the affected page, endpoint or file;
 - the steps to reproduce the problem and its possible impact;

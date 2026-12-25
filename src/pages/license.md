@@ -56,6 +56,6 @@ The material is provided "as is", without warranty of any kind. The author is no
 
 ## Permissions
 
-To ask for permission to use the material in any other way, contact the author through [his website](https://www.vicentegarciadiaz.com).
+To ask for permission to use the material in any other way, write to [hello@learnalgorithms.dev](mailto:hello@learnalgorithms.dev).
 
 These terms are governed by Spanish law. The full text is in the [LICENSE](https://github.com/vicegd/learnalgorithms/blob/main/LICENSE) file of the repository.

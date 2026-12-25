@@ -15,6 +15,7 @@ Find the rows of what has changed, and review what they say. **Auto** is checked
 | **The example** of a lesson changes | The results that the tests compare | The figure, the trace, the text around it, the visualizer, and the exercises that use it |
 | **A chapter** | Sidebar, home page, folder, overview, README, exercise numbers | The text of `about.md`, the home page and the README that lists what the course covers; `chapterLabel()`; the visible numbers in the text ("chapter 14") |
 | **A page or a tool** | Site map, visits accepted by the API | Tools menu, "Interactive study tools" of the overview, `about.md`, README, and `privacy.md` if it keeps or sends something |
+| **The contact address** (hello@learnalgorithms.dev) | — | `about.md`, `license.md`, `LICENSE`, `privacy.md`, `security.txt`, `SECURITY.md`, README |
 | **Data in the browser** | Keys used and exported | "My study", the transfer to another device, `privacy.md` |
 | **The API** | Copy of the specification, `/api-docs`, `api/README.md`, `.env.example`, events | `THREAT-MODEL.md`, `privacy.md`, and **updating the server** (see below) |
 | **Java code** | — | In the repository `vicegd/algorithms`: test, README list, CHANGELOG, version of the `pom.xml`; and its link in the lesson (`RepoCode`) |

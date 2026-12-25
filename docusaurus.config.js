@@ -216,6 +216,7 @@ const config = {
           '<a href="/about">About</a>',
           '<a href="/api-docs">API</a>',
           '<a href="/blog">Blog</a>',
+          '<a href="/about#contact">Contact</a>',
           '<a href="/license">License</a>',
           '<a href="/privacy">Privacy</a>',
           '<a href="/site-map">Site map</a>',

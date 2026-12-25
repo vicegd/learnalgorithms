@@ -25,7 +25,7 @@ The site is written and maintained by [Vicente García Díaz](https://www.vicent
 
 - Questions about the content: [ask a question](/ask) (private and anonymous).
 - Errors and suggestions: [report an issue](https://github.com/vicegd/learnalgorithms/issues/new/choose) on GitHub.
-- Anything else, including permission for other uses of the material (see the [license](/license)): through [the author's website](https://www.vicentegarciadiaz.com).
+- Anything else, such as using the site in your classes, permission for other uses of the material (see the [license](/license)) or a proposal: write to [hello@learnalgorithms.dev](mailto:hello@learnalgorithms.dev), in English or Spanish.
 
 ## How to cite
 

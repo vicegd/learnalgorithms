@@ -71,7 +71,7 @@ The `algorithms/` folder (algorithm sheets with interactive visualizers) is kept
 
 ## Feedback
 
-Found an error, have a suggestion or a question about a lesson? Use the links at the bottom of every page, or [open an issue](https://github.com/vicegd/learnalgorithms/issues/new/choose). The issue forms fill in the page automatically.
+Found an error, have a suggestion or a question about a lesson? Use the links at the bottom of every page, or [open an issue](https://github.com/vicegd/learnalgorithms/issues/new/choose). The issue forms fill in the page automatically. For anything else, write to hello@learnalgorithms.dev.
 
 ---
 
