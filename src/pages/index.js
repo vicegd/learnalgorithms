@@ -311,9 +311,6 @@ function Intro({totalCompleted, totalLessons}) {
         how to analyze it before running a single line, and the main strategies to design efficient
         solutions. Every example has been executed and every time has been measured.
       </p>
-      <p className={styles.introByline}>
-        By <Link to="/about">Vicente García Díaz</Link>, University of Oviedo · Free, without accounts
-      </p>
       <div className={styles.heroButtons}>
         <Link className={clsx('button button--lg', styles.btnPrimary)} to="/concepts/">
           Go to the course →
