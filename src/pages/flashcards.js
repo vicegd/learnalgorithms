@@ -309,7 +309,7 @@ const CONCEPT_CARDS = [
     paradigm: 'Core Theory',
     front: 'Does a faster computer change the complexity of an algorithm?',
     answer:
-      'No. The implementation, the language and the hardware change only the multiplicative constant (principle of invariance). The growth rate depends on the algorithm.',
+      'No. With the same elementary operations, the language and the hardware change only the multiplicative constant (principle of invariance). Another data structure, such as a hash table instead of a list, can change the growth rate.',
     lessonUrl: '/concepts/analysis-of-algorithms/growth-rates',
   },
   {

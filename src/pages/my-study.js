@@ -624,8 +624,9 @@ export default function MyStudy() {
         <h1>My study</h1>
         <p className={styles.notice}>
           🔒 Everything on this page is stored <strong>only in this browser</strong>. There are no
-          accounts, and our server does not keep a copy, so it does not follow you to another
-          computer: use <a href="#your-data">Continue on another device</a> for that. See the{' '}
+          accounts, and our server does not keep a copy, so if you clear the data of this
+          browser, they are lost, and they do not follow you to another device. You can{' '}
+          <a href="#your-data">take them there, or keep a copy</a>. See the{' '}
           <Link to="/privacy">privacy notice</Link>.
         </p>
         <div className={styles.summary}>
