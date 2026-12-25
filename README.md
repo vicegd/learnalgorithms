@@ -32,27 +32,29 @@ All lessons live in `concepts/` and are served under `/concepts`.
 
 ```
 Part 0. Before You Start
-    0. Before You Start
+    1. First Steps
+    2. Trees and Graphs
 Part I. Foundations
-    1. Principles of Algorithmics
+    3. Principles of Algorithmics
+    4. Analysis of Algorithms
 Part II. Problem Domains
-    2. Sorting
+    5. Sorting
 Part III. Design Techniques
-    3. Brute Force
-    4. Divide and Conquer
-    5. Greedy Algorithms
-    6. Dynamic Programming
-    7. Backtracking
-    8. Branch and Bound
-    9. Choosing a Technique
+    6. Brute Force
+    7. Divide and Conquer
+    8. Greedy Algorithms
+    9. Dynamic Programming
+    10. Backtracking
+    11. Branch and Bound
+    12. Choosing a Technique
 Part IV. Execution Models
-    10. Parallel Algorithms
+    13. Parallel Algorithms
 Appendices
     A. Mathematical Background
 Glossary
 ```
 
-The `algorithms/` folder (algorithm sheets with interactive visualizers) and `blog/` are kept in the repository but are not published for now: they are switched off with `SHOW_ALGORITHMS` and `blog: false` in `docusaurus.config.js`.
+The `algorithms/` folder (algorithm sheets with interactive visualizers) is kept in the repository but is not published for now: it is switched off with `SHOW_ALGORITHMS` in `docusaurus.config.js`.
 
 ---
 
@@ -113,11 +115,11 @@ python -m unittest discover -s api/tests -v
 │       └── img/                 # SVG diagrams of the chapter
 ├── algorithms/                  # Algorithm sheets (not published yet)
 ├── api/                         # Privacy-preserving backend API (Python stdlib + SQLite)
-├── blog/                        # Blog (not published yet)
+├── blog/                        # Blog: news of the site and notes on teaching
 ├── src/
 │   ├── components/              # React components (Figure, Origin, ProofLink, RepoCode…)
 │   ├── css/custom.css           # Global styles, diagram colours, practice boxes
-│   ├── pages/                   # Home page and tools: cheat sheet, flashcards, knowledge graph, benchmarks,
+│   ├── pages/                   # Home page and tools: cheat sheet, flashcards, dependency map, benchmarks,
 │   │                            # about, ask a question, my study, read later, survey, stats, API docs, license, privacy, research, site map
 │   ├── plugins/                 # Custom remark and Docusaurus plugins
 │   ├── theme/                   # Swizzled/wrapped theme components (progress, feedback, sidebar, TOC)

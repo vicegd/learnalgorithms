@@ -20,6 +20,7 @@ const fail = (msg) => problems.push(msg);
 /** A site route served by a page in src/pages (route "/x" → src/pages/x.js|jsx|md). */
 function pageExists(route) {
   const clean = route.split('#')[0].replace(/\/$/, '') || '/index';
+  if (clean === '/blog') return exists('blog/authors.yml'); // served by the blog plugin
   return ['.js', '.jsx', '.md', '.mdx', '/index.js'].some((ext) => exists(`src/pages${clean}${ext}`));
 }
 

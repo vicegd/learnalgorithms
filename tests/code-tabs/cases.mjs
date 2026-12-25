@@ -23,11 +23,11 @@
 //
 // Every id here must exist in the site. Cases are grouped by chapter.
 
-import {BEFORE_YOU_START} from './before-you-start.mjs';
+import {BASICS} from './basics.mjs';
 import {SORTING} from './sorting.mjs';
 import {PRINCIPLES} from './principles.mjs';
 import {DIVIDE_AND_CONQUER} from './divide-and-conquer.mjs';
 import {GREEDY_AND_DP} from './greedy-and-dp.mjs';
 import {BACKTRACKING} from './backtracking.mjs';
 
-export const CASES = {...BEFORE_YOU_START, ...PRINCIPLES, ...SORTING, ...DIVIDE_AND_CONQUER, ...GREEDY_AND_DP, ...BACKTRACKING};
+export const CASES = {...BASICS, ...PRINCIPLES, ...SORTING, ...DIVIDE_AND_CONQUER, ...GREEDY_AND_DP, ...BACKTRACKING};

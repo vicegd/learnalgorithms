@@ -1,0 +1,63 @@
+---
+title: "Summary: Analysis of Algorithms"
+sidebar_label: Summary
+sidebar_position: 6.5
+tags: [Summary, Complexity, Asymptotic Notation]
+description: "Chapter 4 summary: key ideas, complexity classes, loop patterns, useful formulas, and searching."
+---
+
+# Summary: Analysis of Algorithms
+
+Everything on one page, to review the chapter before moving on. Each section links to the lesson where it is explained.
+
+## Key ideas
+
+- We judge algorithms mainly by their **efficiency** in time and memory, and above all by how their cost **grows** with the size of the input ([Measuring Efficiency](../04-analysis-of-algorithms/01-measuring-efficiency.mdx)).
+- $T(n)$ is obtained by **counting** elementary operations; when the cost depends on the data, we distinguish the **best**, **worst** and **average** cases ([Complexity Analysis](../04-analysis-of-algorithms/02-complexity-analysis.mdx)).
+- **Asymptotic notation** keeps only the growth rate: $O$ is an upper bound, $\Omega$ a lower bound and $\Theta$ an exact order ([Asymptotic Notation](../04-analysis-of-algorithms/03-asymptotic-notation.mdx)).
+- Implementation, language and hardware change only the **constant**, never the complexity (principle of invariance) ([Growth Rates](../04-analysis-of-algorithms/04-growth-rates.mdx)).
+
+## Complexity classes
+
+From best to worst, with an example from the course ([Growth Rates](../04-analysis-of-algorithms/04-growth-rates.mdx)):
+
+| Class | Name | Example |
+| :--- | :--- | :--- |
+| $O(1)$ | Constant | Accessing an element of an array |
+| $O(\log n)$ | Logarithmic | Binary search |
+| $O(n)$ | Linear | Sequential search, sum of a vector |
+| $O(n \log n)$ | Linearithmic | Mergesort, Quicksort (average) |
+| $O(n^2)$ | Quadratic | Bubble, insertion and selection sort |
+| $O(n^3)$ | Cubic | Matrix multiplication by definition |
+| $O(2^n)$ | Exponential | Exhaustive search over subsets |
+| $O(n!)$ | Factorial | Exhaustive search over permutations |
+
+Polynomial classes are considered tractable; exponential ones are not. For exponential algorithms, faster hardware only adds a **constant** to the size that can be solved.
+
+## Complexity of loops
+
+| Pattern | Cost ([Complexity of Loops](../04-analysis-of-algorithms/05-complexity-of-loops.mdx)) |
+| :--- | :--- |
+| Additive step over a range proportional to $n$ | $O(n)$ |
+| Multiplicative step (`i *= 2`, `i /= 2`) | $O(\log n)$, even if the range is $n^2$ or $n^3$ |
+| Independent nested loops | Multiply the iterations |
+| Dependent nested loops | Use a summation |
+| Sequential blocks | Add; the largest term dominates |
+| Loop up to $\sqrt{n}$ | $O(\sqrt{n})$ |
+| Harmonic sum ($n/1 + n/2 + \dots + n/n$) | $O(n \log n)$ |
+| Geometric sum ($n + n/2 + n/4 + \dots$) | $O(n)$ |
+
+## Useful formulas
+
+- **Predicting times** with $T(n) \in O(f(n))$: $t_2 = \frac{f(n_2)}{f(n_1)} \cdot t_1$.
+- **Predicting sizes**: $n_2 = f^{-1}\left(\frac{t_2}{t_1} \cdot f(n_1)\right)$.
+- **Doubling test**: if doubling $n$ multiplies the time by about 2, 4 or 8, the algorithm is linear, quadratic or cubic ([Measuring Efficiency](../04-analysis-of-algorithms/01-measuring-efficiency.mdx)).
+
+## Searching
+
+| Algorithm | Requires | Best | Worst and average |
+| :--- | :--- | :--- | :--- |
+| Sequential search | Any sequence | $O(1)$ | $O(n)$ |
+| Binary search | Sorted data with direct access | $O(1)$ | $O(\log n)$ |
+
+Sorting first pays off when the number of searches is large enough ([Case Studies: Searching](../04-analysis-of-algorithms/06-searching-case-studies.mdx)).

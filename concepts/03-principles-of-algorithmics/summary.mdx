@@ -1,0 +1,49 @@
+---
+title: "Summary: Principles of Algorithmics"
+sidebar_label: Summary
+sidebar_position: 3.5
+tags: [Summary, Specification, Testing, Data Structures]
+description: "Chapter 3 summary: what an algorithm is, from brute force to an optimal solution, stress testing, and Java collections."
+---
+
+# Summary: Principles of Algorithmics
+
+Everything on one page, to review the chapter before moving on. Each section links to the lesson where it is explained.
+
+<ChapterVideo chapter="principles-of-algorithmics" />
+
+## Algorithms
+
+- An algorithm solves a **problem** for all its instances, defined by a precondition and a postcondition. It must be finite, definite and effective ([Algorithmic Thinking](./01-algorithmic-thinking.mdx)).
+- The **limits of the machine** are part of the specification: integers that overflow, a call stack that ends.
+- We judge algorithms mainly by their **efficiency** in time and memory. When two resources compete, look for a reasonable compromise.
+- There is no recipe for designing algorithms, but there is an attitude: **refuse to be content** with the first solution that works.
+
+## From brute force to the optimal solution
+
+The maximum product of two elements, solved in three ways ([Case Study](./02-case-study-pairwise.mdx)):
+
+| Strategy | Cost | What it teaches |
+| :--- | :--- | :--- |
+| Try all the pairs | $O(n^2)$ | Hardware cannot fix a bad growth rate |
+| Sort, and take the last two | $O(n \log n)$ | A better strategy changes the growth |
+| Keep the two largest in one pass | $O(n)$ | Calculate exactly what you need, nothing more |
+
+- **Stress testing**: compare the fast version with a simple and trusted one on thousands of small random inputs. It finds the errors that typical examples hide.
+- The names of these costs, $O(n^2)$ and the rest, are explained in the [next chapter](../04-analysis-of-algorithms/03-asymptotic-notation.mdx).
+
+## Data structures
+
+- Data structures and algorithms are designed **together**: the same algorithm can be fast or slow depending on how the data is organized.
+- An **abstract data type** defines the operations; a **data structure** implements them. In Java: interfaces and classes ([Data Structures in Java](./03-data-structures.mdx)).
+
+| I need | In Java |
+| :--- | :--- |
+| Access by position | `int[]`, `ArrayList` |
+| A stack or a queue | `ArrayDeque` |
+| "Is it inside?", counting | `HashSet`, `HashMap` |
+| Elements in order | `TreeSet`, `TreeMap` |
+| The smallest, again and again | `PriorityQueue` |
+
+How each of them works inside, in any language, is explained in [Part 0](../01-first-steps/summary.mdx).
+

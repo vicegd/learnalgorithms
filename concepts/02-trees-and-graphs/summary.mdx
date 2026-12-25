@@ -1,0 +1,41 @@
+---
+title: "Summary: Trees and Graphs"
+sidebar_label: Summary
+sidebar_position: 5.5
+tags: [Summary, Data Structures, Trees, Graphs]
+description: "Chapter 2 summary: search trees, heaps, graphs and union-find, with their costs, and how to choose a data structure."
+---
+
+# Summary: Trees and Graphs
+
+Everything on one page. If you can explain each line in your own words, you are ready for [algorithmic thinking](../03-principles-of-algorithmics/01-algorithmic-thinking.mdx).
+
+## The structures
+
+| Structure | Idea | Use it for |
+| :--- | :--- | :--- |
+| [Search tree](./01-trees.mdx) | Smaller to the left, larger to the right | Elements in order, with changes |
+| [Heap](./02-heaps.mdx) | Each parent before its children | The smallest, again and again |
+| [Graph](./03-graphs.mdx) | Nodes and edges | Anything with connections |
+| [Union-find](./04-disjoint-sets.mdx) | Trees that point upwards | Groups that merge |
+
+## Key ideas
+
+- The cost of a search tree is its **height**. Balanced, it is logarithmic; with the elements arriving in order, it becomes a list ([Trees](./01-trees.mdx)).
+- A heap is stored in an **array**: the children of position $i$ are at $2i + 1$ and $2i + 2$. It is not sorted; it only knows which one is first ([Heaps](./02-heaps.mdx)).
+- **Breadth-first** search uses a queue and finds the paths with the fewest edges; **depth-first** search uses recursion or a stack. Both visit each node once, because they mark the visited ones ([Graphs](./03-graphs.mdx)).
+- In union-find, each group has a **representative**, and merging two groups is changing one reference ([Disjoint Sets](./04-disjoint-sets.mdx)).
+
+## Three kinds of cost
+
+| Cost | With a million elements | Examples |
+| :--- | ---: | :--- |
+| Constant | 1 step | Seeing the smallest of a heap |
+| Logarithmic | about 20 steps | Balanced trees, adding to a heap |
+| Linear | 1,000,000 steps | Going through a whole tree, or a degenerate one |
+
+[Asymptotic Notation](../04-analysis-of-algorithms/03-asymptotic-notation.mdx) gives them their usual names, $O(1)$, $O(\log n)$ and $O(n)$, and adds the ones that are missing.
+
+## Which one do I choose?
+
+Look for the operation that your program **repeats** the most, and choose the structure in which it is fast. If two operations matter, combine two structures ([Choosing a Data Structure](./05-choosing-a-structure.mdx)).

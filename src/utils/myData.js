@@ -7,6 +7,7 @@
  * tested without a browser; the ones that read or write the browser storage
  * are at the end.
  */
+import {currentPage} from '../data/movedPages.js';
 import {sanitize as sanitizeFlashcards} from './leitner.js';
 
 export const FORMAT = 'learnalgorithms.dev/my-study';
@@ -164,10 +165,13 @@ function readJson(key, fallback) {
 
 export function readAll() {
   if (typeof window === 'undefined') return emptyData();
+  // Lessons that have moved to another chapter count with their new address.
+  const lessons = readJson(KEYS.completedLessons, []);
+  const later = readJson(KEYS.later, []);
   return sanitizeData({
-    completedLessons: readJson(KEYS.completedLessons, []),
+    completedLessons: Array.isArray(lessons) ? lessons.map(currentPage) : [],
     studyDays: readJson(KEYS.studyDays, []),
-    later: readJson(KEYS.later, []),
+    later: Array.isArray(later) ? later.map((x) => (x ? {...x, page: currentPage(x.page)} : x)) : [],
     flashcards: readJson(KEYS.flashcards, {}),
     questions: readJson(KEYS.questions, []),
   });

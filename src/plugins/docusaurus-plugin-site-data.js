@@ -158,10 +158,10 @@ export default function pluginSiteData(context, options = {}) {
         if (!m) return category;
         const n = Number(m[1]);
         category = category.replace(/ (And|Of|In|The|For|With) /g, (w) => w.toLowerCase());
-        // The synthesis folder is chapter 9, named after its lesson as in the sidebar.
+        // The synthesis folder is chapter 12, named after its lesson as in the sidebar.
         if (category === 'Synthesis') category = 'Choosing a Technique';
-        if (n <= 10) return `${n}. ${category}`;
-        if (n === 11) return `A. ${category}`;
+        if (n <= 13) return `${n}. ${category}`;
+        if (n === 14) return `A. ${category}`;
         return category;
       }
 

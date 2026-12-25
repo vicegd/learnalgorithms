@@ -30,7 +30,7 @@ const THEORY_CARDS = [
     front: 'What is the difference between O(g(n)), Ω(g(n)), and Θ(g(n))?',
     answer:
       'O(g(n)) is an asymptotic upper bound (at most), Ω(g(n)) is an asymptotic lower bound (at least), and Θ(g(n)) is a tight bound meaning f(n) ∈ O(g(n)) AND f(n) ∈ Ω(g(n)).',
-    lessonUrl: '/concepts/principles-of-algorithmics/asymptotic-notation',
+    lessonUrl: '/concepts/analysis-of-algorithms/asymptotic-notation',
   },
   {
     id: 'theory-master-theorem',
@@ -122,7 +122,7 @@ const THEORY_CARDS = [
   },
 ];
 
-// Data structures and other basics (chapter 0)
+// Data structures and other basics (Part 0)
 const BASICS_CARDS = [
   {
     id: 'basics-reference',
@@ -130,7 +130,7 @@ const BASICS_CARDS = [
     front: 'After b = a, where a is an array, what happens to a if you change b[0]?',
     answer:
       'It changes too: both variables refer to the same array. Assigning copies the reference, not the data; an independent array needs an explicit copy.',
-    lessonUrl: '/concepts/before-you-start/reading-code',
+    lessonUrl: '/concepts/first-steps/reading-code',
   },
   {
     id: 'basics-recursion',
@@ -138,7 +138,7 @@ const BASICS_CARDS = [
     front: 'What two parts does every recursive function need?',
     answer:
       'A base case, solved directly, and a recursive case, which calls the function with a smaller problem and completes its answer. Every call must get closer to the base case.',
-    lessonUrl: '/concepts/before-you-start/recursion',
+    lessonUrl: '/concepts/first-steps/recursion',
   },
   {
     id: 'basics-call-stack',
@@ -146,7 +146,7 @@ const BASICS_CARDS = [
     front: 'How much memory does a recursive function need for its pending calls?',
     answer:
       'It depends on the depth of the recursion, not on the total number of calls: finished calls leave the call stack. If the base case is never reached, the stack overflows.',
-    lessonUrl: '/concepts/before-you-start/recursion',
+    lessonUrl: '/concepts/first-steps/recursion',
   },
   {
     id: 'basics-array-access',
@@ -154,7 +154,7 @@ const BASICS_CARDS = [
     front: 'Why does an array reach any position in constant time?',
     answer:
       'Its elements are consecutive and have the same size, so the address of position i is calculated (start + i · size) instead of searched for.',
-    lessonUrl: '/concepts/before-you-start/arrays-and-linked-lists',
+    lessonUrl: '/concepts/first-steps/arrays-and-linked-lists',
   },
   {
     id: 'basics-array-vs-list',
@@ -162,7 +162,7 @@ const BASICS_CARDS = [
     front: 'When is a linked list faster than an array?',
     answer:
       'When inserting or removing at the beginning, or at a node you already have: it only changes references, while an array has to move elements. To read by position the array wins.',
-    lessonUrl: '/concepts/before-you-start/arrays-and-linked-lists',
+    lessonUrl: '/concepts/first-steps/arrays-and-linked-lists',
   },
   {
     id: 'basics-amortized',
@@ -170,7 +170,7 @@ const BASICS_CARDS = [
     front: 'Why is adding at the end of a dynamic array constant on average, if it sometimes copies everything?',
     answer:
       'Because the size doubles each time it is full: the copies become rarer and rarer, and in total there is about one copy per element. This is called amortized constant cost.',
-    lessonUrl: '/concepts/before-you-start/arrays-and-linked-lists',
+    lessonUrl: '/concepts/first-steps/arrays-and-linked-lists',
   },
   {
     id: 'basics-stack-vs-queue',
@@ -178,7 +178,7 @@ const BASICS_CARDS = [
     front: 'Which element leaves first in a stack? And in a queue?',
     answer:
       'In a stack, the last to enter (LIFO). In a queue, the first to enter (FIFO).',
-    lessonUrl: '/concepts/before-you-start/stacks-and-queues',
+    lessonUrl: '/concepts/first-steps/stacks-and-queues',
   },
   {
     id: 'basics-circular-array',
@@ -186,7 +186,7 @@ const BASICS_CARDS = [
     front: 'How does a queue on an array avoid moving its elements?',
     answer:
       'With a circular array: removing only advances the position of the front, and the free positions at the start are reused with the remainder, (head + size) mod length.',
-    lessonUrl: '/concepts/before-you-start/stacks-and-queues',
+    lessonUrl: '/concepts/first-steps/stacks-and-queues',
   },
   {
     id: 'basics-brackets',
@@ -194,7 +194,7 @@ const BASICS_CARDS = [
     front: 'Which structure checks that brackets are balanced, and why?',
     answer:
       'A stack: each closing bracket must match the most recent one still open, which is the one at the top. At the end the stack must be empty.',
-    lessonUrl: '/concepts/before-you-start/stacks-and-queues',
+    lessonUrl: '/concepts/first-steps/stacks-and-queues',
   },
   {
     id: 'basics-hash',
@@ -202,7 +202,7 @@ const BASICS_CARDS = [
     front: 'How does a hash table find an element without searching for it?',
     answer:
       'A hash function turns the element into a number, and its remainder by the size of the table gives the position. Search, add and remove are constant on average, and linear in the worst case.',
-    lessonUrl: '/concepts/before-you-start/hash-tables',
+    lessonUrl: '/concepts/first-steps/hash-tables',
   },
   {
     id: 'basics-collision',
@@ -210,7 +210,7 @@ const BASICS_CARDS = [
     front: 'What is a collision in a hash table, and how does chaining solve it?',
     answer:
       'Two different elements that get the same position. With chaining, each position keeps a short list with all its elements; the table grows when it fills up, so that the lists stay short.',
-    lessonUrl: '/concepts/before-you-start/hash-tables',
+    lessonUrl: '/concepts/first-steps/hash-tables',
   },
   {
     id: 'basics-bst',
@@ -218,7 +218,7 @@ const BASICS_CARDS = [
     front: 'What rule does a binary search tree follow, and which traversal gives its elements sorted?',
     answer:
       'All the elements on the left of a node are smaller than it, and all the ones on the right are larger. The inorder traversal (left, root, right) gives them sorted.',
-    lessonUrl: '/concepts/before-you-start/trees',
+    lessonUrl: '/concepts/trees-and-graphs/trees',
   },
   {
     id: 'basics-balance',
@@ -226,7 +226,7 @@ const BASICS_CARDS = [
     front: 'Why must a search tree be balanced?',
     answer:
       'Its operations cost as many steps as its height: logarithmic if it is balanced, but linear if it degenerates, for example when sorted data is inserted without rebalancing.',
-    lessonUrl: '/concepts/before-you-start/trees',
+    lessonUrl: '/concepts/trees-and-graphs/trees',
   },
   {
     id: 'basics-tree-vs-hash',
@@ -234,7 +234,7 @@ const BASICS_CARDS = [
     front: 'When is a balanced search tree better than a hash table?',
     answer:
       'When the order matters: the smallest element, the ones between two values, the next one after a given value, or all of them sorted.',
-    lessonUrl: '/concepts/before-you-start/trees',
+    lessonUrl: '/concepts/trees-and-graphs/trees',
   },
   {
     id: 'basics-heap',
@@ -242,7 +242,7 @@ const BASICS_CARDS = [
     front: 'What two rules does a min-heap follow?',
     answer:
       'Order: each node is smaller than or equal to its children, so the smallest is at the root. Shape: all the levels are full except perhaps the last one, which is filled from left to right.',
-    lessonUrl: '/concepts/before-you-start/heaps',
+    lessonUrl: '/concepts/trees-and-graphs/heaps',
   },
   {
     id: 'basics-heap-array',
@@ -250,7 +250,7 @@ const BASICS_CARDS = [
     front: 'A heap is stored in an array starting at 0. Where are the children and the parent of position i?',
     answer:
       'The children are at 2i + 1 and 2i + 2, and the parent at (i − 1) / 2, with integer division.',
-    lessonUrl: '/concepts/before-you-start/heaps',
+    lessonUrl: '/concepts/trees-and-graphs/heaps',
   },
   {
     id: 'basics-bfs-dfs',
@@ -258,7 +258,7 @@ const BASICS_CARDS = [
     front: 'What is the difference between breadth-first and depth-first search?',
     answer:
       'Breadth-first (BFS) uses a queue and visits level by level, so it finds the paths with the fewest edges. Depth-first (DFS) uses recursion or a stack and follows each path as far as it can before going back.',
-    lessonUrl: '/concepts/before-you-start/graphs',
+    lessonUrl: '/concepts/trees-and-graphs/graphs',
   },
   {
     id: 'basics-graph-storage',
@@ -266,7 +266,7 @@ const BASICS_CARDS = [
     front: 'Adjacency matrix or adjacency lists?',
     answer:
       'Lists for most graphs: their memory is proportional to n + m. The matrix takes n^2 cells, but answers in constant time whether two nodes are joined; it suits small or very dense graphs.',
-    lessonUrl: '/concepts/before-you-start/graphs',
+    lessonUrl: '/concepts/trees-and-graphs/graphs',
   },
   {
     id: 'basics-union-find',
@@ -274,7 +274,7 @@ const BASICS_CARDS = [
     front: 'What does union-find do, and which two improvements make it almost constant?',
     answer:
       'It keeps groups that merge and says whether two elements are in the same one. Improvements: hang the smaller group from the larger one (union by size), and bring nodes closer to the root while searching (path compression).',
-    lessonUrl: '/concepts/before-you-start/disjoint-sets',
+    lessonUrl: '/concepts/trees-and-graphs/disjoint-sets',
   },
   {
     id: 'basics-choosing',
@@ -282,7 +282,507 @@ const BASICS_CARDS = [
     front: 'What is the first question when choosing a data structure?',
     answer:
       'Which operation the program repeats the most. Then choose the structure in which that operation is fast, or combine two if two operations matter.',
-    lessonUrl: '/concepts/before-you-start/choosing-a-structure',
+    lessonUrl: '/concepts/trees-and-graphs/choosing-a-structure',
+  },
+];
+
+// Concepts of each technique, one group per block of the course
+const CONCEPT_CARDS = [
+  {
+    id: 'concept-core-theory-invariance',
+    paradigm: 'Core Theory',
+    front: 'Does a faster computer change the complexity of an algorithm?',
+    answer:
+      'No. The implementation, the language and the hardware change only the multiplicative constant (principle of invariance). The growth rate depends on the algorithm.',
+    lessonUrl: '/concepts/analysis-of-algorithms/growth-rates',
+  },
+  {
+    id: 'concept-core-theory-cases',
+    paradigm: 'Core Theory',
+    front: 'Are “worst case” and “big O” the same thing?',
+    answer:
+      'No. The best, worst and average cases are different cost functions; O, Ω and Θ describe the growth of any of them. The best case of sequential search is O(1), and its worst case, O(n).',
+    lessonUrl: '/concepts/analysis-of-algorithms/asymptotic-notation',
+  },
+  {
+    id: 'concept-core-theory-doubling-test',
+    paradigm: 'Core Theory',
+    front: 'You double n and the time multiplies by about 4. What does it suggest?',
+    answer:
+      'A quadratic algorithm, O(n²). A factor of 2 suggests O(n), and a factor of 8, O(n³).',
+    lessonUrl: '/concepts/analysis-of-algorithms/measuring-efficiency',
+  },
+  {
+    id: 'concept-core-theory-log-loop',
+    paradigm: 'Core Theory',
+    front: 'What is the complexity of a loop that starts at i = 1 and does i *= 2 while i < n?',
+    answer:
+      'O(log n): the number of iterations is the number of times that 1 can be doubled before reaching n. With i += 2 it would be O(n).',
+    lessonUrl: '/concepts/analysis-of-algorithms/complexity-of-loops',
+  },
+  {
+    id: 'concept-core-theory-triangular',
+    paradigm: 'Core Theory',
+    front: 'Two nested loops, and the inner one runs i times, for i from 1 to n. How many iterations in total?',
+    answer:
+      '1 + 2 + … + n = n(n + 1)/2, which is O(n²). When the limits depend on each other, add up instead of multiplying.',
+    lessonUrl: '/concepts/analysis-of-algorithms/complexity-of-loops',
+  },
+  {
+    id: 'concept-core-theory-stress-testing',
+    paradigm: 'Core Theory',
+    front: 'What is a stress test?',
+    answer:
+      'Comparing the fast algorithm with a simple and trusted one on thousands of small random inputs. When they disagree, you have a small counterexample.',
+    lessonUrl: '/concepts/principles-of-algorithmics/case-study-pairwise',
+  },
+  {
+    id: 'concept-searching-requirements',
+    paradigm: 'Searching',
+    front: 'What does binary search need that sequential search does not?',
+    answer:
+      'Sorted data, and direct access to any position (an array, not a linked list).',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies',
+  },
+  {
+    id: 'concept-searching-million',
+    paradigm: 'Searching',
+    front: 'How many steps does binary search need at most in a million sorted elements? And in a billion?',
+    answer:
+      'About 20 and about 30: each step halves the interval, and 2²⁰ is about a million. Multiplying the data by 1,000 adds only 10 steps.',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies',
+  },
+  {
+    id: 'concept-searching-sentinel',
+    paradigm: 'Searching',
+    front: 'What does a sentinel save in sequential search?',
+    answer:
+      'The check of the end of the array in each iteration: the value is placed at the end, so the loop always finds it. The complexity is still O(n); only the constant improves.',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies',
+  },
+  {
+    id: 'concept-searching-average',
+    paradigm: 'Searching',
+    front: 'If the value is present, how many elements does sequential search examine on average?',
+    answer:
+      '(n + 1)/2, when all the positions are equally likely. It is still O(n).',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies',
+  },
+  {
+    id: 'concept-searching-sort-first',
+    paradigm: 'Searching',
+    front: 'When is it worth sorting an array in order to search in it?',
+    answer:
+      'When there are many searches. For one search, sorting costs O(n log n) and a sequential search only O(n).',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies',
+  },
+  {
+    id: 'concept-searching-invariant',
+    paradigm: 'Searching',
+    front: 'Which property is true at every step of binary search?',
+    answer:
+      'If the value is in the array, it is inside the current interval. When the interval becomes empty, the value is not there.',
+    lessonUrl: '/concepts/analysis-of-algorithms/proofs',
+  },
+  {
+    id: 'concept-brute-force-definition',
+    paradigm: 'Brute Force',
+    front: 'What is brute force, and what is exhaustive search?',
+    answer:
+      'Brute force solves the problem in the most direct way, following its statement. Exhaustive search is its version for combinatorial problems: generate every candidate and test it.',
+    lessonUrl: '/concepts/brute-force/brute-force-and-exhaustive-search',
+  },
+  {
+    id: 'concept-brute-force-how-many',
+    paradigm: 'Brute Force',
+    front: 'How many subsets does a set of n elements have? And how many orderings?',
+    answer:
+      '2ⁿ subsets and n! orderings. With n = 20 there are about a million subsets, but more than 2 × 10¹⁸ orderings.',
+    lessonUrl: '/concepts/brute-force/brute-force-and-exhaustive-search',
+  },
+  {
+    id: 'concept-brute-force-when',
+    paradigm: 'Brute Force',
+    front: 'When is brute force the right choice?',
+    answer:
+      'When the input is small and will stay small, when the program runs only once, or when you need a trusted reference to test a faster algorithm.',
+    lessonUrl: '/concepts/brute-force/brute-force-and-exhaustive-search',
+  },
+  {
+    id: 'concept-brute-force-hardware',
+    paradigm: 'Brute Force',
+    front: 'A computer 1,000 times faster: how much larger can n be in a search over all the subsets?',
+    answer:
+      'Only about 10 elements more, because 2¹⁰ is about 1,000. For exponential algorithms, faster hardware adds instead of multiplying.',
+    lessonUrl: '/concepts/analysis-of-algorithms/growth-rates',
+  },
+  {
+    id: 'concept-brute-force-other-techniques',
+    paradigm: 'Brute Force',
+    front: 'How do the other design techniques improve on brute force?',
+    answer:
+      'They avoid part of its work: dividing the problem, choosing without looking back, not repeating subproblems, or discarding the branches that cannot lead to a solution or improve the best one.',
+    lessonUrl: '/concepts/brute-force/brute-force-and-exhaustive-search',
+  },
+  {
+    id: 'concept-sorting-stable',
+    paradigm: 'Sorting',
+    front: 'What is a stable sorting algorithm?',
+    answer:
+      'One that keeps the relative order of the elements with equal keys. It matters when sorting by several criteria, one after another.',
+    lessonUrl: '/concepts/sorting/the-sorting-problem',
+  },
+  {
+    id: 'concept-sorting-in-place',
+    paradigm: 'Sorting',
+    front: 'What does it mean that a sorting algorithm works in place?',
+    answer:
+      'That it sorts inside the array itself, with only a small amount of extra memory. Basic Mergesort does not: it needs an auxiliary array of size O(n).',
+    lessonUrl: '/concepts/sorting/the-sorting-problem',
+  },
+  {
+    id: 'concept-sorting-almost-sorted',
+    paradigm: 'Sorting',
+    front: 'The array is almost sorted. Which simple algorithm do you choose?',
+    answer:
+      'Insertion sort: each element moves only a few positions, so its cost is close to O(n). It is also a good choice for very small arrays.',
+    lessonUrl: '/concepts/sorting/insertion-sort',
+  },
+  {
+    id: 'concept-sorting-selection-moves',
+    paradigm: 'Sorting',
+    front: 'What is the strong point of selection sort?',
+    answer:
+      'It makes few exchanges: at most n − 1. It is useful when moving an element is expensive. Its comparisons are always O(n²).',
+    lessonUrl: '/concepts/sorting/selection-sort',
+  },
+  {
+    id: 'concept-sorting-quicksort-worst',
+    paradigm: 'Sorting',
+    front: 'When does Quicksort become quadratic?',
+    answer:
+      'When the partitions are very unbalanced, with nothing on one side: for example, taking the first element as the pivot in a sorted array. The median of three makes it unlikely.',
+    lessonUrl: '/concepts/sorting/quicksort',
+  },
+  {
+    id: 'concept-sorting-merge-or-quick',
+    paradigm: 'Sorting',
+    front: 'Mergesort or Quicksort?',
+    answer:
+      'Quicksort is usually faster and needs little memory. Mergesort guarantees O(n log n), is stable, and suits data in external memory, in exchange for O(n) extra memory.',
+    lessonUrl: '/concepts/sorting/comparing-sorting-algorithms',
+  },
+  {
+    id: 'concept-divide-conquer-steps',
+    paradigm: 'Divide & Conquer',
+    front: 'What are the three steps of divide and conquer?',
+    answer:
+      'Divide the problem into smaller subproblems of the same kind, solve them recursively, and combine their solutions.',
+    lessonUrl: '/concepts/divide-and-conquer/divide-and-conquer-scheme',
+  },
+  {
+    id: 'concept-divide-conquer-mergesort-recurrence',
+    paradigm: 'Divide & Conquer',
+    front: 'Which recurrence describes Mergesort, and what is its solution?',
+    answer:
+      'T(n) = 2T(n/2) + O(n): two halves and a linear merge. As a = b (2 = 2¹), the result is O(n log n).',
+    lessonUrl: '/concepts/divide-and-conquer/analysis',
+  },
+  {
+    id: 'concept-divide-conquer-subtraction',
+    paradigm: 'Divide & Conquer',
+    front: 'Why is T(n) = 2T(n − 1) + O(1) so different from T(n) = 2T(n/2) + O(1)?',
+    answer:
+      'The first one has n levels, and each has twice as many calls: O(2ⁿ). The second has only log n levels, and the result is O(n).',
+    lessonUrl: '/concepts/divide-and-conquer/analysis',
+  },
+  {
+    id: 'concept-divide-conquer-karatsuba-idea',
+    paradigm: 'Divide & Conquer',
+    front: 'How does Karatsuba’s algorithm beat the school multiplication?',
+    answer:
+      'It multiplies two large numbers with 3 products of half the size instead of 4, in exchange for some additions. The exponent goes from 2 to 1.585.',
+    lessonUrl: '/concepts/divide-and-conquer/classic-problems',
+  },
+  {
+    id: 'concept-divide-conquer-fast-power',
+    paradigm: 'Divide & Conquer',
+    front: 'How do you calculate a¹⁶ with few multiplications?',
+    answer:
+      'By squaring: a², a⁴, a⁸, a¹⁶, 4 multiplications instead of 15. In general, O(log n).',
+    lessonUrl: '/concepts/divide-and-conquer/numbers-and-searches',
+  },
+  {
+    id: 'concept-divide-conquer-quickselect-idea',
+    paradigm: 'Divide & Conquer',
+    front: 'Why is Quickselect linear on average, if Quicksort is O(n log n)?',
+    answer:
+      'After each partition it continues only in the part that contains the position it looks for. The sizes add up like n + n/2 + n/4 + …, which is less than 2n.',
+    lessonUrl: '/concepts/divide-and-conquer/majority-mode-and-median',
+  },
+  {
+    id: 'concept-greedy-irrevocable',
+    paradigm: 'Greedy',
+    front: 'What distinguishes a greedy algorithm from the other techniques?',
+    answer:
+      'It takes the choice that looks best at each step, and never reconsiders it. That is why it is fast, and why it can miss the optimum.',
+    lessonUrl: '/concepts/greedy-algorithms/greedy-method',
+  },
+  {
+    id: 'concept-greedy-counterexample',
+    paradigm: 'Greedy',
+    front: 'How do you show that a greedy criterion is not optimal? And that it is?',
+    answer:
+      'One counterexample is enough to refute it. To prove it, the usual way is an exchange argument: any optimal solution can be changed into the greedy one without making it worse.',
+    lessonUrl: '/concepts/greedy-algorithms/greedy-method',
+  },
+  {
+    id: 'concept-greedy-change-fails',
+    paradigm: 'Greedy',
+    front: 'With coins of 1, 3 and 4, how does the greedy algorithm give 6?',
+    answer:
+      'With 4 + 1 + 1, three coins, when 3 + 3 needs only two. The highest coin first is optimal only in some coin systems, such as the euro.',
+    lessonUrl: '/concepts/greedy-algorithms/greedy-method',
+  },
+  {
+    id: 'concept-greedy-prim-kruskal',
+    paradigm: 'Greedy',
+    front: 'What is the difference between Prim and Kruskal?',
+    answer:
+      'Prim makes one tree grow, adding the closest node. Kruskal takes the edges from cheapest to most expensive, and skips the ones that would close a cycle. Both are optimal.',
+    lessonUrl: '/concepts/greedy-algorithms/classic-problems',
+  },
+  {
+    id: 'concept-greedy-kruskal-union-find',
+    paradigm: 'Greedy',
+    front: 'How does Kruskal know that an edge closes a cycle?',
+    answer:
+      'Its two ends are already in the same group. A union-find structure answers it in almost constant time.',
+    lessonUrl: '/concepts/greedy-algorithms/classic-problems',
+  },
+  {
+    id: 'concept-greedy-shortest-first',
+    paradigm: 'Greedy',
+    front: 'Several customers wait for one plumber. In which order do they wait the least in total?',
+    answer:
+      'Shortest tasks first: the first task delays all the others, so it must be the shortest one.',
+    lessonUrl: '/concepts/greedy-algorithms/classic-problems',
+  },
+  {
+    id: 'concept-dynamic-programming-cost',
+    paradigm: 'Dynamic Programming',
+    front: 'How do you calculate the cost of a dynamic programming algorithm?',
+    answer:
+      'Number of different subproblems × cost of each one. For example, the 0/1 knapsack has n · W cells with constant work: O(n · W).',
+    lessonUrl: '/concepts/dynamic-programming/dynamic-programming-method',
+  },
+  {
+    id: 'concept-dynamic-programming-optimality',
+    paradigm: 'Dynamic Programming',
+    front: 'What does the principle of optimality say?',
+    answer:
+      'That the parts of an optimal solution are optimal solutions of their subproblems. Without it, the best solutions of the subproblems cannot be combined.',
+    lessonUrl: '/concepts/dynamic-programming/dynamic-programming-method',
+  },
+  {
+    id: 'concept-dynamic-programming-steps',
+    paradigm: 'Dynamic Programming',
+    front: 'What do you decide when designing a dynamic programming algorithm?',
+    answer:
+      'What each subproblem means, the recurrence with its base cases, the order in which the table is filled, and how to recover the solution from the table.',
+    lessonUrl: '/concepts/dynamic-programming/dynamic-programming-method',
+  },
+  {
+    id: 'concept-dynamic-programming-knapsack-recurrence',
+    paradigm: 'Dynamic Programming',
+    front: '0/1 knapsack: how do you fill the cell for the first i objects and capacity j?',
+    answer:
+      'With the best of two options: leaving object i, V(i − 1, j), or taking it if it fits, V(i − 1, j − weight) + value.',
+    lessonUrl: '/concepts/dynamic-programming/classic-problems',
+  },
+  {
+    id: 'concept-dynamic-programming-pseudo',
+    paradigm: 'Dynamic Programming',
+    front: 'Why is O(n · W) called pseudo-polynomial?',
+    answer:
+      'Because it depends on the value of the capacity W, not on the size of the input: one more digit in W multiplies the table by 10.',
+    lessonUrl: '/concepts/dynamic-programming/classic-problems',
+  },
+  {
+    id: 'concept-dynamic-programming-lcs-recurrence',
+    paradigm: 'Dynamic Programming',
+    front: 'Longest common subsequence: what do you do if the last characters are equal? And if they are different?',
+    answer:
+      'Equal: 1 plus the result of the two strings without them. Different: the larger of the two results obtained by dropping one of them.',
+    lessonUrl: '/concepts/dynamic-programming/classic-problems',
+  },
+  {
+    id: 'concept-dynamic-programming-one-row',
+    paradigm: 'Dynamic Programming',
+    front: 'When can the table be reduced to one or two rows?',
+    answer:
+      'When each cell depends only on the previous row, and we need the value but not the solution: recovering the solution needs the whole table.',
+    lessonUrl: '/concepts/dynamic-programming/dynamic-programming-method',
+  },
+  {
+    id: 'concept-backtracking-pattern',
+    paradigm: 'Backtracking',
+    front: 'What are the three steps of the backtracking pattern?',
+    answer:
+      'Choose a candidate, explore recursively, and undo the choice when going back, so that the next candidate starts from the same state.',
+    lessonUrl: '/concepts/backtracking/backtracking-scheme',
+  },
+  {
+    id: 'concept-backtracking-implicit-tree',
+    paradigm: 'Backtracking',
+    front: 'Is the tree of states stored in memory?',
+    answer:
+      'No, it is implicit: the nodes are created when they are visited, and only the current path is stored. The memory is proportional to the height of the tree.',
+    lessonUrl: '/concepts/backtracking/backtracking-scheme',
+  },
+  {
+    id: 'concept-backtracking-first-or-all',
+    paradigm: 'Backtracking',
+    front: 'What changes between finding the first solution and finding all of them?',
+    answer:
+      'For the first one, the search stops as soon as a solution appears. For all of them, it records the solution and continues, undoing each choice.',
+    lessonUrl: '/concepts/backtracking/backtracking-scheme',
+  },
+  {
+    id: 'concept-backtracking-forgotten-undo',
+    paradigm: 'Backtracking',
+    front: 'What usually happens if you forget to undo a choice?',
+    answer:
+      'The marks of abandoned branches remain, and the algorithm discards valid candidates: it misses solutions or finds wrong ones.',
+    lessonUrl: '/concepts/backtracking/backtracking-scheme',
+  },
+  {
+    id: 'concept-backtracking-queens-checks',
+    paradigm: 'Backtracking',
+    front: 'How can N-queens check a position in constant time?',
+    answer:
+      'With three arrays that mark the occupied rows and the two kinds of diagonals: on each diagonal, row + column or row − column is constant.',
+    lessonUrl: '/concepts/backtracking/classic-problems',
+  },
+  {
+    id: 'concept-backtracking-ordering',
+    paradigm: 'Backtracking',
+    front: 'Does the order of the candidates matter?',
+    answer:
+      'When looking for one solution, a lot: a good order finds it sooner. When looking for all of them, the whole tree is explored in any case, except for what the pruning discards.',
+    lessonUrl: '/concepts/backtracking/backtracking-scheme',
+  },
+  {
+    id: 'concept-branch-bound-live-nodes',
+    paradigm: 'Branch & Bound',
+    front: 'What are the live nodes in branch and bound?',
+    answer:
+      'The nodes already generated whose children have not been generated yet. They wait in a priority queue, ordered by their estimate.',
+    lessonUrl: '/concepts/branch-and-bound/branch-and-bound-scheme',
+  },
+  {
+    id: 'concept-branch-bound-optimistic',
+    paradigm: 'Branch & Bound',
+    front: 'Why must a bound be optimistic?',
+    answer:
+      'Because it is used to discard. If it promised less than what the node can really achieve, it could prune the optimal solution.',
+    lessonUrl: '/concepts/branch-and-bound/branch-and-bound-scheme',
+  },
+  {
+    id: 'concept-branch-bound-good-bound',
+    paradigm: 'Branch & Bound',
+    front: 'What makes a good bound?',
+    answer:
+      'It is optimistic, cheap to calculate, and tight, that is, close to the real value. A tighter bound prunes more, but it may cost more per node.',
+    lessonUrl: '/concepts/branch-and-bound/branch-and-bound-scheme',
+  },
+  {
+    id: 'concept-branch-bound-initial-limit',
+    paradigm: 'Branch & Bound',
+    front: 'Why start with a solution found by a greedy algorithm?',
+    answer:
+      'It gives an initial limit, so that the search can prune from the beginning, instead of waiting until it finds its first solution.',
+    lessonUrl: '/concepts/branch-and-bound/branch-and-bound-scheme',
+  },
+  {
+    id: 'concept-branch-bound-knapsack-bound',
+    paradigm: 'Branch & Bound',
+    front: 'Which bound is used for the 0/1 knapsack?',
+    answer:
+      'The value so far plus the greedy solution of the fractional knapsack for the rest: breaking the last object can only give more value than the real problem allows.',
+    lessonUrl: '/concepts/branch-and-bound/classic-problems',
+  },
+  {
+    id: 'concept-branch-bound-memory',
+    paradigm: 'Branch & Bound',
+    front: 'What is the price of best-first search, compared with backtracking?',
+    answer:
+      'Memory: it may store an exponential number of live nodes, while backtracking stores only the current path.',
+    lessonUrl: '/concepts/branch-and-bound/branch-and-bound-scheme',
+  },
+  {
+    id: 'concept-branch-bound-astar',
+    paradigm: 'Branch & Bound',
+    front: 'What do g and h mean in f = g + h?',
+    answer:
+      'g is the cost from the start to the node, already known, and h, the estimate of what remains. If h never overestimates, best-first search is the A* algorithm.',
+    lessonUrl: '/concepts/branch-and-bound/branch-and-bound-scheme',
+  },
+  {
+    id: 'concept-parallel-concurrency',
+    paradigm: 'Parallel',
+    front: 'What is the difference between concurrency and parallelism?',
+    answer:
+      'Concurrency is dealing with several tasks whose executions overlap, even on one core. Parallelism is executing them at the same time, on several cores.',
+    lessonUrl: '/concepts/parallel-algorithms/parallel-algorithms',
+  },
+  {
+    id: 'concept-parallel-race',
+    paradigm: 'Parallel',
+    front: 'What is a race condition?',
+    answer:
+      'An error that depends on the order in which the threads run: for example, two threads that read a counter, add 1 and write it, and one of the additions is lost.',
+    lessonUrl: '/concepts/parallel-algorithms/parallel-algorithms',
+  },
+  {
+    id: 'concept-parallel-threshold',
+    paradigm: 'Parallel',
+    front: 'Why do Fork/Join algorithms have a sequential threshold?',
+    answer:
+      'Because creating and coordinating tasks has a cost. Below a certain size, solving directly is faster than dividing.',
+    lessonUrl: '/concepts/parallel-algorithms/fork-join-framework',
+  },
+  {
+    id: 'concept-parallel-fork-order',
+    paradigm: 'Parallel',
+    front: 'What is wrong with left.fork(); left.join(); right.fork(); right.join()?',
+    answer:
+      'The right part does not start until the left one has finished: it is sequential. Start all the tasks before waiting for any of them.',
+    lessonUrl: '/concepts/parallel-algorithms/fork-join-framework',
+  },
+  {
+    id: 'concept-parallel-action-task',
+    paradigm: 'Parallel',
+    front: 'When do you use RecursiveAction, and when RecursiveTask?',
+    answer:
+      'RecursiveAction, when the task does not return a value, such as sorting in place. RecursiveTask, when it does, such as adding up an array.',
+    lessonUrl: '/concepts/parallel-algorithms/fork-join-framework',
+  },
+  {
+    id: 'concept-parallel-efficiency',
+    paradigm: 'Parallel',
+    front: 'A program takes 60 s with one core and 10 s with 8. What are its speedup and its efficiency?',
+    answer:
+      'Speedup: 60/10 = 6. Efficiency: 6/8 = 75%.',
+    lessonUrl: '/concepts/parallel-algorithms/parallel-performance',
+  },
+  {
+    id: 'concept-parallel-work-span',
+    paradigm: 'Parallel',
+    front: 'What are the work and the span of a parallel algorithm?',
+    answer:
+      'The work is the total number of operations. The span is the longest chain of operations that depend on each other: the time that no number of cores can reduce.',
+    lessonUrl: '/concepts/parallel-algorithms/parallel-performance',
   },
 ];
 
@@ -328,7 +828,7 @@ function buildDeck() {
     notes: alg.notes || '',
     lessonUrl: alg.lessonUrl,
   }));
-  return [...THEORY_CARDS, ...BASICS_CARDS, ...algoCards];
+  return [...THEORY_CARDS, ...BASICS_CARDS, ...CONCEPT_CARDS, ...algoCards];
 }
 
 function loadLeitner() {

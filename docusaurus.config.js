@@ -4,6 +4,7 @@
 // There are various equivalent ways to declare your Docusaurus config.
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
+import {MOVED_PAGES} from './src/data/movedPages.js';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import {themes as prismThemes} from 'prism-react-renderer';
@@ -70,7 +71,18 @@ const config = {
           remarkPlugins: [remarkMath, remarkAutolinkConcepts, remarkCodeLineNumbers, remarkLessonMeta],
           rehypePlugins: [rehypeKatex],
         },
-        blog: false, // hidden — content preserved in blog/ folder
+        // News of the site and notes on teaching algorithms (blog/)
+        blog: {
+          blogTitle: 'Blog',
+          blogDescription: 'News of learnalgorithms.dev and notes on teaching and learning algorithms.',
+          blogSidebarTitle: 'All posts',
+          blogSidebarCount: 'ALL',
+          archiveBasePath: null,
+          onUntruncatedBlogPosts: 'throw',
+          feedOptions: {type: 'rss', title: 'learnalgorithms.dev', copyright: 'Vicente García Díaz'},
+          remarkPlugins: [remarkMath],
+          rehypePlugins: [rehypeKatex],
+        },
         // The stats page is kept but not listed until it has more to show
         sitemap: {ignorePatterns: ['/stats', '/admin/**']},
         theme: {
@@ -167,6 +179,7 @@ const config = {
           '<nav class="la-footer-tech" aria-label="About the site">',
           '<a href="/about">About</a>',
           '<a href="/api-docs">API</a>',
+          '<a href="/blog">Blog</a>',
           '<a href="/license">License</a>',
           '<a href="/privacy">Privacy</a>',
           '<a href="/site-map">Site map</a>',
@@ -258,6 +271,11 @@ const config = {
   plugins: [
     [pluginSiteData, {includeAlgorithms: SHOW_ALGORITHMS}],
     pluginLocalSearch,
+    // Old addresses of the lessons that have changed chapter
+    [
+      '@docusaurus/plugin-client-redirects',
+      {redirects: Object.entries(MOVED_PAGES).map(([from, to]) => ({from, to}))},
+    ],
     ...(SHOW_ALGORITHMS
       ? [
           [

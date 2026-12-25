@@ -14,7 +14,7 @@ After any change: search the repository for the old name or path (it must not ap
 
 ### Add a lesson
 
-1. Create the file in the chapter folder with the next number. Front matter: `title`, `description`, `tags` and `prerequisites` (the Knowledge Graph and the recommendations use them).
+1. Create the file in the chapter folder with the next number. Front matter: `title`, `description`, `tags` and `prerequisites` (the Dependency Map and the recommendations use them).
 2. Add it to the chapter list in `concepts/00-index.mdx`.
 3. If it is a key lesson, add it to the topics of its chapter card in `src/pages/index.js`.
 
@@ -38,11 +38,21 @@ The number (`n`) is only the visible text. `npm run check` fails if an id is rep
 2. One `chapter(...)` line in `sidebars.js`: label with its number, folder and slug.
 3. Its card in `CHAPTERS` of `src/pages/index.js` (eyebrow "Part … · Chapter N", title, topics and `to: '/concepts/<slug>'`), and its icon and accent in `src/components/Icon.jsx`.
 4. Its section in `concepts/00-index.mdx`.
-5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 0 to 10 and calls folder 11 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `09-synthesis`, "Choosing a Technique").
-6. Text that mentions the chapter number ("Chapter 10 summary…") in the descriptions of its pages, and the visible numbers of its exercises (`5.3.` and `n="5.3"`); their ids do not change.
+5. The chapter label in the site data comes from the folder: `chapterLabel()` in `src/plugins/docusaurus-plugin-site-data.js` numbers chapters 1 to 13 and calls folder 14 "A." (appendix). Update it if the numbering changes, and if a folder name is not the chapter name (as `12-synthesis`, "Choosing a Technique").
+6. Text that mentions the chapter number ("Chapter 13 summary…") in the descriptions of its pages, and the visible numbers of its exercises (`5.3.` and `n="5.3"`); their ids do not change.
 7. The README (content tree).
 
-The site map, the Knowledge Graph, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
+The site map, the Dependency Map, My study and the Course structured data take the chapters from the site data or from `sidebars.js`, so they follow automatically.
+
+### Move a lesson to another chapter
+
+1. `git mv` the file, and update its `sidebar_position` and every link to it (`npm run build` reports the broken ones).
+2. Add its old and new address to `src/data/movedPages.js`: the old address redirects to the new one, and the progress that students have saved is kept.
+3. Move its exercises, proofs, summary and references to the pages of the new chapter.
+
+## Blog
+
+Posts live in `blog/` as `YYYY-MM-DD-title.mdx`, in English, for two kinds of content (the tags of `blog/tags.yml`): **news** of the site and notes on **teaching** algorithms. Front matter: `title`, `description`, `authors: [vicente]` and `tags`. Put `{/* truncate */}` after the first paragraph (the build requires it). While a post has `draft: true`, only `npm start` shows it.
 
 ## Code in the lessons
 

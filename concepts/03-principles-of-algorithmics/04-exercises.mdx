@@ -1,0 +1,159 @@
+---
+title: "Exercises: Principles of Algorithmics"
+sidebar_label: Exercises
+sidebar_position: 4
+tags: [Exercises, Specification, Testing, Data Structures]
+description: "Exercises with solutions on algorithms and their specification, counterexamples and data structures in Java."
+---
+
+# Exercises: Principles of Algorithmics
+
+These exercises review the whole chapter, from the definition of an algorithm to choosing a Java collection. They are ordered by lesson. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+
+***
+
+## Algorithms and specifications
+
+<span id="ex-is-it-an-algorithm"></span>**3.1. Is it an algorithm?** Consider this method:
+
+<CodeTabs id="exercise-collatz-steps">
+
+```java
+static int steps(int n) {          // n >= 1
+    int count = 0;
+    while (n != 1) {
+        n = (n % 2 == 0) ? n / 2 : 3 * n + 1;
+        count++;
+    }
+    return count;
+}
+```
+
+```python
+def steps(n: int) -> int:          # n >= 1
+    count = 0
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3 * n + 1
+        count += 1
+    return count
+```
+
+```javascript
+function steps(n) {                // n >= 1
+  let count = 0;
+  while (n !== 1) {
+    n = (n % 2 === 0) ? n / 2 : 3 * n + 1;
+    count++;
+  }
+  return count;
+}
+```
+
+</CodeTabs>
+
+For $n = 6$ the sequence is 6, 3, 10, 5, 16, 8, 4, 2, 1. Is this method an algorithm according to the definition of the [first lesson](./01-algorithmic-thinking.mdx)? (Ignore integer overflow.)
+
+<ToSolution n="3.1" id="is-it-an-algorithm" />
+
+<span id="ex-specify"></span>**3.2. Specify.** Write a precondition and a postcondition for a method `int indexOfMin(int[] a)` that returns the position of the smallest element of an array. Your specification must say what happens when the array is empty and when the minimum appears more than once.
+
+<ToSolution n="3.2" id="specify" />
+
+## Case study and stress testing
+
+<span id="ex-find-the-counterexample"></span>**3.3. Find the counterexample.** This method tries to compute the maximum pairwise product of an array of non-negative integers (at least two elements) in linear time:
+
+<CodeTabs id="exercise-max-pairwise-counterexample">
+
+```java
+static long maxPairwise(int[] a) {
+    int i1 = 0;
+    for (int i = 0; i < a.length; i++)
+        if (a[i] > a[i1]) i1 = i;           // position of the largest
+    int i2 = 0;
+    for (int i = 0; i < a.length; i++)
+        if (i != i1 && a[i] > a[i2]) i2 = i; // position of the second largest
+    return (long) a[i1] * a[i2];
+}
+```
+
+```python
+def max_pairwise(a: list[int]) -> int:
+    i1 = 0
+    for i in range(len(a)):
+        if a[i] > a[i1]:
+            i1 = i                       # position of the largest
+    i2 = 0
+    for i in range(len(a)):
+        if i != i1 and a[i] > a[i2]:
+            i2 = i                       # position of the second largest
+    return a[i1] * a[i2]
+```
+
+```javascript
+function maxPairwise(a) {
+  let i1 = 0;
+  for (let i = 0; i < a.length; i++)
+    if (a[i] > a[i1]) i1 = i;           // position of the largest
+  let i2 = 0;
+  for (let i = 0; i < a.length; i++)
+    if (i !== i1 && a[i] > a[i2]) i2 = i; // position of the second largest
+  return a[i1] * a[i2];
+}
+```
+
+</CodeTabs>
+
+It passes many tests. Find the **smallest** input on which it fails, explain the bug, and fix it.
+
+<ToSolution n="3.3" id="find-the-counterexample" />
+
+## Data structures
+
+<span id="ex-choose-the-structure"></span>**3.4. Choose the structure.** For each task, choose a Java collection and give the cost of its main operation:
+
+- (a) The "undo" history of a text editor.
+- (b) A list of print jobs, served in order of arrival.
+- (c) Detecting whether a number has already appeared in a stream of millions of numbers.
+- (d) Counting how many times each word appears in a text, and printing the words in alphabetical order.
+- (e) Always attending first the pending task with the highest priority.
+
+<ToSolution n="3.4" id="choose-the-structure" />
+
+<span id="ex-emptying-a-list"></span>**3.5. Emptying a list.** An `ArrayList` contains $n$ elements. What is the cost of removing all of them with `n` calls to `remove(0)`? And with `n` calls to `remove(list.size() - 1)`? Why the difference?
+
+<ToSolution n="3.5" id="emptying-a-list" />
+
+***
+
+## Solutions
+
+<span id="sol-is-it-an-algorithm"></span>**3.1.** We **do not know**. The instructions are precise and each step is finite, but an algorithm must end for **every** valid input, and nobody has proved that this loop reaches 1 for every $n \ge 1$. This is the famous **Collatz conjecture**, open since 1937: it has been verified by computer for every $n$ up to $2^{71} \approx 2.4 \times 10^{21}$ (D. Barina, 2025), but not proved. So the method is a correct algorithm only if the conjecture is true.
+
+<ToStatement n="3.1" id="is-it-an-algorithm" />
+
+<span id="sol-specify"></span>**3.2.** One possible specification:
+
+- *Precondition:* `a` is not `null` and `a.length >= 1`. (Alternative: allow the empty array and return $-1$ for it. Either is acceptable, but the specification must say which.)
+- *Postcondition:* returns an index $k$ with $0 \le k \lt$ `a.length` such that `a[k] <= a[i]` for every $i$, and `a[k] < a[i]` for every $i \lt k$; that is, the **first** position of the minimum. The array is not modified.
+
+Without the last condition, two correct implementations could return different positions for the same input, and a test could not decide which is right.
+
+<ToStatement n="3.2" id="specify" />
+
+<span id="sol-find-the-counterexample"></span>**3.3.** The smallest failing input is `{9, 4}` (any array of size 2 whose largest element is at position 0 and is strictly larger than the other): it returns $9 \cdot 9 = 81$ instead of $36$. The second loop starts with `i2 = 0`, which is the position of the maximum itself. Since no element is larger than the maximum, `i2` never changes, and the method multiplies the maximum by itself. Fix: start `i2` at a position different from `i1`, for example `int i2 = (i1 == 0) ? 1 : 0;`. A stress test with random arrays of size 2 to 5 and values 0 to 9 finds this bug immediately; a test suite of "typical" arrays may never find it.
+
+<ToStatement n="3.3" id="find-the-counterexample" />
+
+<span id="sol-choose-the-structure"></span>**3.4.**
+- (a) A stack (`ArrayDeque` used with `push`/`pop`): $O(1)$ per operation.
+- (b) A queue (`ArrayDeque` used with `offer`/`poll`): $O(1)$.
+- (c) A `HashSet`: `add` and `contains` in $O(1)$ on average. A list would need $O(n)$ per check.
+- (d) A `TreeMap<String, Integer>`: each update is $O(\log n)$, and iterating over it gives the words in alphabetical order. (A `HashMap` followed by sorting the keys at the end is also valid.)
+- (e) A `PriorityQueue`: insertion and extraction of the maximum (with a suitable comparator) in $O(\log n)$.
+
+<ToStatement n="3.4" id="choose-the-structure" />
+
+<span id="sol-emptying-a-list"></span>**3.5.** With `remove(0)`, each call shifts all the remaining elements one position to the left: $(n-1) + (n-2) + \dots + 0 = \frac{n(n-1)}{2}$ moves, $O(n^2)$. With `remove(size() - 1)` nothing is shifted: $O(1)$ per call, $O(n)$ in total. An `ArrayList` is an array; only its end is cheap to modify. (An `ArrayDeque` would allow removing from either end in $O(1)$.)
+
+<ToStatement n="3.5" id="emptying-a-list" />

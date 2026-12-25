@@ -1,0 +1,192 @@
+---
+title: Counting and Basic Probability
+sidebar_label: Counting and Probability
+sidebar_position: 3
+tags: [Mathematics, Combinatorics, Permutations, Combinations, Probability, Expected Value]
+prerequisites:
+  - /concepts/mathematical-background/numbers-and-functions
+  - /concepts/mathematical-background/logic-and-sets
+description: "How many cases are there? Sequences, permutations, subsets and combinations, and the expected value used in the average case."
+---
+
+import FigCountingTree from './img/counting-tree.svg';
+
+# Counting and Basic Probability
+
+Two questions come up throughout the course. **How many possibilities are there?** decides whether we can try them all. **What happens on average?** says how an algorithm behaves with normal data, neither the best nor the worst. The first is answered by counting; the second, with a little probability.
+
+:::note What you will learn in this lesson
+- The product rule, from which almost everything else follows.
+- How many **sequences**, **permutations**, **subsets** and **combinations** there are.
+- What the **expected value** is, and how to add up averages.
+- How to use it to calculate the average case of a search.
+:::
+
+***
+
+## The product rule
+
+With 3 shirts and 2 pairs of trousers there are $3 \cdot 2 = 6$ ways of dressing: for each shirt, 2 options. If a decision has $a$ options and, whatever is chosen, the next one has $b$, together they have $a \cdot b$.
+
+If the options are **alternatives**, and only one of them is chosen, they are added: a menu with 4 meat and 3 fish dishes offers $4 + 3 = 7$ main courses. "And then" multiplies; "or" adds.
+
+A tree shows all the possibilities. Each level is a decision, and each leaf a complete result:
+
+<Figure caption="The orders of A, B and C. There are 3 options for the first position, 2 for the second and 1 for the last: 3 · 2 · 1 = 6 leaves.">
+  <FigCountingTree />
+</Figure>
+
+This is the tree that [backtracking](../10-backtracking/01-backtracking-scheme.mdx) explores.
+
+***
+
+## The four usual cases
+
+### Sequences: $k^n$
+
+Each of the $n$ positions has $k$ options, and they can be repeated. A PIN of 4 digits has $10^4 = 10{,}000$ possibilities; 8 bits, $2^8 = 256$.
+
+### Permutations: $n!$
+
+The orders of $n$ **different** elements. The first position has $n$ options, the next $n - 1$, and so on:
+
+$$
+n! = n \cdot (n - 1) \cdots 2 \cdot 1
+$$
+
+Visiting 10 cities in every possible order means trying $10! = 3{,}628{,}800$ routes. With 20, about $2.4 \times 10^{18}$: a computer that tried a billion per second would need 77 years.
+
+If only the first $k$ positions are filled, the product stops earlier: the podium of a race with 8 runners has $8 \cdot 7 \cdot 6 = 336$ possible results.
+
+### Subsets: $2^n$
+
+For each element there are two options: it is in the subset or it is not. A set of $n$ elements has $2 \cdot 2 \cdots 2 = 2^n$ subsets. These are the candidates of the [knapsack problem](../09-dynamic-programming/02-classic-problems.mdx): which objects do I take?
+
+### Combinations: $\binom{n}{k}$
+
+The ways of choosing $k$ elements out of $n$ **when the order does not matter**. If we choose 3 people out of 8 for a committee, we start from the 336 podiums of the race. But each group of 3 has been counted once for each of its orders, $3! = 6$ times, so there are $336 / 6 = 56$:
+
+$$
+\binom{n}{k} = \frac{n!}{k! \, (n - k)!}
+$$
+
+It is read "$n$ choose $k$". The most frequent case is the **pairs**, $k = 2$:
+
+$$
+\binom{n}{2} = \frac{n(n-1)}{2}
+$$
+
+This is the number of comparisons needed to compare all the elements with each other, and it explains why so many simple algorithms are quadratic.
+
+| Question | Does the order matter? | Can they be repeated? | Number | $n = 10$ |
+| :--- | :---: | :---: | :---: | ---: |
+| Sequences of $n$ bits | yes | yes | $2^n$ | 1,024 |
+| Orders of $n$ elements | yes | no | $n!$ | 3,628,800 |
+| Subsets of $n$ elements | no | no | $2^n$ | 1,024 |
+| Pairs of $n$ elements | no | no | $n(n-1)/2$ | 45 |
+
+<details>
+<summary>🧠 <strong>Checkpoint: Which one is it?</strong></summary>
+
+**Question:** 5 friends greet each other with a hug, once each pair. How many hugs? And in how many ways can they stand in a row for a photo?
+
+**Answer:** Pairs, without order: $5 \cdot 4 / 2 = 10$ hugs. Rows, with order: $5! = 120$.
+
+</details>
+
+***
+
+## Probability
+
+If all the results are equally likely, the **probability** of something is the number of favorable cases divided by the total number of cases. Getting an even number with a die: $3/6 = 1/2$.
+
+- It is always between 0 (impossible) and 1 (certain).
+- The probability that something does **not** happen is 1 minus the probability that it does.
+- If two events are **independent**, the probability that both happen is the product. Two sixes with two dice: $\frac{1}{6} \cdot \frac{1}{6} = \frac{1}{36}$.
+
+The second rule solves problems that look difficult. In a group of 23 people, what is the probability that two share a birthday? It is easier to calculate that **all are different**: the second person avoids the first with probability $364/365$, the third avoids both with $363/365$... The product of the 22 factors is about 0.493, so the probability of a coincidence is **0.507**, more than half. It is the same reason why a [hash table](../01-first-steps/05-hash-tables.mdx) has collisions long before it is full.
+
+***
+
+## Expected value: the average
+
+The **expected value** is the average that we would get by repeating an experiment many times. It is calculated by adding up each value multiplied by its probability. For a die:
+
+$$
+E = 1 \cdot \tfrac{1}{6} + 2 \cdot \tfrac{1}{6} + \dots + 6 \cdot \tfrac{1}{6} = \frac{21}{6} = 3.5
+$$
+
+It does not have to be a possible result: no die shows 3.5.
+
+### The average case of a search
+
+We look for a value in an array of $n$ elements, one by one, knowing that it is there. If it is at the first position, 1 comparison is needed; at the second, 2; at the last, $n$. If all the positions are equally likely, each has probability $1/n$:
+
+$$
+E = \sum_{i=1}^{n} i \cdot \frac{1}{n} = \frac{1}{n} \cdot \frac{n(n+1)}{2} = \frac{n + 1}{2}
+$$
+
+On average, half of the array. (The sum $1 + 2 + \dots + n$ is explained in the [next lesson](./04-sums-and-logarithms.mdx#arithmetic-series).)
+
+Notice what we had to **assume**: that all the positions are equally likely. An average case always depends on an assumption about the data, and changing it changes the result.
+
+### Averages can be added
+
+The average of a sum is the sum of the averages, **even when the parts depend on each other**. With 10 dice, the average total is $10 \cdot 3.5 = 35$, and there is no need to study the 60 million possible results.
+
+A less obvious example: $n$ people leave their coats and take one back at random. How many get their own, on average? Each one is right with probability $1/n$, so the total is $n \cdot \frac{1}{n} = 1$. **One**, whether there are 5 people or 5,000.
+
+### How long until it happens?
+
+If something happens with probability $p$ at each attempt, on average we have to wait $1/p$ attempts: 6 rolls until a six. This is how randomized algorithms are analyzed. If at least half of the choices are good, on average 2 attempts at most are enough to find one.
+
+***
+
+## Self-check
+
+Try to answer before opening each solution.
+
+<details>
+<summary><strong>1. Boards.</strong> In how many ways can 8 queens be placed on a chessboard, one in each row, if attacks are ignored? And if they also have to be in different columns?</summary>
+
+$8^8 = 16{,}777{,}216$, and $8! = 40{,}320$. A good formulation discards 99.8% of the cases before starting.
+
+</details>
+
+<details>
+<summary><strong>2. Subsets of a size.</strong> How many subsets of 2 elements does a set of 5 have? And of 3?</summary>
+
+10 in both cases. Choosing the 2 that enter is the same as choosing the 3 that stay out: $\binom{n}{k} = \binom{n}{n-k}$.
+
+</details>
+
+<details>
+<summary><strong>3. At least one.</strong> You roll a die 4 times. What is the probability of getting at least one six?</summary>
+
+One minus the probability of getting none: $1 - (5/6)^4 \approx 0.518$.
+
+</details>
+
+<details>
+<summary><strong>4. Average.</strong> An algorithm takes 10 ms in 90% of the cases and 500 ms in the others. What is its average time?</summary>
+
+$0.9 \cdot 10 + 0.1 \cdot 500 = 59$ ms. No execution takes 59 ms, and the few slow ones weigh more than all the fast ones together.
+
+</details>
+
+:::warning Common mistakes
+
+- **Counting the same thing twice.** If the order does not matter, divide by the number of orders.
+- **Multiplying probabilities of events that are not independent.**
+- **Confusing the average case with the best one**, or giving it without saying what has been assumed.
+
+:::
+
+***
+
+## Key ideas
+
+- Successive decisions **multiply**; alternatives **add**.
+- $2^n$ subsets, $n!$ orders and $\frac{n(n-1)}{2}$ pairs: recognizing them says in advance whether trying everything is possible.
+- The **expected value** is an average weighted by the probabilities, and averages can always be added.
+- Every average case rests on an **assumption** about the data.

@@ -1,0 +1,87 @@
+---
+title: "Exercises: Trees and Graphs"
+sidebar_label: Exercises
+sidebar_position: 6
+tags: [Exercises, Data Structures, Trees, Graphs]
+description: "Exercises with solutions on search trees, traversals, heaps, graph searches, union-find and choosing a data structure."
+---
+
+# Exercises: Trees and Graphs
+
+These exercises review the whole chapter. Most of them only need paper: the aim is to understand, not to program. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+
+***
+
+## Trees and heaps
+
+<span id="ex-insert-in-a-tree"></span>**2.1. Order of arrival.** Give an order for inserting the numbers from 1 to 7 in a search tree so that its height is 2. How many different heights are possible?
+
+<ToSolution n="2.1" id="insert-in-a-tree" />
+
+<span id="ex-three-traversals"></span>**2.2. Three traversals.** Insert 5, 2, 8, 1, 4 and 9, in this order, in an empty search tree. Write the values in pre-order, in-order and post-order. Which of the three comes out sorted, and why?
+
+<ToSolution n="2.2" id="three-traversals" />
+
+<span id="ex-build-a-heap"></span>**2.3. Follow a heap.** Insert 7, 4, 9, 2 and 5 in an empty heap, in this order, and write the array after each step. Then remove the smallest.
+
+<ToSolution n="2.3" id="build-a-heap" />
+
+<span id="ex-ten-largest"></span>**2.4. The ten largest.** A file has a billion numbers, too many to keep in memory. How do you find the **ten largest** with a heap, reading the file only once? Should the heap give the smallest or the largest?
+
+<ToSolution n="2.4" id="ten-largest" />
+
+## Graphs and groups
+
+<span id="ex-explore-a-graph"></span>**2.5. Two explorations.** A graph has the edges 0-1, 0-3, 1-2, 2-3, 3-4 and 4-5. Give the order of the visits from 0, breadth-first and depth-first, choosing always the smallest neighbor first. How far is 5?
+
+<ToSolution n="2.5" id="explore-a-graph" />
+
+<span id="ex-way-out-of-a-maze"></span>**2.6. The way out of a maze.** A maze is a grid of 20 × 30 cells, some of them walls, and each step goes to one of the four neighboring cells. Which graph is it? Which search finds the shortest way out, and how many cells does it visit at most?
+
+<ToSolution n="2.6" id="way-out-of-a-maze" />
+
+<span id="ex-count-components"></span>**2.7. Groups of friends.** There are 8 people and these friendships: 0-1, 2-3, 1-3, 4-5, 6-4, 0-2. How many groups are there? Which of the unions changes nothing?
+
+<ToSolution n="2.7" id="count-components" />
+
+## Choosing
+
+<span id="ex-choose-structures"></span>**2.8. Choose.** Which structure would you use to (a) check whether a user name is already taken; (b) print documents in the order in which they were sent; (c) find the next free appointment after a given time; (d) merge 20 sorted files into one?
+
+<ToSolution n="2.8" id="choose-structures" />
+
+***
+
+## Solutions
+
+<span id="sol-insert-in-a-tree"></span>**2.1.** First the middle, and then the middle of each half: 4, 2, 6, 1, 3, 5, 7. The minimum is 2, because 7 nodes fill exactly three levels, and the maximum is 6, in order. All the intermediate ones are possible: **5** heights.
+
+<ToStatement n="2.1" id="insert-in-a-tree" />
+
+<span id="sol-three-traversals"></span>**2.2.** The root is 5, with 2 (children 1 and 4) on its left and 8 (only a right child, 9) on its right. Pre-order: **5, 2, 1, 4, 8, 9**. In-order: **1, 2, 4, 5, 8, 9**. Post-order: **1, 4, 2, 9, 8, 5**. In-order is the sorted one: it visits all the smaller values (left), then the node, and then all the larger ones (right).
+
+<ToStatement n="2.2" id="three-traversals" />
+
+<span id="sol-build-a-heap"></span>**2.3.** [7]; [4, 7]; [4, 7, 9]; 2 goes up twice: [2, 4, 9, 7]; [2, 4, 9, 7, 5], because 5 is not smaller than its parent, 4. When removing 2, the last one, 5, goes to the root and is exchanged with 4: **[4, 5, 9, 7]**.
+
+<ToStatement n="2.3" id="build-a-heap" />
+
+<span id="sol-ten-largest"></span>**2.4.** Keep a heap with the ten largest numbers **so far**. The one that matters is the **smallest** of them, because it is the first to leave: so it is a **min-heap**. For each new number, compare it with the smallest of the heap; if it is larger, remove the smallest and add the new one. The heap never has more than 10 elements, so each number costs only a few steps.
+
+<ToStatement n="2.4" id="ten-largest" />
+
+<span id="sol-explore-a-graph"></span>**2.5.** Breadth-first: **0, 1, 3, 2, 4, 5**. Depth-first: **0, 1, 2, 3, 4, 5**. Node 5 is at distance **3**, by 0-3-4-5. The depth-first search reaches it by a path of 5 edges: it finds **a** path, not the shortest.
+
+<ToStatement n="2.5" id="explore-a-graph" />
+
+<span id="sol-way-out-of-a-maze"></span>**2.6.** Each free cell is a **node**, and there is an **edge** between two free cells that share a side. All the steps cost the same, so **breadth-first search** finds the shortest way. It visits each cell at most once: **600** at most. There is no need to build the adjacency lists: the neighbors of a cell are calculated from its row and its column.
+
+<ToStatement n="2.6" id="way-out-of-a-maze" />
+
+<span id="sol-count-components"></span>**2.7.** The unions leave the groups `{0, 1, 2, 3}`, `{4, 5, 6}` and `{7}`: **3** groups. The last one, 0-2, changes nothing, because both were already together: 8 elements minus 5 useful unions, 3.
+
+<ToStatement n="2.7" id="count-components" />
+
+<span id="sol-choose-structures"></span>**2.8.** (a) A **set**, based on a hash table. (b) A **queue**. (c) A **balanced search tree** with the free times, because we need the next one in order. (d) A **heap** with the first pending element of each file: remove the smallest and add the next one from the same file. The heap never has more than 20 elements.
+
+<ToStatement n="2.8" id="choose-structures" />

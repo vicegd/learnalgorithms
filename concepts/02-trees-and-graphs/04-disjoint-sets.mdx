@@ -1,0 +1,217 @@
+---
+title: "Disjoint Sets: Union-Find"
+sidebar_label: Disjoint Sets
+sidebar_position: 4
+tags: [Data Structures, Union-Find, Disjoint Sets, Connected Components]
+prerequisites:
+  - /concepts/trees-and-graphs/trees
+  - /concepts/trees-and-graphs/graphs
+description: "How to keep elements in groups that only merge, and answer almost instantly whether two of them are in the same group."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigUnionFind from './img/union-find.svg';
+
+# Disjoint Sets: Union-Find
+
+Friends of friends form groups. Each time two people meet, their groups become one. At any moment we want to know: are Ana and Luis in the same group? The structure for this, called **union-find**, takes a dozen lines, and it is one of the most elegant examples of how a small change of representation makes a program enormously faster.
+
+:::note What you will learn in this lesson
+- What problem union-find solves.
+- How to represent a group with a tree that points **upwards**.
+- Two improvements that keep the trees almost flat.
+- What it is used for in the course.
+:::
+
+---
+
+## Two operations
+
+We have `n` elements, numbered from 0 to `n - 1`. At the beginning, each one is alone in its group.
+
+- `union(a, b)` merges the groups of `a` and `b`.
+- `find(a)` returns the **representative** of the group of `a`: one of its elements, the same for all of them.
+
+Two elements are in the same group when they have the same representative. Groups only merge: they are never split.
+
+A direct solution is to write down the group of each element. `find` is immediate, but `union` has to go through all the elements to change the ones of a group: it is linear.
+
+---
+
+## Trees that point upwards
+
+The idea is to keep each group as a tree in which each node only knows its **parent**. The root, which is its own parent, is the representative. A single array, `parent`, is enough.
+
+- `find(a)` goes up from `a` to the root.
+- `union(a, b)` looks for the two roots and hangs one from the other. It changes **one** position of the array.
+
+<Figure caption="Two groups, with representatives 0 and 4, and the result of union(3, 5): the root of the smaller group hangs from the root of the larger one.">
+  <FigUnionFind />
+</Figure>
+
+The danger is known from [search trees](./01-trees.mdx): if the trees become long, like a list, going up is slow. Two very simple improvements avoid it:
+
+1. **Union by size:** always hang the **smaller** group from the larger one. The element that is deepest goes down one level only when its group at least doubles, so the height is at most logarithmic.
+2. **Path compression:** while going up, leave the nodes we pass closer to the root, so that the next search is shorter.
+
+<CodeTabs id="union-find">
+
+```java showLineNumbers
+class UnionFind {
+    private final int[] parent, size;
+
+    UnionFind(int n) {
+        parent = new int[n];
+        size = new int[n];
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;    // each element, alone in its group
+            size[i] = 1;
+        }
+    }
+
+    int find(int a) {
+        while (parent[a] != a) {
+            parent[a] = parent[parent[a]];    // closer to the root
+            a = parent[a];
+        }
+        return a;
+    }
+
+    // returns false if they were already in the same group
+    boolean union(int a, int b) {
+        int rootA = find(a), rootB = find(b);
+        if (rootA == rootB) return false;
+        if (size[rootA] < size[rootB]) {
+            int t = rootA;
+            rootA = rootB;
+            rootB = t;
+        }
+        parent[rootB] = rootA;    // the smaller one hangs from the larger one
+        size[rootA] += size[rootB];
+        return true;
+    }
+}
+```
+
+```python showLineNumbers
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))    # each element, alone in its group
+        self.size = [1] * n
+
+    def find(self, a):
+        while self.parent[a] != a:
+            self.parent[a] = self.parent[self.parent[a]]    # closer to the root
+            a = self.parent[a]
+        return a
+
+    # returns False if they were already in the same group
+    def union(self, a, b):
+        root_a, root_b = self.find(a), self.find(b)
+        if root_a == root_b:
+            return False
+        if self.size[root_a] < self.size[root_b]:
+            root_a, root_b = root_b, root_a
+        self.parent[root_b] = root_a    # the smaller one hangs from the larger one
+        self.size[root_a] += self.size[root_b]
+        return True
+```
+
+```javascript showLineNumbers
+class UnionFind {
+  constructor(n) {
+    this.parent = Array.from({length: n}, (_, i) => i);    // each element, alone in its group
+    this.size = new Array(n).fill(1);
+  }
+
+  find(a) {
+    while (this.parent[a] !== a) {
+      this.parent[a] = this.parent[this.parent[a]];    // closer to the root
+      a = this.parent[a];
+    }
+    return a;
+  }
+
+  // returns false if they were already in the same group
+  union(a, b) {
+    let rootA = this.find(a), rootB = this.find(b);
+    if (rootA === rootB) return false;
+    if (this.size[rootA] < this.size[rootB])
+      [rootA, rootB] = [rootB, rootA];
+    this.parent[rootB] = rootA;    // the smaller one hangs from the larger one
+    this.size[rootA] += this.size[rootB];
+    return true;
+  }
+}
+```
+
+</CodeTabs>
+
+With both improvements, the average cost of each operation is **practically constant**. In theory it grows with the number of elements, but so slowly that it never goes above 4 for any amount of data that could exist.
+
+<Origin who="Robert E. Tarjan" year="1975" title="Efficiency of a good but not linear set union algorithm" venue="Journal of the ACM 22(2):215–225" url="https://doi.org/10.1145/321879.321884">
+  The analysis that proved how little the cost grows when the two improvements are combined.
+</Origin>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Hanging the wrong node</strong></summary>
+
+  **Question:** Why does `union(a, b)` not simply write `parent[a] = b`?
+
+  **Answer:** If `a` is not a root, it already has a parent, and changing it would separate `a` from the rest of its group. Only the **roots** can be hung from another node.
+
+</details>
+
+---
+
+## What it is used for
+
+- **Cycles in a graph.** If we add edges one by one and `union` returns `false`, the two ends were already connected: the new edge closes a cycle. This is the question that [Kruskal's algorithm](../08-greedy-algorithms/02-classic-problems.mdx) asks for each edge when it builds a minimum spanning tree.
+- **Connected components** of a graph to which edges are added.
+- **Regions of an image:** neighboring pixels of the same color end up in the same group.
+- **Mazes:** knock down random walls, but only between cells that are not yet connected.
+
+If the graph is complete from the start and never changes, a [search](./03-graphs.mdx) is enough. Union-find is better when the connections arrive **little by little**.
+
+:::warning Common mistakes
+
+- **Comparing parents instead of representatives.** Two elements of the same group can have different parents: compare `find(a)` and `find(b)`.
+- **Trying to separate groups.** This structure cannot undo a union.
+
+:::
+
+<RepoCode files={['datastructures/disjointsets/UnionFind.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Count.</strong> There are 10 elements, and 6 calls to <code>union</code> return <code>true</code>. How many groups are left?</summary>
+
+4. Each successful union reduces the number of groups by one: $10 - 6$.
+
+</details>
+
+<details>
+<summary><strong>2. Height.</strong> With union by size and without compression, what is the largest possible height for a group of 1,000 elements?</summary>
+
+9. Each additional level needs a group at least twice as large, and $2^9 = 512 \le 1000 \lt 2^{10}$.
+
+</details>
+
+<details>
+<summary><strong>3. Edges.</strong> In a graph with 5 nodes the edges 0-1, 2-3, 1-2, 0-3 and 3-4 are added. Which one closes a cycle?</summary>
+
+0-3: at that moment, 0, 1, 2 and 3 already are in the same group.
+
+</details>
+
+---
+
+## Key ideas
+
+- **Union-find** keeps groups that merge, and says whether two elements are together.
+- Each group is a tree that points **upwards**; the root is the representative.
+- **Union by size** and **path compression** make both operations practically constant.
+- It detects cycles when the edges of a graph arrive one by one.

@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
+import {currentPage} from '../data/movedPages.js';
 
 const STORAGE_KEY = 'learnalgorithms:completed-lessons:v1';
 const DAYS_KEY = 'learnalgorithms:study-days:v1';
@@ -52,7 +53,7 @@ export function readCompletedSet() {
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.map(normalizePermalink).filter(Boolean));
+    return new Set(parsed.map(normalizePermalink).filter(Boolean).map(currentPage));
   } catch {
     return new Set();
   }

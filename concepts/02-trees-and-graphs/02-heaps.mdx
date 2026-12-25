@@ -1,0 +1,290 @@
+---
+title: Heaps and Priority Queues
+sidebar_label: Heaps
+sidebar_position: 2
+tags: [Data Structures, Heap, Priority Queue]
+prerequisites:
+  - /concepts/trees-and-graphs/trees
+  - /concepts/first-steps/stacks-and-queues
+description: "A priority queue always gives the smallest element first. A heap does it with a tree stored in an array, moving elements along a single path."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigHeapArray from './img/heap-array.svg';
+
+# Heaps and Priority Queues
+
+In an emergency room, patients are not seen in the order in which they arrive, but by how urgent they are. A **priority queue** works in the same way: elements enter in any order, and the one that leaves is always the **smallest** (or the largest, depending on what "urgent" means). Many algorithms of the course need exactly this: at each step, the cheapest edge, the most promising state, the task that ends first.
+
+:::note What you will learn in this lesson
+- What a **priority queue** offers.
+- What a **heap** is, and how a tree fits in an array without references.
+- How elements go up and down to repair the heap.
+- Which algorithms are built on it.
+:::
+
+---
+
+## Two simple solutions, neither good
+
+- **Unsorted array:** adding is constant, but finding the smallest means looking at all the elements.
+- **Sorted array:** the smallest is always at hand, but adding means moving elements to make room.
+
+In both, one of the two operations is linear. The mistake of the first is not knowing anything about the order; the mistake of the second is knowing **too much**. To know which element is the smallest, we do not need to have all the others sorted.
+
+---
+
+## The heap: just enough order
+
+A **heap** is a binary tree with two rules:
+
+1. **Order:** each node is smaller than or equal to its children. Therefore, the smallest element is at the **root**.
+2. **Shape:** all the levels are full, except perhaps the last one, which is filled from left to right.
+
+Nothing is said about two brothers: either can be the smaller one. That freedom is what makes the heap cheap to maintain.
+
+### A tree without arrows
+
+Thanks to the second rule, the nodes can be written in an array level by level, without gaps. There is no need for references, because the positions are calculated. For the node at position $i$:
+
+- its children are at $2i + 1$ and $2i + 2$;
+- its parent is at $(i - 1) / 2$, with integer division.
+
+<Figure caption="The same heap as a tree and as an array. The children of position 1 (value 5) are at positions 3 and 4 (values 9 and 6). The array is not sorted, and it does not need to be.">
+  <FigHeapArray />
+</Figure>
+
+---
+
+## Adding and removing
+
+**To add**, write the element in the first free position, at the end of the array, which keeps the shape. If it is smaller than its parent, exchange them, and repeat: the element **goes up** until its parent is not larger.
+
+**To remove the smallest**, take the root and put the **last** element in its place, which keeps the shape again. If it is larger than one of its children, exchange it with the **smaller** child, and repeat: the element **goes down** until it fits.
+
+<CodeTabs id="min-heap">
+
+```java showLineNumbers
+class MinHeap {
+    private List<Integer> items = new ArrayList<>();
+
+    boolean isEmpty() { return items.isEmpty(); }
+
+    void add(int value) {
+        items.add(value);
+        int i = items.size() - 1;
+        while (i > 0 && items.get(i) < items.get((i - 1) / 2)) {
+            swap(i, (i - 1) / 2);    // go up
+            i = (i - 1) / 2;
+        }
+    }
+
+    // removes and returns the smallest element; the heap must not be empty
+    int removeMin() {
+        int min = items.get(0);
+        int last = items.remove(items.size() - 1);
+        if (!items.isEmpty()) {
+            items.set(0, last);
+            goDown(0);
+        }
+        return min;
+    }
+
+    private void goDown(int i) {
+        while (true) {
+            int smallest = i;
+            for (int child = 2 * i + 1; child <= 2 * i + 2; child++)
+                if (child < items.size() && items.get(child) < items.get(smallest))
+                    smallest = child;
+            if (smallest == i) return;    // it is in its place
+            swap(i, smallest);
+            i = smallest;
+        }
+    }
+
+    private void swap(int i, int j) {
+        int t = items.get(i);
+        items.set(i, items.get(j));
+        items.set(j, t);
+    }
+}
+```
+
+```python showLineNumbers
+class MinHeap:
+    def __init__(self):
+        self.items = []
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+    def add(self, value):
+        self.items.append(value)
+        i = len(self.items) - 1
+        while i > 0 and self.items[i] < self.items[(i - 1) // 2]:
+            self._swap(i, (i - 1) // 2)    # go up
+            i = (i - 1) // 2
+
+    # removes and returns the smallest element; the heap must not be empty
+    def remove_min(self):
+        smallest = self.items[0]
+        last = self.items.pop()
+        if self.items:
+            self.items[0] = last
+            self._go_down(0)
+        return smallest
+
+    def _go_down(self, i):
+        while True:
+            smallest = i
+            for child in (2 * i + 1, 2 * i + 2):
+                if child < len(self.items) and self.items[child] < self.items[smallest]:
+                    smallest = child
+            if smallest == i:
+                return    # it is in its place
+            self._swap(i, smallest)
+            i = smallest
+
+    def _swap(self, i, j):
+        self.items[i], self.items[j] = self.items[j], self.items[i]
+```
+
+```javascript showLineNumbers
+class MinHeap {
+  items = [];
+
+  isEmpty() { return this.items.length === 0; }
+
+  add(value) {
+    this.items.push(value);
+    let i = this.items.length - 1;
+    while (i > 0 && this.items[i] < this.items[(i - 1) >> 1]) {
+      this.swap(i, (i - 1) >> 1);    // go up (>> 1 is an integer division by 2)
+      i = (i - 1) >> 1;
+    }
+  }
+
+  // removes and returns the smallest element; the heap must not be empty
+  removeMin() {
+    const min = this.items[0];
+    const last = this.items.pop();
+    if (this.items.length > 0) {
+      this.items[0] = last;
+      this.goDown(0);
+    }
+    return min;
+  }
+
+  goDown(i) {
+    while (true) {
+      let smallest = i;
+      for (let child = 2 * i + 1; child <= 2 * i + 2; child++)
+        if (child < this.items.length && this.items[child] < this.items[smallest])
+          smallest = child;
+      if (smallest === i) return;    // it is in its place
+      this.swap(i, smallest);
+      i = smallest;
+    }
+  }
+
+  swap(i, j) {
+    [this.items[i], this.items[j]] = [this.items[j], this.items[i]];
+  }
+}
+```
+
+</CodeTabs>
+
+Adding 1 to the heap of the figure, and then removing the smallest:
+
+| Step | Array |
+| :--- | :--- |
+| Start | 2, 5, 3, 9, 6, 8 |
+| Write 1 at the end, position 6 | 2, 5, **3**, 9, 6, 8, **1** |
+| 1 is smaller than its parent, 3: up | **2**, 5, **1**, 9, 6, 8, 3 |
+| 1 is smaller than its parent, 2: up | **1**, 5, 2, 9, 6, 8, 3 |
+| Remove 1: the last element, 3, goes to the root | **3**, 5, **2**, 9, 6, 8 |
+| The smaller child of 3 is 2: down | 2, 5, **3**, 9, 6, 8 |
+
+An element only moves along **one path** between the root and a leaf. As the tree is always full, that path is short: with a million elements, 20 levels.
+
+| Operation | Unsorted array | Sorted array | Heap |
+| :--- | :--- | :--- | :--- |
+| Add | constant, amortized | linear | logarithmic |
+| See the smallest | linear | constant | constant |
+| Remove the smallest | linear | constant, if it is at the end | logarithmic |
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Why the smaller child?</strong></summary>
+
+  **Question:** When an element goes down, it is exchanged with the **smaller** of its children. What would go wrong with the other one?
+
+  **Answer:** The child that goes up becomes the parent of its brother. If it were the larger of the two, it would have a smaller child, which breaks the order rule.
+
+</details>
+
+---
+
+## What it is used for
+
+- **[Greedy algorithms](../08-greedy-algorithms/01-greedy-method.mdx)** that repeatedly take the cheapest option.
+- **[Branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx)**, which keeps the pending states in a priority queue and explores the most promising one.
+- **Shortest paths** in a map, with Dijkstra's algorithm.
+- **Sorting:** adding `n` elements and removing them one by one returns them in order. This is *Heapsort*.
+- **The `k` largest of many:** keep a heap with only the best `k`, and replace its smallest when a larger one arrives.
+
+:::info In your language
+| | Priority queue | The first to leave |
+| :--- | :--- | :--- |
+| **Java** | `PriorityQueue` | the smallest |
+| **Python** | `heapq`, functions on a list | the smallest |
+| **JavaScript** | none: use a class like the one above | |
+| **C++** | `std::priority_queue` | the **largest** |
+| **C#** | `PriorityQueue<TElement, TPriority>` | the smallest priority |
+
+To take out the largest first where the smallest is the default, reverse the comparison, or store the numbers with their sign changed.
+:::
+
+:::warning Common mistakes
+
+- **Expecting the array of a heap to be sorted.** Only the first position is guaranteed.
+- **Searching for any other element.** A heap is no better than an unsorted array for that.
+- **Changing the priority of an element that is inside** without repairing the heap.
+
+:::
+
+<RepoCode files={['datastructures/heaps/MinHeap.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Is it a heap?</strong> Check <code>[1, 4, 2, 7, 3, 5]</code>.</summary>
+
+No. The children of position 1 (value 4) are at positions 3 and 4, with values 7 and 3, and 3 is smaller than 4.
+
+</details>
+
+<details>
+<summary><strong>2. Largest.</strong> Where can the largest element of a heap be?</summary>
+
+In any leaf, that is, anywhere in the second half of the array. It cannot have children, because they would have to be larger or equal.
+
+</details>
+
+<details>
+<summary><strong>3. Top 10.</strong> How would you find the 10 largest of a billion numbers that do not fit in memory?</summary>
+
+With a heap of 10 elements, with the smallest at the root. For each number, if it is larger than the root, it replaces it. Only 10 numbers are in memory at any time.
+
+</details>
+
+---
+
+## Key ideas
+
+- A **priority queue** gives the smallest element first; a **heap** is the usual way to build it.
+- Each node is smaller than or equal to its children, and nothing more: **just enough order**.
+- The tree is stored in an **array**, with positions that are calculated.
+- Adding and removing move one element along **one path**: they are logarithmic.

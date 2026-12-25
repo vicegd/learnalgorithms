@@ -30,6 +30,7 @@ const withoutSvg = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '<svg></svg>');
 for (const file of htmlFiles(DIR)) {
   const page = '/' + path.relative(DIR, file).replace(/\\/g, '/').replace(/(index)?\.html$/, '');
   const raw = fs.readFileSync(file, 'utf8');
+  if (/<meta http-equiv="refresh"/.test(raw)) continue; // redirect of an old address
   const html = withoutSvg(raw.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, ''));
   const report = (msg) => problems.push(`${page}: ${msg}`);
 

@@ -12,53 +12,80 @@ const CHAPTERS = [
   {
     accentClass: styles.accentTeal,
     icon: <Icon name="layers" size={30} />,
-    eyebrow: 'Part 0 · Chapter 0',
-    title: 'Before You Start',
+    eyebrow: 'Part 0 · Chapter 1',
+    title: 'First Steps',
     topics: [
-      { label: "Reading code", to: '/concepts/before-you-start/reading-code' },
-      { label: "Recursion", to: '/concepts/before-you-start/recursion' },
-      { label: "Arrays and lists", to: '/concepts/before-you-start/arrays-and-linked-lists' },
-      { label: "Stacks and queues", to: '/concepts/before-you-start/stacks-and-queues' },
-      { label: "Hash tables", to: '/concepts/before-you-start/hash-tables' },
-      { label: "Trees", to: '/concepts/before-you-start/trees' },
-      { label: "Heaps", to: '/concepts/before-you-start/heaps' },
-      { label: "Graphs", to: '/concepts/before-you-start/graphs' },
-      { label: "Union-find", to: '/concepts/before-you-start/disjoint-sets' },
-      { label: "Choosing a structure", to: '/concepts/before-you-start/choosing-a-structure' },
-      { label: "Summary", to: '/concepts/before-you-start/summary' },
-      { label: "Exercises", to: '/concepts/before-you-start/exercises' },
-      { label: "References", to: '/concepts/before-you-start/references' },
+      { label: "Reading code", to: '/concepts/first-steps/reading-code' },
+      { label: "Recursion", to: '/concepts/first-steps/recursion' },
+      { label: "Arrays and lists", to: '/concepts/first-steps/arrays-and-linked-lists' },
+      { label: "Stacks and queues", to: '/concepts/first-steps/stacks-and-queues' },
+      { label: "Hash tables", to: '/concepts/first-steps/hash-tables' },
+      { label: "Summary", to: '/concepts/first-steps/summary' },
+      { label: "Exercises", to: '/concepts/first-steps/exercises' },
+      { label: "References", to: '/concepts/first-steps/references' },
     ],
-    cta: '13 lessons',
-    to: '/concepts/before-you-start',
+    cta: '8 lessons',
+    to: '/concepts/first-steps',
+  },
+  {
+    accentClass: styles.accentTeal,
+    icon: <Icon name="tree" size={30} />,
+    eyebrow: 'Part 0 · Chapter 2',
+    title: 'Trees and Graphs',
+    topics: [
+      { label: "Trees", to: '/concepts/trees-and-graphs/trees' },
+      { label: "Heaps", to: '/concepts/trees-and-graphs/heaps' },
+      { label: "Graphs", to: '/concepts/trees-and-graphs/graphs' },
+      { label: "Union-find", to: '/concepts/trees-and-graphs/disjoint-sets' },
+      { label: "Choosing a structure", to: '/concepts/trees-and-graphs/choosing-a-structure' },
+      { label: "Summary", to: '/concepts/trees-and-graphs/summary' },
+      { label: "Exercises", to: '/concepts/trees-and-graphs/exercises' },
+      { label: "References", to: '/concepts/trees-and-graphs/references' },
+    ],
+    cta: '8 lessons',
+    to: '/concepts/trees-and-graphs',
   },
   {
     accentClass: styles.accentPurple,
     icon: <Icon name="bulb" size={30} />,
-    eyebrow: 'Part I · Chapter 1',
+    eyebrow: 'Part I · Chapter 3',
     title: 'Principles of Algorithmics',
     topics: [
       { label: "Algorithmic thinking", to: '/concepts/principles-of-algorithmics/algorithmic-thinking' },
       { label: "Pairwise product", to: '/concepts/principles-of-algorithmics/case-study-pairwise' },
       { label: "Data structures in Java", to: '/concepts/principles-of-algorithmics/data-structures' },
-      { label: "Measuring efficiency", to: '/concepts/principles-of-algorithmics/measuring-efficiency' },
-      { label: "Complexity analysis", to: '/concepts/principles-of-algorithmics/complexity-analysis' },
-      { label: "Big O", to: '/concepts/principles-of-algorithmics/asymptotic-notation' },
-      { label: "Growth rates", to: '/concepts/principles-of-algorithmics/growth-rates' },
-      { label: "Loops", to: '/concepts/principles-of-algorithmics/complexity-of-loops' },
-      { label: "Searching", to: '/concepts/principles-of-algorithmics/searching-case-studies' },
       { label: "Summary", to: '/concepts/principles-of-algorithmics/summary' },
       { label: "Exercises", to: '/concepts/principles-of-algorithmics/exercises' },
       { label: "Proofs", to: '/concepts/principles-of-algorithmics/proofs' },
       { label: "References", to: '/concepts/principles-of-algorithmics/references' },
     ],
-    cta: '13 lessons',
+    cta: '7 lessons',
     to: '/concepts/principles-of-algorithmics',
+  },
+  {
+    accentClass: styles.accentPurple,
+    icon: <Icon name="gauge" size={30} />,
+    eyebrow: 'Part I · Chapter 4',
+    title: 'Analysis of Algorithms',
+    topics: [
+      { label: "Measuring efficiency", to: '/concepts/analysis-of-algorithms/measuring-efficiency' },
+      { label: "Complexity analysis", to: '/concepts/analysis-of-algorithms/complexity-analysis' },
+      { label: "Big O", to: '/concepts/analysis-of-algorithms/asymptotic-notation' },
+      { label: "Growth rates", to: '/concepts/analysis-of-algorithms/growth-rates' },
+      { label: "Loops", to: '/concepts/analysis-of-algorithms/complexity-of-loops' },
+      { label: "Searching", to: '/concepts/analysis-of-algorithms/searching-case-studies' },
+      { label: "Summary", to: '/concepts/analysis-of-algorithms/summary' },
+      { label: "Exercises", to: '/concepts/analysis-of-algorithms/exercises' },
+      { label: "Proofs", to: '/concepts/analysis-of-algorithms/proofs' },
+      { label: "References", to: '/concepts/analysis-of-algorithms/references' },
+    ],
+    cta: '10 lessons',
+    to: '/concepts/analysis-of-algorithms',
   },
   {
     accentClass: styles.accentBlue,
     icon: <Icon name="bars" size={30} />,
-    eyebrow: 'Part II · Chapter 2',
+    eyebrow: 'Part II · Chapter 5',
     title: 'Sorting',
     topics: [
       { label: "The sorting problem", to: '/concepts/sorting/the-sorting-problem' },
@@ -79,7 +106,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="hammer" size={30} />,
-    eyebrow: 'Part III · Chapter 3',
+    eyebrow: 'Part III · Chapter 6',
     title: 'Brute Force',
     topics: [
       { label: "Brute force", to: '/concepts/brute-force/brute-force-and-exhaustive-search' },
@@ -96,7 +123,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="split" size={30} />,
-    eyebrow: 'Part III · Chapter 4',
+    eyebrow: 'Part III · Chapter 7',
     title: 'Divide and Conquer',
     topics: [
       { label: "The scheme", to: '/concepts/divide-and-conquer/divide-and-conquer-scheme' },
@@ -119,7 +146,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="coin" size={30} />,
-    eyebrow: 'Part III · Chapter 5',
+    eyebrow: 'Part III · Chapter 8',
     title: 'Greedy Algorithms',
     topics: [
       { label: "The greedy method", to: '/concepts/greedy-algorithms/greedy-method' },
@@ -139,7 +166,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="grid" size={30} />,
-    eyebrow: 'Part III · Chapter 6',
+    eyebrow: 'Part III · Chapter 9',
     title: 'Dynamic Programming',
     topics: [
       { label: "The method", to: '/concepts/dynamic-programming/dynamic-programming-method' },
@@ -159,7 +186,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="tree" size={30} />,
-    eyebrow: 'Part III · Chapter 7',
+    eyebrow: 'Part III · Chapter 10',
     title: 'Backtracking',
     topics: [
       { label: "The scheme", to: '/concepts/backtracking/backtracking-scheme' },
@@ -180,7 +207,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="target" size={30} />,
-    eyebrow: 'Part III · Chapter 8',
+    eyebrow: 'Part III · Chapter 11',
     title: 'Branch and Bound',
     topics: [
       { label: "The scheme", to: '/concepts/branch-and-bound/branch-and-bound-scheme' },
@@ -201,7 +228,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentGreen,
     icon: <Icon name="signpost" size={30} />,
-    eyebrow: 'Part III · Chapter 9',
+    eyebrow: 'Part III · Chapter 12',
     title: 'Choosing a Technique',
     topics: [
       { label: "One problem, six techniques", to: '/concepts/synthesis/choosing-a-technique#one-problem-six-techniques-the-01-knapsack' },
@@ -215,7 +242,7 @@ const CHAPTERS = [
   {
     accentClass: styles.accentOrange,
     icon: <Icon name="cpu" size={30} />,
-    eyebrow: 'Part IV · Chapter 10',
+    eyebrow: 'Part IV · Chapter 13',
     title: 'Parallel Algorithms',
     topics: [
       { label: "Concurrency and parallelism", to: '/concepts/parallel-algorithms/parallel-algorithms' },

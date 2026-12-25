@@ -222,7 +222,7 @@ export default function BenchmarkPage() {
               <h2 className={styles.cardTitle}>1. Isolated Sandbox: JavaScript vs. WebAssembly (WASM)</h2>
               <p className={styles.cardHint}>
                 Executes naive recursive <code>fib(n)</code> (exponential <code>O(φ<sup>n</sup>)</code> workload, up to <code>n = 46</code>, the largest Fibonacci number that fits in a signed 32-bit integer) inside an isolated same-origin Web Worker with a 30 s watchdog, comparing JavaScript against an embedded 60-byte <code>.wasm</code> binary.{' '}
-                <Link to="/concepts/principles-of-algorithmics/measuring-efficiency">Chapter 1 →</Link>
+                <Link to="/concepts/analysis-of-algorithms/measuring-efficiency">Chapter 4 →</Link>
               </p>
             </div>
           </div>
@@ -310,7 +310,7 @@ export default function BenchmarkPage() {
               <h2 className={styles.cardTitle}>2. Multi-Core Parallelism (HPC) vs. Amdahl’s Law</h2>
               <p className={styles.cardHint}>
                 Counts prime numbers up to <code>N</code> in parallel across <code>1..{cores}</code> concurrent Web Workers (detected <strong>{cores}</strong> logical CPU cores on this device) and compares empirical speedup <code>S(p)</code> and efficiency <code>E(p)</code> with Amdahl’s Law.{' '}
-                <Link to="/concepts/parallel-algorithms/parallel-performance">Chapter 10 →</Link>
+                <Link to="/concepts/parallel-algorithms/parallel-performance">Chapter 13 →</Link>
               </p>
             </div>
           </div>

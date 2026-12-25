@@ -1,0 +1,240 @@
+---
+title: Graphs and How to Explore Them
+sidebar_label: Graphs
+sidebar_position: 3
+tags: [Data Structures, Graph, Breadth-First Search, Depth-First Search]
+prerequisites:
+  - /concepts/first-steps/stacks-and-queues
+  - /concepts/first-steps/recursion
+description: "What a graph is, how to store it, and the two basic ways to explore it: level by level with a queue, or in depth with recursion."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigGraphRepresentations from './img/graph-representations.svg';
+import FigExploration from './img/exploration.svg';
+
+# Graphs and How to Explore Them
+
+Cities joined by roads, people who know each other, web pages with links, tasks that depend on other tasks. They seem to have nothing in common, but they are all **things** and **connections between them**. That is a **graph**, and an algorithm written for graphs works for all of them at once.
+
+:::note What you will learn in this lesson
+- The vocabulary of graphs.
+- The two ways of storing one, and how to choose.
+- How to visit every node: **breadth-first**, with a queue, and **depth-first**, with recursion.
+- Why the breadth-first search finds the shortest paths.
+:::
+
+---
+
+## Vocabulary
+
+A graph has **nodes** (or *vertices*) and **edges** that join pairs of them. Two nodes joined by an edge are **neighbors**.
+
+- **Undirected** or **directed:** friendship goes both ways; a link from one page to another does not.
+- **Weighted:** each edge has a number, such as the kilometers of a road.
+- A **path** is a sequence of edges that leads from one node to another. A **cycle** is a path that returns to its start without repeating edges.
+- A graph is **connected** if there is a path between any two nodes.
+
+A [tree](./01-trees.mdx) is a particular case: a connected graph without cycles.
+
+---
+
+## Storing a graph
+
+<Figure caption="The same graph stored in two ways. The matrix has a cell for each pair of nodes; the lists keep only the neighbors that exist.">
+  <FigGraphRepresentations />
+</Figure>
+
+- **Adjacency matrix:** a table in which the cell of row $u$ and column $v$ says whether there is an edge, or its weight.
+- **Adjacency lists:** for each node, the list of its neighbors.
+
+| | Matrix | Lists |
+| :--- | :--- | :--- |
+| Memory, with $n$ nodes and $m$ edges | $n^2$ cells | proportional to $n + m$ |
+| Are $u$ and $v$ neighbors? | constant | go through the list of $u$ |
+| Go through the neighbors of $u$ | $n$ cells, although there may be few | only the ones that exist |
+
+Most real graphs are **sparse**: each node has few neighbors. In a social network with a million people, the matrix would have a **trillion** cells, almost all of them empty. Use lists unless the graph is small or almost every pair is joined.
+
+---
+
+## Two ways to explore
+
+To visit all the nodes that can be reached from one, the rule is always the same: from each visited node, look at its neighbors. Since there may be cycles, we **mark** the nodes already seen, so as not to go round forever. The two classic searches differ only in the order in which pending nodes are attended to.
+
+<Figure caption="The two searches from node 0; the numbers in small print give the order of the visits. Breadth-first goes level by level; depth-first follows one path as far as it can, and then goes back.">
+  <FigExploration />
+</Figure>
+
+### Breadth-first: like a wave
+
+**BFS** (*breadth-first search*) visits first the neighbors, then the neighbors of the neighbors, and so on. The pending nodes wait in a [queue](../01-first-steps/04-stacks-and-queues.mdx): the first to be discovered is the first to be attended to.
+
+Nodes are therefore reached in order of **distance**. The first time we see a node, it has been by a path with the fewest possible edges:
+
+<CodeTabs id="bfs-distances">
+
+```java showLineNumbers
+// graph[u] has the neighbors of u; returns -1 for the nodes not reached
+int[] distances(int[][] graph, int start) {
+    int[] distance = new int[graph.length];
+    Arrays.fill(distance, -1);    // -1: not seen yet
+    distance[start] = 0;
+    Queue<Integer> pending = new ArrayDeque<>();
+    pending.add(start);
+    while (!pending.isEmpty()) {
+        int u = pending.poll();
+        for (int v : graph[u])
+            if (distance[v] == -1) {
+                distance[v] = distance[u] + 1;
+                pending.add(v);
+            }
+    }
+    return distance;
+}
+```
+
+```python showLineNumbers
+from collections import deque
+
+# graph[u] has the neighbors of u; returns -1 for the nodes not reached
+def distances(graph: list[list[int]], start: int) -> list[int]:
+    distance = [-1] * len(graph)    # -1: not seen yet
+    distance[start] = 0
+    pending = deque([start])
+    while pending:
+        u = pending.popleft()
+        for v in graph[u]:
+            if distance[v] == -1:
+                distance[v] = distance[u] + 1
+                pending.append(v)
+    return distance
+```
+
+```javascript showLineNumbers
+// graph[u] has the neighbors of u; returns -1 for the nodes not reached
+function distances(graph, start) {
+  const distance = new Array(graph.length).fill(-1);    // -1: not seen yet
+  distance[start] = 0;
+  const pending = [start];
+  for (let next = 0; next < pending.length; next++) {    // a queue: we only move forward
+    const u = pending[next];
+    for (const v of graph[u])
+      if (distance[v] === -1) {
+        distance[v] = distance[u] + 1;
+        pending.push(v);
+      }
+  }
+  return distance;
+}
+```
+
+</CodeTabs>
+
+### Depth-first: like a maze
+
+**DFS** (*depth-first search*) goes from a node to one of its neighbors, from there to another, and only goes back when it finds nothing new. It is how you would explore a maze. The recursion does all the work, because the [call stack](../01-first-steps/02-recursion.mdx) remembers the way back:
+
+<CodeTabs id="dfs-order">
+
+```java showLineNumbers
+// adds to `order` the nodes that can be reached from u and were not visited
+void visit(int[][] graph, int u, boolean[] visited, List<Integer> order) {
+    visited[u] = true;
+    order.add(u);
+    for (int v : graph[u])
+        if (!visited[v])
+            visit(graph, v, visited, order);
+}
+```
+
+```python showLineNumbers
+# adds to `order` the nodes that can be reached from u and were not visited
+def visit(graph: list[list[int]], u: int, visited: list[bool], order: list[int]) -> None:
+    visited[u] = True
+    order.append(u)
+    for v in graph[u]:
+        if not visited[v]:
+            visit(graph, v, visited, order)
+```
+
+```javascript showLineNumbers
+// adds to `order` the nodes that can be reached from u and were not visited
+function visit(graph, u, visited, order) {
+  visited[u] = true;
+  order.push(u);
+  for (const v of graph[u])
+    if (!visited[v])
+      visit(graph, v, visited, order);
+}
+```
+
+</CodeTabs>
+
+### Cost and choice
+
+Both searches visit each node once and look at each edge at most twice, once from each end. With adjacency lists the cost is proportional to $n + m$: the least possible for a search that has to look at everything.
+
+| Use... | when you want... |
+| :--- | :--- |
+| **BFS** | the path with the fewest edges, or everything within a certain distance |
+| **DFS** | to try complete paths, detect cycles, or order tasks that depend on others |
+
+With **weights**, the path with the fewest edges may not be the cheapest: that needs Dijkstra's algorithm, which is a BFS with a [priority queue](./02-heaps.mdx) instead of a queue.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Without marks</strong></summary>
+
+  **Question:** What would happen in a graph with two nodes joined to each other if `visit` did not mark the visited nodes?
+
+  **Answer:** It would go from 0 to 1, from 1 to 0, from 0 to 1..., until the call stack overflows. In a **tree** the marks are not necessary, because it has no cycles, as long as we never go back to the parent.
+
+</details>
+
+### Graphs that are never stored
+
+In many problems nobody gives us the graph. The nodes are the **situations** of a puzzle and the edges are its **moves**: the neighbors are calculated when they are needed. [Backtracking](../10-backtracking/01-backtracking-scheme.mdx) is a depth-first search in one of these *implicit* graphs, and [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) explores them in other orders.
+
+:::warning Common mistakes
+
+- **Marking a node when it leaves the queue** instead of when it enters: it can be added many times.
+- **Forgetting the other direction.** In an undirected graph, each edge goes in two lists.
+- **Assuming that the graph is connected.** A search from one node may not reach all the others: repeat it from each node not visited.
+
+:::
+
+<RepoCode files={['datastructures/graphs/GraphSearch.java']} />
+
+---
+
+## Self-check
+
+<details>
+<summary><strong>1. Edges.</strong> How many edges can an undirected graph with 6 nodes have, at most?</summary>
+
+$6 \cdot 5 / 2 = 15$: each of the 6 nodes with the other 5, and each pair counted once.
+
+</details>
+
+<details>
+<summary><strong>2. Pieces.</strong> How do you count the separate pieces (*connected components*) of a graph?</summary>
+
+Go through the nodes; each time one is not visited, add 1 and start a search from it, which marks its whole piece.
+
+</details>
+
+<details>
+<summary><strong>3. The path.</strong> The function <code>distances</code> says how far each node is, but not the way. What would you add?</summary>
+
+Another array, `previous`: when discovering `v` from `u`, save `previous[v] = u`. Following it from the destination to the start gives the path backwards.
+
+</details>
+
+---
+
+## Key ideas
+
+- A **graph** is a set of nodes and the edges that join them. It models almost anything with connections.
+- **Adjacency lists** are the usual choice; the matrix, for small or very dense graphs.
+- **BFS** uses a queue and finds the paths with the fewest edges; **DFS** uses recursion and follows each path to its end.
+- **Mark** the nodes when you discover them.

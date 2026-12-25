@@ -267,8 +267,10 @@ const RULES = [
   ['sums-and-logarithms', 'sigma'],
   ['induction', 'stairs'],
   // chapters
-  ['before-you-start', 'layers'],
+  ['first-steps', 'layers'],
+  ['trees-and-graphs', 'tree'],
   ['principles-of-algorithmics', 'bulb'],
+  ['analysis-of-algorithms', 'gauge'],
   ['sorting', 'bars'],
   ['mathematical-background', 'sigma'],
   ['synthesis', 'signpost'],
@@ -284,8 +286,10 @@ export function iconForUrl(url = '', fallback = 'book') {
 
 /* One accent color per group of chapters, matching the home page cards. */
 const ACCENTS = [
-  ['before-you-start', '#0d9488'],
+  ['first-steps', '#0d9488'],
+  ['trees-and-graphs', '#0d9488'],
   ['principles-of-algorithmics', '#8b5cf6'],
+  ['analysis-of-algorithms', '#8b5cf6'],
   ['/sorting', '#3b82f6'],
   ['brute-force', '#2e8555'],
   ['divide-and-conquer', '#2e8555'],

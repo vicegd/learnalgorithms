@@ -1,6 +1,6 @@
 /**
  * Short chapter overview videos hosted on YouTube.
- * Keyed by chapter slug (without the /concepts/ prefix) for all 11 chapters.
+ * Keyed by chapter slug (without the /concepts/ prefix) (the chapters of Part 0 and the analysis chapter have none yet).
  *
  * Set `youtube` to a YouTube URL (e.g. "https://youtu.be/..." or "https://www.youtube.com/watch?v=...")
  * or a bare 11-character video ID once published.

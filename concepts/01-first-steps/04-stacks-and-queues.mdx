@@ -1,0 +1,343 @@
+---
+title: Stacks, Queues and Deques
+sidebar_position: 4
+tags: [Data Structures, Stack, Queue, Deque]
+prerequisites:
+  - /concepts/first-steps/arrays-and-linked-lists
+description: "Stacks, queues and deques: what each one guarantees, how to build them on an array, what their operations cost, and which problems they solve."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigStackQueue from './img/stack-queue.svg';
+import FigCircularQueue from './img/circular-queue.svg';
+
+# Stacks, Queues and Deques
+
+An array lets you read any position at any time. Many problems need less than that: only the element that arrived **last**, or only the one that has been waiting **longest**. A structure that offers just those operations is easier to reason about, and it can make each of them very fast.
+
+:::note What you will learn in this lesson
+- What a **stack**, a **queue** and a **deque** guarantee, whatever the programming language.
+- How to build them on an array, and why a queue needs a small trick.
+- What each operation costs.
+- How to recognize the problems that ask for each one.
+:::
+
+---
+
+## Two rules for leaving
+
+Three elements arrive in the order A, B, C. Which one leaves first?
+
+- In a **stack**, C: the last to arrive. Think of a pile of plates. This rule is called **LIFO** (*last in, first out*).
+- In a **queue**, A: the first to arrive. Think of the line at a bakery. This rule is called **FIFO** (*first in, first out*).
+
+<Figure caption="A, B and C arrive in that order. The highlighted element is the only one that can leave: the newest in a stack, the oldest in a queue.">
+  <FigStackQueue />
+</Figure>
+
+Each one has three basic operations:
+
+| | Add | Remove | Look without removing |
+| :--- | :--- | :--- | :--- |
+| **Stack** | `push`: on the top | `pop`: from the top | `peek`: the top |
+| **Queue** | `enqueue`: at the back | `dequeue`: from the front | `front`: the front |
+
+Nothing here says how the elements are stored. This is a description of **behavior**, called an *abstract data type*. The way of storing them is a separate decision, and there may be several good ones.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Follow the operations</strong></summary>
+
+  **Question:** Starting from an empty structure: add 1, add 2, remove, add 3, add 4, remove, remove. What comes out of a stack? And of a queue?
+
+  **Answer:** The stack gives **2, 4, 3**, and 1 is still inside. The queue gives **1, 2, 3**, and 4 is still inside.
+
+</details>
+
+---
+
+## Building a stack
+
+An array and a counter are enough. The counter `size` says how many elements there are, so the top is at position `size - 1`:
+
+- `push` writes at position `size` and adds 1 to the counter;
+- `pop` subtracts 1 from the counter and returns the element at that position.
+
+No other element moves, so both operations take the same time with ten elements or with ten million: their cost is **constant**. When the array is full, its contents are copied to one twice as large. That copy is slow, but it is needed so rarely that the average cost of each `push` is still constant.
+
+### A problem for a stack: balanced brackets
+
+In `{[()]}` every bracket is closed in the right order; in `(]` or `([)]` it is not. How can a program check it?
+
+When a closing bracket appears, it must match the **most recent** one that is still open. "Most recent" is the signal: that is what the top of a stack holds.
+
+1. Read the text from left to right.
+2. If the character opens a bracket, push it.
+3. If it closes one, pop the top and check that they match. If the stack was empty or they do not match, the text is wrong.
+4. At the end the stack must be empty: otherwise, some bracket was never closed.
+
+<CodeTabs id="balanced-brackets">
+
+```java showLineNumbers
+boolean isBalanced(String text) {
+    String opening = "([{", closing = ")]}";
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char c : text.toCharArray()) {
+        if (opening.indexOf(c) >= 0)
+            stack.push(c);
+        else if (closing.indexOf(c) >= 0) {
+            if (stack.isEmpty()) return false;    // nothing to close
+            char last = stack.pop();
+            if (opening.indexOf(last) != closing.indexOf(c)) return false;
+        }
+    }
+    return stack.isEmpty();    // was everything closed?
+}
+```
+
+```python showLineNumbers
+def is_balanced(text: str) -> bool:
+    opening, closing = "([{", ")]}"
+    stack = []
+    for c in text:
+        if c in opening:
+            stack.append(c)
+        elif c in closing:
+            if not stack:
+                return False    # nothing to close
+            last = stack.pop()
+            if opening.index(last) != closing.index(c):
+                return False
+    return not stack    # was everything closed?
+```
+
+```javascript showLineNumbers
+function isBalanced(text) {
+  const opening = '([{', closing = ')]}';
+  const stack = [];
+  for (const c of text) {
+    if (opening.includes(c))
+      stack.push(c);
+    else if (closing.includes(c)) {
+      if (stack.length === 0) return false;    // nothing to close
+      const last = stack.pop();
+      if (opening.indexOf(last) !== closing.indexOf(c)) return false;
+    }
+  }
+  return stack.length === 0;    // was everything closed?
+}
+```
+
+</CodeTabs>
+
+This is how the program checks `([)]`, which has as many opening as closing brackets and is still wrong:
+
+| Character | Action | Stack (top on the right) |
+| :---: | :--- | :--- |
+| `(` | push | `(` |
+| `[` | push | `( [` |
+| `)` | pop `[`: it does not match `)` | **not balanced** |
+
+Each character is pushed and popped at most once, so the work grows in proportion to the length of the text.
+
+---
+
+## Building a queue
+
+With an array, a queue is harder than a stack, because elements enter at one end and leave at the other. If removing the front meant shifting all the others one position to the left, each `dequeue` would be slower the longer the queue is.
+
+The solution is to **move the front, not the elements**. We keep the position of the front, `head`, and the number of elements, `size`. Removing an element only advances `head`. The positions left free at the start are reused: after the last position comes the first one again, as on a clock. This is a **circular array**.
+
+<Figure caption="A queue in an array of four positions. After 10 and 20 leave, 50 and 60 take their places at the start of the array: the queue is now 30, 40, 50, 60, and no element has moved.">
+  <FigCircularQueue />
+</Figure>
+
+The remainder of the division, `%`, does the jump: with 4 positions, the one after 3 is `(3 + 1) % 4 = 0`.
+
+<CodeTabs id="circular-queue">
+
+```java showLineNumbers
+class CircularQueue {
+    private int[] items = new int[4];
+    private int head = 0, size = 0;
+
+    void enqueue(int value) {
+        if (size == items.length) grow();
+        items[(head + size) % items.length] = value;
+        size++;
+    }
+
+    int dequeue() {
+        if (size == 0) throw new IllegalStateException("empty queue");
+        int value = items[head];
+        head = (head + 1) % items.length;
+        size--;
+        return value;
+    }
+
+    private void grow() {
+        int[] larger = new int[2 * items.length];
+        for (int i = 0; i < size; i++)
+            larger[i] = items[(head + i) % items.length];
+        items = larger;
+        head = 0;
+    }
+}
+```
+
+```python showLineNumbers
+class CircularQueue:
+    def __init__(self):
+        self.items = [None] * 4
+        self.head = 0
+        self.size = 0
+
+    def enqueue(self, value):
+        if self.size == len(self.items):
+            self._grow()
+        self.items[(self.head + self.size) % len(self.items)] = value
+        self.size += 1
+
+    def dequeue(self):
+        if self.size == 0:
+            raise IndexError("empty queue")
+        value = self.items[self.head]
+        self.head = (self.head + 1) % len(self.items)
+        self.size -= 1
+        return value
+
+    def _grow(self):
+        larger = [None] * (2 * len(self.items))
+        for i in range(self.size):
+            larger[i] = self.items[(self.head + i) % len(self.items)]
+        self.items = larger
+        self.head = 0
+```
+
+```javascript showLineNumbers
+class CircularQueue {
+  items = new Array(4);
+  head = 0;
+  size = 0;
+
+  enqueue(value) {
+    if (this.size === this.items.length) this.grow();
+    this.items[(this.head + this.size) % this.items.length] = value;
+    this.size++;
+  }
+
+  dequeue() {
+    if (this.size === 0) throw new Error('empty queue');
+    const value = this.items[this.head];
+    this.head = (this.head + 1) % this.items.length;
+    this.size--;
+    return value;
+  }
+
+  grow() {
+    const larger = new Array(2 * this.items.length);
+    for (let i = 0; i < this.size; i++)
+      larger[i] = this.items[(this.head + i) % this.items.length];
+    this.items = larger;
+    this.head = 0;
+  }
+}
+```
+
+</CodeTabs>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Why not copy the array as it is?</strong></summary>
+
+  **Question:** When the array grows, `grow` copies the elements starting from `head`. What would go wrong if it copied each one to the same position?
+
+  **Answer:** In the last row of the figure the array is 50, 60, 30, 40, with the front at position 2. Copied as it is to an array of 8, the queue would continue after 40 at position 4, which is empty: 50 and 60 would be lost.
+
+</details>
+
+---
+
+## Deques: both ends
+
+A **deque** (*double-ended queue*, pronounced "deck") adds and removes at **both** ends. The circular array also works for it: to add at the front, `head` goes one position back. A deque can therefore do the job of a stack or of a queue.
+
+---
+
+## The cost of the operations
+
+| Operation | Stack | Queue | Deque |
+| :--- | :--- | :--- | :--- |
+| Add an element | constant on average | constant on average | constant on average, at both ends |
+| Remove an element | constant | constant | constant, at both ends |
+| Look at the next one to leave | constant | constant | constant |
+| Search for a value | proportional to the size | proportional to the size | proportional to the size |
+
+"On average" is there because of the occasional copy to a larger array.
+
+---
+
+## Which one does my problem need?
+
+| The problem talks about... | Structure | Examples |
+| :--- | :--- | :--- |
+| the most recent, going back, nesting | Stack | undo in an editor, brackets, the calls between functions, exploring a maze in depth |
+| waiting turns, order of arrival, nearest first | Queue | print jobs, requests to a server, exploring a graph level by level |
+| both ends | Deque | a history that forgets its oldest entries |
+| the most **urgent**, not the oldest | None of these: a priority queue | a hospital emergency room |
+
+:::info In your language
+You will rarely have to write these structures: use the ones your language provides.
+
+| | Stack | Queue |
+| :--- | :--- | :--- |
+| **Java** | `ArrayDeque`: `push`, `pop` | `ArrayDeque`: `add`, `poll` |
+| **Python** | `list`: `append`, `pop` | `collections.deque`: `append`, `popleft` |
+| **JavaScript** | `Array`: `push`, `pop` | none: `shift` on an `Array` can be slow when it is long, so write a queue like the one above |
+| **C++** | `std::stack` | `std::queue` |
+| **C#** | `Stack<T>` | `Queue<T>` |
+:::
+
+:::warning Common mistakes
+
+- **Removing from an empty structure.** Always check first, as `isBalanced` does.
+- **Using a list as a queue** by removing its first element: in most languages all the others move, and a fast program becomes slow without any visible error.
+- **Forgetting the check at the end.** `((` never fails while it is read; only the elements left in the stack reveal the problem.
+
+:::
+
+<RepoCode files={['datastructures/queues/BalancedBrackets.java', 'datastructures/queues/CircularQueue.java']} />
+
+---
+
+## Self-check
+
+Try them before opening the answers.
+
+<details>
+<summary><strong>1. Reverse.</strong> You push the letters of a word on a stack, one by one, and then pop them all. What do you get?</summary>
+
+The word backwards. With a queue you would get the same word.
+
+</details>
+
+<details>
+<summary><strong>2. Positions.</strong> A circular array has 8 positions, `head` is 6 and `size` is 5. Which positions are in use, and where will the next element go?</summary>
+
+Positions 6, 7, 0, 1 and 2. The next one goes to $(6 + 5) \bmod 8 = 3$.
+
+</details>
+
+<details>
+<summary><strong>3. Two stacks.</strong> How can you make a queue with two stacks?</summary>
+
+Push the new elements on the first stack. To remove one, pop from the second; if it is empty, first move all the elements of the first stack to it, which reverses their order. Each element is moved only once, so the average cost is still constant.
+
+</details>
+
+---
+
+## Key ideas
+
+- A **stack** gives back the most recent element (LIFO); a **queue**, the oldest (FIFO); a **deque** works at both ends.
+- They describe **behavior**. An array is enough to build them, and the circular array avoids moving elements.
+- Adding and removing cost constant time, on average, however many elements there are.
+- The words of the problem point to the structure: "most recent" to a stack, "order of arrival" to a queue.

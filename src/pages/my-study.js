@@ -298,17 +298,17 @@ function progressSummary(data, concepts) {
 function useProgressBadge(data, concepts) {
   const [badge, setBadge] = useState(null);
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     const summary = progressSummary(data, concepts);
     if (summary.completedLessons.length === 0) {
       setBadge(null);
       return undefined;
     }
     createProgressBadge(summary)
-      .then((b) => !cancelled && setBadge({badge: b, svg: renderBadgeSvg(b), mastered: summary.masteredChapters}))
+      .then((b) => !canceled && setBadge({badge: b, svg: renderBadgeSvg(b), mastered: summary.masteredChapters}))
       .catch(() => null);
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [data, concepts]);
   return badge;

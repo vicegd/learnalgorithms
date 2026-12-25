@@ -56,9 +56,9 @@ export const ALGORITHMS = [
     average: 'O(n)',
     worst: 'O(n)',
     space: 'O(1)',
-    props: ['In-place', 'Optimal'],
+    props: ['In-place'],
     notes: 'Works on unsorted arrays.',
-    lessonUrl: '/concepts/principles-of-algorithmics/searching-case-studies',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies',
     codeUrl: `${JAVA_REPO}/foundation`,
   },
   {
@@ -69,20 +69,20 @@ export const ALGORITHMS = [
     average: 'O(n)',
     worst: 'O(n)',
     space: 'O(1)',
-    props: ['In-place', 'Optimal'],
+    props: ['In-place'],
     notes: 'Eliminates the bounds check inside the loop.',
-    lessonUrl: '/concepts/principles-of-algorithmics/searching-case-studies#sequential-search-with-a-sentinel',
+    lessonUrl: '/concepts/analysis-of-algorithms/searching-case-studies#sequential-search-with-a-sentinel',
     codeUrl: `${JAVA_REPO}/foundation`,
   },
   {
     id: 'naive-string',
     name: 'Naive String Matching',
     paradigm: 'Brute Force',
-    best: 'O(n)',
+    best: 'O(m)',
     average: 'O(n + m)',
     worst: 'O(n · m)',
     space: 'O(1)',
-    props: ['In-place', 'Optimal'],
+    props: ['In-place'],
     notes: 'Brute-force pattern search of length m in text of length n.',
     lessonUrl: '/concepts/brute-force/brute-force-and-exhaustive-search#example-naive-string-matching',
     codeUrl: `${JAVA_REPO}/foundation`,
@@ -106,12 +106,12 @@ export const ALGORITHMS = [
     id: 'bubble-sort',
     name: 'Bubble Sort',
     paradigm: 'Sorting',
-    best: 'O(n)',
+    best: 'O(n²)',
     average: 'O(n²)',
     worst: 'O(n²)',
     space: 'O(1)',
     props: ['Stable', 'In-place'],
-    notes: 'O(n) best case with early-exit flag.',
+    notes: 'Always makes n(n − 1)/2 comparisons; the sentinel version stops early.',
     lessonUrl: '/concepts/sorting/bubble-sort',
     codeUrl: `${JAVA_REPO}/sorting`,
   },
@@ -124,7 +124,7 @@ export const ALGORITHMS = [
     worst: 'O(n²)',
     space: 'O(1)',
     props: ['Stable', 'In-place'],
-    notes: 'Tracks the last swap index to skip already-sorted suffixes.',
+    notes: 'Stops as soon as a pass makes no exchange: linear on sorted data.',
     lessonUrl: '/concepts/sorting/bubble-sort#bubble-sort-with-a-sentinel',
     codeUrl: `${JAVA_REPO}/sorting`,
   },
@@ -216,7 +216,7 @@ export const ALGORITHMS = [
     average: 'O(log n)',
     worst: 'O(log n)',
     space: 'O(1)',
-    props: ['In-place', 'Optimal'],
+    props: ['In-place'],
     notes: 'Requires a sorted array; iterative uses O(1) space.',
     lessonUrl: '/concepts/divide-and-conquer/numbers-and-searches#sequential-and-binary-search',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -229,7 +229,7 @@ export const ALGORITHMS = [
     average: 'O(n)',
     worst: 'O(n)',
     space: 'O(log n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Splits array in half recursively; O(log n) call stack.',
     lessonUrl: '/concepts/divide-and-conquer/divide-and-conquer-scheme#a-first-example-three-ways-of-summing-a-vector',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -242,7 +242,7 @@ export const ALGORITHMS = [
     average: 'O(2^n)',
     worst: 'O(2^n)',
     space: 'O(n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'The tight bound is Θ(φ^n) ⊂ O(1.62^n); exponential because the same subproblems are solved again and again.',
     lessonUrl: '/concepts/divide-and-conquer/numbers-and-searches#the-fibonacci-numbers',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -255,7 +255,7 @@ export const ALGORITHMS = [
     average: 'O(log b)',
     worst: 'O(log b)',
     space: 'O(1)',
-    props: ['In-place', 'Optimal'],
+    props: ['In-place'],
     notes: 'Computes gcd(a, b) via repeated modulo reduction.',
     lessonUrl: '/concepts/divide-and-conquer/numbers-and-searches#euclids-algorithm',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -268,7 +268,7 @@ export const ALGORITHMS = [
     average: 'O(2^n)',
     worst: 'O(2^n)',
     space: 'O(n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Minimum 2^n - 1 moves; classic subtraction recurrence T(n) = 2T(n-1) + 1.',
     lessonUrl: '/concepts/divide-and-conquer/classic-problems#the-towers-of-hanoi',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -281,7 +281,7 @@ export const ALGORITHMS = [
     average: 'O(n^1.585)',
     worst: 'O(n^1.585)',
     space: 'O(n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Multiplies n-digit integers with 3 recursive calls instead of 4.',
     lessonUrl: '/concepts/divide-and-conquer/classic-problems#multiplication-of-large-integers',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -294,7 +294,7 @@ export const ALGORITHMS = [
     average: 'O(n²)',
     worst: 'O(n²)',
     space: 'O(n²)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Builds a round-robin schedule for n = 2^k players; optimal for output size.',
     lessonUrl: '/concepts/divide-and-conquer/classic-problems#the-tennis-tournament',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -307,21 +307,21 @@ export const ALGORITHMS = [
     average: 'O(n²)',
     worst: 'O(n²)',
     space: 'O(n²)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Tiles a 2^k × 2^k board (n = 2^k) minus one square in 4 quadrants.',
     lessonUrl: '/concepts/divide-and-conquer/classic-problems#the-tromino-puzzle',
     codeUrl: `${JAVA_REPO}/divideconquer`,
   },
   {
     id: 'majority-element',
-    name: 'Majority Element (D&C)',
+    name: 'Majority Element (Sorting)',
     paradigm: 'Divide & Conquer',
     best: 'O(n log n)',
     average: 'O(n log n)',
     worst: 'O(n log n)',
     space: 'O(log n)',
-    props: ['Optimal'],
-    notes: 'Finds an element appearing > n/2 times by halving and counting.',
+    props: [],
+    notes: 'Sorts and counts the central element, the only candidate.',
     lessonUrl: '/concepts/divide-and-conquer/majority-mode-and-median#the-majority-element',
     codeUrl: `${JAVA_REPO}/divideconquer`,
   },
@@ -333,7 +333,7 @@ export const ALGORITHMS = [
     average: 'O(n log n)',
     worst: 'O(n log n)',
     space: 'O(log n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Improves over O(n²) brute force by sorting or partitioning.',
     lessonUrl: '/concepts/divide-and-conquer/majority-mode-and-median#the-mode',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -346,7 +346,7 @@ export const ALGORITHMS = [
     average: 'O(n)',
     worst: 'O(n²)',
     space: 'O(log n)',
-    props: ['In-place', 'Optimal'],
+    props: ['In-place'],
     notes: 'Finds the k-th smallest element without sorting the whole array.',
     lessonUrl: '/concepts/divide-and-conquer/majority-mode-and-median#the-median',
     codeUrl: `${JAVA_REPO}/divideconquer`,
@@ -467,7 +467,7 @@ export const ALGORITHMS = [
     average: 'O(n)',
     worst: 'O(n)',
     space: 'O(n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Eliminates redundant calls; space can be reduced to O(1).',
     lessonUrl: '/concepts/dynamic-programming/dynamic-programming-method#fibonacci-with-a-table',
     codeUrl: `${JAVA_REPO}/dynamic`,
@@ -480,7 +480,7 @@ export const ALGORITHMS = [
     average: 'O(n · k)',
     worst: 'O(n · k)',
     space: 'O(n · k)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Avoids exponential recursion by filling Pascal’s triangle bottom-up.',
     lessonUrl: '/concepts/dynamic-programming/classic-problems#combinations',
     codeUrl: `${JAVA_REPO}/dynamic`,
@@ -505,9 +505,9 @@ export const ALGORITHMS = [
     best: 'O(n · A)',
     average: 'O(n · A)',
     worst: 'O(n · A)',
-    space: 'O(A)',
+    space: 'O(n · A)',
     props: ['Optimal'],
-    notes: 'Optimal for arbitrary coin systems where Greedy can fail.',
+    notes: 'Correct for any coin system, unlike greedy. Memory can be reduced to O(A).',
     lessonUrl: '/concepts/dynamic-programming/classic-problems#the-problem-of-the-change',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
@@ -515,9 +515,9 @@ export const ALGORITHMS = [
     id: 'river-travel-dp',
     name: 'Cheaper Travel on the River',
     paradigm: 'Dynamic Programming',
-    best: 'O(n²)',
-    average: 'O(n²)',
-    worst: 'O(n²)',
+    best: 'O(n³)',
+    average: 'O(n³)',
+    worst: 'O(n³)',
     space: 'O(n²)',
     props: ['Optimal'],
     notes: 'All-pairs minimum cost along a DAG of river piers.',
@@ -560,7 +560,7 @@ export const ALGORITHMS = [
     average: 'O(n!)',
     worst: 'O(n!)',
     space: 'O(n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Explores all n! orderings using a state vector and visited flags.',
     lessonUrl: '/concepts/backtracking/classic-problems#permutations',
     codeUrl: `${JAVA_REPO}/backtracking`,
@@ -573,7 +573,7 @@ export const ALGORITHMS = [
     average: 'O(2^n)',
     worst: 'O(2^n)',
     space: 'O(n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Prunes branches when current sum exceeds target or remaining sum is insufficient.',
     lessonUrl: '/concepts/backtracking/classic-problems#subset-sum',
     codeUrl: `${JAVA_REPO}/backtracking`,
@@ -586,8 +586,8 @@ export const ALGORITHMS = [
     average: 'O(n!)',
     worst: 'O(n!)',
     space: 'O(n)',
-    props: ['Optimal'],
-    notes: 'Prunes invalid column/diagonal placements in O(1) per step.',
+    props: [],
+    notes: 'Prunes invalid row/diagonal placements in O(1) per step.',
     lessonUrl: '/concepts/backtracking/classic-problems#n-queens',
     codeUrl: `${JAVA_REPO}/backtracking`,
   },
@@ -599,7 +599,7 @@ export const ALGORITHMS = [
     average: 'O(8^(n²))',
     worst: 'O(8^(n²))',
     space: 'O(n²)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Finds one or all tours; Warnsdorff ordering dramatically speeds up first solution.',
     lessonUrl: '/concepts/backtracking/classic-problems#knights-tour',
     codeUrl: `${JAVA_REPO}/backtracking`,
@@ -608,11 +608,11 @@ export const ALGORITHMS = [
     id: 'graph-coloring-bt',
     name: 'Graph Coloring (Backtracking)',
     paradigm: 'Backtracking',
-    best: 'O(m^V)',
-    average: 'O(m^V)',
-    worst: 'O(m^V)',
+    best: 'O(V)',
+    average: 'O(V · m^V)',
+    worst: 'O(V · m^V)',
     space: 'O(V)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Finds exact k-coloring or chromatic number with m available colors.',
     lessonUrl: '/concepts/backtracking/classic-problems#graph-coloring',
     codeUrl: `${JAVA_REPO}/backtracking`,
@@ -638,7 +638,7 @@ export const ALGORITHMS = [
     average: 'O(9^k)',
     worst: 'O(9^k)',
     space: 'O(k)',
-    props: ['Optimal'],
+    props: [],
     notes: 'k empty cells; row/column/box constraints prune almost all invalid branches.',
     lessonUrl: '/concepts/backtracking/classic-problems#sudoku',
     codeUrl: `${JAVA_REPO}/backtracking`,
@@ -654,7 +654,7 @@ export const ALGORITHMS = [
     worst: 'O(n!)',
     space: 'O(n!)',
     props: ['Optimal'],
-    notes: 'Best-first search using row-minimum lower bounds.',
+    notes: 'Best-first search; bound: cost so far + minimum of each free column.',
     lessonUrl: '/concepts/branch-and-bound/classic-problems#task-assignment',
     codeUrl: `${JAVA_REPO}/branchandbound`,
   },
@@ -707,7 +707,7 @@ export const ALGORITHMS = [
     average: 'O(n / p + log n)',
     worst: 'O(n / p + log n)',
     space: 'O(log n)',
-    props: ['Optimal'],
+    props: [],
     notes: 'Work W(n) = O(n), Span D(n) = O(log n) using sequential threshold.',
     lessonUrl: '/concepts/parallel-algorithms/fork-join-framework#example-2-summing-the-elements-of-an-array',
     codeUrl: `${JAVA_REPO}/parallel`,
@@ -747,7 +747,7 @@ function complexityTier(expr) {
   if (s.includes('2^n') || s.includes('n!') || s.includes('^k') || s.includes('^v') || s.includes('8^(')) {
     return styles.tierExp;
   }
-  if (s.includes('n²') || s.includes('^2') || s.includes('n · m') || s.includes('n · w') || s.includes('n · a') || s.includes('n · k') || s.includes('^1.')) {
+  if (s.includes('n²') || s.includes('n³') || s.includes('^2') || s.includes('n · m') || s.includes('n · w') || s.includes('n · a') || s.includes('n · k') || s.includes('^1.')) {
     return styles.tierSlow;
   }
   if (s.includes('log n') && !s.includes('n log n')) return styles.tierFast;
@@ -762,13 +762,14 @@ function complexityRank(expr) {
   if (s === 'o(1)') return 1;
   if (s === 'o(d)' || s.includes('log b') || (s.includes('log n') && !s.includes('n log n') && !s.includes('/ p'))) return 2;
   if (s.includes('n / p')) return 3;
-  if (s === 'o(n)' || s === 'o(k)') return 4;
+  if (s === 'o(n)' || s === 'o(k)' || s === 'o(m)') return 4;
   if (s.includes('n + k') || s.includes('n + m') || s.includes('v + e') || s === 'o(v)' || s === 'o(a)') return 5;
   if (s.includes('n log n') || s.includes('e log v')) return 6;
   if (s.includes('^1.3')) return 7;
   if (s.includes('^1.585')) return 8;
   if (s.includes('n²') || s.includes('v²')) return 9;
   if (s.includes('n · m') || s.includes('n · w') || s.includes('n · a') || s.includes('n · k')) return 10;
+  if (s.includes('n³')) return 10.5;
   if (s.includes('2^n · n')) return 12;
   if (s.includes('2^n')) return 11;
   if (s.includes('^d') || s.includes('^v') || s.includes('^k')) return 13;
@@ -854,7 +855,9 @@ export default function CheatSheetPage() {
           <h1 className={styles.title}>Big-O Complexity Cheat Sheet</h1>
           <p className={styles.subtitle}>
             Filter by paradigm or property, sort by complexity, and select up to 3 algorithms to
-            compare their time and space complexities side by side.
+            compare their time and space complexities side by side. <em>Stable</em>: keeps the order
+            of equal elements. <em>In-place</em>: needs almost no extra memory. <em>Optimal</em>:
+            always finds the best solution of an optimization problem.
           </p>
         </header>
 

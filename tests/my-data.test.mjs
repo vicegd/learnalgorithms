@@ -91,3 +91,20 @@ test('an export can be imported only if its data match the signed digest', async
   // API unreachable: a clear message instead of a false "modified".
   await assert.rejects(checkExportSignature(file, async () => { throw new Error('offline'); }), /try again later/);
 });
+
+test('lessons that moved to another chapter keep the progress', async () => {
+  const {MOVED_PAGES, currentPage} = await import('../src/data/movedPages.js');
+  const {default: fs} = await import('node:fs');
+  assert.equal(currentPage('/concepts/before-you-start/trees'), '/concepts/trees-and-graphs/trees');
+  assert.equal(currentPage('/concepts/sorting/quicksort'), '/concepts/sorting/quicksort');
+  const dirs = fs.readdirSync('concepts').filter((d) => /^\d+-(?!index)/.test(d));
+  const lessons = new Set(dirs.flatMap((d) => [
+    `/concepts/${d.replace(/^\d+-/, '')}`,
+    ...fs.readdirSync(`concepts/${d}`).filter((f) => f.endsWith('.mdx'))
+      .map((f) => `/concepts/${d.replace(/^\d+-/, '')}/${f.replace(/^\d+-|\.mdx$/g, '')}`),
+  ]));
+  for (const [from, to] of Object.entries(MOVED_PAGES)) {
+    assert.ok(lessons.has(to), `${to} does not exist`);
+    assert.ok(!lessons.has(from), `${from} still exists`);
+  }
+});

@@ -4,7 +4,7 @@
  * Sidebar of the course, organized in parts. Each chapter is a folder of
  * concepts/, and its lessons are generated from the files of that folder.
  *
- * To add a chapter: create its folder (for example concepts/11-graph-algorithms)
+ * To add a chapter: create its folder (for example concepts/14-graph-algorithms)
  * with numbered lessons and exercises, summary.mdx, proofs.mdx and references.mdx, and add
  * one `chapter(...)` line to the right part below. Folder number prefixes do not
  * appear in the URLs, so renumbering chapters never breaks links.
@@ -44,39 +44,43 @@ const sidebars = {
   tutorialSidebar: [
     'index',
     part('Part 0. Before You Start', [
-      chapter('0. Before You Start', '00-before-you-start', '/before-you-start',
-        'What you need before studying algorithms, from scratch and whatever your programming language: reading code, recursion, and the data structures behind every algorithm, from arrays to heaps, graphs and disjoint sets.'),
+      chapter('1. First Steps', '01-first-steps', '/first-steps',
+        'What you need before studying algorithms, from scratch and whatever your programming language: reading code, recursion, and the basic data structures, from arrays and linked lists to stacks, queues and hash tables.'),
+      chapter('2. Trees and Graphs', '02-trees-and-graphs', '/trees-and-graphs',
+        'The data structures with branches and connections: search trees, heaps and priority queues, graphs and how to explore them, and disjoint sets, with a guide to choose the right structure for each problem.'),
     ]),
     part('Part I. Foundations', [
-      chapter('1. Principles of Algorithmics', '01-principles-of-algorithmics', '/principles-of-algorithmics',
-        'What an algorithm is and how to specify it, the data structures that Java offers, and the tools to measure and analyze the cost of algorithms: empirical measurement, counting operations, asymptotic notation, growth rates and loop analysis, applied to the maximum pairwise product and to searching.'),
+      chapter('3. Principles of Algorithmics', '03-principles-of-algorithmics', '/principles-of-algorithmics',
+        'What an algorithm is and how to specify it, how a first solution becomes a good one, with the case study of the maximum pairwise product, and the data structures that Java offers.'),
+      chapter('4. Analysis of Algorithms', '04-analysis-of-algorithms', '/analysis-of-algorithms',
+        'The tools to measure and analyze the cost of algorithms: empirical measurement, counting operations, best, worst and average cases, asymptotic notation, growth rates and loop analysis, applied to searching.'),
     ]),
     part('Part II. Problem Domains', [
-      chapter('2. Sorting', '02-sorting', '/sorting',
+      chapter('5. Sorting', '05-sorting', '/sorting',
         'Sorting, one of the most studied problems in computing: the criteria to compare sorting algorithms, the simple algorithms (bubble, insertion, selection), Quicksort, Mergesort, the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.'),
     ]),
     part('Part III. Design Techniques', [
-      chapter('3. Brute Force', '03-brute-force', '/brute-force',
+      chapter('6. Brute Force', '06-brute-force', '/brute-force',
         'The most direct way to solve a problem: do exactly what its statement says, or generate and test every candidate. Its cost, when it is the right choice, and why it is the reference for every other technique.'),
-      chapter('4. Divide and Conquer', '04-divide-and-conquer', '/divide-and-conquer',
+      chapter('7. Divide and Conquer', '07-divide-and-conquer', '/divide-and-conquer',
         'Splitting a problem into smaller independent subproblems: the scheme, the analysis of recurrences, and many classic problems, from fast exponentiation and binary search to Karatsuba, Quickselect and the median.'),
-      chapter('5. Greedy Algorithms', '05-greedy-algorithms', '/greedy-algorithms',
+      chapter('8. Greedy Algorithms', '08-greedy-algorithms', '/greedy-algorithms',
         'Building a solution with one irrevocable choice per step: the greedy scheme, how to prove that a criterion is optimal or refute it with a counterexample, and classic problems such as change, knapsack, scheduling and minimum spanning trees.'),
-      chapter('6. Dynamic Programming', '06-dynamic-programming', '/dynamic-programming',
+      chapter('9. Dynamic Programming', '09-dynamic-programming', '/dynamic-programming',
         'Solving each distinct subproblem only once and storing its result: the principle of optimality, recurrences and tables, and classic problems such as binomial coefficients, knapsack, change, the longest common subsequence and edit distance.'),
-      chapter('7. Backtracking', '07-backtracking', '/backtracking',
+      chapter('10. Backtracking', '10-backtracking', '/backtracking',
         'Systematic search over an implicit tree of states: building solutions step by step, abandoning partial solutions that cannot succeed, and classic problems such as N-queens, subset sum, graph coloring, magic squares and Sudoku.'),
-      chapter('8. Branch and Bound', '08-branch-and-bound', '/branch-and-bound',
+      chapter('11. Branch and Bound', '11-branch-and-bound', '/branch-and-bound',
         'Exploring the most promising states first and discarding those whose bound shows they cannot beat the best solution: live nodes, priority queues, bounds and heuristics, A*, and classic problems such as task assignment, knapsack, sliding puzzles and the traveling salesman.'),
-      chapter('9. Choosing a Technique', '09-synthesis', '/synthesis',
+      chapter('12. Choosing a Technique', '12-synthesis', '/synthesis',
         'How to choose a design technique for a new problem: the 0/1 knapsack solved with the six techniques of Part III, the change problem, Fibonacci from exponential to logarithmic time, and a guide for choosing.'),
     ]),
     part('Part IV. Execution Models', [
-      chapter('10. Parallel Algorithms', '10-parallel-algorithms', '/parallel-algorithms',
+      chapter('13. Parallel Algorithms', '13-parallel-algorithms', '/parallel-algorithms',
         "Using several processors at once: concurrency and parallelism, processes, threads and tasks, the Java Fork/Join framework for parallel divide and conquer, sequential thresholds, and how to measure and predict performance with speedup, efficiency and Amdahl's law."),
     ]),
     part('Appendices', [
-      chapter('A. Mathematical Background', '11-mathematical-background', '/mathematical-background',
+      chapter('A. Mathematical Background', '14-mathematical-background', '/mathematical-background',
         'The mathematics used throughout the course, from the beginning and with explanations of where each fact comes from: powers and functions; logic, sets and proofs; counting and probability; sums, logarithms and factorials; mathematical induction, proofs of correctness and loop invariants; and the methods to solve recurrences.'),
       'glossary',
     ]),
