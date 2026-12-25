@@ -35,7 +35,7 @@ python_tests = sum(len(re.findall(r"^\s+def test_", p.read_text(encoding="utf-8"
                    for p in (ROOT / "api/tests").glob("test_*.py"))
 appendices = sum(c.name.startswith("20-") for c in chapters)
 for pattern, real, what in ((r"(\d+) lecciones", len(lessons), "lessons"),
-                            (r"(\d+) capítulos", len(chapters) - appendices, "chapters"),
+                            (r"(\d+) capítulos y un apéndice", len(chapters) - appendices, "chapters"),
                             (r"(\d+) pruebas unitarias", python_tests, "tests of the API")):
     for found in sorted(set(re.findall(pattern, text))):
         if int(found) > 5 and int(found) != real:
