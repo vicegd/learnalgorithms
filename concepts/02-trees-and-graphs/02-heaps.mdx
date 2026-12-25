@@ -41,7 +41,7 @@ A **heap** is a binary tree with two rules:
 1. **Order:** each node is smaller than or equal to its children. Therefore, the smallest element is at the **root**.
 2. **Shape:** all the levels are full, except perhaps the last one, which is filled from left to right.
 
-Nothing is said about two brothers: either can be the smaller one. That freedom is what makes the heap cheap to maintain.
+Nothing is said about two siblings: either can be the smaller one. That freedom is what makes the heap cheap to maintain.
 
 ### A tree without arrows
 
@@ -219,7 +219,7 @@ An element only moves along **one path** between the root and a leaf. As the tre
 
   **Question:** When an element goes down, it is exchanged with the **smaller** of its children. What would go wrong with the other one?
 
-  **Answer:** The child that goes up becomes the parent of its brother. If it were the larger of the two, it would have a smaller child, which breaks the order rule.
+  **Answer:** The child that goes up becomes the parent of its sibling. If it were the larger of the two, it would have a smaller child, which breaks the order rule.
 
 </details>
 

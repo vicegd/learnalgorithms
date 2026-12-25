@@ -198,6 +198,7 @@ The **sentinel** technique does exactly that: before searching, we add the value
 ```java showLineNumbers
 public static boolean search(List<Integer> list, int value) {
     // the sentinel: now the value is surely in the list
+    // (it stays there: see "The price of the sentinel" below)
     list.add(value);
     int i = 0;
     while (list.get(i) != value)
@@ -213,6 +214,7 @@ public static boolean search(List<Integer> list, int value) {
 ```python showLineNumbers
 def search(lst: list[int], value: int) -> bool:
     # the sentinel: now the value is surely in the list
+    # (it stays there: see "The price of the sentinel" below)
     lst.append(value)
     i = 0
     while lst[i] != value:
@@ -227,6 +229,7 @@ def search(lst: list[int], value: int) -> bool:
 ```javascript showLineNumbers
 function search(list, value) {
   // the sentinel: now the value is surely in the list
+  // (it stays there: see "The price of the sentinel" below)
   list.push(value);
   let i = 0;
   while (list[i] !== value)

@@ -448,7 +448,7 @@ public class ParallelQuicksort extends RecursiveAction {
 
 Two limits are worth noting. First, the partition of the whole array is **sequential**: the first level alone costs $O(n)$, so the span of the algorithm is at least linear, and the speedup is limited to $O(\log n)$ however many cores there are (see the [proofs of the chapter](./proofs.mdx#work-span-and-the-time-with-p-processors)). Second, the parts can be very unbalanced, which leaves some workers idle; work stealing mitigates this.
 
-Sorting 20 million random integers on our 2-core computer took 1.68 s with the sequential Quicksort and 1.59 s with the parallel one; `Arrays.parallelSort`, which uses a parallel Mergesort with a parallel merge, took 1.56 s. On a computer with 8 or more cores, the parallel versions pull clearly ahead. In practice, `Arrays.parallelSort` is the version to use: it is tuned, and it avoids the sequential partition at the top.
+Sorting 20 million random integers on our 2-core computer took 1.68 s with the sequential Quicksort and 1.59 s with the parallel one; `Arrays.parallelSort`, which sorts the parts with Quicksort and joins them with parallel merges, took 1.56 s. On a computer with 8 or more cores, the parallel versions pull clearly ahead. In practice, `Arrays.parallelSort` is the version to use: it is tuned, and it avoids the sequential partition at the top.
 
 ***
 
@@ -490,7 +490,7 @@ A useful rule of thumb is that each task at the base case should perform **at le
 
 Many parallel algorithms are already available in Java, implemented with Fork/Join:
 
-- `Arrays.parallelSort(array)` sorts large arrays in parallel (a parallel merge sort).
+- `Arrays.parallelSort(array)` sorts large arrays in parallel (for primitive types, it sorts the parts with Quicksort and merges them in parallel).
 - **Parallel streams**: `IntStream.range(0, n).parallel().map(...).sum()`, or `list.parallelStream()`, divide the work among the threads of the common pool automatically.
 - `Arrays.parallelPrefix`, `Arrays.parallelSetAll` and similar methods.
 

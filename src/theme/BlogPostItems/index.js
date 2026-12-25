@@ -12,8 +12,7 @@ export default function BlogPostItemsWrapper(props) {
         <header className="margin-bottom--lg">
           <h1>Blog</h1>
           <p>
-            News of the site, and notes on teaching and learning algorithms. To receive the new posts, use
-            the <a href="/blog/rss.xml">RSS feed</a>.
+            News of the site, and notes on teaching and learning algorithms (<a href="/blog/rss.xml">RSS</a>).
           </p>
         </header>
       )}

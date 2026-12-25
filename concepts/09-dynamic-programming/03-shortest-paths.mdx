@@ -1,0 +1,333 @@
+---
+title: "Shortest Paths: Bellman-Ford and Floyd-Warshall"
+sidebar_label: "Shortest Paths"
+sidebar_position: 3
+tags: [Dynamic Programming, Graphs, Shortest Paths, Bellman-Ford, Floyd-Warshall]
+prerequisites:
+  - /concepts/dynamic-programming/dynamic-programming-method
+  - /concepts/greedy-algorithms/shortest-paths
+description: "Shortest paths with dynamic programming: Bellman-Ford for negative weights and negative cycles, and Floyd-Warshall for all the pairs of nodes."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigNegativeCycle from './img/negative-cycle.svg';
+import FigFloydGraph from './img/floyd-graph.svg';
+
+# Shortest Paths: Bellman-Ford and Floyd-Warshall
+
+[Dijkstra's algorithm](../08-greedy-algorithms/03-shortest-paths.mdx) is fast, but it is greedy: with negative weights it may decide too early. The two algorithms of this lesson do not decide anything until they have all the information. They solve small versions of the problem and use them to solve larger ones: they are **dynamic programming**.
+
+:::note What you will learn in this lesson
+- Why shortest paths have **optimal substructure**, and two different ways of choosing the subproblems.
+- **Bellman-Ford**: one starting node, with negative weights, and how to detect negative cycles.
+- **Floyd-Warshall**: the distances between **all** the pairs of nodes, in five lines.
+- Which of the three algorithms to choose.
+:::
+
+---
+
+## Optimal substructure
+
+If the shortest path from Oviedo to Madrid goes through León, its first part is the shortest path from Oviedo to León. If there were a better one, we would use it, and the complete path would be shorter. It is the [principle of optimality](./01-dynamic-programming-method.mdx).
+
+But what are the **small** problems? The distance to León does not have to be smaller, or known before, than the distance to Madrid. We need another measure of size, and there are two good ideas:
+
+- the **number of edges** allowed in the path: Bellman-Ford;
+- the **nodes** allowed in the middle of the path: Floyd-Warshall.
+
+---
+
+## Bellman-Ford: with at most k edges
+
+Let $D(k, v)$ be the length of the shortest path from the start to $v$ with **at most $k$ edges**. To reach $v$ with $k$ edges, we reach some node $u$ with $k - 1$, and then we use the edge from $u$ to $v$:
+
+$$
+D(k, v) = \min\Big(D(k-1, v),\; \min_{(u, v)} \big(D(k-1, u) + w(u, v)\big)\Big)
+$$
+
+with $D(0, \text{start}) = 0$ and $D(0, v) = \infty$ for the others. A shortest path never needs to repeat a node, so it has at most $n - 1$ edges, and $D(n-1, v)$ is the answer.
+
+Each row of the table only needs the previous one, so **one array** is enough. Each round looks at every edge and improves what it can:
+
+<CodeTabs id="bellman-ford">
+
+```java
+static final int INF = Integer.MAX_VALUE;
+
+// edges {u, v, weight}; returns null if there is a negative cycle
+int[] bellmanFord(int n, int[][] edges, int start) {
+    int[] distance = new int[n];
+    Arrays.fill(distance, INF);
+    distance[start] = 0;
+    // n - 1 rounds are enough; one more finds the negative cycles
+    for (int round = 1; round <= n; round++) {
+        boolean changed = false;
+        for (int[] e : edges) {
+            int u = e[0], v = e[1], weight = e[2];
+            if (distance[u] != INF && distance[u] + weight < distance[v]) {
+                distance[v] = distance[u] + weight;
+                changed = true;
+            }
+        }
+        // nothing improves: we have finished
+        if (!changed) return distance;
+    }
+    // still improving after n - 1 rounds
+    return null;
+}
+```
+
+```python
+import math
+
+INF = math.inf
+
+# edges [u, v, weight]; returns None if there is a negative cycle
+def bellman_ford(n: int, edges: list, start: int) -> list | None:
+    distance = [INF] * n
+    distance[start] = 0
+    # n - 1 rounds are enough; one more finds the negative cycles
+    for _ in range(n):
+        changed = False
+        for u, v, weight in edges:
+            if distance[u] + weight < distance[v]:
+                distance[v] = distance[u] + weight
+                changed = True
+        # nothing improves: we have finished
+        if not changed:
+            return distance
+    # still improving after n - 1 rounds
+    return None
+```
+
+```javascript
+const INF = Infinity;
+
+// edges [u, v, weight]; returns null if there is a negative cycle
+function bellmanFord(n, edges, start) {
+  const distance = new Array(n).fill(INF);
+  distance[start] = 0;
+  // n - 1 rounds are enough; one more finds the negative cycles
+  for (let round = 1; round <= n; round++) {
+    let changed = false;
+    for (const [u, v, weight] of edges)
+      if (distance[u] + weight < distance[v]) {
+        distance[v] = distance[u] + weight;
+        changed = true;
+      }
+    // nothing improves: we have finished
+    if (!changed) return distance;
+  }
+  // still improving after n - 1 rounds
+  return null;
+}
+```
+
+</CodeTabs>
+
+Let us follow it with five nodes, from A, and the edges in this order: D→E (1), B→D (2), C→B (−3), A→B (4), A→C (5). It is a bad order on purpose, so that all the rounds are needed:
+
+| Round | A | B | C | D | E |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 | 0 | ∞ | ∞ | ∞ | ∞ |
+| 1 | 0 | **4** | **5** | ∞ | ∞ |
+| 2 | 0 | **2** | 5 | **6** | ∞ |
+| 3 | 0 | 2 | 5 | **4** | **7** |
+| 4 | 0 | 2 | 5 | 4 | **5** |
+
+In round 1, B gets 4. In round 2 it goes down to 2, thanks to the negative edge from C. Dijkstra would have declared B final with 4 before looking at C. Here the correction reaches D in round 3, and E in round 4. A fifth round would change nothing.
+
+**The cost** is $O(n \cdot m)$: at most $n$ rounds, with $m$ edges in each one. It is slower than Dijkstra, and that is the price of accepting negative weights.
+
+### Negative cycles
+
+If there is a cycle whose weights add up to a **negative** number, there is no shortest path: each turn makes it shorter.
+
+<Figure caption="The cycle B-C-D adds up to −1. Going round it once more always gives a shorter path, so the distance to these nodes has no minimum.">
+  <FigNegativeCycle />
+</Figure>
+
+Bellman-Ford detects it. Without negative cycles, $n - 1$ rounds are enough. So if round $n$ still improves something, there is one, and it can be reached from the start.
+
+:::info What is it good for?
+Take the currencies of the world as nodes, and exchange rates as edges. A cycle in which you finish with more money than you started is called *arbitrage*. With the weight $-\log(\text{rate})$, the products become sums, and those cycles are exactly the negative ones. Another example is the network: the routing protocol RIP is a distributed version of Bellman-Ford.
+:::
+
+---
+
+## Floyd-Warshall: all the pairs
+
+Now we want the distance between **every** pair of nodes, as in the tables of distances between cities of old road maps. We could apply the previous algorithms from each node, but there is a very short solution.
+
+Number the nodes from 1 to $n$. Let $D(k, i, j)$ be the length of the shortest path from $i$ to $j$ that only uses nodes from 1 to $k$ **in the middle**. When we allow a new node, $k$, there are two possibilities: it does not help, or the path goes from $i$ to $k$ and from $k$ to $j$.
+
+$$
+D(k, i, j) = \min\big(D(k-1, i, j),\; D(k-1, i, k) + D(k-1, k, j)\big)
+$$
+
+With $k = 0$ no node is allowed in the middle, so $D(0, i, j)$ is the weight of the edge. One matrix is enough: allowing $k$ does not change its own row or its own column, because going from $i$ to $k$ through $k$ adds nothing.
+
+<CodeTabs id="floyd-warshall">
+
+```java
+// "no path"
+static final int INF = 1_000_000_000;
+
+// d[i][j] = weight of the edge from i to j (INF if there is none, 0 if i = j)
+void floydWarshall(int[][] d) {
+    int n = d.length;
+    // k: the node that is now allowed in the middle
+    for (int k = 0; k < n; k++)
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                // the best of not using k, and going through k (if there is a way)
+                if (d[i][k] < INF && d[k][j] < INF)
+                    d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+}
+```
+
+```python
+# "no path"
+INF = 1_000_000_000
+
+# d[i][j] = weight of the edge from i to j (INF if there is none, 0 if i = j)
+def floyd_warshall(d: list[list[int]]) -> None:
+    n = len(d)
+    # k: the node that is now allowed in the middle
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                # the best of not using k, and going through k (if there is a way)
+                if d[i][k] < INF and d[k][j] < INF:
+                    d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+```
+
+```javascript
+// "no path"
+const INF = 1_000_000_000;
+
+// d[i][j] = weight of the edge from i to j (INF if there is none, 0 if i = j)
+function floydWarshall(d) {
+  const n = d.length;
+  // k: the node that is now allowed in the middle
+  for (let k = 0; k < n; k++)
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        // the best of not using k, and going through k (if there is a way)
+        if (d[i][k] < INF && d[k][j] < INF)
+          d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+}
+```
+
+</CodeTabs>
+
+<Figure caption="The graph of the example, with four nodes and six directed edges.">
+  <FigFloydGraph />
+</Figure>
+
+At first, the matrix has the edges. In bold, what changes when each node is allowed in the middle:
+
+**Only edges**
+
+| From \\ to | A | B | C | D |
+| :--- | :---: | :---: | :---: | :---: |
+| A | 0 | 6 | 2 | ∞ |
+| B | ∞ | 0 | ∞ | 2 |
+| C | ∞ | 1 | 0 | 7 |
+| D | 4 | ∞ | ∞ | 0 |
+
+**A allowed.** From D we can reach B (4 + 6) and C (4 + 2).
+
+| From \\ to | A | B | C | D |
+| :--- | :---: | :---: | :---: | :---: |
+| A | 0 | 6 | 2 | ∞ |
+| B | ∞ | 0 | ∞ | 2 |
+| C | ∞ | 1 | 0 | 7 |
+| D | 4 | **10** | **6** | 0 |
+
+**B allowed.** From A to D through B, and from C to D.
+
+| From \\ to | A | B | C | D |
+| :--- | :---: | :---: | :---: | :---: |
+| A | 0 | 6 | 2 | **8** |
+| B | ∞ | 0 | ∞ | 2 |
+| C | ∞ | 1 | 0 | **3** |
+| D | 4 | 10 | 6 | 0 |
+
+**C allowed.** From A to B through C, and everything that depends on it.
+
+| From \\ to | A | B | C | D |
+| :--- | :---: | :---: | :---: | :---: |
+| A | 0 | **3** | 2 | **5** |
+| B | ∞ | 0 | ∞ | 2 |
+| C | ∞ | 1 | 0 | 3 |
+| D | 4 | **7** | 6 | 0 |
+
+**D allowed.** From B and from C we can now return to A.
+
+| From \\ to | A | B | C | D |
+| :--- | :---: | :---: | :---: | :---: |
+| A | 0 | 3 | 2 | 5 |
+| B | **6** | 0 | **8** | 2 |
+| C | **7** | 1 | 0 | 3 |
+| D | 4 | 7 | 6 | 0 |
+
+**The cost** is $O(n^3)$ in time and $O(n^2)$ in memory, whatever the number of edges. With 1,000 nodes there are a billion very simple steps: a second or a few. It accepts negative weights, and if there is a negative cycle, some number of the **diagonal** becomes negative: a node at a negative distance from itself.
+
+:::warning Common mistakes
+
+- **Putting the loop of `k` inside.** It must be the outer one: first we allow a node, and then we update all the pairs. In another order, the result may be wrong.
+- **Adding to infinity.** `INF` plus a negative weight would look like a path, and with `Integer.MAX_VALUE`, `INF` plus a positive one is negative in Java. Check first that both parts exist.
+- **Forgetting the zeros of the diagonal.**
+
+:::
+
+<RepoCode files={['dynamic/bellmanford/BellmanFord.java', 'dynamic/floyd/FloydWarshall.java']} />
+
+<Origin who="Richard Bellman" year="1958" title="On a routing problem" venue="Quarterly of Applied Mathematics 16:87–90" url="https://doi.org/10.1090/qam/102435">
+  Lester R. Ford had described the same idea in 1956. Floyd-Warshall was published by Robert W. Floyd and by Stephen Warshall, independently, in 1962.
+</Origin>
+
+---
+
+## Which one do I choose?
+
+| | Dijkstra | Bellman-Ford | Floyd-Warshall |
+| :--- | :--- | :--- | :--- |
+| Technique | Greedy | Dynamic programming | Dynamic programming |
+| It gives the distances | From one node | From one node | Between all the pairs |
+| Negative weights | No | Yes | Yes |
+| Negative cycles | No | It detects them | It detects them |
+| Cost | $O(m \log n)$ | $O(n \cdot m)$ | $O(n^3)$ |
+
+And if all the edges weigh the same, none of the three: [breadth-first search](../02-trees-and-graphs/03-graphs.mdx#breadth-first-like-a-wave) is enough, in $O(n + m)$.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Choose</strong></summary>
+
+  **Question:** Which algorithm would you use for (a) the fastest route between two addresses; (b) a table with the distances between the 50 stations of a metro network; (c) a network of payments in which some edges return money; (d) the fewest changes of train between two stations?
+
+  **Answer:** (a) **Dijkstra**, or A\*. (b) **Floyd-Warshall**: 125,000 steps and five lines of code. (c) **Bellman-Ford**, which also says whether there is a negative cycle. (d) **Breadth-first search**, in a graph where each edge joins two stations of the same line.
+</details>
+
+---
+
+## Summary
+
+- Shortest paths have optimal substructure; the key is to choose the size of the subproblem.
+- **Bellman-Ford** allows one more **edge** in each round: $O(n \cdot m)$, with negative weights and detection of negative cycles.
+- **Floyd-Warshall** allows one more **node** in the middle in each step: all the pairs in $O(n^3)$.
+- With a negative cycle there is no shortest path.
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **🔁 The best order.** Put the five edges of the Bellman-Ford example in an order that needs only one round to reach all the distances.
+- **🗺️ The path.** Add a matrix to Floyd-Warshall with the last node allowed that improved each pair, and use it to write the complete path.
+- **💱 Arbitrage.** With the rates A→B 0.9, B→C 1.2 and C→A 0.95, is there a profit when going round? Check it with $-\log$ and the sign of the cycle.
+- **🔗 Can I get there?** Change Floyd-Warshall so that it only says whether there is a path between each pair, with `or` and `and` instead of `min` and `+`. It is Warshall's original algorithm.
+
+</div>

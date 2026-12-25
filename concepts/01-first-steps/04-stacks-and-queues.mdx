@@ -266,12 +266,12 @@ A **deque** (*double-ended queue*, pronounced "deck") adds and removes at **both
 
 | Operation | Stack | Queue | Deque |
 | :--- | :--- | :--- | :--- |
-| Add an element | constant on average | constant on average | constant on average, at both ends |
+| Add an element | amortized constant | amortized constant | amortized constant, at both ends |
 | Remove an element | constant | constant | constant, at both ends |
 | Look at the next one to leave | constant | constant | constant |
 | Search for a value | proportional to the size | proportional to the size | proportional to the size |
 
-"On average" is there because of the occasional copy to a larger array.
+**Amortized** is there because of the occasional copy to a larger array: one addition may be slow, but any long sequence of them is fast.
 
 ---
 
@@ -329,7 +329,7 @@ Positions 6, 7, 0, 1 and 2. The next one goes to $(6 + 5) \bmod 8 = 3$.
 <details>
 <summary><strong>3. Two stacks.</strong> How can you make a queue with two stacks?</summary>
 
-Push the new elements on the first stack. To remove one, pop from the second; if it is empty, first move all the elements of the first stack to it, which reverses their order. Each element is moved only once, so the average cost is still constant.
+Push the new elements on the first stack. To remove one, pop from the second; if it is empty, first move all the elements of the first stack to it, which reverses their order. Each element is moved only once, so the cost is still constant, amortized.
 
 </details>
 
@@ -339,5 +339,5 @@ Push the new elements on the first stack. To remove one, pop from the second; if
 
 - A **stack** gives back the most recent element (LIFO); a **queue**, the oldest (FIFO); a **deque** works at both ends.
 - They describe **behavior**. An array is enough to build them, and the circular array avoids moving elements.
-- Adding and removing cost constant time, on average, however many elements there are.
+- Adding and removing cost constant time (amortized, when the array has to grow), however many elements there are.
 - The words of the problem point to the structure: "most recent" to a stack, "order of arrival" to a queue.

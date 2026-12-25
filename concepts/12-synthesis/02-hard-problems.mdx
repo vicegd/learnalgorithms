@@ -1,0 +1,262 @@
+---
+title: "Hard Problems: P, NP and NP-Completeness"
+sidebar_label: "Hard Problems: P and NP"
+sidebar_position: 2
+tags: [Complexity Classes, P, NP, NP-Completeness, Approximation]
+prerequisites:
+  - /concepts/analysis-of-algorithms/growth-rates
+  - /concepts/backtracking/classic-problems
+  - /concepts/synthesis/choosing-a-technique
+description: "What P, NP, NP-complete and NP-hard mean, why some problems have no known fast algorithm, how to recognize them, and what to do about them."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigPAndNP from './img/p-and-np.svg';
+
+# Hard Problems: P, NP and NP-Completeness
+
+For sorting, for shortest paths or for minimum spanning trees we have found fast algorithms. For the 0/1 knapsack, the traveling salesman or graph coloring, only algorithms that are exponential in the worst case. Have we not been clever enough, or is there no better one? **Nobody knows**. It is one of the most important open questions in mathematics, and there is a prize of a million dollars for the answer. But a lot is known about which problems are in this situation, and that is very useful in practice.
+
+:::note What you will learn in this lesson
+- What the classes **P** and **NP** are, without mystery.
+- What it means that a problem is **NP-complete** or **NP-hard**.
+- How a **reduction** shows that one problem is at least as hard as another.
+- What to **do** when your problem is one of them.
+:::
+
+---
+
+## Easy to solve: P
+
+We say that an algorithm is **polynomial** if its cost is $O(n^k)$ for some constant $k$: $n$, $n \log n$, $n^2$, $n^3$… The difference with an exponential one is not a detail, as we saw in [Growth Rates](../04-analysis-of-algorithms/04-growth-rates.mdx).
+
+To compare problems, it helps to write all of them as questions with the answer **yes** or **no** (*decision problems*):
+
+| Problem | As a decision |
+| :--- | :--- |
+| Shortest path from A to B | Is there a path of length 100 or less? |
+| 0/1 knapsack | Is there a selection that fits and is worth 500 or more? |
+| Traveling salesman | Is there a tour of 1,000 km or less? |
+
+We lose little: if we could answer the question fast, a few questions with different limits would give us the best value, as in a binary search.
+
+**P** is the class of the decision problems that can be **solved** in polynomial time. Searching, sorting, shortest paths and minimum spanning trees are in P.
+
+---
+
+## Easy to check: NP
+
+A Sudoku may take you an hour. But if somebody gives you a filled one, you check it in a minute. Many problems are like this: finding a solution is hard, and **checking** one is easy.
+
+Take **subset sum**: given some numbers, are there some of them that add up to exactly a target? To find them, no fast method is known for large numbers. To check a proposal, a loop is enough:
+
+<CodeTabs id="verify-subset-sum">
+
+```java
+// is this choice really a solution? (chosen: positions, all different)
+boolean verify(int[] numbers, int target, int[] chosen) {
+    boolean[] used = new boolean[numbers.length];
+    int sum = 0;
+    for (int i : chosen) {
+        if (i < 0 || i >= numbers.length || used[i]) return false;
+        used[i] = true;
+        sum += numbers[i];
+    }
+    return sum == target;
+}
+```
+
+```python
+# is this choice really a solution? (chosen: positions, all different)
+def verify(numbers: list[int], target: int, chosen: list[int]) -> bool:
+    used = [False] * len(numbers)
+    total = 0
+    for i in chosen:
+        if i < 0 or i >= len(numbers) or used[i]:
+            return False
+        used[i] = True
+        total += numbers[i]
+    return total == target
+```
+
+```javascript
+// is this choice really a solution? (chosen: positions, all different)
+function verify(numbers, target, chosen) {
+  const used = new Array(numbers.length).fill(false);
+  let sum = 0;
+  for (const i of chosen) {
+    if (i < 0 || i >= numbers.length || used[i]) return false;
+    used[i] = true;
+    sum += numbers[i];
+  }
+  return sum === target;
+}
+```
+
+</CodeTabs>
+
+**NP** is the class of the decision problems for which a *yes* can be **checked** in polynomial time, if somebody gives us the solution (the *certificate*). For the traveling salesman, the certificate is the tour: we add up its distances, and see whether they are 1,000 km or less.
+
+:::caution NP does not mean "not polynomial"
+The N comes from *nondeterministic*: an imaginary machine that always guesses right could solve these problems in polynomial time. And every problem in P is **also** in NP: if we can solve it fast, we do not even need the certificate to check the answer.
+:::
+
+So P is inside NP. The big question is whether they are the **same**: if a solution can be checked fast, can it always be found fast? Almost everybody believes that it cannot, **P ≠ NP**, but nobody has proved it.
+
+---
+
+## The hardest ones: NP-complete
+
+### Reductions
+
+Imagine that you have a program that solves the knapsack, and somebody asks you about subset sum. You do not need another program. Turn each number into an object whose weight **and** value are that number, and ask: with capacity $s$, can we reach the value $s$? The answer is yes exactly when some numbers add up to $s$.
+
+That is a **reduction** from subset sum to the knapsack. It is a translation in polynomial time that keeps the answer. And it can be read in two directions:
+
+- if the knapsack has a fast algorithm, subset sum has one too;
+- if subset sum does **not** have one, the knapsack does not either.
+
+So the knapsack is **at least as hard** as subset sum.
+
+### The surprise of 1971
+
+A problem is **NP-hard** if **every** problem in NP can be reduced to it. It looks impossible that one problem could represent all of them, but in 1971 Stephen Cook proved that there is one: deciding whether a logical formula can be true (SAT). Leonid Levin reached the same result independently. A year later, Richard Karp found 21 more by reductions, among them subset sum, graph coloring and the tour that visits each node once. Today thousands are known.
+
+If the problem, besides being NP-hard, is itself in NP, it is **NP-complete**.
+
+<Figure caption="How the classes look if P and NP are different, as is believed. If a fast algorithm were found for a single NP-complete problem, the three regions would become one.">
+  <FigPAndNP />
+</Figure>
+
+The consequence is remarkable. All the NP-complete problems share the same fate: a polynomial algorithm for **one** of them would give one for **all**, in scheduling, logistics, biology or cryptography. Thousands of people have looked for it for more than fifty years, in very different fields. That is why, when we know that a problem is NP-complete, we stop looking for an algorithm that is always exact and always fast.
+
+| Name | It means |
+| :--- | :--- |
+| **P** | It can be solved in polynomial time |
+| **NP** | A solution can be checked in polynomial time |
+| **NP-hard** | At least as hard as every problem in NP |
+| **NP-complete** | NP-hard, and in NP |
+
+Optimization problems, such as "find the **shortest** tour", are called NP-hard and not NP-complete, because they are not yes-or-no questions.
+
+<Origin who="Stephen A. Cook" year="1971" title="The complexity of theorem-proving procedures" venue="STOC ’71, 151–158" url="https://doi.org/10.1145/800157.805047">
+  Leonid Levin published the same idea in the Soviet Union in 1973. The 21 problems are in Richard M. Karp, “Reducibility among combinatorial problems” (1972).
+</Origin>
+
+---
+
+## Twins that are not alike
+
+A small change in the statement can move a problem from one side to the other. It is worth knowing these pairs:
+
+| Easy (in P) | Hard (NP-hard) |
+| :--- | :--- |
+| Shortest path between two nodes | **Longest** path without repeating nodes |
+| Minimum spanning tree | Traveling salesman |
+| A route that uses each **edge** once (Euler) | A route that visits each **node** once (Hamilton) |
+| Coloring a map or a graph with **2** colors | Coloring it with **3** |
+| Fractional knapsack | 0/1 knapsack |
+| Assigning workers to tasks | The same, with restrictions between pairs of workers |
+
+And the pseudo-polynomial algorithms? The knapsack is solved in $O(n \cdot W)$, but this is not polynomial in the size of the input: the number $W$ is written with about $\log W$ digits, and one more digit multiplies the table by 10. So there is no contradiction: the knapsack is NP-hard, and easy when its numbers are small.
+
+---
+
+## What to do with a hard problem
+
+"It is NP-hard" is not the end of the conversation. It means that we have to give up **one** of these three things: being always exact, being always fast, or accepting any input.
+
+- **The data is small.** With 20 elements, brute force, [backtracking](../10-backtracking/01-backtracking-scheme.mdx) or [branch and bound](../11-branch-and-bound/01-branch-and-bound-scheme.mdx) are enough. With good bounds, often with many more.
+- **The data is special.** Small integer weights: [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx). A graph that is a tree: many hard problems become linear.
+- **A good solution is enough.** A [greedy](../08-greedy-algorithms/01-greedy-method.mdx) heuristic, improved with small changes, usually comes close to the optimum.
+- **A good solution with a guarantee.** An **approximation algorithm** proves how far from the optimum it can be.
+- **Somebody has already done it.** The solvers of integer programming and of SAT solve enormous real instances, although they are exponential in the worst case.
+
+### An approximation with a guarantee
+
+We want to place as few cameras as possible in the crossings of a city, so that each street has a camera in at least one of its ends. It is **vertex cover**, one of Karp's 21. This algorithm looks too simple:
+
+<CodeTabs id="vertex-cover-approximation">
+
+```java
+// edges {u, v}; returns which nodes are in the cover
+boolean[] vertexCover(int n, int[][] edges) {
+    boolean[] chosen = new boolean[n];
+    for (int[] e : edges)
+        // an edge that nobody watches: take both ends
+        if (!chosen[e[0]] && !chosen[e[1]]) {
+            chosen[e[0]] = true;
+            chosen[e[1]] = true;
+        }
+    return chosen;
+}
+```
+
+```python
+# edges [u, v]; returns which nodes are in the cover
+def vertex_cover(n: int, edges: list[list[int]]) -> list[bool]:
+    chosen = [False] * n
+    for u, v in edges:
+        # an edge that nobody watches: take both ends
+        if not chosen[u] and not chosen[v]:
+            chosen[u] = True
+            chosen[v] = True
+    return chosen
+```
+
+```javascript
+// edges [u, v]; returns which nodes are in the cover
+function vertexCover(n, edges) {
+  const chosen = new Array(n).fill(false);
+  for (const [u, v] of edges)
+    // an edge that nobody watches: take both ends
+    if (!chosen[u] && !chosen[v]) {
+      chosen[u] = true;
+      chosen[v] = true;
+    }
+  return chosen;
+}
+```
+
+</CodeTabs>
+
+And yet it never uses **more than twice** the necessary cameras. Look at the streets for which it placed two cameras: they do not share any crossing. Any solution, also the best one, needs at least one camera for each of those streets, and we have placed two. So the result is at most double, in linear time.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Why not only one?</strong></summary>
+
+  **Question:** Placing a camera in both ends looks wasteful. What if we placed it only in the first end of the street?
+
+  **Answer:** We would lose the guarantee. Imagine a square with 100 streets that leave from it, written as (house, square). Taking only the first end, we would place 100 cameras, one in each house, when one in the square was enough. Taking both, we place 2.
+</details>
+
+:::warning Common mistakes
+
+- **Reducing in the wrong direction.** To show that **your** problem is hard, translate a known hard problem **into yours**, not the other way round. Turning a problem into the knapsack only shows that the knapsack can solve it.
+- **"It is NP, so it is hard."** Sorting is also in NP. What suggests difficulty is NP-**complete** or NP-**hard**.
+- **"It is NP-hard, so it cannot be solved."** It is solved every day. What is not known is an algorithm that is fast for **all** the inputs.
+- **Looking for a perfect algorithm for weeks** without checking first whether the problem is in the list.
+
+:::
+
+---
+
+## Summary
+
+- **P**: solved fast. **NP**: checked fast. P is inside NP, and nobody knows whether they are equal.
+- A **reduction** translates one problem into another, and shows that the second is at least as hard.
+- The **NP-complete** problems are the hardest of NP: a fast algorithm for one would be a fast algorithm for all.
+- With a hard problem, give up something: small inputs, special inputs, or a solution that is only good, if possible with a guarantee.
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **🎫 Certificates.** What would the certificate be for graph coloring, for Hamilton's route and for Sudoku? How much does it cost to check each one?
+- **🎨 Two colors.** Write a linear algorithm that says whether a graph can be colored with two colors. Hint: explore it with [breadth-first search](../02-trees-and-graphs/03-graphs.mdx), alternating.
+- **📷 Twice.** Find a graph for which the cover algorithm uses exactly twice the necessary nodes.
+- **🔎 Your own problem.** Think of a real problem of scheduling, routes or distribution that you know. Does it look like any of the table of twins? On which side?
+
+</div>

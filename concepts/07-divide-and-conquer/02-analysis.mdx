@@ -213,7 +213,7 @@ Two calls are executed ($a = 2$), each one on half of the elements ($b = 2$, div
 | Algorithm | $a$ | $b$ | $k$ | Case | Complexity |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | Binary search | 1 | 2 | 0 | $a = b^k$ ($1 = 1$) | $O(\log n)$ |
-| Sum of a vector by division | 2 | 2 | 0 | $a \gt b^k$ ($2 \gt 1$) | $O(n^{\log_2 2}) = O(n)$ |
+| Sum of an array by division | 2 | 2 | 0 | $a \gt b^k$ ($2 \gt 1$) | $O(n^{\log_2 2}) = O(n)$ |
 | Mergesort | 2 | 2 | 1 | $a = b^k$ ($2 = 2$) | $O(n \log n)$ |
 | Quicksort (balanced partitions) | 2 | 2 | 1 | $a = b^k$ | $O(n \log n)$ |
 | Tennis tournament | 2 | 2 | 2 | $a \lt b^k$ ($2 \lt 4$) | $O(n^2)$ |
@@ -226,7 +226,7 @@ Two calls are executed ($a = 2$), each one on half of the elements ($b = 2$, div
 | Algorithm | $a$ | $b$ | $k$ | Case | Complexity |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | Factorial | 1 | 1 | 0 | $a = 1$ | $O(n)$ |
-| Sum of a vector by subtraction | 1 | 1 | 0 | $a = 1$ | $O(n)$ |
+| Sum of an array by subtraction | 1 | 1 | 0 | $a = 1$ | $O(n)$ |
 | Sequential search, recursive | 1 | 1 | 0 | $a = 1$ | $O(n)$ |
 | Quicksort (most unbalanced partitions) | 1 | 1 | 1 | $a = 1$ | $O(n^2)$ |
 | Towers of Hanoi | 2 | 1 | 0 | $a \gt 1$ | $O(2^n)$ |
@@ -307,7 +307,7 @@ And if the Towers of Hanoi ($O(2^n)$) take 1 second for 20 discs, then 30 discs 
 <div className="practice-box">
 
 - **🌳 Draw the tree.** Draw the recursion tree of $T(n) = 3T(n/2) + n$ for $n = 16$, write the work at each level, and check that the total grows like $n^{\log_2 3}$.
-- **🔍 Identify the parameters.** Write a recursive method that searches for the maximum of a vector by dividing it into **three** parts. What are $a$, $b$ and $k$? What is its complexity?
+- **🔍 Identify the parameters.** Write a recursive method that searches for the maximum of an array by dividing it into **three** parts. What are $a$, $b$ and $k$? What is its complexity?
 - **⚖️ Compare designs.** Problem A is solved by dividing into 2 halves and combining in $O(n^2)$; problem B by dividing into 4 quarters and combining in $O(n)$. Which algorithm has the better complexity?
 - **💻 Measure.** Implement and measure recursive models of each type. Before measuring, predict how the time should grow when $n$ doubles (division) or when $n$ increases by a constant (subtraction with $a \gt 1$), and then compare with your measurements.
 

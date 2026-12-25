@@ -25,13 +25,13 @@ The last group of problems of this chapter comes from statistics: finding the **
 
 ## The Majority Element
 
-**Problem.** Given a vector of $n$ elements, is there a **majority element**, that is, an element that appears **more than half** of the times (at least $\lfloor n/2 \rfloor + 1$ times)? If so, which one?
+**Problem.** Given an array of $n$ elements, is there a **majority element**, that is, an element that appears **more than half** of the times (at least $\lfloor n/2 \rfloor + 1$ times)? If so, which one?
 
 For example, in **4 5 5 1 5 2 5 5**, the 5 appears 5 times out of 8, and $5 \ge 8/2 + 1 = 5$: it is the majority element. In **4 5 5 1 5 2 5 1**, no element reaches 5 appearances: there is no majority element. Note that there can be at most one majority element.
 
 ### Brute force: $O(n^2)$
 
-For each element, count how many times it appears in the vector. A small improvement: if the majority element exists, it must appear among the first $\lfloor n/2 \rfloor + 1$ positions (otherwise, it would not fit enough times in the rest), so only those candidates need to be counted. It is still quadratic.
+For each element, count how many times it appears in the array. A small improvement: if the majority element exists, it must appear among the first $\lfloor n/2 \rfloor + 1$ positions (otherwise, it would not fit enough times in the rest), so only those candidates need to be counted. It is still quadratic.
 
 <CodeTabs id="majority-naive">
 
@@ -81,7 +81,7 @@ function hasMajorityNaive(v) {
 
 ### Sorting: $O(n \log n)$
 
-If the vector is sorted, equal elements are contiguous, and a majority element occupies more than half of the positions, so it **must** occupy the central position. Sort (a copy of) the vector, take the central element as the only candidate, and count its appearances:
+If the array is sorted, equal elements are contiguous, and a majority element occupies more than half of the positions, so it **must** occupy the central position. Sort (a copy of) the array, take the central element as the only candidate, and count its appearances:
 
 <CodeTabs id="majority-sorting">
 
@@ -127,8 +127,8 @@ function hasMajoritySorting(v) {
 Can we avoid sorting? Here are some hints for a divide and conquer solution:
 
 - **Pair up** the elements: compare $v[0]$ with $v[1]$, $v[2]$ with $v[3]$, and so on. If the two elements of a pair are different, discard both; if they are equal, keep **one** of them.
-- If the original vector has a majority element, it is still the majority element of the reduced vector (think about why: discarding two different elements can never remove more appearances of the majority element than of all the others together).
-- The reduced vector has at most half of the elements: apply the same idea to it, recursively. What happens when the length is odd?
+- If the original array has a majority element, it is still the majority element of the reduced array (think about why: discarding two different elements can never remove more appearances of the majority element than of all the others together).
+- The reduced array has at most half of the elements: apply the same idea to it, recursively. What happens when the length is odd?
 - The process returns a **candidate**, not a certainty: a final linear pass must check that the candidate really appears more than $n/2$ times.
 
 What are $a$, $b$ and $k$ for this algorithm, and what is its complexity?
@@ -141,7 +141,7 @@ What are $a$, $b$ and $k$ for this algorithm, and what is its complexity?
 
 ### Brute force: $O(n^2)$
 
-For each element, count its appearances in the rest of the vector, and keep the one with the highest count.
+For each element, count its appearances in the rest of the array, and keep the one with the highest count.
 
 ### Sorting: $O(n \log n)$
 
@@ -221,9 +221,9 @@ function calculateModeSorting(v) {
 
 A divide and conquer solution can be designed with the ideas of Quicksort. Hints:
 
-- Choose a pivot and partition the vector into three groups: elements **smaller than**, **equal to** and **greater than** the pivot. The size of the middle group is the number of repetitions of the pivot.
+- Choose a pivot and partition the array into three groups: elements **smaller than**, **equal to** and **greater than** the pivot. The size of the middle group is the number of repetitions of the pivot.
 - The mode is either the pivot, or it is inside one of the other two groups. Which groups is it worth exploring? Can a group be **discarded** if it has fewer elements than the best frequency found so far?
-- How does the cost depend on the number of different values in the vector?
+- How does the cost depend on the number of different values in the array?
 
 <RepoCode files={['divideconquer/mode/Mode.java']} />
 
@@ -237,7 +237,7 @@ The median is a robust measure of the "center" of data: unlike the average, it i
 
 ### Sorting: $O(n \log n)$
 
-The direct solution follows the definition: sort (a copy of) the vector and take the central element.
+The direct solution follows the definition: sort (a copy of) the array and take the central element.
 
 <CodeTabs id="median-sorting">
 
@@ -344,7 +344,7 @@ function quickselect(left, right, v, k) {
 
 The repository version of `partition` takes the central element as pivot, moves it to the beginning, moves every element smaller than or equal to it to the left, and finally places the pivot between both groups. With **4 5 6 1 3 2 7** ($n = 7$, so we look for position $k = 3$):
 
-| Call | Pivot | Vector after the partition | Pivot position | Decision |
+| Call | Pivot | Array after the partition | Pivot position | Decision |
 | :--- | :---: | :--- | :---: | :--- |
 | positions 0 to 6 | 1 | **1** 5 6 4 3 2 7 | 0 | $0 \lt 3$: search the right part |
 | positions 1 to 6 | 4 | 1 2 3 **4** 6 5 7 | 3 | $3 = 3$: the median is **4** |
@@ -367,7 +367,7 @@ Each call partitions its part in linear time and continues with **one** subprobl
 In practice, Quickselect is much faster than sorting. We measured both with 2 million random integers: Quickselect found the median in about **37 ms**, while `Arrays.sort` needed about **330 ms** to sort the copy.
 
 :::info A linear worst case
-There is a famous algorithm, the **median of medians** ([Blum, Floyd, Pratt, Rivest and Tarjan, 1973](https://doi.org/10.1016/S0022-0000(73)80033-9)), that chooses a pivot guaranteed to be "good enough" (it divides the vector into groups of 5, takes the median of each group, and recursively the median of those medians). It makes the selection $O(n)$ even in the **worst case**. Its constants are high, so in practice randomised Quickselect is usually preferred, but it proved that selection is fundamentally easier than sorting.
+There is a famous algorithm, the **median of medians** ([Blum, Floyd, Pratt, Rivest and Tarjan, 1973](https://doi.org/10.1016/S0022-0000(73)80033-9)), that chooses a pivot guaranteed to be "good enough" (it divides the array into groups of 5, takes the median of each group, and recursively the median of those medians). It makes the selection $O(n)$ even in the **worst case**. Its constants are high, so in practice randomised Quickselect is usually preferred, but it proved that selection is fundamentally easier than sorting.
 :::
 
 <details>
@@ -414,7 +414,7 @@ There is a famous algorithm, the **median of medians** ([Blum, Floyd, Pratt, Riv
 
 - **👑 Majority element.** Implement the divide and conquer algorithm described in the hints, and validate it with a stress test against the sorting version. Analyze its complexity.
 - **📊 Mode.** Implement the divide and conquer algorithm for the mode based on three-way partitions. How does it behave when all the elements are different? And when there are only three different values?
-- **🎯 k-th element.** Generalize Quickselect to find the $k$-th smallest element for any $k$, and use it to compute the first and third quartiles of a vector.
+- **🎯 k-th element.** Generalize Quickselect to find the $k$-th smallest element for any $k$, and use it to compute the first and third quartiles of an array.
 - **⏱️ Measure.** Compare the times of the median by sorting and by Quickselect for $n = 10^5, 10^6, 10^7$ random integers. How does the ratio between both evolve?
 - **🔴 Worst case.** With the repository's `partition` (central pivot), construct an input of size 8 for which Quickselect needs the maximum number of partitions to find the median.
 

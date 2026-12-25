@@ -28,6 +28,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Backtracking.** A depth-first search over an implicit tree of partial solutions that abandons a partial solution as soon as it cannot be completed. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
 
+**Bellman-Ford algorithm.** Finds the shortest paths from one node, also with negative weights, and detects negative cycles. See [Shortest Paths](./09-dynamic-programming/03-shortest-paths.mdx).
+
 **Best case.** The input of a given size for which an algorithm does the least work. See [Complexity Analysis](./04-analysis-of-algorithms/02-complexity-analysis.mdx).
 
 **Big O.** $f(n) \in O(g(n))$ means that, from some size on, $f$ grows no faster than a constant multiple of $g$: an upper bound. See [Asymptotic Notation](./04-analysis-of-algorithms/03-asymptotic-notation.mdx).
@@ -56,7 +58,11 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Concurrency.** Several tasks making progress in overlapping periods of time, not necessarily at the same instant. See [Concurrency and Parallelism](./13-parallel-algorithms/01-parallel-algorithms.mdx).
 
+**Counting sort.** Sorts integers of a small range in linear time by counting how many times each value appears. See [Sorting Without Comparisons](./05-sorting/08-sorting-without-comparisons.mdx).
+
 **Depth-first search.** Exploring a graph by following each path as far as possible before going back. See [Graphs](./02-trees-and-graphs/03-graphs.mdx).
+
+**Dijkstra's algorithm.** A greedy algorithm that finds the shortest paths from one node when no weight is negative. See [Shortest Paths: Dijkstra](./08-greedy-algorithms/03-shortest-paths.mdx).
 
 **Divide and conquer.** Solving a problem by splitting it into smaller subproblems of the same kind, solving them (usually recursively) and combining their solutions. See [Divide and Conquer](./07-divide-and-conquer/01-divide-and-conquer-scheme.mdx).
 
@@ -69,6 +75,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 **Exhaustive search.** Generating every candidate in the space of possible solutions and testing each one. See [Brute Force and Exhaustive Search](./06-brute-force/01-brute-force-and-exhaustive-search.mdx).
 
 **Expected value.** The average result of a random experiment: each value multiplied by its probability, and added up. See [Counting and Basic Probability](./14-mathematical-background/03-counting-and-probability.mdx).
+
+**Floyd-Warshall algorithm.** Finds the shortest paths between all the pairs of nodes in $O(n^3)$. See [Shortest Paths](./09-dynamic-programming/03-shortest-paths.mdx).
 
 **Fork/Join.** The Java framework for parallel divide and conquer: a task splits (forks) into subtasks, which run in parallel, and waits for (joins) their results. See [The Fork/Join Framework](./13-parallel-algorithms/02-fork-join-framework.mdx).
 
@@ -84,6 +92,8 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Heap.** A binary tree, stored in an array, in which each node is smaller than or equal to its children; the usual way to build a priority queue. See [Heaps](./02-trees-and-graphs/02-heaps.mdx).
 
+**Heapsort.** Selection sort with a heap: $O(n \log n)$ in the worst case, in place and not stable. See [Shellsort and Heapsort](./05-sorting/07-shellsort-and-heapsort.mdx).
+
 **Heuristic.** A rule of thumb that usually leads to good decisions but does not guarantee them. In search, an estimate of how promising a state is. See [Greedy Algorithms](./08-greedy-algorithms/01-greedy-method.mdx) and [Branch and Bound](./11-branch-and-bound/01-branch-and-bound-scheme.mdx).
 
 **Implicit graph.** A graph of states that is never stored: its nodes are generated only when the search reaches them. See [Backtracking](./10-backtracking/01-backtracking-scheme.mdx).
@@ -98,7 +108,13 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Memoization.** The top-down form of dynamic programming: a recursive algorithm that stores each result the first time it is computed and reuses it afterwards. See [Dynamic Programming](./09-dynamic-programming/01-dynamic-programming-method.mdx).
 
+**NP.** The class of the decision problems for which a proposed solution can be checked in polynomial time. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
+
+**NP-complete problem.** A problem of NP to which every other problem of NP can be reduced. A polynomial algorithm for one of them would give one for all. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
+
 **Omega and Theta.** $\Omega(g(n))$ is a lower bound on growth; $\Theta(g(n))$ means both $O(g(n))$ and $\Omega(g(n))$, an exact order of growth. See [Asymptotic Notation](./04-analysis-of-algorithms/03-asymptotic-notation.mdx).
+
+**P.** The class of the decision problems that can be solved in polynomial time. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
 
 **Parallelism.** Several computations executing at the same instant on different processors or cores. See [Concurrency and Parallelism](./13-parallel-algorithms/01-parallel-algorithms.mdx).
 
@@ -116,13 +132,19 @@ The main terms of the course, in alphabetical order. Each entry gives a short de
 
 **Queue.** A structure in which the first element to enter is the first to leave (FIFO). See [Stacks and Queues](./01-first-steps/04-stacks-and-queues.mdx).
 
+**Radix sort.** Sorts integers digit by digit, from the last to the first, with a stable pass for each one. See [Sorting Without Comparisons](./05-sorting/08-sorting-without-comparisons.mdx).
+
 **Recurrence.** An equation that defines the cost of a recursive algorithm in terms of its cost on smaller inputs. See [Analyzing Divide and Conquer](./07-divide-and-conquer/02-analysis.mdx).
 
 **Recursion.** Solving a problem with a function that calls itself on smaller cases, until a base case. See [Recursion](./01-first-steps/02-recursion.mdx).
 
+**Reduction (between problems).** A translation of the instances of one problem into instances of another, in polynomial time and keeping the answer; it shows that the second is at least as hard as the first. See [Hard Problems](./12-synthesis/02-hard-problems.mdx).
+
 **Sentinel.** A special value placed at the end of an array so that a loop does not need to check the bounds. See [Searching Case Studies](./04-analysis-of-algorithms/06-searching-case-studies.mdx).
 
 **Sequential threshold.** In parallel divide and conquer, the problem size below which a task is solved sequentially instead of being split further. See [The Fork/Join Framework](./13-parallel-algorithms/02-fork-join-framework.mdx).
+
+**Shellsort.** Insertion sort applied first to elements that are far apart, with decreasing distances. See [Shellsort and Heapsort](./05-sorting/07-shellsort-and-heapsort.mdx).
 
 **Speedup.** The time of the sequential version divided by the time of the parallel version. See [Performance of Parallel Algorithms](./13-parallel-algorithms/03-parallel-performance.mdx).
 

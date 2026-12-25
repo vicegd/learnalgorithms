@@ -84,7 +84,13 @@ const config = {
           rehypePlugins: [rehypeKatex],
         },
         // The stats page is kept but not listed until it has more to show
-        sitemap: {ignorePatterns: ['/stats', '/admin/**']},
+        // and the tag and personal pages add nothing to search engines.
+        sitemap: {
+          ignorePatterns: ['/stats', '/admin/**', '/concepts/tags', '/concepts/tags/**', '/blog/tags', '/blog/tags/**', '/blog/authors', '/my-study', '/survey'],
+          lastmod: 'date',
+          changefreq: null,
+          priority: null,
+        },
         theme: {
           // KaTeX styles and fonts are served from this site (same version as the formulas, no third party).
           customCss: ['./node_modules/katex/dist/katex.min.css', './src/css/custom.css'],
@@ -214,6 +220,13 @@ const config = {
         '@type': 'WebSite',
         name: 'learnalgorithms.dev',
         url: 'https://learnalgorithms.dev/',
+        author: {
+          '@type': 'Person',
+          name: 'Vicente García Díaz',
+          url: 'https://www.vicentegarciadiaz.com',
+          affiliation: {'@type': 'CollegeOrUniversity', name: 'University of Oviedo'},
+          sameAs: ['https://orcid.org/0000-0003-2037-8548', 'https://github.com/vicegd'],
+        },
       }),
     },
     {

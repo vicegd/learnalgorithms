@@ -206,6 +206,58 @@ export const ALGORITHMS = [
     lessonUrl: '/concepts/sorting/efficient-sorting#mergesort-sorting-by-merging',
     codeUrl: `${JAVA_REPO}/sorting`,
   },
+  {
+    id: 'shellsort',
+    name: 'Shellsort',
+    paradigm: 'Sorting',
+    best: 'O(n log n)',
+    average: 'O(n^1.3)',
+    worst: 'O(n²)',
+    space: 'O(1)',
+    props: ['In-place'],
+    notes: 'Insertion sort with decreasing gaps; the cost depends on the gaps.',
+    lessonUrl: '/concepts/sorting/shellsort-and-heapsort#shellsort-insertion-over-long-distances',
+    codeUrl: `${JAVA_REPO}/sorting`,
+  },
+  {
+    id: 'heapsort',
+    name: 'Heapsort',
+    paradigm: 'Sorting',
+    best: 'O(n log n)',
+    average: 'O(n log n)',
+    worst: 'O(n log n)',
+    space: 'O(1)',
+    props: ['In-place'],
+    notes: 'Selection with a heap: guaranteed O(n log n) without extra memory.',
+    lessonUrl: '/concepts/sorting/shellsort-and-heapsort#heapsort-selection-with-a-heap',
+    codeUrl: `${JAVA_REPO}/sorting`,
+  },
+  {
+    id: 'counting-sort',
+    name: 'Counting Sort',
+    paradigm: 'Sorting',
+    best: 'O(n + k)',
+    average: 'O(n + k)',
+    worst: 'O(n + k)',
+    space: 'O(k)',
+    props: ['Stable'],
+    notes: 'Does not compare; for integers in a range of k values. Stable with queues.',
+    lessonUrl: '/concepts/sorting/sorting-without-comparisons#counting-sort',
+    codeUrl: `${JAVA_REPO}/sorting`,
+  },
+  {
+    id: 'radix-sort',
+    name: 'Radix Sort',
+    paradigm: 'Sorting',
+    best: 'O(d · n)',
+    average: 'O(d · n)',
+    worst: 'O(d · n)',
+    space: 'O(n)',
+    props: ['Stable'],
+    notes: 'Does not compare; one stable pass per digit, beginning with the last one.',
+    lessonUrl: '/concepts/sorting/sorting-without-comparisons#radix-sort',
+    codeUrl: `${JAVA_REPO}/sorting`,
+  },
 
   // ── Divide & Conquer ──────────────────────────────────────────────────────
   {
@@ -231,7 +283,7 @@ export const ALGORITHMS = [
     space: 'O(log n)',
     props: [],
     notes: 'Splits array in half recursively; O(log n) call stack.',
-    lessonUrl: '/concepts/divide-and-conquer/divide-and-conquer-scheme#a-first-example-three-ways-of-summing-a-vector',
+    lessonUrl: '/concepts/divide-and-conquer/divide-and-conquer-scheme#a-first-example-three-ways-of-summing-an-array',
     codeUrl: `${JAVA_REPO}/divideconquer`,
   },
   {
@@ -457,6 +509,19 @@ export const ALGORITHMS = [
     lessonUrl: '/concepts/greedy-algorithms/classic-problems#minimum-spanning-trees-prim-and-kruskal',
     codeUrl: `${JAVA_REPO}/greedy`,
   },
+  {
+    id: 'dijkstra',
+    name: 'Dijkstra (Shortest Paths)',
+    paradigm: 'Greedy',
+    best: 'O(m log n)',
+    average: 'O(m log n)',
+    worst: 'O(m log n)',
+    space: 'O(n + m)',
+    props: ['Optimal'],
+    notes: 'From one node, without negative weights; O(n²) with an array.',
+    lessonUrl: '/concepts/greedy-algorithms/shortest-paths',
+    codeUrl: `${JAVA_REPO}/greedy`,
+  },
 
   // ── Dynamic Programming ───────────────────────────────────────────────────
   {
@@ -548,6 +613,32 @@ export const ALGORITHMS = [
     props: ['Optimal'],
     notes: 'Minimum insertions, deletions, and substitutions between two strings.',
     lessonUrl: '/concepts/dynamic-programming/classic-problems#edit-distance',
+    codeUrl: `${JAVA_REPO}/dynamic`,
+  },
+  {
+    id: 'bellman-ford',
+    name: 'Bellman-Ford (Shortest Paths)',
+    paradigm: 'Dynamic Programming',
+    best: 'O(m)',
+    average: 'O(n · m)',
+    worst: 'O(n · m)',
+    space: 'O(n)',
+    props: ['Optimal'],
+    notes: 'From one node, with negative weights; detects negative cycles.',
+    lessonUrl: '/concepts/dynamic-programming/shortest-paths#bellman-ford-with-at-most-k-edges',
+    codeUrl: `${JAVA_REPO}/dynamic`,
+  },
+  {
+    id: 'floyd-warshall',
+    name: 'Floyd-Warshall (All Pairs)',
+    paradigm: 'Dynamic Programming',
+    best: 'O(n³)',
+    average: 'O(n³)',
+    worst: 'O(n³)',
+    space: 'O(n²)',
+    props: ['Optimal'],
+    notes: 'Shortest paths between all the pairs of nodes.',
+    lessonUrl: '/concepts/dynamic-programming/shortest-paths#floyd-warshall-all-the-pairs',
     codeUrl: `${JAVA_REPO}/dynamic`,
   },
 
@@ -716,8 +807,8 @@ export const ALGORITHMS = [
     id: 'parallel-quicksort',
     name: 'Parallel Quicksort (Fork/Join)',
     paradigm: 'Parallel',
-    best: 'O((n log n) / p)',
-    average: 'O((n log n) / p)',
+    best: 'O((n log n) / p + n)',
+    average: 'O((n log n) / p + n)',
     worst: 'O(n²)',
     space: 'O(log n)',
     props: ['In-place'],
@@ -750,7 +841,7 @@ function complexityTier(expr) {
   if (s.includes('n²') || s.includes('n³') || s.includes('^2') || s.includes('n · m') || s.includes('n · w') || s.includes('n · a') || s.includes('n · k') || s.includes('^1.')) {
     return styles.tierSlow;
   }
-  if (s.includes('log n') && !s.includes('n log n')) return styles.tierFast;
+  if (s.includes('log n') && !s.includes('n log n') && !s.includes('m log n')) return styles.tierFast;
   if (s === 'o(1)' || s.includes('log b') || s.includes('o(d)') || s.includes('n + k') || s.includes('d(n + k)')) {
     return styles.tierFast;
   }
@@ -760,11 +851,12 @@ function complexityTier(expr) {
 function complexityRank(expr) {
   const s = expr.toLowerCase();
   if (s === 'o(1)') return 1;
-  if (s === 'o(d)' || s.includes('log b') || (s.includes('log n') && !s.includes('n log n') && !s.includes('/ p'))) return 2;
+  if (s === 'o(d)' || s.includes('log b') || (s.includes('log n') && !s.includes('n log n') && !s.includes('m log n') && !s.includes('/ p'))) return 2;
   if (s.includes('n / p')) return 3;
   if (s === 'o(n)' || s === 'o(k)' || s === 'o(m)') return 4;
   if (s.includes('n + k') || s.includes('n + m') || s.includes('v + e') || s === 'o(v)' || s === 'o(a)') return 5;
-  if (s.includes('n log n') || s.includes('e log v')) return 6;
+  if (s.includes('d · n')) return 5.5;
+  if (s.includes('n log n') || s.includes('m log n') || s.includes('e log v')) return 6;
   if (s.includes('^1.3')) return 7;
   if (s.includes('^1.585')) return 8;
   if (s.includes('n²') || s.includes('v²')) return 9;

@@ -2,7 +2,7 @@
 // Programming chapters (see cases.mjs).
 
 import {solverCase} from './backtracking.mjs';
-import {callCase, named} from './helpers.mjs';
+import {callCase, inPlaceCase, named} from './helpers.mjs';
 
 const RIVER = [
   [0, 3, 10, 9, 20],
@@ -36,6 +36,19 @@ export const GREEDY_AND_DP = {
     [[[0]]],
     [[[0, 4], [4, 0]]],
   ]),
+  dijkstra: callCase('dijkstra', 'dijkstra', [
+    [[[[1, 4], [2, 1]], [[3, 1], [4, 6]], [[1, 2], [3, 5]], [[4, 3]], []], 0],
+    [[[[1, 7], [2, 3]], [[0, 7], [2, 1], [3, 2]], [[0, 3], [1, 1], [3, 8], [4, 9]], [[1, 2], [2, 8], [4, 4]], [[2, 9], [3, 4]]], 0],
+  ]),
+  'bellman-ford': callCase('bellman-ford', named('bellmanFord'), [
+    [5, [[3, 4, 1], [1, 3, 2], [2, 1, -3], [0, 1, 4], [0, 2, 5]], 0],
+    [5, [[0, 1, 3], [1, 2, 4], [2, 3, -6], [3, 1, 3], [2, 4, 2]], 0],
+  ]),
+  'floyd-warshall': inPlaceCase('floyd-warshall', named('floydWarshall'), [
+    [[[0, 6, 2, 1000000000], [1000000000, 0, 1000000000, 2], [1000000000, 1, 0, 7], [4, 1000000000, 1000000000, 0]]],
+  ]),
+  'verify-subset-sum': callCase('verify-subset-sum', 'verify', [[[3, 9, 8, 4], 12, [2, 3]], [[3, 9, 8, 4], 12, [0]], [[3, 9, 8, 4], 6, [0, 0]]]),
+  'vertex-cover-approximation': callCase('vertex-cover-approximation', named('vertexCover'), [[5, [[0, 1], [1, 2], [2, 3], [3, 4]]], [4, [[0, 1], [0, 2], [0, 3]]]]),
   'fibonacci-dv': callCase('fibonacci-dv', 'fibonacci_dv', [[0], [1], [6], [20]]),
   'fibonacci-dp': callCase('fibonacci-dp', 'fibonacci_dp', [[1], [2], [6], [50]]),
   'fibonacci-memo': {

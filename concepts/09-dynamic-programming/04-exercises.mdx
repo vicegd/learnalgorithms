@@ -1,7 +1,7 @@
 ---
 title: "Exercises: Dynamic Programming"
 sidebar_label: Exercises
-sidebar_position: 3
+sidebar_position: 4
 tags: [Exercises, Dynamic Programming, Memoization, Principle of Optimality]
 description: "Exercises with solutions on counting, optimization, and designing dynamic programming recurrences and tables."
 ---
@@ -69,6 +69,14 @@ What is the maximum income, and how should the rod be cut?
 
 <ToSolution n="9.10" id="saving-memory" />
 
+<span id="ex-negative-cycle"></span>**9.11. Is there a shortest path?** A graph has the directed edges A→B 3, B→C 4, C→D −6, D→B 1 and C→E 2. Is there a shortest path from A to E? What does Bellman-Ford do? And if D→B weighs 3?
+
+<ToSolution n="9.11" id="negative-cycle" />
+
+<span id="ex-order-of-the-loops"></span>**9.12. The order of the loops.** In Floyd-Warshall, a student writes the loops in the order `i`, `j`, `k`, with `k` inside. Give a small graph for which the result is wrong.
+
+<ToSolution n="9.12" id="order-of-the-loops" />
+
 ***
 
 ## Solutions
@@ -79,7 +87,7 @@ $$
 W(n) = W(n-1) + W(n-2) + W(n-3), \qquad W(0) = 1,\; W(1) = 1,\; W(2) = 2
 $$
 
-($W(0) = 1$ counts the empty climb). Filling a vector from 3 to $n$: 4, 7, 13, 24, 44, 81, 149, **274** for $n = 10$. $O(n)$ time, and only the last three values need to be stored. The naive recursion would make a number of calls that grows like $1.84^n$.
+($W(0) = 1$ counts the empty climb). Filling an array from 3 to $n$: 4, 7, 13, 24, 44, 81, 149, **274** for $n = 10$. $O(n)$ time, and only the last three values need to be stored. The naive recursion would make a number of calls that grows like $1.84^n$.
 
 <ToStatement n="9.1" id="stairs" />
 
@@ -182,3 +190,11 @@ The answer is **41**, choosing $7 + 30 + 4$. Note that greedily taking the large
 <span id="sol-saving-memory"></span>**9.10.** Each row of the LCS table depends only on the previous row. Keeping two arrays of length $\min(m, n) + 1$ (putting the shorter string along the columns), and swapping them after each row, computes the length with $O(\min(m, n))$ memory and the same $O(mn)$ time. What is lost is the ability to **recover the subsequence** by walking back through the table, because the earlier rows have been overwritten. (Hirschberg's algorithm recovers it in linear space by combining this idea with divide and conquer.)
 
 <ToStatement n="9.10" id="saving-memory" />
+
+<span id="sol-negative-cycle"></span>**9.11.** The cycle B→C→D→B adds up to $4 - 6 + 1 = -1$: it is **negative**. From A we can reach it, and from it, E, so there is no shortest path: each turn before going to E saves 1. With 5 nodes, round 5 of Bellman-Ford still improves some distance, and it returns "negative cycle". If D→B weighs 3, the cycle adds up to $+1$, nobody wants to go round it, and the distance to E is $3 + 4 + 2 =$ **9**.
+
+<ToStatement n="9.11" id="negative-cycle" />
+
+<span id="sol-order-of-the-loops"></span>**9.12.** Take the path 1→4→3→2, with edges 1→4, 4→3 and 3→2 of weight 1, and no others. The pair (1, 2) is processed before the pair (1, 3), and it is processed only once. At that moment, the middle nodes give nothing: 3 would need the distance from 1 to 3, still unknown, and 4 the one from 4 to 2, also unknown. So the result for (1, 2) stays at infinity, and the correct distance is **3**. With `k` outside, when each node is allowed, all the pairs are updated, and the result is right.
+
+<ToStatement n="9.12" id="order-of-the-loops" />

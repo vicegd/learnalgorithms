@@ -2,11 +2,19 @@
  * Custom "page not found" content: instead of a dead end, point to the
  * main entry points of the site. The search box stays in the navbar.
  */
-import React from 'react';
+import React, {useEffect} from 'react';
+import {useLocation} from '@docusaurus/router';
 import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 
 export default function NotFoundContent({className}) {
+  // "/about/" or "/About" are not pages of the site, but "/about" is.
+  const {pathname, search, hash} = useLocation();
+  useEffect(() => {
+    const clean = pathname.toLowerCase().replace(/(.)\/+$/, '$1');
+    if (clean !== pathname) window.location.replace(clean + search + hash);
+  }, [pathname, search, hash]);
+
   return (
     <main className={`container margin-vert--xl ${className || ''}`}>
       <div className="row">

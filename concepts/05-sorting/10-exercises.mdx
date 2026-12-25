@@ -1,7 +1,7 @@
 ---
 title: "Exercises: Sorting"
 sidebar_label: Exercises
-sidebar_position: 8
+sidebar_position: 10
 tags: [Exercises, Sorting, Stability, Inversions, Merging, Lower Bounds]
 description: "Exercises with solutions on simple sorts, Quicksort, merging, lower bounds, and algorithm selection."
 ---
@@ -18,7 +18,7 @@ These exercises review the whole sorting chapter. They use the versions of the a
 
 <ToSolution n="5.1" id="is-it-sorted-correctly" />
 
-<span id="ex-stability"></span>**5.2. Stability.** For each algorithm, say whether it is stable as written in the lessons: bubble sort, insertion sort, selection sort, Quicksort, Mergesort. For one of the unstable ones, give a small array that shows it.
+<span id="ex-stability"></span>**5.2. Stability.** For each algorithm, say whether it is stable as written in the lessons: bubble sort, insertion sort, selection sort, Quicksort, Mergesort, Heapsort. For one of the unstable ones, give a small array that shows it.
 
 <ToSolution n="5.2" id="stability" />
 
@@ -74,13 +74,24 @@ These exercises review the whole sorting chapter. They use the versions of the a
 
 <ToSolution n="5.13" id="sorting-five-elements" />
 
-<span id="ex-choosing"></span>**5.14. Choosing.** Which sorting algorithm would you choose in each situation, and why?
+<span id="ex-build-a-max-heap"></span>**5.14. Building a max-heap.** Apply the first phase of Heapsort (moving down the nodes from position $n/2 - 1$ to 0) to `3 9 2 1 4 5`. Write the array after each step.
+
+<ToSolution n="5.14" id="build-a-max-heap" />
+
+<span id="ex-without-comparisons"></span>**5.15. Without comparisons.** Which algorithm would you use, and with what cost, to sort:
+
+- (a) the ages (integers from 0 to 120) of the 47 million inhabitants of a country;
+- (b) $10^9$ arbitrary 32-bit integers?
+
+<ToSolution n="5.15" id="without-comparisons" />
+
+<span id="ex-choosing"></span>**5.16. Choosing.** Which sorting algorithm would you choose in each situation, and why?
 - (a) A large array that is already sorted except for a few elements appended at the end.
 - (b) A server that must guarantee $O(n \log n)$ in every case, even for inputs chosen by an attacker, and has memory to spare.
 - (c) A list of `Employee` objects that must keep the previous order of employees with equal salaries.
 - (d) 500 GB of records on disk, on a computer with 16 GB of memory.
 
-<ToSolution n="5.14" id="choosing" />
+<ToSolution n="5.16" id="choosing" />
 
 ***
 
@@ -90,7 +101,7 @@ These exercises review the whole sorting chapter. They use the versions of the a
 
 <ToStatement n="5.1" id="is-it-sorted-correctly" />
 
-<span id="sol-stability"></span>**5.2.** Stable: bubble sort, insertion sort and Mergesort (when, in the merge, equal elements are taken from the **left** half first). Unstable: selection sort and Quicksort. Example for selection sort: `2a 2b 1`. The first step swaps the minimum `1` with the element in position 0, `2a`, giving `1 2b 2a`: the two 2s have changed their relative order.
+<span id="sol-stability"></span>**5.2.** Stable: bubble sort, insertion sort and Mergesort (when, in the merge, equal elements are taken from the **left** half first). Unstable: selection sort, Quicksort and Heapsort. Example for selection sort: `2a 2b 1`. The first step swaps the minimum `1` with the element in position 0, `2a`, giving `1 2b 2a`: the two 2s have changed their relative order.
 
 <ToStatement n="5.2" id="stability" />
 
@@ -207,10 +218,25 @@ Here `partition` is the partition loop of the lesson, moved to a method that ret
 
 <ToStatement n="5.13" id="sorting-five-elements" />
 
-<span id="sol-choosing"></span>**5.14.**
+<span id="sol-build-a-max-heap"></span>**5.14.** With $n = 6$, the nodes with children are at positions 2, 1 and 0.
+
+- Position 2 (`2`): its only child is `5`, which is larger. Exchange: `3 9 5 1 4 2`.
+- Position 1 (`9`): its children are `1` and `4`. Nothing changes.
+- Position 0 (`3`): its children are `9` and `5`. Exchange with the larger one: `9 3 5 1 4 2`. The `3` continues down: its children are now `1` and `4`, and it is exchanged with `4`: **`9 4 5 1 3 2`**.
+
+<ToStatement n="5.14" id="build-a-max-heap" />
+
+<span id="sol-without-comparisons"></span>**5.15.**
+
+- (a) **Counting sort**: 121 counters, one pass to count and another one to write. $O(n + k)$ with $k = 121$: linear.
+- (b) **Radix sort** with base $256 = 2^8$: four passes, one per byte, each of them $O(n + 256)$. In total, $O(n)$. The most significant byte needs care, because it contains the sign.
+
+<ToStatement n="5.15" id="without-comparisons" />
+
+<span id="sol-choosing"></span>**5.16.**
 - (a) **Insertion sort**, or the library's **TimSort** (`Arrays.sort` for objects, `List.sort`), which detects sorted runs. Both are close to linear when few elements are out of place.
-- (b) **Mergesort**: $O(n \log n)$ in every case, whatever the input; its $O(n)$ extra memory is not a problem here. Quicksort is not a good choice, because an attacker can build inputs that make it quadratic.
+- (b) **Mergesort** or **Heapsort**: $O(n \log n)$ in every case, whatever the input. With memory to spare, Mergesort is usually the faster of the two. Quicksort is not a good choice, because an attacker can build inputs that make it quadratic.
 - (c) A **stable** algorithm: Mergesort, or the library's TimSort, which is stable. Quicksort would not respect the previous order.
 - (d) **External sorting**: sort the data in chunks of about 16 GB in memory, write each sorted chunk to disk, and merge the chunks with a $k$-way merge (exercise 5.11), reading and writing the disk sequentially.
 
-<ToStatement n="5.14" id="choosing" />
+<ToStatement n="5.16" id="choosing" />

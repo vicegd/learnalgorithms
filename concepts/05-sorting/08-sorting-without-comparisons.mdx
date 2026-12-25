@@ -1,0 +1,235 @@
+---
+title: Sorting Without Comparisons
+sidebar_position: 8
+tags: [Sorting, Counting Sort, Radix Sort, Lower Bounds]
+prerequisites:
+  - /concepts/sorting/efficient-sorting
+  - /concepts/first-steps/stacks-and-queues
+description: "Counting sort and radix sort: how to sort integers in linear time, below the n log n limit, by using the values instead of comparing them."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigRadix from './img/radix.svg';
+
+# Sorting Without Comparisons
+
+We have [proved](./06-efficient-sorting.mdx#the-limit-of-comparison-based-sorting) that no algorithm based on comparisons can sort with fewer than about $n \log n$ of them. And yet, the algorithms of this lesson sort in **linear** time. There is no contradiction: they do not compare the elements.
+
+:::note What you will learn in this lesson
+- Why the $n \log n$ limit does not apply when we know something about the **values**.
+- **Counting sort**, for integers in a small range.
+- **Radix sort**, for integers with few digits, and why each pass must be stable.
+- When it is worth using them.
+:::
+
+---
+
+## Counting sort
+
+We have the ages of a million people, and we want to sort them. There are a million elements, but only about 120 different values. Comparing people with each other is a waste: it is enough to **count** how many there are of each age, and then to write each age as many times as it appeared.
+
+<CodeTabs id="counting-sort">
+
+```java
+// all the elements must be between 0 and k - 1
+void countingSort(int[] elements, int k) {
+    int[] count = new int[k];
+    for (int x : elements)
+        count[x]++;                  // how many times each value appears
+    int position = 0;
+    for (int x = 0; x < k; x++)
+        for (int times = count[x]; times > 0; times--)
+            elements[position++] = x;
+}
+```
+
+```python
+# all the elements must be between 0 and k - 1
+def counting_sort(elements: list[int], k: int) -> None:
+    count = [0] * k
+    for x in elements:
+        count[x] += 1                # how many times each value appears
+    position = 0
+    for x in range(k):
+        for _ in range(count[x]):
+            elements[position] = x
+            position += 1
+```
+
+```javascript
+// all the elements must be between 0 and k - 1
+function countingSort(elements, k) {
+  const count = new Array(k).fill(0);
+  for (const x of elements)
+    count[x]++;                      // how many times each value appears
+  let position = 0;
+  for (let x = 0; x < k; x++)
+    for (let times = count[x]; times > 0; times--)
+      elements[position++] = x;
+}
+```
+
+</CodeTabs>
+
+With 3 1 0 3 1 3 and $k = 4$, the counters are 1, 2, 0 and 3: one 0, two 1s, no 2s and three 3s. The result is 0 1 1 3 3 3.
+
+There is not a single comparison between elements. The value itself says where it goes, because it is the **index** of its counter. The first loop costs $O(n)$, and the second one goes through the $k$ counters and writes $n$ elements: $O(n + k)$ in total, with $O(k)$ extra memory. If $k$ is not much larger than $n$, it is **linear**.
+
+If $k$ is huge, it is a bad idea: to sort ten numbers between 0 and a billion, it would go through a billion counters.
+
+:::tip When the elements are more than a number
+To sort people by age, writing the ages again is not enough: we need the people. One solution is to keep a **queue** for each value, put each person in the queue of their age, and then collect the queues in order. It is also linear, and it is **stable**: two people of the same age leave the queue in the order in which they arrived. This version is known as *bucket sort* or *bin sort*, and it is the basis of the next algorithm.
+:::
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Which data?</strong></summary>
+
+  **Question:** You have a million elements in each case. Is counting sort a good choice for (a) exam marks from 0 to 100; (b) telephone numbers of nine digits; (c) temperatures from −50 to 50 degrees, without decimals?
+
+  **Answer:** (a) **Yes**: only 101 counters. (b) **No**: a billion counters for a million elements. (c) **Yes**, with a small change: add 50 to each value, so that they go from 0 to 100, and subtract it when writing.
+</details>
+
+---
+
+## Radix sort
+
+What can we do with the telephone numbers? They have a large range, but few **digits**. Radix sort applies the idea of the queues to one digit at a time, beginning with the **last** one:
+
+1. Put each number in the queue of its units digit (ten queues, from 0 to 9), and collect them in order.
+2. Do the same with the tens digit, and then with the hundreds, up to the first digit of the largest number.
+
+| Pass | By | Array |
+| :---: | :--- | :--- |
+| | (initial) | 170 45 75 90 802 24 2 66 |
+| 1 | units | 170 90 802 2 24 45 75 66 |
+| 2 | tens | 802 2 24 45 66 170 75 90 |
+| 3 | hundreds | 2 24 45 66 75 90 170 802 |
+
+<Figure caption="Radix sort, digit by digit. Each pass distributes the numbers by one digit (orange) without changing the order of the numbers with the same digit, so after the last pass they are sorted.">
+  <FigRadix />
+</Figure>
+
+<CodeTabs id="radix-sort">
+
+```java
+// the elements must not be negative
+void radixSort(int[] elements) {
+    List<Queue<Integer>> queues = new ArrayList<>();
+    for (int d = 0; d < 10; d++)
+        queues.add(new ArrayDeque<>());
+    int max = 0;
+    for (int x : elements)
+        max = Math.max(max, x);
+    // units, tens, hundreds... (long: the last one may not fit in an int)
+    for (long unit = 1; unit <= max; unit *= 10) {
+        // distribute by the current digit
+        for (int x : elements)
+            queues.get((int) (x / unit % 10)).add(x);
+        // collect, from the queue of the 0s to the queue of the 9s
+        int position = 0;
+        for (Queue<Integer> queue : queues)
+            while (!queue.isEmpty())
+                elements[position++] = queue.remove();
+    }
+}
+```
+
+```python
+from collections import deque
+
+# the elements must not be negative
+def radix_sort(elements: list[int]) -> None:
+    queues = [deque() for _ in range(10)]
+    largest = max(elements, default=0)
+    unit = 1                         # units, tens, hundreds...
+    while unit <= largest:
+        # distribute by the current digit
+        for x in elements:
+            queues[x // unit % 10].append(x)
+        # collect, from the queue of the 0s to the queue of the 9s
+        position = 0
+        for queue in queues:
+            while queue:
+                elements[position] = queue.popleft()
+                position += 1
+        unit *= 10
+```
+
+```javascript
+// the elements must not be negative
+function radixSort(elements) {
+  let max = 0;
+  for (const x of elements)
+    max = Math.max(max, x);
+  // units, tens, hundreds...
+  for (let unit = 1; unit <= max; unit *= 10) {
+    const queues = Array.from({length: 10}, () => []);
+    // distribute by the current digit
+    for (const x of elements)
+      queues[Math.floor(x / unit) % 10].push(x);
+    // collect, from the queue of the 0s to the queue of the 9s
+    let position = 0;
+    for (const queue of queues)
+      for (const x of queue)
+        elements[position++] = x;
+  }
+}
+```
+
+</CodeTabs>
+
+### Why does it work?
+
+It looks strange to begin with the least important digit. The key is that each pass is **stable**. In the last pass, 24 and 2 both have 0 hundreds and go to the same queue; they leave it in the order in which they arrived, which is the one established by the previous passes: 2 before 24. In general, after $d$ passes the numbers are sorted by their last $d$ digits.
+
+<ProofLink to="/concepts/sorting/proofs#radix-sort-is-correct" title="Radix sort is correct" />
+
+### The cost
+
+With $d$ digits there are $d$ passes, and each one costs $O(n)$: $O(d \cdot n)$ in total, and $O(n)$ extra memory for the queues. If the number of digits is fixed, it is **linear**.
+
+Is it always better than $O(n \log n)$, then? Not so fast. Nine digits are nine passes, each one moving all the elements twice, while $\log_2$ of a million is 20 cheap comparisons. In our measurements with a million random numbers, a radix sort with queues took 93 ms, and our Quicksort, 127. With four million, the cost of creating and moving so many objects weighed more, and Quicksort won: 564 ms against 951. Real implementations do not use queues of objects, and work with **bytes** instead of decimal digits: four passes for any 32-bit integer.
+
+:::caution Negative numbers
+In Java and JavaScript, `-17 % 10` is `-7`: a negative number would look for a queue that does not exist. In Python it is 3, which gives a wrong order without any error. The usual solutions are to sort the negative numbers apart, or to add an amount to all of them so that none is negative.
+:::
+
+<RepoCode files={['sorting/counting/CountingSort.java', 'sorting/radix/Radix.java']} />
+
+<Origin who="Herman Hollerith" year="1880s" venue="Punched-card tabulating and sorting machines">
+  The machines that sorted the cards of the United States census column by column already used this idea. The first versions for computers are described by Harold H. Seward in his master’s thesis (MIT, 1954).
+</Origin>
+
+:::warning Common mistakes
+
+- **Saying that they break the $n \log n$ limit.** The limit is for algorithms that only compare. These ones use more information, so they need more conditions.
+- **Forgetting $k$ or $d$.** Counting sort is $O(n + k)$ and radix sort is $O(d \cdot n)$: with an enormous range or very long keys, they are not linear in practice.
+- **Using an unstable sort in each pass of radix sort.** Each pass would destroy the work of the previous ones.
+
+:::
+
+---
+
+## Summary
+
+| Algorithm | Cost | Extra memory | Stable | Condition |
+| :--- | :--- | :--- | :---: | :--- |
+| Counting sort | $O(n + k)$ | $O(k)$ | Yes (with queues) | Integers in a range of $k$ values |
+| Radix sort | $O(d \cdot n)$ | $O(n)$ | Yes | Integers, or keys of $d$ digits or characters |
+
+- The $n \log n$ limit is for algorithms that obtain information **only by comparing**.
+- Using the values as positions avoids the comparisons, but it only works with suitable keys.
+- Radix sort sorts by the last digit first, and stability does the rest.
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **✍️ Trace it.** Sort **329 457 657 839 436 720 355** with radix sort, writing the array after each pass.
+- **➖ Negative numbers.** Modify radix sort so that it accepts negative numbers, and check it with a stress test against the sorting method of your language.
+- **🔤 Words.** How would you sort a list of words of five letters with radix sort? How many queues do you need? And if the words have different lengths?
+- **⏱️ Bytes instead of digits.** Change the base from 10 to 256 and measure again with a million elements. How many passes are needed now?
+
+</div>

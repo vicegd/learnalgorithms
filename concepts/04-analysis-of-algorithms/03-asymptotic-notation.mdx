@@ -84,7 +84,7 @@ For example, $\lim_{n \to \infty} \frac{5n^4 + 4n^3}{n^4} = \lim_{n \to \infty} 
 
 ### Big-O is a bound, not an exact description
 
-Since $O$ is an upper bound, a function belongs to many classes: $3n + 4$ is $O(n)$, but also $O(n^2)$ and $O(2^n)$, because all those functions grow at least as fast as $n$. These statements are true but not very informative. When we analyze an algorithm, we always give the **tightest** bound we can prove: saying that the sum of a vector is $O(n^2)$ is correct, but misleading.
+Since $O$ is an upper bound, a function belongs to many classes: $3n + 4$ is $O(n)$, but also $O(n^2)$ and $O(2^n)$, because all those functions grow at least as fast as $n$. These statements are true but not very informative. When we analyze an algorithm, we always give the **tightest** bound we can prove: saying that the sum of an array is $O(n^2)$ is correct, but misleading.
 
 :::caution Big-O does not mean "worst case"
 A common misconception is that $O$ describes the worst case. It does not: $O$, $\Omega$ and $\Theta$ describe **functions**, and *any* of the functions we studied in the previous lesson can be described with them. The worst-case time of linear search is $O(n)$, its best-case time is $O(1)$, its average-case time is $O(n)$. When someone says that "an algorithm is $O(n^2)$" without further detail, they usually mean that its **worst-case** time is $O(n^2)$, but the two ideas are independent.
@@ -108,7 +108,7 @@ Big-O gives an upper bound. Two related notations complete the picture:
 These notations also allow us to talk about **problems**, not only algorithms. For example, we saw in the case study that any algorithm for the maximum pairwise product must read all the elements, so every algorithm for that problem takes $\Omega(n)$ time in the worst case. Since the linear scan is $O(n)$, it is **optimal**: no algorithm can have a better growth rate. Lower bounds are what allow us to measure the **inherent difficulty of a problem**.
 
 :::info Notation in practice
-In everyday use (and in this course), people often write $O$ when they actually mean $\Theta$: "the sum of a vector is $O(n)$" is usually intended as "it grows exactly linearly". Also, although $O(f(n))$ is formally a **set** of functions, you will commonly see $T(n) = O(f(n))$ instead of $T(n) \in O(f(n))$. Read the "$=$" as "is", not as a true equality: $n = O(n^2)$ is correct, but $O(n^2) = n$ makes no sense.
+In everyday use (and in this course), people often write $O$ when they actually mean $\Theta$: "the sum of an array is $O(n)$" is usually intended as "it grows exactly linearly". Also, although $O(f(n))$ is formally a **set** of functions, you will commonly see $T(n) = O(f(n))$ instead of $T(n) \in O(f(n))$. Read the "$=$" as "is", not as a true equality: $n = O(n^2)$ is correct, but $O(n^2) = n$ makes no sense.
 :::
 
 ---
@@ -311,6 +311,6 @@ Some of these examples contain a trap:
 - **❌ Disprove it.** Show that $n^2$ is **not** $O(n)$. (Hint: assume that constants $c$ and $n_0$ exist and find an $n \ge n_0$ that breaks the inequality.)
 - **🔁 Logarithms.** Simplify $2^{\log_2 n}$, $4^{\log_2 n}$ and $n^{\log_n 2}$. Which of them grow polynomially?
 - **📊 Visualize.** Plot $100n$, $n^2$ and $n \log_2 n$ for $n$ between 1 and 200 (with a spreadsheet or any plotting tool). Where does each curve overtake the others?
-- **🎯 Tight bounds.** For each of the methods you analyzed in the previous lesson (maximum of a vector, checking if a vector is sorted), give the tightest bound for the best and the worst case.
+- **🎯 Tight bounds.** For each of the methods you analyzed in the previous lesson (maximum of an array, checking if an array is sorted), give the tightest bound for the best and the worst case.
 
 </div>

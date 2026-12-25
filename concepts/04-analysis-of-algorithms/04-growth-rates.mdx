@@ -36,7 +36,7 @@ Asymptotic analysis allows us:
 | :--- | :--- | :--- | :--- |
 | $O(1)$ | Constant | Optimal, but almost always impossible for problems that must look at their input. | Accessing an element of an array by position. |
 | $O(\log n)$ | Logarithmic | Excellent: the time barely grows. | Binary search in a sorted array. |
-| $O(n)$ | Linear | A good and quite usual complexity. Often optimal, since reading the input already takes $n$ steps. | Sequential search; maximum of a vector. |
+| $O(n)$ | Linear | A good and quite usual complexity. Often optimal, since reading the input already takes $n$ steps. | Sequential search; maximum of an array. |
 | $O(n \log n)$ | Linearithmic | A good complexity, typical of efficient recursive (divide and conquer) algorithms. | Mergesort; Quicksort on average. |
 | $O(n^2)$ | Quadratic | Appears with two nested loops and similar cases. Acceptable for moderate sizes. | Simple sorting algorithms (bubble, insertion, selection). |
 | $O(n^3)$ | Cubic | Grows excessively for large values. | Naive multiplication of matrices. |
@@ -109,13 +109,17 @@ For small $n$, $\log_2 n$ is **larger** than $n^{0.4}$ and $n \log_2 n$ is large
 
 ## Predicting Execution Times
 
-Suppose that a program with complexity $O(f(n))$ takes $t_1$ seconds for a problem of size $n_1$. How long will it take for a larger size $n_2$?
+Suppose that a program whose time grows like $f(n)$ takes $t_1$ seconds for a problem of size $n_1$. How long will it take for a larger size $n_2$?
 
-Since the time is (approximately) proportional to $f(n)$, with the same constant for both sizes:
+If the time is (approximately) proportional to $f(n)$, with the same constant for both sizes:
 
 $$
 \frac{t_2}{t_1} = \frac{f(n_2)}{f(n_1)} \qquad\Longrightarrow\qquad t_2 = \frac{f(n_2)}{f(n_1)} \cdot t_1
 $$
+
+:::caution When does it work?
+Being proportional to $f(n)$ is what $\Theta(f(n))$ says, for large sizes. With an upper bound that is not tight, the prediction is wrong: insertion sort is $O(n^2)$, but on sorted data its time does not multiply by 4 when $n$ doubles. So use the exact order of the case that you are measuring, sizes large enough for the smaller terms not to matter, and data that fit in the same level of memory. As in the rest of the course, we write $O$ when the bound is tight.
+:::
 
 Writing $n_2 = k \cdot n_1$, with $k = n_2 / n_1$, we obtain simple formulas for the most common classes:
 
@@ -199,7 +203,9 @@ The last row is the most important one: with an exponential algorithm, a compute
 
 > Given an algorithm of complexity $O(f(n))$, it will **always** have that complexity, regardless of the language in which it is programmed, the quality of the compiler, the speed of the computer, etc. These factors affect the **implementation constant**, but never the complexity $O(f(n))$.
 
-More formally: two different implementations of the same algorithm, on any two machines, will never differ in efficiency by more than a **constant factor**. If one takes $t_1(n)$ and the other $t_2(n)$, there is a constant $c$ such that $t_1(n) \le c \cdot t_2(n)$ for large enough $n$.
+More formally: two implementations of the same algorithm will not differ in efficiency by more than a **constant factor**, provided that each elementary operation takes constant time in both. If one takes $t_1(n)$ and the other $t_2(n)$, there is a constant $c$ such that $t_1(n) \le c \cdot t_2(n)$ for large enough $n$.
+
+The condition matters. If one language adds integers of fixed size and another adds integers of any length, or if one version copies an array where the other passes a reference, the two are not performing the same elementary operations, and the difference may be more than a constant.
 
 This principle has three important consequences:
 

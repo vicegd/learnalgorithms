@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 430 280" width="430" height="280" role="img">
+  <title>The class P inside NP, and the NP-complete problems, also inside NP, supposing that P and NP are different</title>
+  <ellipse class="box-soft" cx="215" cy="140" rx="200" ry="125"/>
+  <ellipse class="box-ac" cx="115" cy="150" rx="86" ry="52"/>
+  <ellipse class="box-hl" cx="312" cy="150" rx="90" ry="52"/>
+  <text class="t-b" x="215" y="42" text-anchor="middle" dominant-baseline="central">NP</text>
+  <text class="t-xs" x="215" y="60" text-anchor="middle" dominant-baseline="central">a solution can be checked fast</text>
+  <text class="t-b" x="115" y="130" text-anchor="middle" dominant-baseline="central">P</text>
+  <text class="t-xs" x="115" y="149" text-anchor="middle" dominant-baseline="central">can be solved fast</text>
+  <text class="t-xs t-mut" x="115" y="167" text-anchor="middle" dominant-baseline="central">sorting, shortest paths</text>
+  <text class="t-b" x="312" y="130" text-anchor="middle" dominant-baseline="central">NP-complete</text>
+  <text class="t-xs" x="312" y="149" text-anchor="middle" dominant-baseline="central">the hardest ones in NP</text>
+  <text class="t-xs t-mut" x="312" y="167" text-anchor="middle" dominant-baseline="central">3-coloring, subset sum</text>
+</svg>

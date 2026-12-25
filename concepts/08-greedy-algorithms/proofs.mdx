@@ -3,7 +3,7 @@ title: "Proofs: Greedy Algorithms"
 sidebar_label: Proofs
 sidebar_position: 98
 tags: [Proofs, Greedy Algorithms, Exchange Argument]
-description: "Formal optimality proofs for Chapter 8: canonical change, fractional knapsack, plumber scheduling, disk files, Prim, and Kruskal."
+description: "Formal optimality proofs for Chapter 8: canonical change, fractional knapsack, plumber scheduling, disk files, Prim, Kruskal, and Dijkstra."
 ---
 
 # Proofs: Greedy Algorithms
@@ -81,3 +81,21 @@ Both algorithms for [minimum spanning trees](./02-classic-problems.mdx#minimum-s
 **Prim.** At each step, let $S$ be the set of nodes of the current tree. No edge of the tree crosses the cut $(S, V \setminus S)$, and Prim adds a cheapest crossing edge. By induction on the steps, using the cut property, the tree is always contained in a minimum spanning tree; when it has $n - 1$ edges, it is one.
 
 **Kruskal.** When Kruskal accepts the edge $e = (u, v)$, let $S$ be the set of nodes of the current tree that contains $u$. No accepted edge crosses the cut $(S, V \setminus S)$, and every lighter edge that crosses it was considered earlier and rejected, which only happens if both its ends were already connected, contradicting that it crosses the cut. So $e$ is a cheapest crossing edge, and the cut property applies again. $\blacksquare$
+
+***
+
+## Dijkstra's algorithm is correct
+
+[Dijkstra's algorithm](./03-shortest-paths.mdx) chooses at each step the pending node with the smallest provisional distance. Let $\text{dist}(v)$ be the provisional distance of $v$, and $\delta(v)$ the true one.
+
+**Claim.** If no weight is negative, $\text{dist}(u) = \delta(u)$ at the moment when $u$ is chosen.
+
+*Proof.* A provisional distance is always the length of a real path, so $\text{dist}(v) \ge \delta(v)$. Suppose that $u$ is the **first** node chosen with $\text{dist}(u) \gt \delta(u)$. It is not the start, whose distance is 0. Take a true shortest path from the start to $u$, and let $y$ be its first node that had not been chosen when $u$ was, and $x$ the one before it, already chosen. As $u$ is the first error, $\text{dist}(x) = \delta(x)$, and when $x$ was chosen the edge from $x$ to $y$ was examined, so $\text{dist}(y) \le \delta(x) + w(x, y) = \delta(y)$. The rest of the path, from $y$ to $u$, has no negative weights, so $\delta(y) \le \delta(u)$. In total,
+
+$$
+\text{dist}(y) \le \delta(y) \le \delta(u) \lt \text{dist}(u)
+$$
+
+and the algorithm would have chosen $y$ before $u$: a contradiction. $\blacksquare$
+
+The step $\delta(y) \le \delta(u)$ is the only one that uses the condition on the weights, and it is exactly the one that fails with negative ones.

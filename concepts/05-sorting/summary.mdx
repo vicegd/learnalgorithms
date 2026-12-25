@@ -1,14 +1,14 @@
 ---
 title: "Summary: Sorting"
 sidebar_label: Summary
-sidebar_position: 7.5
+sidebar_position: 9.5
 tags: [Summary, Sorting]
 description: "Chapter 5 summary: sorting criteria, complexity table at a glance, and practical selection guidelines."
 ---
 
 # Summary: Sorting
 
-Everything on one page, to review the chapter before moving on. The [comparison lesson](./07-comparing-sorting-algorithms.mdx) has the full table, with comparisons, moves and real measurements.
+Everything on one page, to review the chapter before moving on. The [comparison lesson](./09-comparing-sorting-algorithms.mdx) has the full table, with comparisons, moves and real measurements.
 
 <ChapterVideo chapter="sorting" />
 
@@ -18,7 +18,9 @@ Everything on one page, to review the chapter before moving on. The [comparison 
 - The simple algorithms ([bubble](./02-bubble-sort.mdx), [insertion](./03-insertion-sort.mdx), [selection](./04-selection-sort.mdx)) are $O(n^2)$. Insertion sort is the best of them in practice and is linear on almost sorted data.
 - [Quicksort](./05-quicksort.mdx) partitions around a pivot: $O(n \log n)$ on average, $O(n^2)$ in the worst case, and usually the fastest in practice.
 - [Mergesort](./06-efficient-sorting.mdx) sorts by merging: $O(n \log n)$ in every case and stable. No comparison-based algorithm can beat $O(n \log n)$ in the worst case.
-- Choose according to the size, the initial order of the data, the need for stability, the available memory and the cost of moves, and prefer the library implementation in real programs ([Comparing Sorting Algorithms](./07-comparing-sorting-algorithms.mdx)).
+- [Shellsort and Heapsort](./07-shellsort-and-heapsort.mdx) improve insertion and selection. Heapsort is $O(n \log n)$ in every case and in place.
+- [Counting sort and radix sort](./08-sorting-without-comparisons.mdx) do not compare: they use the values, and sort suitable integers in linear time.
+- Choose according to the size, the initial order of the data, the need for stability, the available memory and the cost of moves, and prefer the library implementation in real programs ([Comparing Sorting Algorithms](./09-comparing-sorting-algorithms.mdx)).
 
 ## At a glance
 
@@ -28,11 +30,17 @@ Everything on one page, to review the chapter before moving on. The [comparison 
 | Bubble with sentinel | $O(n)$ | $O(n^2)$ | $O(n^2)$ | Yes | Yes |
 | Direct insertion | $O(n)$ | $O(n^2)$ | $O(n^2)$ | Yes | Yes |
 | Direct selection | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | Yes | No |
+| Shellsort | $O(n \log n)$ | depends on the gaps | $O(n^2)$ | Yes | No |
+| Heapsort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Yes | No |
 | Mergesort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | No ($O(n)$) | Yes |
 | Quicksort | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | Yes (stack) | No |
+| Counting sort ($k$ values) | $O(n + k)$ | $O(n + k)$ | $O(n + k)$ | No | Yes |
+| Radix sort ($d$ digits) | $O(d \cdot n)$ | $O(d \cdot n)$ | $O(d \cdot n)$ | No | Yes |
 
 ## Which one to use
 
 - **Small or almost sorted data**: insertion sort.
 - **General purpose, fastest in practice**: Quicksort with median-of-three.
 - **Guaranteed $O(n \log n)$**, **stability**, or data in external memory: Mergesort.
+- **Guaranteed $O(n \log n)$ without extra memory**: Heapsort.
+- **Integers in a small range, or with few digits**: counting sort or radix sort.

@@ -90,7 +90,7 @@ Dynamic programming, like divide and conquer, divides the original problem into 
 <CodeTabs id="fibonacci-dp">
 
 ```java
-long fibonacci_dp(int n) {
+long fibonacci_dp(int n) {               // n >= 1
     long[] f = new long[n + 1];
     f[0] = 0;
     f[1] = 1;                              // we know them
@@ -102,7 +102,7 @@ long fibonacci_dp(int n) {
 ```
 
 ```python
-def fibonacci_dp(n: int) -> int:
+def fibonacci_dp(n: int) -> int:           # n >= 1
     f = [0] * (n + 1)
     f[0] = 0
     f[1] = 1                              # we know them
@@ -113,7 +113,7 @@ def fibonacci_dp(n: int) -> int:
 ```
 
 ```javascript
-function fibonacci_dp(n) {
+function fibonacci_dp(n) {                // n >= 1
   const f = new Array(n + 1);
   f[0] = 0;
   f[1] = 1;                              // we know them
@@ -254,7 +254,7 @@ Compare with greedy algorithms: both require **optimal substructure**, but a gre
 
 1. **Characterize the subproblems.** Decide what a subproblem is and what its parameters are. For example: "the maximum value that can be carried using only the first $i$ objects with a capacity $j$".
 2. **Write the recurrence.** Express the solution of a subproblem in terms of the solutions of smaller subproblems, including the **base cases**.
-3. **Choose the table and the order.** Store the solution of each subproblem in a table (a vector, a matrix...) and decide the order in which to fill it, so that every value needed has already been computed.
+3. **Choose the table and the order.** Store the solution of each subproblem in a table (an array, a matrix...) and decide the order in which to fill it, so that every value needed has already been computed.
 4. **Compute the value of the optimal solution**, usually in the last cell filled.
 5. **Reconstruct the solution itself**, if needed, by tracing back through the table which choice produced each optimal value (for example, *which* objects go in the knapsack, not only their total value).
 6. **Analyze the complexity:** number of cells × cost per cell, both in time and in memory.

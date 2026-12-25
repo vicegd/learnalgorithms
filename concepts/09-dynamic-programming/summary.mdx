@@ -1,7 +1,7 @@
 ---
 title: "Summary: Dynamic Programming"
 sidebar_label: Summary
-sidebar_position: 2.5
+sidebar_position: 3.5
 tags: [Summary, Dynamic Programming]
 description: "Chapter 9 summary: key ideas, classic DP recurrences at a glance, and when to use dynamic programming."
 ---
@@ -32,8 +32,10 @@ Everything on one page, to review the chapter before moving on.
 | River | $C(i, j)$: from dock $i$ to dock $j$ | $O(n^3)$ |
 | Longest common subsequence | $L(i, j)$: prefixes of both strings | $O(\lvert a \rvert \cdot \lvert b \rvert)$ |
 | Edit distance | $D(i, j)$: prefixes of both strings | $O(\lvert a \rvert \cdot \lvert b \rvert)$ |
+| Shortest paths from one node (Bellman-Ford) | $D(k, v)$: at most $k$ edges | $O(n \cdot m)$ |
+| Shortest paths between all the pairs (Floyd-Warshall) | $D(k, i, j)$: nodes $1$ to $k$ in the middle | $O(n^3)$ |
 
-The recurrences are in [Classic Problems](./02-classic-problems.mdx).
+The recurrences are in [Classic Problems](./02-classic-problems.mdx) and [Shortest Paths](./03-shortest-paths.mdx).
 
 ## When to use it
 

@@ -24,7 +24,7 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/first-steps/exercises' },
       { label: "References", to: '/concepts/first-steps/references' },
     ],
-    cta: '8 lessons',
+    cta: '5 lessons and exercises',
     to: '/concepts/first-steps',
   },
   {
@@ -42,7 +42,7 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/trees-and-graphs/exercises' },
       { label: "References", to: '/concepts/trees-and-graphs/references' },
     ],
-    cta: '8 lessons',
+    cta: '5 lessons and exercises',
     to: '/concepts/trees-and-graphs',
   },
   {
@@ -59,7 +59,7 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/principles-of-algorithmics/proofs' },
       { label: "References", to: '/concepts/principles-of-algorithmics/references' },
     ],
-    cta: '7 lessons',
+    cta: '3 lessons and exercises',
     to: '/concepts/principles-of-algorithmics',
   },
   {
@@ -79,7 +79,7 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/analysis-of-algorithms/proofs' },
       { label: "References", to: '/concepts/analysis-of-algorithms/references' },
     ],
-    cta: '10 lessons',
+    cta: '6 lessons and exercises',
     to: '/concepts/analysis-of-algorithms',
   },
   {
@@ -94,13 +94,15 @@ const CHAPTERS = [
       { label: "Selection", to: '/concepts/sorting/selection-sort' },
       { label: "Quicksort", to: '/concepts/sorting/quicksort' },
       { label: "Mergesort", to: '/concepts/sorting/efficient-sorting#mergesort-sorting-by-merging' },
+      { label: "Heapsort", to: '/concepts/sorting/shellsort-and-heapsort' },
+      { label: "Radix sort", to: '/concepts/sorting/sorting-without-comparisons' },
       { label: "Choosing an algorithm", to: '/concepts/sorting/comparing-sorting-algorithms' },
       { label: "Summary", to: '/concepts/sorting/summary' },
       { label: "Exercises", to: '/concepts/sorting/exercises' },
       { label: "Proofs", to: '/concepts/sorting/proofs' },
       { label: "References", to: '/concepts/sorting/references' },
     ],
-    cta: '11 lessons',
+    cta: '9 lessons and exercises',
     to: '/concepts/sorting',
   },
   {
@@ -117,7 +119,7 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/brute-force/exercises' },
       { label: "References", to: '/concepts/brute-force/references' },
     ],
-    cta: '4 lessons',
+    cta: '1 lesson and exercises',
     to: '/concepts/brute-force',
   },
   {
@@ -140,7 +142,7 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/divide-and-conquer/proofs' },
       { label: "References", to: '/concepts/divide-and-conquer/references' },
     ],
-    cta: '9 lessons',
+    cta: '5 lessons and exercises',
     to: '/concepts/divide-and-conquer',
   },
   {
@@ -155,12 +157,13 @@ const CHAPTERS = [
       { label: "Plumber", to: '/concepts/greedy-algorithms/classic-problems#the-diligent-plumber' },
       { label: "Coloring", to: '/concepts/greedy-algorithms/classic-problems#graph-coloring' },
       { label: "Prim and Kruskal", to: '/concepts/greedy-algorithms/classic-problems#minimum-spanning-trees-prim-and-kruskal' },
+      { label: "Dijkstra", to: '/concepts/greedy-algorithms/shortest-paths' },
       { label: "Summary", to: '/concepts/greedy-algorithms/summary' },
       { label: "Exercises", to: '/concepts/greedy-algorithms/exercises' },
       { label: "Proofs", to: '/concepts/greedy-algorithms/proofs' },
       { label: "References", to: '/concepts/greedy-algorithms/references' },
     ],
-    cta: '6 lessons',
+    cta: '4 lessons and exercises',
     to: '/concepts/greedy-algorithms',
   },
   {
@@ -175,12 +178,13 @@ const CHAPTERS = [
       { label: "Change", to: '/concepts/dynamic-programming/classic-problems#the-problem-of-the-change' },
       { label: "River", to: '/concepts/dynamic-programming/classic-problems#cheaper-travel-on-the-river' },
       { label: "LCS and edit distance", to: '/concepts/dynamic-programming/classic-problems#dynamic-programming-on-strings' },
+      { label: "Shortest paths", to: '/concepts/dynamic-programming/shortest-paths' },
       { label: "Summary", to: '/concepts/dynamic-programming/summary' },
       { label: "Exercises", to: '/concepts/dynamic-programming/exercises' },
       { label: "Proofs", to: '/concepts/dynamic-programming/proofs' },
       { label: "References", to: '/concepts/dynamic-programming/references' },
     ],
-    cta: '6 lessons',
+    cta: '3 lessons and exercises',
     to: '/concepts/dynamic-programming',
   },
   {
@@ -201,7 +205,7 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/backtracking/proofs' },
       { label: "References", to: '/concepts/backtracking/references' },
     ],
-    cta: '6 lessons',
+    cta: '2 lessons and exercises',
     to: '/concepts/backtracking',
   },
   {
@@ -222,7 +226,7 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/branch-and-bound/proofs' },
       { label: "References", to: '/concepts/branch-and-bound/references' },
     ],
-    cta: '6 lessons',
+    cta: '2 lessons and exercises',
     to: '/concepts/branch-and-bound',
   },
   {
@@ -235,8 +239,10 @@ const CHAPTERS = [
       { label: "Change", to: '/concepts/synthesis/choosing-a-technique#the-change-problem-when-greedy-is-enough' },
       { label: "Fibonacci", to: '/concepts/synthesis/choosing-a-technique#fibonacci-from-exponential-to-logarithmic' },
       { label: "A guide for choosing", to: '/concepts/synthesis/choosing-a-technique#a-guide-for-choosing' },
+      { label: "P and NP", to: '/concepts/synthesis/hard-problems' },
+      { label: "Exercises", to: '/concepts/synthesis/exercises' },
     ],
-    cta: '1 lesson',
+    cta: '2 lessons and exercises',
     to: '/concepts/synthesis',
   },
   {
@@ -255,7 +261,7 @@ const CHAPTERS = [
       { label: "Proofs", to: '/concepts/parallel-algorithms/proofs' },
       { label: "References", to: '/concepts/parallel-algorithms/references' },
     ],
-    cta: '7 lessons',
+    cta: '3 lessons and exercises',
     to: '/concepts/parallel-algorithms',
   },
   {
@@ -277,7 +283,7 @@ const CHAPTERS = [
       { label: "Exercises", to: '/concepts/mathematical-background/exercises' },
       { label: "References", to: '/concepts/mathematical-background/references' },
     ],
-    cta: '8 lessons',
+    cta: '5 lessons and exercises',
     to: '/concepts/mathematical-background',
   },
 ];
@@ -304,6 +310,9 @@ function Intro({totalCompleted, totalLessons}) {
         A complete course on the design and analysis of algorithms: how to measure their cost,
         how to analyze it before running a single line, and the main strategies to design efficient
         solutions. Every example has been executed and every time has been measured.
+      </p>
+      <p className={styles.introByline}>
+        By <Link to="/about">Vicente García Díaz</Link>, University of Oviedo · Free, without accounts
       </p>
       <div className={styles.heroButtons}>
         <Link className={clsx('button button--lg', styles.btnPrimary)} to="/concepts/">
@@ -400,7 +409,7 @@ export default function Home() {
   });
 
   return (
-    <Layout title="Algorithms, from intuition to proof" description={siteConfig.tagline}>
+    <Layout title="Algorithms, from intuition to proof" description="Free online course on the design and analysis of algorithms, by Vicente García Díaz (University of Oviedo): from recursion and data structures to complexity, sorting, greedy, dynamic programming, backtracking and P vs. NP, with code in Java, Python and JavaScript.">
       <main className={styles.main}>
         <Intro totalCompleted={totalCompleted} totalLessons={totalLessons} />
         <div className={styles.grid}>

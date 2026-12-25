@@ -50,7 +50,7 @@ $$
 
 The queue would have extracted $x$ before $t$: a contradiction. $\blacksquare$
 
-The proof assumes that a node reached later by a cheaper path is updated or reinserted (as in the 8-puzzle measurements of the lessons). Ordering by $h$ alone breaks the inequality, because $g$ is missing, which is why the "greedy" version found much longer solutions in the [measurements](./02-classic-problems.mdx#ordering-the-live-nodes-g--h).
+The proof assumes that a node reached later by a cheaper path is updated or reinserted. An implementation that never opens an expanded state again, such as the one in the repository, needs a **consistent** estimate, $h(x) \le c(x, y) + h(y)$ for every move from $x$ to $y$. With it, $f$ never decreases along a path, so every state is extracted for the first time with its cheapest path. The two puzzle heuristics are consistent: one move changes them by at most 1. Ordering by $h$ alone breaks the inequality, because $g$ is missing, which is why the "greedy" version found much longer solutions in the [measurements](./02-classic-problems.mdx#ordering-the-live-nodes-g--h).
 
 ***
 

@@ -25,9 +25,9 @@ Insertion sort is the method most people use, without thinking, to sort a hand o
 
 ## The Idea
 
-The vector is divided into two "virtual" parts: a **sorted sequence** on the left and an **unsorted sequence** on the right. Initially, the sorted part contains only the first element (a single element is always sorted).
+The array is divided into two "virtual" parts: a **sorted sequence** on the left and an **unsorted sequence** on the right. Initially, the sorted part contains only the first element (a single element is always sorted).
 
-In each step, we take the **first element of the unsorted sequence** and **insert** it into its corresponding place in the sorted sequence. To make room, the elements of the sorted part that are greater than it are **shifted** one position to the right. After $n - 1$ steps, the sorted part covers the whole vector.
+In each step, we take the **first element of the unsorted sequence** and **insert** it into its corresponding place in the sorted sequence. To make room, the elements of the sorted part that are greater than it are **shifted** one position to the right. After $n - 1$ steps, the sorted part covers the whole array.
 
 <CodeTabs id="insertion-sort">
 
@@ -85,7 +85,7 @@ The element being inserted is stored in a variable (called `key` here, and `pivo
 
 ### Trace
 
-With the initial vector **4 5 6 1 3 2 7 8**:
+With the initial array **4 5 6 1 3 2 7 8**:
 
 | Step | Element inserted | Sorted part \| unsorted part | Shifts |
 | :---: | :---: | :--- | :---: |
@@ -97,7 +97,7 @@ With the initial vector **4 5 6 1 3 2 7 8**:
 | 6 | 7 | **1 2 3 4 5 6 7** \| 8 | 0 |
 | 7 | 8 | **1 2 3 4 5 6 7 8** | 0 |
 
-Elements that are already greater than everything in the sorted part (5, 6, 7 and 8) are inserted with a **single comparison** and no shift. The total number of shifts is $3 + 3 + 4 = 10$: exactly the number of **inversions** of the initial vector, as we will see now.
+Elements that are already greater than everything in the sorted part (5, 6, 7 and 8) are inserted with a **single comparison** and no shift. The total number of shifts is $3 + 3 + 4 = 10$: exactly the number of **inversions** of the initial array, as we will see now.
 
 <ProofLink to="/concepts/sorting/proofs#insertion-sort-is-correct" title="Insertion sort is correct" />
 
@@ -155,7 +155,7 @@ This property makes insertion sort very valuable in practice:
 <details>
   <summary>🧠 <strong>Checkpoint: Almost sorted data</strong></summary>
 
-  **Question:** A vector of $n = 1{,}000{,}000$ elements is sorted, except that 10 random elements have been changed to random values. Approximately how much work does insertion sort do? And bubble sort with a sentinel?
+  **Question:** An array of $n = 1{,}000{,}000$ elements is sorted, except that 10 random elements have been changed to random values. Approximately how much work does insertion sort do? And bubble sort with a sentinel?
 
   **Answer:** Each of the 10 misplaced elements creates, at most, about $n$ inversions, so $I \le 10n$ and insertion sort performs at most around $10^7$ shifts plus $10^6$ comparisons: a few hundredths of a second. Bubble sort with a sentinel depends on where the misplaced elements are: if one of them must move a long way to the right (a "turtle"), it may need a number of passes proportional to $n$, each with up to $n$ comparisons: hundreds of billions of operations, which means hours instead of milliseconds.
 
@@ -289,9 +289,9 @@ Times in milliseconds, **without optimization** (`-Xint`), with our implementati
 <div className="practice-box">
 
 - **✍️ Trace it.** Sort **5 6 1 3 9 8 7 4 2** by hand with direct insertion, showing the sorted and unsorted parts after each step and the number of shifts. Check that the total number of shifts equals the number of inversions.
-- **🔁 Sort in decreasing order.** Which single change in the code sorts the vector in decreasing order? Is the result still stable?
+- **🔁 Sort in decreasing order.** Which single change in the code sorts the array in decreasing order? Is the result still stable?
 - **💻 Measure.** Measure direct insertion with sorted, reverse and random data, without optimization, and compare the ratios between consecutive times with those of bubble sort.
-- **🧪 Almost sorted.** Generate a sorted vector of 100,000 elements, change $k$ random positions, and measure insertion sort for $k = 0, 10, 100, 1{,}000$. How does the time depend on $k$?
+- **🧪 Almost sorted.** Generate a sorted array of 100,000 elements, change $k$ random positions, and measure insertion sort for $k = 0, 10, 100, 1{,}000$. How does the time depend on $k$?
 - **⚖️ Expensive comparisons.** Sort an array of long strings with direct insertion and with binary insertion, counting comparisons. When does binary insertion pay off?
 
 </div>

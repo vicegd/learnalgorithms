@@ -102,6 +102,10 @@ Both return the same optimum. The difference comes from the **estimate of the fu
 
 <RepoCode files={['branchandbound/agents/AgentsTasks.java']} />
 
+:::info A better algorithm for this problem
+We use task assignment because it makes a clear example. But, unlike the other problems of this lesson, it has a polynomial solution: the **Hungarian algorithm** ([Kuhn, 1955](https://doi.org/10.1002/nav.3800020109)), which can be implemented in $O(n^3)$. In a real program with many agents, use it. Branch and bound becomes useful again when the problem has additional restrictions that the Hungarian algorithm does not accept.
+:::
+
 <ProofLink to="/concepts/branch-and-bound/proofs#the-bounds-used-in-the-examples-are-valid" title="The bounds used in the examples are valid" />
 
 ***
@@ -284,7 +288,7 @@ Branch and bound is not only for optimization. Here it is used to find **one** p
 
 ### Branching heuristic
 
-1. Develop first the state with **more queens placed**: it is closer to a solution.
+1. Expand first the state with **more queens placed**: it is closer to a solution.
 2. In case of a tie, prefer the state whose last queen is on a cell whose **longest diagonal is the shortest**. A queen on a short diagonal attacks fewer cells, so it leaves more room for the remaining queens.
 
 Let $\text{diagonal}(i, j)$ be the length of the longest diagonal passing through cell $(i, j)$. For a $5 \times 5$ board:
@@ -297,7 +301,7 @@ Let $\text{diagonal}(i, j)$ be the length of the longest diagonal passing throug
 | 4 | 5 | 4 | 5 | 4 |
 | 5 | 4 | 3 | 4 | 5 |
 
-To merge both criteria into one number (lower is better), the first criterion is multiplied by 10 so that it always dominates the second:
+To merge both criteria into one number (lower is better), the first criterion is multiplied by a number larger than any difference between two diagonals, so that it always dominates the second. For boards of up to $20 \times 20$, 10 is enough; for larger ones, use $n + 1$ (in the measurements below, both give the same results):
 
 $$
 h = (n - \text{queens placed}) \cdot 10 + \text{diagonal}(i, j)
@@ -357,7 +361,7 @@ On random instances with symmetric distances between 10 and 99, we compared this
 | 12 | 1,187,758 | 644 | 4,129 |
 | 13 | 12,072,124 | 4,230 | 26,759 |
 
-Both find the same optimum. As in the assignment problem, the difference comes from the bound, which accounts for the length still to travel. Real solvers such as Concorde use much stronger bounds (based on spanning trees and linear programming) and solve instances with tens of thousands of cities.
+Both find the same optimum. As in the assignment problem, the difference comes from the bound, which accounts for the length still to travel. For a guaranteed worst case, [dynamic programming](../09-dynamic-programming/01-dynamic-programming-method.mdx) over subsets of cities ([Held and Karp, 1962](https://doi.org/10.1137/0110015)) needs $O(n^2 \cdot 2^n)$ time, far less than $n!$, but also $O(n \cdot 2^n)$ memory. Real solvers such as Concorde use much stronger bounds (based on spanning trees and linear programming) and solve instances with tens of thousands of cities.
 
 :::warning Common mistakes
 

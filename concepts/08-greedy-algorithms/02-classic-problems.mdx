@@ -540,7 +540,7 @@ An implementation with an adjacency matrix keeps, for every node outside the tre
 ```java
 static final int INF = Integer.MAX_VALUE;
 
-// w[u][v] = 0 if there is no edge
+// connected graph; w[u][v] = 0 if there is no edge
 int prim(int[][] w) {
     int n = w.length;
     boolean[] inTree = new boolean[n];
@@ -572,7 +572,7 @@ import math
 
 INF = math.inf
 
-# w[u][v] = 0 if there is no edge
+# connected graph; w[u][v] = 0 if there is no edge
 def prim(w: list[list[int]]) -> int:
     n = len(w)
     in_tree = [False] * n
@@ -599,7 +599,7 @@ def prim(w: list[list[int]]) -> int:
 ```javascript
 const INF = Infinity;
 
-// w[u][v] = 0 if there is no edge
+// connected graph; w[u][v] = 0 if there is no edge
 function prim(w) {
   const n = w.length;
   const inTree = new Array(n).fill(false);
@@ -662,9 +662,9 @@ The result is a different tree (1-3, 4-6, 2-5, 3-6, 2-3) with the **same total w
 
 ## Greedy Algorithms That Are Always Optimal
 
-For some important problems, a well-chosen greedy algorithm is provably optimal. Several of them are classics:
+For some important problems, a well-chosen greedy algorithm is provably optimal. Several of them are classics (the proof for Huffman coding is in the textbooks of the [references](./references.mdx)):
 
-- **Dijkstra's algorithm** ([Dijkstra, 1959](https://doi.org/10.1007/BF01386390)) finds the shortest paths from one node to all the others in a graph with non-negative weights, by repeatedly fixing the closest node not yet fixed.
+- **Dijkstra's algorithm** ([Dijkstra, 1959](https://doi.org/10.1007/BF01386390)) finds the shortest paths from one node to all the others in a graph with non-negative weights, by repeatedly fixing the closest node not yet fixed. It is the subject of the [next lesson](./03-shortest-paths.mdx).
 - **Prim's algorithm** and **Kruskal's algorithm** find a **minimum spanning tree**, as seen in the [previous section](#minimum-spanning-trees-prim-and-kruskal).
 - **Huffman coding** ([Huffman, 1952](https://doi.org/10.1109/JRPROC.1952.273898)) builds an optimal prefix code for data compression, by repeatedly merging the two least frequent symbols. Its origin is a good story: see [The Story Behind Huffman Coding](./huffman-story.mdx).
 - **Interval scheduling**: to attend the maximum number of non-overlapping activities, repeatedly choose the one that **finishes first**.

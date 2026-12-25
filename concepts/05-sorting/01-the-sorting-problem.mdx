@@ -18,7 +18,7 @@ Sorting is also one of the problems with the **largest number of known algorithm
 - The criteria used to classify and compare sorting algorithms: complexity, comparisons, moves, stability, memory, adaptivity.
 - Three **simple** algorithms (bubble, insertion and selection), and how to analyze their best, worst and average cases exactly.
 - **Quicksort**, the most widely used general-purpose sorting algorithm, and the importance of choosing a good pivot.
-- Mergesort, the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.
+- Mergesort, Shellsort and Heapsort, the theoretical limit of comparison-based sorting, the algorithms that avoid it, and how to choose an algorithm in practice.
 :::
 
 ---
@@ -43,7 +43,7 @@ The order relation can be anything that lets us compare two elements: numerical 
 
 ### Why sorting integers is enough
 
-In practice, sorting problems are usually much more complex than sorting a vector of integers: we sort customers, transactions, files or streets. However, they can be **reduced** to the same problem: we sort according to a **key** (a customer identifier, a date, a price...), and the rest of the record travels with it. Sorting numbers or sorting streets, houses or cars by any quantifiable property is essentially the same task.
+In practice, sorting problems are usually much more complex than sorting an array of integers: we sort customers, transactions, files or streets. However, they can be **reduced** to the same problem: we sort according to a **key** (a customer identifier, a date, a price...), and the rest of the record travels with it. Sorting numbers or sorting streets, houses or cars by any quantifiable property is essentially the same task.
 
 For this reason, in this chapter we will sort **arrays of integers**, which keeps the code simple and lets us focus on the algorithms. Everything carries over to other types by replacing the comparison `a < b` with the appropriate comparison (in Java, `compareTo` or a `Comparator`).
 
@@ -310,12 +310,14 @@ Sorting algorithms are traditionally classified into two families:
   - sorting by **selection**: direct selection.
 - **Sophisticated algorithms**, with complexity $O(n \log n)$ in their average (and sometimes worst) case. They are more complex, but they are the only option for large arrays. In this chapter:
   - **Quicksort**, which improves exchange;
+  - **Shellsort**, which improves insertion, and **Heapsort**, which improves selection;
   - and **Mergesort**, which follows a different idea, merging sorted sequences.
+- **Algorithms without comparisons**, counting sort and radix sort, which are linear, but only for some types of data.
 
 Throughout the chapter we will use the same example, so that the algorithms can be compared step by step:
 
 $$
-\text{Initial vector: } \; 4 \;\; 5 \;\; 6 \;\; 1 \;\; 3 \;\; 2 \;\; 7 \;\; 8
+\text{Initial array: } \; 4 \;\; 5 \;\; 6 \;\; 1 \;\; 3 \;\; 2 \;\; 7 \;\; 8
 $$
 
 :::warning Common mistakes

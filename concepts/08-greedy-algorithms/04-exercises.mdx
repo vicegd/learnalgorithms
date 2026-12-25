@@ -1,7 +1,7 @@
 ---
 title: "Exercises: Greedy Algorithms"
 sidebar_label: Exercises
-sidebar_position: 3
+sidebar_position: 4
 tags: [Exercises, Greedy Algorithms, Scheduling, Huffman, Minimum Spanning Tree]
 description: "Exercises with solutions on choosing greedy criteria, classic greedy algorithms, and finding counterexamples."
 ---
@@ -82,6 +82,10 @@ What data structure makes the cycle check efficient, and what is the total compl
 
 <ToSolution n="8.9" id="set-cover" />
 
+<span id="ex-trace-dijkstra"></span>**8.10. Trace Dijkstra.** A graph has the undirected edges A-B 7, A-C 3, B-C 1, B-D 2, C-D 8, C-E 9 and D-E 4. Find the distances from A, the order in which the nodes are chosen, and the shortest path to E.
+
+<ToSolution n="8.10" id="trace-dijkstra" />
+
 ***
 
 ## Solutions
@@ -117,7 +121,7 @@ What data structure makes the cycle check efficient, and what is the total compl
 
 <ToStatement n="8.7" id="dijkstra-and-negative-weights" />
 
-<span id="sol-coin-systems"></span>**8.8.** We compared greedy and optimal (computed by dynamic programming) for every amount up to 500.
+<span id="sol-coin-systems"></span>**8.8.** We compared greedy and optimal (computed by dynamic programming) for every amount up to 500. Checking some amounts does not prove anything about **all** of them, unless a theorem says how far we have to look. Here there is one: if a coin system with a coin of 1 fails for some amount, its smallest failure is less than the sum of its two largest coins ([Kozen and Zaks, 1994](https://doi.org/10.1016/0304-3975(94)90134-1)). That is 7 for (b) and 300 for (d), so checking up to 500 is a complete proof.
 - (a) **Fails**. Smallest amount: **6**, greedy 4 + 1 + 1 (3 coins), optimum 3 + 3 (2 coins).
 - (b) **Optimal** for every amount.
 - (c) **Fails**. Smallest amount: **14**, greedy 10 + 1 + 1 + 1 + 1 (5 coins), optimum 7 + 7 (2 coins).
@@ -128,3 +132,7 @@ What data structure makes the cycle check efficient, and what is the total compl
 <span id="sol-set-cover"></span>**8.9.** Universe $\{1, 2, 3, 4, 5, 6\}$ and sets $S_1 = \{1, 2, 3, 4\}$, $S_2 = \{1, 3, 5\}$, $S_3 = \{2, 4, 6\}$. Greedy first takes $S_1$ (4 new elements). Elements 5 and 6 remain, and it needs both $S_2$ and $S_3$: **3 sets**. The optimum is $S_2$ and $S_3$: **2 sets**. Set cover is NP-hard; the greedy algorithm is still useful because it is never worse than about $\ln n$ times the optimum, and no polynomial algorithm is known to do much better.
 
 <ToStatement n="8.9" id="set-cover" />
+
+<span id="sol-trace-dijkstra"></span>**8.10.** The nodes are chosen in the order **A (0), C (3), B (4), D (6), E (10)**. After A, B has 7 and C has 3. C improves B to 4, and gives 11 to D and 12 to E. B improves D to 6. D improves E to 10. The path to E is **A-C-B-D-E**, with four edges, although A-C-E has only two: it costs 12.
+
+<ToStatement n="8.10" id="trace-dijkstra" />

@@ -95,7 +95,7 @@ The important decision is **how much larger**. Suppose that we add a million ele
 | add 10 positions | about 50,000,000,000 |
 | double the size | about 1,000,000 |
 
-Doubling, some additions are slow, but they become rarer and rarer, and the average is about one copy per element. We say that the cost is **amortized** constant: one operation may be expensive, but a long sequence of them is cheap.
+Doubling, some additions are slow, but they become rarer and rarer, and the average is about one copy per element. We say that the cost is **amortized** constant: one operation may be expensive, but a long sequence of them is cheap, always. It is not the same as "constant on average", which depends on chance or on the data, as in the [hash tables](./05-hash-tables.mdx).
 
 ---
 
@@ -257,7 +257,7 @@ With two references that start together: one advances one node each time, the ot
 <details>
 <summary><strong>3. Choose.</strong> A program receives a million measurements, adds each one at the end, and then reads many of them at random. Array or linked list?</summary>
 
-An array: adding at the end is constant on average, and reading at random is constant. The list would need up to a million steps for each reading.
+An array: adding at the end is amortized constant, and reading at random is constant. The list would need up to a million steps for each reading.
 
 </details>
 
@@ -267,5 +267,5 @@ An array: adding at the end is constant on average, and reading at random is con
 
 - An **array** calculates where each element is: constant access, but inserting means moving elements.
 - A **linked list** follows arrows: inserting is constant once you are there, but getting there is linear.
-- **Doubling** the size makes adding to an array constant on average (**amortized**).
+- **Doubling** the size makes the cost of adding to an array **amortized** constant.
 - By default, use an array.

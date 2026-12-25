@@ -57,7 +57,7 @@ const sidebars = {
     ]),
     part('Part II. Problem Domains', [
       chapter('5. Sorting', '05-sorting', '/sorting',
-        'Sorting, one of the most studied problems in computing: the criteria to compare sorting algorithms, the simple algorithms (bubble, insertion, selection), Quicksort, Mergesort, the theoretical limit of comparison-based sorting, and how to choose an algorithm in practice.'),
+        'Sorting, one of the most studied problems in computing: the criteria to compare sorting algorithms, the simple algorithms (bubble, insertion, selection), Quicksort, Mergesort, Shellsort and Heapsort, the theoretical limit of comparison-based sorting, counting sort and radix sort, which avoid it, and how to choose an algorithm in practice.'),
     ]),
     part('Part III. Design Techniques', [
       chapter('6. Brute Force', '06-brute-force', '/brute-force',
@@ -65,15 +65,15 @@ const sidebars = {
       chapter('7. Divide and Conquer', '07-divide-and-conquer', '/divide-and-conquer',
         'Splitting a problem into smaller independent subproblems: the scheme, the analysis of recurrences, and many classic problems, from fast exponentiation and binary search to Karatsuba, Quickselect and the median.'),
       chapter('8. Greedy Algorithms', '08-greedy-algorithms', '/greedy-algorithms',
-        'Building a solution with one irrevocable choice per step: the greedy scheme, how to prove that a criterion is optimal or refute it with a counterexample, and classic problems such as change, knapsack, scheduling and minimum spanning trees.'),
+        'Building a solution with one irrevocable choice per step: the greedy scheme, how to prove that a criterion is optimal or refute it with a counterexample, and classic problems such as change, knapsack, scheduling, minimum spanning trees and shortest paths.'),
       chapter('9. Dynamic Programming', '09-dynamic-programming', '/dynamic-programming',
-        'Solving each distinct subproblem only once and storing its result: the principle of optimality, recurrences and tables, and classic problems such as binomial coefficients, knapsack, change, the longest common subsequence and edit distance.'),
+        'Solving each distinct subproblem only once and storing its result: the principle of optimality, recurrences and tables, and classic problems such as binomial coefficients, knapsack, change, the longest common subsequence, edit distance and shortest paths.'),
       chapter('10. Backtracking', '10-backtracking', '/backtracking',
         'Systematic search over an implicit tree of states: building solutions step by step, abandoning partial solutions that cannot succeed, and classic problems such as N-queens, subset sum, graph coloring, magic squares and Sudoku.'),
       chapter('11. Branch and Bound', '11-branch-and-bound', '/branch-and-bound',
         'Exploring the most promising states first and discarding those whose bound shows they cannot beat the best solution: live nodes, priority queues, bounds and heuristics, A*, and classic problems such as task assignment, knapsack, sliding puzzles and the traveling salesman.'),
       chapter('12. Choosing a Technique', '12-synthesis', '/synthesis',
-        'How to choose a design technique for a new problem: the 0/1 knapsack solved with the six techniques of Part III, the change problem, Fibonacci from exponential to logarithmic time, and a guide for choosing.'),
+        'How to choose a design technique for a new problem: the 0/1 knapsack solved with the six techniques of Part III, the change problem, Fibonacci from exponential to logarithmic time, a guide for choosing, and the hard problems: P, NP and NP-completeness.'),
     ]),
     part('Part IV. Execution Models', [
       chapter('13. Parallel Algorithms', '13-parallel-algorithms', '/parallel-algorithms',

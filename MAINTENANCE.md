@@ -52,7 +52,7 @@ The site map, the Dependency Map, My study and the Course structured data take t
 
 ## Blog
 
-Posts live in `blog/` as `YYYY-MM-DD-title.mdx`, in English, for two kinds of content (the tags of `blog/tags.yml`): **news** of the site and notes on **teaching** algorithms. Front matter: `title`, `description`, `authors: [vicente]` and `tags`. Put `{/* truncate */}` after the first paragraph (the build requires it). While a post has `draft: true`, only `npm start` shows it.
+Posts live in `blog/` as `YYYY-MM-DD-title.mdx`, in English, for two kinds of content (the tags of `blog/tags.yml`): **news** of the site and notes on **teaching** algorithms. Front matter: `title`, `description`, `authors: [vicente]` (signed only as "Vicente") and `tags`. Put `{/* truncate */}` after the first paragraph (the build requires it). While a post has `draft: true`, only `npm start` shows it.
 
 ## Code in the lessons
 

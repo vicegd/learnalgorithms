@@ -43,11 +43,11 @@ A greedy algorithm makes its decisions based on the information available **loca
 
 ### The tree of states
 
-The process can be seen as a path through the **tree of states** of the problem: a (virtual) tree whose root is the initial state, whose children are the states reachable with one decision, and so on. Exhaustive techniques, such as backtracking (which you will study later), explore many branches of that tree. A greedy algorithm develops **a single path**: at each node, the heuristic indicates which child to follow, and the others are discarded forever.
+The process can be seen as a path through the **tree of states** of the problem: a (virtual) tree whose root is the initial state, whose children are the states reachable with one decision, and so on. Exhaustive techniques, such as backtracking (which you will study later), explore many branches of that tree. A greedy algorithm follows **a single path**: at each node, the heuristic indicates which child to follow, and the others are discarded forever.
 
-For this to work, every state that is developed must be **achievable**: from it, it must still be possible to reach a solution of the problem.
+For this to work, every state on that path must be **achievable**: from it, it must still be possible to reach a solution of the problem.
 
-<Figure caption="A greedy algorithm develops a single path in the tree of states. At each state the heuristic chooses one child, and the other branches are never explored.">
+<Figure caption="A greedy algorithm follows a single path in the tree of states. At each state the heuristic chooses one child, and the other branches are never explored.">
   <FigGreedyPath />
 </Figure>
 
@@ -260,7 +260,7 @@ With the previous heuristic, the solution is always optimal if two conditions ho
 - the monetary system is composed of coins with values $1, p, p^2, p^3, \dots, p^n$, where $p \gt 1$ and $n \gt 0$ (for example, 1, 2, 4, 8, 16... or 1, 10, 100...);
 - we have an **unlimited** number of coins of each value.
 
-This can be proved (the proof is linked at the end of this section). These conditions are **sufficient, but not necessary**: many real systems, like the euro (1, 2, 5, 10, 20, 50, 100, 200 cents) or the US dollar, are not of this form, but they are designed so that the greedy algorithm is still optimal (they are called **canonical** coin systems). The system 50, 20, 2 of the counterexample is not canonical.
+This can be proved (the proof is linked at the end of this section). These conditions are **sufficient, but not necessary**: many real systems, like the euro (1, 2, 5, 10, 20, 50, 100, 200 cents) or the US dollar, are not of this form, but they are designed so that the greedy algorithm is still optimal (they are called **canonical** coin systems). How to check it for a given system is explained in the [exercises](./04-exercises.mdx#sol-coin-systems). The system 50, 20, 2 of the counterexample is not canonical.
 
 :::danger Never use `double` for money
 The pseudocode of this problem is often written with the amount as a real number (`double amount = 2.89`). But real numbers are stored in binary and most decimal amounts **cannot be represented exactly**. We tried it with the euro coins written as `double` values (2, 1, 0.5, 0.2...):

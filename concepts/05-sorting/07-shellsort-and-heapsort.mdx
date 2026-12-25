@@ -1,0 +1,306 @@
+---
+title: Shellsort and Heapsort
+sidebar_position: 7
+tags: [Sorting, Shellsort, Heapsort, Heaps]
+prerequisites:
+  - /concepts/sorting/insertion-sort
+  - /concepts/sorting/selection-sort
+  - /concepts/sorting/efficient-sorting
+  - /concepts/trees-and-graphs/heaps
+description: "Two simple ideas made fast: Shellsort moves elements over long distances before inserting, and Heapsort selects each maximum with a heap."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigShellsort from './img/shellsort.svg';
+import FigHeap from './img/max-heap.svg';
+
+# Shellsort and Heapsort
+
+Each of the simple algorithms has an efficient version. Quicksort improves **exchange**, the idea of bubble sort. This lesson completes the picture with the other two: Shellsort improves **insertion**, and Heapsort improves **selection**.
+
+:::note What you will learn in this lesson
+- Why moving elements over **long distances** makes insertion sort much faster.
+- How a **heap** turns selection sort into an $O(n \log n)$ algorithm that needs no extra memory.
+- What each one is used for today.
+:::
+
+| Basic idea | Simple algorithm | Efficient algorithm |
+| :--- | :--- | :--- |
+| Exchange | [Bubble sort](./02-bubble-sort.mdx) | [Quicksort](./05-quicksort.mdx) |
+| Insertion | [Insertion sort](./03-insertion-sort.mdx) | Shellsort |
+| Selection | [Selection sort](./04-selection-sort.mdx) | Heapsort |
+| Merging | | [Mergesort](./06-efficient-sorting.mdx) |
+
+---
+
+## Shellsort: insertion over long distances
+
+Insertion sort is slow on random data because it moves the elements **one position at a time**, and each shift removes a single inversion. In 1959, Donald Shell proposed to begin by comparing elements that are **far apart**, so that they travel long distances in a few moves, and then to reduce the distance step by step.
+
+The algorithm uses a decreasing sequence of **gaps** that ends in 1. For each gap $h$, it applies insertion sort to each of the subsequences formed by elements that are $h$ positions apart. The last pass, with $h = 1$, is an ordinary insertion sort, so the result is always sorted. But by then the array is almost sorted, and that is exactly the case in which insertion sort is very fast.
+
+<CodeTabs id="shellsort">
+
+```java
+public void sort(int[] elements) {
+    int n = elements.length;
+    // gaps n/2, n/4, ..., 1
+    for (int gap = n / 2; gap > 0; gap /= 2)
+        // insertion sort with step "gap"
+        for (int i = gap; i < n; i++) {
+            int key = elements[i];
+            int j = i - gap;
+            while (j >= 0 && key < elements[j]) {
+                elements[j + gap] = elements[j];
+                j -= gap;
+            }
+            elements[j + gap] = key;
+        }
+}
+```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    n = len(elements)
+    gap = n // 2                      # gaps n/2, n/4, ..., 1
+    while gap > 0:
+        # insertion sort with step "gap"
+        for i in range(gap, n):
+            key = elements[i]
+            j = i - gap
+            while j >= 0 and key < elements[j]:
+                elements[j + gap] = elements[j]
+                j -= gap
+            elements[j + gap] = key
+        gap //= 2
+```
+
+```javascript
+sort(elements) {
+  const n = elements.length;
+  // gaps n/2, n/4, ..., 1
+  for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2))
+    // insertion sort with step "gap"
+    for (let i = gap; i < n; i++) {
+      const key = elements[i];
+      let j = i - gap;
+      while (j >= 0 && key < elements[j]) {
+        elements[j + gap] = elements[j];
+        j -= gap;
+      }
+      elements[j + gap] = key;
+    }
+}
+```
+
+</CodeTabs>
+
+With **4 5 6 1 3 2 7 8** the gaps are 4, 2 and 1:
+
+| Gap | Subsequences sorted | Array after the pass | Shifts |
+| :---: | :--- | :--- | :---: |
+| 4 | (4, 3), (5, 2), (6, 7), (1, 8) | 3 2 6 1 4 5 7 8 | 2 |
+| 2 | (3, 6, 4, 7), (2, 1, 5, 8) | 3 1 4 2 6 5 7 8 | 2 |
+| 1 | the whole array | 1 2 3 4 5 6 7 8 | 4 |
+
+<Figure caption="Shellsort on 4 5 6 1 3 2 7 8. With gap 4 there are four subsequences of two elements, and with gap 2, two subsequences of four; each one is sorted by insertion. The final pass with gap 1 only needs four shifts.">
+  <FigShellsort />
+</Figure>
+
+It makes 8 shifts in total, against the 10 of insertion sort. With eight elements the difference is small, but it grows quickly: with 10,000 random elements, we counted about 260,000 comparisons, against about 25 million.
+
+**How much does it cost?** It depends on the gaps, and the analysis is surprisingly hard. With Shell's gaps ($n/2, n/4, \dots, 1$) the worst case is still $O(n^2)$. With Knuth's (1, 4, 13, 40…, each one three times the previous one plus 1) it is $O(n^{3/2})$. Nobody knows which sequence is the best. In practice it is fast for arrays of medium size, very short, and works **in place**, but it is **not stable**: an element can jump over another one with the same key.
+
+<RepoCode files={['sorting/shellsort/Shellsort.java']} />
+
+<Origin who="Donald L. Shell" year="1959" title="A high-speed sorting procedure" venue="Communications of the ACM 2(7):30–32" url="https://doi.org/10.1145/368370.368387" />
+
+---
+
+## Heapsort: selection with a heap
+
+Selection sort spends a linear time looking for each minimum, and learns nothing for the next one. A [heap](../02-trees-and-graphs/02-heaps.mdx) solves exactly that problem: it always knows which element is first, and it is repaired in $O(\log n)$ steps after removing it.
+
+Heapsort uses a **max-heap**, in which each node is greater than or equal to its children, so the **maximum** is at the root. It is stored in the array that we are sorting: the children of position $i$ are at $2i + 1$ and $2i + 2$.
+
+<Figure caption="A max-heap stored in an array. The positions of the parent and the children are calculated with arithmetic; every node is greater than or equal to its children.">
+  <FigHeap />
+</Figure>
+
+Why the maximum, if we want ascending order? Because the place of the maximum is the **end** of the array, and when the heap loses an element, the position that becomes free is also the last one. The two fit together, and no extra memory is needed:
+
+1. **Build the heap**: move each node that has children down to its place, from the last one to the root.
+2. Repeat $n - 1$ times: **exchange the root with the last element of the heap**, which is now in its final position; the heap has one element less; and move the new root down to its place.
+
+<CodeTabs id="heapsort">
+
+```java
+public void sort(int[] elements) {
+    int n = elements.length;
+    // 1. build the heap
+    for (int i = n / 2 - 1; i >= 0; i--)
+        goDown(elements, i, n);
+    // 2. extract the maximum n - 1 times
+    while (n > 1) {
+        n--;
+        // the maximum goes to its final position
+        Util.swap(elements, 0, n);
+        // restore the heap in elements[0..n-1]
+        goDown(elements, 0, n);
+    }
+}
+
+private void goDown(int[] elements, int parent, int size) {
+    int child = 2 * parent + 1;      // left child
+    while (child < size) {
+        // the larger of the two children
+        if (child + 1 < size && elements[child + 1] > elements[child])
+            child++;
+        // it is in its place
+        if (elements[parent] >= elements[child]) return;
+        Util.swap(elements, parent, child);
+        parent = child;
+        child = 2 * parent + 1;
+    }
+}
+```
+
+```python
+def sort(self, elements: list[int]) -> None:
+    n = len(elements)
+    # 1. build the heap
+    for i in range(n // 2 - 1, -1, -1):
+        self._go_down(elements, i, n)
+    # 2. extract the maximum n - 1 times
+    while n > 1:
+        n -= 1
+        # the maximum goes to its final position
+        util.swap(elements, 0, n)
+        # restore the heap in elements[0..n-1]
+        self._go_down(elements, 0, n)
+
+def _go_down(self, elements: list[int], parent: int, size: int) -> None:
+    child = 2 * parent + 1           # left child
+    while child < size:
+        # the larger of the two children
+        if child + 1 < size and elements[child + 1] > elements[child]:
+            child += 1
+        # it is in its place
+        if elements[parent] >= elements[child]:
+            return
+        util.swap(elements, parent, child)
+        parent = child
+        child = 2 * parent + 1
+```
+
+```javascript
+sort(elements) {
+  let n = elements.length;
+  // 1. build the heap
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--)
+    this.goDown(elements, i, n);
+  // 2. extract the maximum n - 1 times
+  while (n > 1) {
+    n--;
+    // the maximum goes to its final position
+    Util.swap(elements, 0, n);
+    // restore the heap in elements[0..n-1]
+    this.goDown(elements, 0, n);
+  }
+}
+
+goDown(elements, parent, size) {
+  let child = 2 * parent + 1;        // left child
+  while (child < size) {
+    // the larger of the two children
+    if (child + 1 < size && elements[child + 1] > elements[child])
+      child++;
+    // it is in its place
+    if (elements[parent] >= elements[child]) return;
+    Util.swap(elements, parent, child);
+    parent = child;
+    child = 2 * parent + 1;
+  }
+}
+```
+
+</CodeTabs>
+
+With **4 5 6 1 3 2 7 8**, the heap is on the left of the bar, and the sorted part on the right:
+
+| Phase | Heap \| sorted part |
+| :--- | :--- |
+| Heap built | 8 5 7 4 3 2 6 1 |
+| 8 goes to the end | 7 5 6 4 3 2 1 \| 8 |
+| 7 | 6 5 2 4 3 1 \| 7 8 |
+| 6 | 5 4 2 1 3 \| 6 7 8 |
+| 5 | 4 3 2 1 \| 5 6 7 8 |
+| 4 | 3 1 2 \| 4 5 6 7 8 |
+| 3 | 2 1 \| 3 4 5 6 7 8 |
+| 2 | 1 \| 2 3 4 5 6 7 8 |
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Is it a heap?</strong></summary>
+
+  **Question:** Is the array 9 5 8 6 4 a max-heap?
+
+  **Answer:** **No.** The children of 9 are 5 and 8, which is fine. But the children of 5 (position 1) are at positions 3 and 4: 6 and 4, and 6 is larger than its parent. Exchanging 5 with 6 gives 9 6 8 5 4, which is a max-heap.
+</details>
+
+### The cost
+
+Each of the $n - 1$ extractions moves a node down a tree of height $\log_2 n$, so the second phase costs $O(n \log n)$. The first one is cheaper than it looks: only $O(n)$, because most of the nodes are near the bottom and have almost nowhere to go.
+
+<ProofLink to="/concepts/sorting/proofs#building-a-heap-takes-linear-time" title="Building a heap takes linear time" />
+
+So Heapsort is **$O(n \log n)$ in the worst case**, like Mergesort, and **in place**, like Quicksort. No other algorithm of this chapter has both properties. In exchange, it is **not stable**, and it is usually slower than Quicksort, because it jumps from parents to children all over the array and makes poor use of the processor cache.
+
+<RepoCode files={['sorting/heapsort/Heapsort.java']} />
+
+<Origin who="J. W. J. Williams" year="1964" title="Algorithm 232: Heapsort" venue="Communications of the ACM 7(6):347–348" url="https://doi.org/10.1145/512274.512284">
+  The construction of the heap in linear time is due to Robert W. Floyd (“Algorithm 245: Treesort 3”, CACM 7(12), 1964).
+</Origin>
+
+:::warning Common mistakes
+
+- **Ending Shellsort with a gap larger than 1.** The last pass must use gap 1, or the array may not be sorted.
+- **Building the heap from the root down.** Start with the last node that has children: a node can only be moved down if the trees below it are already heaps.
+- **Calling them stable.** Neither of them is. If you need stability, use Mergesort.
+
+:::
+
+---
+
+## Where they are used
+
+- **Introsort**, the usual algorithm of `std::sort` in C++, begins with Quicksort and changes to **Heapsort** if the recursion becomes too deep. It has the speed of the first and the guarantee of the second.
+- **Shellsort** appears in small systems, where a few lines of code without recursion or extra memory are worth more than the last bit of speed.
+- The heap is useful on its own: to obtain only the 10 largest of a million elements there is no need to sort them all.
+
+---
+
+## Summary
+
+| Algorithm | Best | Average | Worst | Extra memory | Stable |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| Shellsort | $O(n \log n)$ | depends on the gaps | $O(n^2)$ (Shell), $O(n^{3/2})$ (Knuth) | $O(1)$ | No |
+| Heapsort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(1)$ | No |
+
+(Best case of Heapsort with elements that are all different; if they are all equal, nothing has to move and it is linear.)
+
+- Shellsort is insertion sort with decreasing distances: it does the long journeys first.
+- Heapsort is selection sort with a heap: it finds each maximum in $O(\log n)$, inside the same array.
+- Heapsort is the only one of the chapter that guarantees $O(n \log n)$ without extra memory.
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **✍️ Trace both.** Sort **5 6 1 3 9 8 7 4 2** with Shellsort (gaps 4, 2, 1) and with Heapsort, writing the array after each pass or extraction.
+- **🌲 Draw the heap.** Draw as a tree the heap built from the same data, and check every node.
+- **📉 Other gaps.** Replace Shell's gaps with Knuth's and count the comparisons for $n = 100{,}000$. How much do you gain?
+- **💻 Predictable times.** Measure Heapsort and Quicksort with sorted, random and reverse data. Which one changes less?
+
+</div>

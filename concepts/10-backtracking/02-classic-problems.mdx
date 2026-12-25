@@ -984,7 +984,7 @@ It finds the **8** magic squares (the rotations and reflections of `2 7 6 / 9 5 
 <CodeTabs id="sudoku">
 
 ```java
-// 0 = empty
+// 0 = empty; the given digits are already marked in row, col and box
 int[][] grid = new int[9][9];
 boolean[][] row = new boolean[9][10], col = new boolean[9][10], box = new boolean[9][10];
 
@@ -1012,7 +1012,7 @@ boolean solve() {
 
 ```python
 def __init__(self):
-    # 0 = empty
+    # 0 = empty; the given digits are already marked in row, col and box
     self.grid = [[0] * 9 for _ in range(9)]
     self.row = [[False] * 10 for _ in range(9)]
     self.col = [[False] * 10 for _ in range(9)]
@@ -1043,7 +1043,7 @@ def solve(self) -> bool:
 ```
 
 ```javascript
-// 0 = empty
+// 0 = empty; the given digits are already marked in row, col and box
 grid = Array.from({length: 9}, () => new Array(9).fill(0));
 row = Array.from({length: 9}, () => new Array(10).fill(false));
 col = Array.from({length: 9}, () => new Array(10).fill(false));

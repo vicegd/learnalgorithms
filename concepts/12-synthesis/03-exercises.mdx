@@ -1,0 +1,109 @@
+---
+title: "Exercises: Choosing a Technique"
+sidebar_label: Exercises
+sidebar_position: 3
+tags: [Exercises, Paradigms, Greedy Algorithms, Dynamic Programming, Branch and Bound]
+description: "Exercises with solutions on choosing a design technique: signals in the statement, the size of the data, combining techniques, and recognizing hard problems."
+---
+
+# Exercises: Choosing a Technique
+
+In these exercises the statement does not say which technique to use: that is the question. Most of them only need paper. Try each one before reading its solution: the solutions are grouped at the [end of the page](#solutions).
+
+***
+
+<span id="ex-name-the-technique"></span>**12.1. Name the technique.** Which technique would you try first for each problem, and which signal of the statement tells you so?
+
+- (a) Print all the ways of placing 8 rooks on a chessboard without attacks.
+- (b) Find a word in a dictionary with a million words, sorted alphabetically.
+- (c) Find the fewest operations (insert, delete or replace a letter) that turn one word into another.
+- (d) Connect 500 villages with the shortest total length of cable.
+- (e) Find the cheapest assignment of 25 workers to 25 jobs, when some pairs of workers cannot work on the same day.
+
+<ToSolution n="12.1" id="name-the-technique" />
+
+<span id="ex-same-problem-three-inputs"></span>**12.2. The same problem, three inputs.** Choose a technique for the 0/1 knapsack in each case:
+
+- (a) 200 objects with integer weights, and capacity 5,000.
+- (b) 18 objects with real weights, once.
+- (c) 60 objects with real weights, every night, and the optimum is required.
+
+<ToSolution n="12.2" id="same-problem-three-inputs" />
+
+<span id="ex-no-two-neighbors"></span>**12.3. No two neighbors.** From the list 5, 6, 5, 1, 8, 3 we want to choose numbers with the largest possible sum, but never two that are next to each other.
+
+- (a) What does the greedy algorithm that always takes the largest number still allowed give?
+- (b) Is it optimal? If not, which technique is suitable, and what is its recurrence?
+- (c) What is its cost, compared with trying all the subsets?
+
+<ToSolution n="12.3" id="no-two-neighbors" />
+
+<span id="ex-how-far"></span>**12.4. How far does each one go?** For the traveling salesman, compare the number of steps of brute force, $(n - 1)!$, and of dynamic programming over subsets, about $n^2 \cdot 2^n$, for $n = 10$, 15 and 25. If a computer does $10^9$ steps per second, which cases are possible? What would you do with 1,000 cities?
+
+<ToSolution n="12.4" id="how-far" />
+
+<span id="ex-combine"></span>**12.5. Combine.** You have to write a branch and bound program for the 0/1 knapsack, and to be sure that it is correct. Say where each of these techniques can help: greedy (in two places), dynamic programming, and brute force.
+
+<ToSolution n="12.5" id="combine" />
+
+<span id="ex-p-or-np-hard"></span>**12.6. On which side?** For each problem, say whether a polynomial algorithm is known: (a) the cheapest flight with any number of stops; (b) dividing 60 suitcases into two groups of exactly the same weight; (c) checking that a timetable has no overlaps; (d) the shortest route for a delivery van with 80 stops; (e) deciding whether a group of people can be divided into two teams without enemies in the same team.
+
+<ToSolution n="12.6" id="p-or-np-hard" />
+
+<span id="ex-direction-of-a-reduction"></span>**12.7. The direction of a reduction.** You suspect that your problem, X, is NP-hard. You find a way of translating any instance of X into an instance of the traveling salesman. Have you proved it? What do you need?
+
+<ToSolution n="12.7" id="direction-of-a-reduction" />
+
+***
+
+## Solutions
+
+<span id="sol-name-the-technique"></span>**12.1.**
+
+- (a) **Backtracking**: "all the ways", with a restriction that can be checked at each step.
+- (b) **Divide and conquer**, with binary search: the data is sorted, and half of it can be discarded at each step.
+- (c) **Dynamic programming**: it is the edit distance, and the same pairs of prefixes appear again and again.
+- (d) **Greedy**: it is a minimum spanning tree, for which there are greedy algorithms proved to be optimal (Prim and Kruskal).
+- (e) **Branch and bound**: it asks for the optimum, there is a cheap bound (the minimum cost of each job), and the additional restriction makes the special algorithm for assignments unusable.
+
+<ToStatement n="12.1" id="name-the-technique" />
+
+<span id="sol-same-problem-three-inputs"></span>**12.2.**
+
+- (a) **Dynamic programming**: the table has $201 \times 5{,}001 = 1{,}005{,}201$ cells, a moment of work.
+- (b) **Brute force**: $2^{18} = 262{,}144$ subsets. There is nothing to gain with a more complex program that runs once.
+- (c) **Branch and bound** with the fractional bound: real weights cannot be the index of a table, and $2^{60} \approx 10^{18}$ subsets are too many.
+
+<ToStatement n="12.2" id="same-problem-three-inputs" />
+
+<span id="sol-no-two-neighbors"></span>**12.3.**
+
+- (a) It takes 8, which forbids 1 and 3; then 6, which forbids both 5s. The sum is **14**.
+- (b) No: $5 + 5 + 8 =$ **18**. Each number is taken or not, and the subproblems repeat, so we use **dynamic programming**. If $S(i)$ is the best sum with the first $i$ numbers, $S(i) = \max(S(i-1),\; S(i-2) + a_i)$, with $S(0) = 0$ and $S(1) = a_1$. The table is 0, 5, 6, 10, 10, 18, 18.
+- (c) $O(n)$, against $2^n$ subsets.
+
+<ToStatement n="12.3" id="no-two-neighbors" />
+
+<span id="sol-how-far"></span>**12.4.**
+
+| $n$ | $(n - 1)!$ | $n^2 \cdot 2^n$ |
+| ---: | ---: | ---: |
+| 10 | 362,880 | 102,400 |
+| 15 | $8.7 \times 10^{10}$ | $7.4 \times 10^6$ |
+| 25 | $6.2 \times 10^{23}$ | $2.1 \times 10^{10}$ |
+
+With 10 cities both are immediate. With 15, brute force needs about a minute and a half, and dynamic programming, a hundredth of a second. With 25, dynamic programming needs about 20 seconds (and a lot of memory), and brute force, about 20 million years. With 1,000 cities neither is possible: use a **heuristic** (for example, going always to the nearest city, and then improving the tour), or a specialized branch and bound solver if the optimum is really needed.
+
+<ToStatement n="12.4" id="how-far" />
+
+<span id="sol-combine"></span>**12.5.** **Greedy** gives the initial solution, taking the objects by value per weight while they fit, so the search prunes from the beginning. It also gives the **bound** of each node, with the fractional version. **Dynamic programming** solves the same instances when the weights are small integers, so it can check the results with many objects. **Brute force** is the simplest reference: compare both on thousands of random instances with few objects, which is a [stress test](../03-principles-of-algorithmics/02-case-study-pairwise.mdx#is-the-fast-version-really-correct-stress-testing).
+
+<ToStatement n="12.5" id="combine" />
+
+<span id="sol-p-or-np-hard"></span>**12.6.** (a) **Yes**: a shortest path, with Dijkstra. (b) **No**: it is a subset sum whose target is half of the total (*partition*), NP-complete; if the weights are small integers, dynamic programming solves it. (c) **Yes**: sort by start time and compare each activity with the next. (d) **No**: it is the traveling salesman, NP-hard. (e) **Yes**: coloring a graph with two colors. With three teams, it would be NP-complete.
+
+<ToStatement n="12.6" id="p-or-np-hard" />
+
+<span id="sol-direction-of-a-reduction"></span>**12.7.** **No.** That shows that X is **not harder** than the traveling salesman, something that is also true of sorting. You need the opposite: to take a problem known to be NP-hard and translate its instances **into X**, in polynomial time and keeping the answer. Then, a fast algorithm for X would solve it.
+
+<ToStatement n="12.7" id="direction-of-a-reduction" />

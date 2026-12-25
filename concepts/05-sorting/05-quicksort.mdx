@@ -37,7 +37,7 @@ Quicksort is also our first example of a **recursive** algorithm based on **divi
 
 ## The Idea: Partitioning
 
-Quicksort is based on **partitioning**. Choose an element of the vector, called the **pivot**, and rearrange the vector so that:
+Quicksort is based on **partitioning**. Choose an element of the array, called the **pivot**, and rearrange the array so that:
 
 - all the elements **smaller** than the pivot are on its **left**;
 - all the elements **greater** than the pivot are on its **right**;
@@ -59,7 +59,7 @@ The ideal pivot is the **median** of the elements (the element that would be in 
 
 | Criterion | Assessment |
 | :--- | :--- |
-| **The median** | The ideal solution, but it is very expensive to compute exactly. |
+| **The median** | The ideal solution, but computing it exactly in every partition costs more than it saves, even with a linear algorithm such as [Quickselect](../07-divide-and-conquer/05-majority-mode-and-median.mdx). |
 | **The first element** | "Cheap", but a bad choice: on data that is already sorted (very common in practice), it is always the smallest element, and every partition is completely unbalanced. |
 | **The last element** | Same problem as the first one. |
 | **A random element** | Statistically, it is not a bad choice: no particular input is consistently bad. It has the cost of generating random numbers. |
@@ -233,7 +233,7 @@ Let us sort **4 5 6 1 3 2 7 8** (positions 0 to 7).
 <Tabs>
 <TabItem value="first" label="1. First partition" default>
 
-| Action | Vector | Comment |
+| Action | Array | Comment |
 | :--- | :--- | :--- |
 | Median-of-three of 4, 1, 8 (positions 0, 3, 7) | **1** 5 6 **4** 3 2 7 **8** | The three are sorted among themselves; the pivot is **4**. |
 | Hide the pivot at the end | 1 5 6 8 3 2 7 **4** | The 8 goes to position 3. |
@@ -263,7 +263,7 @@ The right part is **6 5 7 8** (positions 4 to 7).
 | `i` stops at 8 (position 5), `j` stops at 5 (position 4): they cross | 5 8 7 6 | No swap. |
 | Place the pivot at position 5 | 5 **6** 7 8 | |
 
-Then the left part **5** has a single element (nothing to do), and the right part **7 8** has two elements, already sorted by its median-of-three. The vector is sorted: **1 2 3 4 5 6 7 8**.
+Then the left part **5** has a single element (nothing to do), and the right part **7 8** has two elements, already sorted by its median-of-three. The array is sorted: **1 2 3 4 5 6 7 8**.
 
 </TabItem>
 <TabItem value="tree" label="4. Recursive calls">
@@ -381,7 +381,7 @@ The limit comes much sooner in **Python**, which stops at about **1,000** nested
 
 Arrays with many repeated keys are very common (sorting people by age, or orders by status). Two well-known solutions:
 
-- stop **both** scans at elements **equal** to the pivot (`<` and `>` instead of `<=` and `>=`) and exchange them; this splits runs of equal keys evenly between both sides;
+- stop **both** scans at elements **equal** to the pivot (`<` and `>` instead of `<=` and `>=`) and exchange them; this splits runs of equal keys evenly between both sides. After each exchange, **both indices must also advance one position** (`i++`, `j--`): otherwise, with two elements equal to the pivot, the scans stop again at the same places and the loop never ends;
 - use a **three-way partition** (the "Dutch national flag" problem, studied by Dijkstra), which divides the part into elements **smaller than**, **equal to** and **greater than** the pivot, and recurses only on the first and last groups. With many equal keys, it becomes much faster than standard Quicksort.
 
 ### Small parts
@@ -390,7 +390,7 @@ For parts of fewer than about 10 to 20 elements, the overhead of recursion outwe
 
 ### Guaranteeing $O(n \log n)$
 
-Even with a good pivot strategy, an adversary can construct inputs that make Quicksort quadratic. **Introsort** monitors the recursion depth and, if it exceeds a multiple of $\log n$, switches to another algorithm that guarantees $O(n \log n)$. It is used in several standard libraries. Java's `Arrays.sort` for primitive types uses a highly tuned **dual-pivot Quicksort**, which partitions into three parts using two pivots.
+Even with a good pivot strategy, an adversary can construct inputs that make Quicksort quadratic. **Introsort** monitors the recursion depth and, if it exceeds a multiple of $\log n$, switches to [Heapsort](./07-shellsort-and-heapsort.mdx), which guarantees $O(n \log n)$. It is used in several standard libraries. Java's `Arrays.sort` for primitive types uses a highly tuned **dual-pivot Quicksort**, which partitions into three parts using two pivots.
 
 ### Parallelism
 
@@ -433,10 +433,10 @@ For $n = 8{,}000$ random elements, Quicksort takes about **4 ms**, while inserti
 
 ## Summary
 
-- Quicksort **partitions** the vector around a **pivot**, which ends in its final position, and sorts both parts recursively.
+- Quicksort **partitions** the array around a **pivot**, which ends in its final position, and sorts both parts recursively.
 - The pivot choice is crucial: the first or last element is cheap but disastrous on sorted data; **median-of-three** is a good compromise; a random pivot makes the expected cost $O(n \log n)$ for every input.
 - Best and average cases: $O(n \log n)$. Worst case: $O(n^2)$. It is in place (apart from the recursion stack) but **not stable**.
-- Practical improvements: recurse on the smaller part (stack depth $O(\log n)$), handle repeated keys (three-way partition), switch to insertion sort for small parts, and fall back to another $O(n \log n)$ algorithm when the recursion gets too deep (Introsort).
+- Practical improvements: recurse on the smaller part (stack depth $O(\log n)$), handle repeated keys (three-way partition), switch to insertion sort for small parts, and fall back to Heapsort when the recursion gets too deep (Introsort).
 
 ---
 

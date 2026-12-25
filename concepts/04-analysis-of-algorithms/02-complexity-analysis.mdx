@@ -44,11 +44,11 @@ A line such as `Arrays.sort(v)`, `list.contains(x)` or `text.indexOf(word)` look
 
 ### The size of the input
 
-As we saw in the previous lesson, the cost is expressed as a function of the **size of the input**, $n$: the number of elements of a vector, of a matrix or of the records of a table, the number of nodes of a graph, etc. Sometimes more than one parameter is needed: the cost of an algorithm on a graph usually depends on both the number of nodes and the number of edges, and the cost of processing an $r \times c$ matrix depends on both dimensions.
+As we saw in the previous lesson, the cost is expressed as a function of the **size of the input**, $n$: the number of elements of an array, of a matrix or of the records of a table, the number of nodes of a graph, etc. Sometimes more than one parameter is needed: the cost of an algorithm on a graph usually depends on both the number of nodes and the number of edges, and the cost of processing an $r \times c$ matrix depends on both dimensions.
 
 ---
 
-## Counting Operations: The Sum of a Vector
+## Counting Operations: The Sum of an Array
 
 Let us calculate the exact execution time $T(n)$ of an algorithm that sums all the integers of an array.
 
@@ -215,7 +215,7 @@ The body executes $rows \cdot cols$ times. If we take $n$ as the **number of ele
 
 ## Best, Worst and Average Case
 
-For the sum of a vector, $T(n)$ depends only on $n$: the loop always performs the same work, whatever the values in the vector. But for many algorithms, two inputs of the **same size** can require very different amounts of work. Consider searching for a value:
+For the sum of an array, $T(n)$ depends only on $n$: the loop always performs the same work, whatever the values in the array. But for many algorithms, two inputs of the **same size** can require very different amounts of work. Consider searching for a value:
 
 <CodeTabs id="contains-sequential">
 
@@ -251,7 +251,7 @@ function contains(list, value) {
   <FigSearchCases />
 </Figure>
 
-If the value is in the first position, the method returns after one iteration. If it is not in the vector, it must inspect all $n$ elements. To characterize algorithms like this one, we distinguish three cases:
+If the value is in the first position, the method returns after one iteration. If it is not in the array, it must inspect all $n$ elements. To characterize algorithms like this one, we distinguish three cases:
 
 <Tabs>
 <TabItem value="worst" label="🔴 Worst case" default>
@@ -283,13 +283,13 @@ $$
 
 ### A small average-case calculation
 
-Suppose that the value we look for **is** in the vector, and that it is equally likely to be in any position, so each position has probability $1/n$. If it is in position $i$ (counting from 1), `contains` inspects $i$ elements. The expected number of inspected elements is:
+Suppose that the value we look for **is** in the array, and that it is equally likely to be in any position, so each position has probability $1/n$. If it is in position $i$ (counting from 1), `contains` inspects $i$ elements. The expected number of inspected elements is:
 
 $$
 \sum_{i=1}^{n} \frac{1}{n} \cdot i = \frac{1}{n} \cdot \frac{n(n+1)}{2} = \frac{n+1}{2}
 $$
 
-On average, we inspect about **half** of the vector: still proportional to $n$. In the lesson on searching we will repeat this analysis counting every instruction, and also considering the possibility that the value is not present.
+On average, we inspect about **half** of the array: still proportional to $n$. In the lesson on searching we will repeat this analysis counting every instruction, and also considering the possibility that the value is not present.
 
 <details>
   <summary>🧠 <strong>Checkpoint: Which case?</strong></summary>
@@ -310,7 +310,7 @@ There is a fourth way of looking at cost, which we mentioned when studying `Arra
 
 Time is not the only resource. The **space complexity** $S(n)$ measures the **additional memory** that an algorithm needs, as a function of the size of the input, beyond the memory occupied by the input itself. It is analyzed with the same counting approach: how many variables, and of what size, does the algorithm create?
 
-- The sum of a vector needs two variables (`value` and `i`), whatever the value of $n$: its additional space is **constant**.
+- The sum of an array needs two variables (`value` and `i`), whatever the value of $n$: its additional space is **constant**.
 - An algorithm that copies the input into a new array, or that creates an auxiliary array of the same size (as Mergesort does), needs space **proportional to $n$**.
 
 :::info In-place and out-of-place algorithms
@@ -340,7 +340,7 @@ Time and space are often exchanged: we can sometimes save a lot of time by stori
 ## Summary
 
 - We analyze algorithms in an **idealized model** in which each elementary operation costs one unit of time. Library calls are not necessarily elementary.
-- $T(n)$ is obtained by **counting** how many times each instruction executes. For the sum of a vector, $T(n) = 3n + 4$.
+- $T(n)$ is obtained by **counting** how many times each instruction executes. For the sum of an array, $T(n) = 3n + 4$.
 - Nested and dependent loops are counted with **summations**; loops whose counter is multiplied or divided by a constant run a **logarithmic** number of times.
 - The exact constants depend on counting conventions, but the **growth** does not.
 - When the cost depends on the content of the input, we distinguish the **best**, **worst** and **average** cases. The worst case is a guarantee; the average case requires assumptions about probabilities.
@@ -352,11 +352,11 @@ Time and space are often exchanged: we can sometimes save a lot of time by stori
 
 <div className="practice-box">
 
-- **🧮 Count it.** Obtain $T(n)$, counting each instruction as one unit, for a method that returns the **maximum** of a non-empty vector of $n$ integers. Does the result depend on the content of the vector? (Hint: the assignment inside the `if` may or may not execute.)
+- **🧮 Count it.** Obtain $T(n)$, counting each instruction as one unit, for a method that returns the **maximum** of a non-empty array of $n$ integers. Does the result depend on the content of the array? (Hint: the assignment inside the `if` may or may not execute.)
 - **📐 Use summations.** How many times does the innermost instruction run in this fragment? `for (i = 0; i < n; i++) for (j = 0; j < i; j++) for (k = 0; k < j; k++) x++;` Give the exact formula and its leading term.
 - **🔢 Logarithmic loops.** How many iterations does `for (i = n; i >= 1; i /= 3)` perform? Check your formula for $n = 1$, $n = 9$ and $n = 10$.
-- **⚖️ Cases.** For a method that checks whether a vector is sorted in ascending order (returning `false` as soon as it finds two consecutive elements out of order), describe the best and worst cases and their cost.
+- **⚖️ Cases.** For a method that checks whether an array is sorted in ascending order (returning `false` as soon as it finds two consecutive elements out of order), describe the best and worst cases and their cost.
 - **💾 Space.** Compare the additional space needed by the three versions of the maximum pairwise product (brute force, sorting a copy, linear scan).
-- **💻 Verify experimentally.** Add a counter to the sum of a vector that increments once per elementary operation, run it for several values of $n$ and check that the result is $3n + 4$.
+- **💻 Verify experimentally.** Add a counter to the sum of an array that increments once per elementary operation, run it for several values of $n$ and check that the result is $3n + 4$.
 
 </div>

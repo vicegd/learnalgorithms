@@ -28,7 +28,7 @@ Quicksort is not the only way to sort faster than $O(n^2)$. This lesson presents
 
 **Mergesort** is based on a different idea: **merging** two sorted sequences into a single sorted sequence is easy and fast, since it only requires comparing the first elements of both and taking the smaller one, repeatedly. So:
 
-1. **Divide** the vector into two halves.
+1. **Divide** the array into two halves.
 2. **Sort** each half, recursively.
 3. **Merge** the two sorted halves.
 
@@ -71,13 +71,13 @@ mergeSort(elements, aux, left, right) {
 
 </CodeTabs>
 
-<Figure caption="Mergesort on 4 5 6 1 3 2 7 8. The vector is halved until the parts have one element, and then the sorted halves are merged level by level. There are log₂ 8 = 3 levels of merging, each costing O(n).">
+<Figure caption="Mergesort on 4 5 6 1 3 2 7 8. The array is halved until the parts have one element, and then the sorted halves are merged level by level. There are log₂ 8 = 3 levels of merging, each costing O(n).">
   <FigMergesort />
 </Figure>
 
-The recursion always divides the vector into **halves**, regardless of the data, so there are always about $\log_2 n$ levels, each with a total merging cost of $O(n)$. Mergesort is therefore **$O(n \log n)$ in all cases**, and, unlike Quicksort, it is **stable** (when the two candidates are equal, the merge takes the one from the left half). Its drawback is memory: merging arrays requires an **auxiliary array** of size $n$, so it is **not in place**.
+The recursion always divides the array into **halves**, regardless of the data, so there are always about $\log_2 n$ levels, each with a total merging cost of $O(n)$. Mergesort is therefore **$O(n \log n)$ in all cases**, and, unlike Quicksort, it is **stable** (when the two candidates are equal, the merge takes the one from the left half). Its drawback is memory: merging arrays requires an **auxiliary array** of size $n$, so it is **not in place**.
 
-Mergesort is a classic example of **divide and conquer**, and you will study it in detail (with its recurrence, its variants and its applications) in that chapter. It is also the basis of **external sorting** algorithms (see the next lesson) and of **TimSort**, the algorithm used by Java to sort objects and by Python to sort lists.
+The method `merge` is explained, with its complete code, in the [divide and conquer chapter](../07-divide-and-conquer/04-classic-problems.mdx): Mergesort is a classic example of that technique, and there you will study its recurrence, its variants and its applications. It is also the basis of **external sorting** algorithms (see the next lesson) and of **TimSort**, the algorithm used by Java to sort objects and by Python to sort lists.
 
 <RepoCode files={['sorting/mergesort/Mergesort.java']} />
 
@@ -105,7 +105,7 @@ Any comparison-based algorithm can be represented as a **decision tree**: each i
 
 > Every comparison-based sorting algorithm needs $\Omega(n \log n)$ comparisons in the worst case.
 
-This is a statement about the **problem**, not about a particular algorithm: no one will ever find a comparison-based algorithm that does better. Mergesort, which is $O(n \log n)$ in the worst case, is therefore **asymptotically optimal**.
+This is a statement about the **problem**, not about a particular algorithm: no one will ever find a comparison-based algorithm that does better. Mergesort, which is $O(n \log n)$ in the worst case, is therefore **asymptotically optimal**. The only way to do better is **not** to work by comparing: the lesson on [sorting without comparisons](./08-sorting-without-comparisons.mdx) shows how.
 
 <ProofLink to="/concepts/sorting/proofs#no-comparison-sort-can-beat-n-log-n" title="No comparison sort can beat n log n" />
 
@@ -126,7 +126,7 @@ Real sorting libraries combine several algorithms to get the best of each:
 - **Java, primitive types** (`Arrays.sort(int[])`, etc.): a **dual-pivot Quicksort**, with insertion sort for small parts. Stability does not matter for primitives, and Quicksort is the fastest in practice.
 - **Java, objects** (`Arrays.sort(Object[])`, `Collections.sort`, `List.sort`): **TimSort**, a hybrid of Mergesort and insertion sort that detects already sorted runs in the data. It is **stable**, which is essential for objects, and very fast on partially sorted data.
 - **Python** (`sorted`, `list.sort`): TimSort as well (it was designed for Python).
-- **C++** (`std::sort`): typically **Introsort**, a Quicksort that switches to another $O(n \log n)$ algorithm if the recursion gets too deep, with insertion sort for small parts; and `std::stable_sort` for a stable sort.
+- **C++** (`std::sort`): typically **Introsort**, a Quicksort that switches to [Heapsort](./07-shellsort-and-heapsort.mdx) if the recursion gets too deep, with insertion sort for small parts; and `std::stable_sort` for a stable sort.
 
 The lesson is that there is no single "best" sorting algorithm: each one has strengths, and good engineering combines them.
 

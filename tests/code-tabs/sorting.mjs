@@ -1,5 +1,7 @@
 // Test cases of the CodeTabs blocks of the Sorting chapter (see cases.mjs).
 
+import {inPlaceCase as inPlace, named} from './helpers.mjs';
+
 const MERGE = {
   java: `
 private void merge(int[] elements, int[] aux, int left, int center, int right) {
@@ -133,6 +135,10 @@ export const SORTING = {
   'quicksort-median-of-three': {kind: 'part'},
   quicksort: {kind: 'sort', blocks: ['quicksort-median-of-three', 'quicksort']},
   'mergesort-recursion': {kind: 'sort', blocks: ['mergesort-recursion'], extra: MERGE},
+  shellsort: {kind: 'sort', blocks: ['shellsort']},
+  heapsort: {kind: 'sort', blocks: ['heapsort']},
+  'counting-sort': inPlace('counting-sort', named('countingSort'), [[[3, 1, 0, 3, 1, 3], 4], [[], 1], [[5, 5, 0, 9], 10]]),
+  'radix-sort': inPlace('radix-sort', named('radixSort'), [[[170, 45, 75, 90, 802, 24, 2, 66]], [[]], [[0, 0]], [[2147483647, 7, 1000000000, 10]]]),
   'quicksort-iterative': {
     kind: 'sort',
     blocks: ['quicksort-median-of-three', 'quicksort-iterative'],

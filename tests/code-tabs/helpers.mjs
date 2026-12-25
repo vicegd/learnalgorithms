@@ -67,3 +67,15 @@ export function callCase(id, names, argsList, {blocks = [id], support = {}} = {}
 export function named(camel) {
   return {java: camel, python: camel.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), javascript: camel};
 }
+
+/** A case that calls name(array, ...args), which changes the array, and prints it. */
+export function inPlaceCase(id, names, argsList) {
+  const line = {
+    java: (a) => `{ var a = ${lit('java', a[0])}; ${names.java}(${['a', ...a.slice(1).map((x) => lit('java', x))].join(', ')}); System.out.println(fmt(a)); }`,
+    python: (a) => `a = ${lit('python', a[0])}\n${names.python}(${['a', ...a.slice(1).map((x) => lit('python', x))].join(', ')})\nprint(fmt(a))`,
+    javascript: (a) => `{ const a = ${lit('javascript', a[0])}; ${names.javascript}(${['a', ...a.slice(1).map((x) => lit('javascript', x))].join(', ')}); console.log(fmt(a)); }`,
+  };
+  const main = {};
+  for (const lang of ['java', 'python', 'javascript']) main[lang] = argsList.map(line[lang]).join('\n');
+  return {kind: 'run', blocks: [id], support: FORMAT, main};
+}

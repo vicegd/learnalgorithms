@@ -118,7 +118,7 @@ const THEORY_CARDS = [
     front: 'What distinguishes P, NP, NP-Hard, and NP-Complete?',
     answer:
       'P: solvable in polynomial time. NP: verifiable in polynomial time. NP-Hard: at least as hard as every problem in NP (via polynomial reduction). NP-Complete: in both NP and NP-Hard.',
-    lessonUrl: '/concepts/synthesis/choosing-a-technique',
+    lessonUrl: '/concepts/synthesis/hard-problems',
   },
 ];
 
@@ -167,9 +167,9 @@ const BASICS_CARDS = [
   {
     id: 'basics-amortized',
     paradigm: 'Data Structures',
-    front: 'Why is adding at the end of a dynamic array constant on average, if it sometimes copies everything?',
+    front: 'Why is the amortized cost of adding at the end of a dynamic array constant, if it sometimes copies everything?',
     answer:
-      'Because the size doubles each time it is full: the copies become rarer and rarer, and in total there is about one copy per element. This is called amortized constant cost.',
+      'Because the size doubles each time it is full: the copies become rarer and rarer, and in total there is about one copy per element. Amortized means per operation in a long sequence, in any case, not only with luck.',
     lessonUrl: '/concepts/first-steps/arrays-and-linked-lists',
   },
   {
@@ -783,6 +783,70 @@ const CONCEPT_CARDS = [
     answer:
       'The work is the total number of operations. The span is the longest chain of operations that depend on each other: the time that no number of cores can reduce.',
     lessonUrl: '/concepts/parallel-algorithms/parallel-performance',
+  },
+  {
+    id: 'concept-core-theory-np-name',
+    paradigm: 'Core Theory',
+    front: 'Does NP mean “not polynomial”?',
+    answer:
+      'No. NP contains the yes-or-no problems whose solutions can be checked in polynomial time. All the problems of P, such as sorting, are also in NP.',
+    lessonUrl: '/concepts/synthesis/hard-problems',
+  },
+  {
+    id: 'concept-core-theory-reduction',
+    paradigm: 'Core Theory',
+    front: 'You want to show that your problem X is NP-hard. Which problem do you translate into which?',
+    answer:
+      'A known NP-hard problem into X. Then, a fast algorithm for X would solve the known one. The opposite direction proves nothing.',
+    lessonUrl: '/concepts/synthesis/hard-problems',
+  },
+  {
+    id: 'concept-sorting-heapsort',
+    paradigm: 'Sorting',
+    front: 'Why does Heapsort use a max-heap to sort in ascending order?',
+    answer:
+      'Because the maximum goes to the end of the array, which is exactly the position that the heap leaves free when it loses an element. No extra memory is needed.',
+    lessonUrl: '/concepts/sorting/shellsort-and-heapsort',
+  },
+  {
+    id: 'concept-sorting-no-comparisons',
+    paradigm: 'Sorting',
+    front: 'Counting sort is linear. Why does it not contradict the n log n limit?',
+    answer:
+      'The limit is for algorithms that only compare elements. Counting sort uses the values as positions, and needs integers in a small range.',
+    lessonUrl: '/concepts/sorting/sorting-without-comparisons',
+  },
+  {
+    id: 'concept-sorting-radix-stable',
+    paradigm: 'Sorting',
+    front: 'Why must each pass of radix sort be stable?',
+    answer:
+      'Because the numbers with the same digit must keep the order of the previous passes. An unstable pass would destroy it.',
+    lessonUrl: '/concepts/sorting/sorting-without-comparisons',
+  },
+  {
+    id: 'concept-greedy-dijkstra',
+    paradigm: 'Greedy',
+    front: 'Why does Dijkstra fail with negative weights?',
+    answer:
+      'It declares final the distance of the closest pending node. That is safe only if a longer path can never become shorter, and a negative weight can do it.',
+    lessonUrl: '/concepts/greedy-algorithms/shortest-paths',
+  },
+  {
+    id: 'concept-dynamic-programming-bellman-floyd',
+    paradigm: 'Dynamic Programming',
+    front: 'What is a subproblem in Bellman-Ford? And in Floyd-Warshall?',
+    answer:
+      'Bellman-Ford: the shortest path to each node with at most k edges. Floyd-Warshall: the shortest path between each pair using only the first k nodes in the middle.',
+    lessonUrl: '/concepts/dynamic-programming/shortest-paths',
+  },
+  {
+    id: 'concept-dynamic-programming-negative-cycle',
+    paradigm: 'Dynamic Programming',
+    front: 'How does Bellman-Ford detect a negative cycle?',
+    answer:
+      'Without one, n − 1 rounds are enough, because a shortest path has at most n − 1 edges. If round n still improves a distance, there is a negative cycle.',
+    lessonUrl: '/concepts/dynamic-programming/shortest-paths',
   },
 ];
 

@@ -50,7 +50,7 @@ The four classic strategies visit the nodes in different orders:
 | Breadth-first (B&B without heuristic) | Queue (FIFO) | A B C D E F G H I |
 | Best-first (B&B with a branching heuristic) | Priority queue | A C D H I G B E F |
 
-The first two strategies are backtracking: once they enter a branch, they cannot leave it until every node in it has been visited. Ordering the children helps, but only locally. The last two are branch and bound: the nodes generated so far wait in a data structure, and the next node to expand can come **from any level and any branch** of the tree.
+The first two strategies are backtracking: once they enter a branch, they cannot leave it until every node in it has been visited. Ordering the children helps, but only locally. The last two are the usual forms of branch and bound: the nodes generated so far wait in a data structure, and the next node to expand can come **from any level and any branch** of the tree.
 
 In best-first order, after expanding A the algorithm expands C (11), then D (12), which is cheaper than G (13), then H (11) and I (12), and only then goes back to G. Branch B (14) is left for last, and if a solution of cost 13 or less has been found by then, B is never expanded at all.
 
@@ -69,13 +69,13 @@ The price is **memory**. Backtracking only stores the current path, $O(h)$ nodes
 
 ## Branching: the heuristic function
 
-The **branching function** (or branching heuristic) decides which node to develop next. At every moment, the algorithm selects **the best available node at any level of the tree**, according to an estimate of how close it is to a (good) solution. Some vocabulary:
+The **branching function** (or branching heuristic) decides which node to expand next. At every moment, the algorithm selects **the best available node at any level of the tree**, according to an estimate of how close it is to a (good) solution. Some vocabulary:
 
 - **Live nodes**: nodes that have been generated but not yet expanded. They wait in the data structure.
 - **E-node** (expanding node): the live node currently being expanded.
 - **Dead nodes**: nodes that have been expanded, or pruned.
 
-Branching algorithms make most sense when the goal is to **find a solution and stop** (the first one, or the optimal one with good bounds). If the whole tree must be developed anyway (for example, to list all the solutions), the order does not matter much and backtracking is usually better, because it needs far less memory and has no data structure overhead.
+Branching algorithms make most sense when the goal is to **find a solution and stop** (the first one, or the optimal one with good bounds). If the whole tree must be explored anyway (for example, to list all the solutions), the order does not matter much and backtracking is usually better, because it needs far less memory and has no data structure overhead.
 
 ### The data structure: a priority queue
 
@@ -101,13 +101,17 @@ This is why the pruning must be based on **guarantees**, which is the role of bo
 
 ## Bounding: the pruning function
 
-A **pruning function** prevents the development of states that do nothing to find the solution. A state can be pruned when it:
+A **pruning function** avoids expanding states that do not help to find the solution. A state can be pruned when it:
 
 1. **does not lead to any solution** (it is infeasible), or
 2. **does not lead to a better solution** than the best one already known, or
-3. is a **repeated development** (the same state was already generated through another path).
+3. is a **repeated state** (the same state was already generated through another path).
 
-Pruning is not exclusive to branch and bound: the same ideas can be added to depth-first or breadth-first search, as we did in [backtracking](../10-backtracking/01-backtracking-scheme.mdx#pruning-the-key-to-efficiency). What branch and bound adds is the systematic use of **bounds** combined with the best-first order.
+Pruning is not exclusive to branch and bound: the same ideas can be added to depth-first or breadth-first search, as we did in [backtracking](../10-backtracking/01-backtracking-scheme.mdx#pruning-the-key-to-efficiency). What branch and bound adds is the systematic use of **bounds**, which in this course we combine with the best-first order.
+
+:::info Other orders are also branch and bound
+What defines the technique is dividing the problem (branching) and discarding with bounds (bounding), not the order. Many solvers, for example those of integer programming, explore **depth-first** to find good solutions soon and save memory, or alternate both orders. The pruning rule is the same in all of them, and so is its guarantee.
+:::
 
 ### Lower and upper bounds
 
@@ -262,6 +266,8 @@ $$
 
 best-first branch and bound becomes the famous **A\*** search algorithm (Hart, Nilsson and Raphael, 1968), used in route planning, video games and robotics. When $h$ never overestimates the remaining cost (an *admissible* heuristic), the first solution extracted from the priority queue is optimal.
 
+There is one more condition when the same state can be reached by several paths and we never expand it twice. The estimate must also be **consistent**: moving from $x$ to a neighbor $y$ cannot lower the estimate by more than the cost of that move, $h(x) \le c(x, y) + h(y)$. Then the first time that a state is extracted, its path is already the cheapest one. If $h$ is admissible but not consistent, a cheaper path may appear later, and the state has to be opened again. The Manhattan distance is consistent, because each move changes it by at most 1.
+
 A common mistake is to order the nodes **only** by the estimate of the remaining cost, $h(x)$, forgetting the cost already paid. The search becomes a greedy best-first search: it reaches *a* solution very quickly, but not necessarily the best one. In the 8-puzzle we measured this effect: ordering by $h$ alone found solutions with about 65 moves on average, while ordering by $g + h$ found the optimal ones, with about 22 moves (see the [next lesson](./02-classic-problems.mdx#sliding-puzzles)).
 
 <ProofLink to="/concepts/branch-and-bound/proofs#a-with-an-admissible-heuristic-finds-an-optimal-path" title="A* with an admissible heuristic finds an optimal path" />
@@ -279,13 +285,13 @@ Comparing the two techniques is not easy; it depends on the problem and on the q
 | Exploration | Depth-first | Breadth-first or best-first |
 | Structure | Recursion stack | Queue or priority queue of live nodes |
 | Memory | Low: $O(h)$, only the current path | High: may store an exponential number of live nodes |
-| Infinite or very deep branches | May get lost in them | Never gets lost (finds the shallowest solution first) |
+| Infinite or very deep branches | May get lost in them | Breadth-first never gets lost (it finds the shallowest solution first) |
 | Overhead per node | Very low | Creating node objects, heap operations, computing bounds |
 | Best suited for | Enumerating all solutions; problems with no good heuristic; solutions in the leaves | Optimization with good bounds; finding one solution quickly; shallow solutions |
 
 As a rule of thumb:
 
-- If you need **all** the solutions, or the whole tree must be developed, **backtracking** is usually better.
+- If you need **all** the solutions, or the whole tree must be explored, **backtracking** is usually better.
 - If you need **one solution** and it may be close to the root, or you need **the optimum** and you have a **good bound**, **branch and bound** is usually better.
 - Both can, and should, use pruning.
 
@@ -320,7 +326,7 @@ True. That is precisely one of the advantages of exploring breadth-first.
 </details>
 
 <details>
-<summary><strong>3. The whole tree.</strong> True or false: "If you must develop the whole tree, backtracking is usually better than branch and bound."</summary>
+<summary><strong>3. The whole tree.</strong> True or false: "If you must explore the whole tree, backtracking is usually better than branch and bound."</summary>
 
 True. If every node must be visited anyway, the order brings no benefit, and backtracking uses much less memory and has less overhead per node.
 
@@ -334,7 +340,7 @@ Without a branching function (pure breadth-first): a FIFO `Queue`. With a branch
 </details>
 
 <details>
-<summary><strong>5. Pruning.</strong> The pruning function prevents the development of states that (a) are repeated developments, (b) do not lead to better solutions, (c) do not lead to any solution, (d) all of them. Which is correct? And which technique can use pruning: backtracking, branch and bound, or both?</summary>
+<summary><strong>5. Pruning.</strong> The pruning function avoids expanding states that (a) are repeated, (b) do not lead to better solutions, (c) do not lead to any solution, (d) all of them. Which is correct? And which technique can use pruning: backtracking, branch and bound, or both?</summary>
 
 (d), all of them. And both techniques can use pruning.
 
@@ -348,9 +354,9 @@ A node whose subtree contains the optimum may be pruned, because its estimate lo
 </details>
 
 <details>
-<summary><strong>7. Order of exploration.</strong> In which order is the tree of states developed by backtracking? And by branch and bound?</summary>
+<summary><strong>7. Order of exploration.</strong> In which order is the tree of states explored by backtracking? And by branch and bound?</summary>
 
-Backtracking develops it depth-first. Branch and bound generates all the children of a node before moving on, which is breadth-first; with a branching heuristic, it becomes best-first.
+Backtracking explores it depth-first. Branch and bound generates all the children of a node before moving on, which is breadth-first; with a branching heuristic, it becomes best-first.
 
 </details>
 

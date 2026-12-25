@@ -1,0 +1,225 @@
+---
+title: "Shortest Paths: Dijkstra's Algorithm"
+sidebar_label: "Shortest Paths: Dijkstra"
+sidebar_position: 3
+tags: [Greedy Algorithms, Graphs, Shortest Paths, Dijkstra]
+prerequisites:
+  - /concepts/greedy-algorithms/greedy-method
+  - /concepts/trees-and-graphs/graphs
+  - /concepts/trees-and-graphs/heaps
+description: "Dijkstra's algorithm step by step: the greedy choice, why it is optimal without negative weights, its cost, and how to recover the path."
+---
+
+import CodeTabs from '@site/src/components/CodeTabs';
+import FigShortestPaths from './img/shortest-paths.svg';
+
+# Shortest Paths: Dijkstra's Algorithm
+
+Which is the fastest way from home to work? A map application answers among millions of roads in less than a second. The algorithm behind it was designed in twenty minutes, without pencil and paper, by Edsger W. Dijkstra, while he was having a coffee in Amsterdam in 1956. It is greedy, and it is optimal.
+
+:::note What you will learn in this lesson
+- What the **shortest path** problem is, and why breadth-first search is not enough.
+- The greedy choice of **Dijkstra's algorithm**, and why it never has to be corrected.
+- Its cost with a priority queue, and how to recover the path.
+- Why it fails with **negative weights**.
+:::
+
+---
+
+## The problem
+
+We have a graph whose edges have a **weight**: kilometers, minutes or euros. The length of a path is the sum of the weights of its edges. Given a starting node, we want the length of the shortest path to **each** of the other nodes.
+
+<Figure caption="The shortest paths from A, highlighted, with the distance of each node. The direct edge from A to B costs 4, but going through C costs only 3.">
+  <FigShortestPaths />
+</Figure>
+
+[Breadth-first search](../02-trees-and-graphs/03-graphs.mdx#breadth-first-like-a-wave) finds the paths with the fewest **edges**. If all the edges weigh the same, that is the answer. Here it is not: the path A-B has one edge and costs 4, and A-C-B has two and costs 3.
+
+---
+
+## The greedy choice
+
+We keep a **provisional** distance for each node: the length of the best path found so far. At first, 0 for the start and infinity for the others. Then we repeat:
+
+1. **Choose** the node with the smallest provisional distance among those not chosen yet. Its distance is now **final**.
+2. **Improve** its neighbors: if going through it is shorter than what they had, write down the new distance.
+
+In the example, from A:
+
+| Chosen | A | B | C | D | E | What improves |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| (start) | 0 | ∞ | ∞ | ∞ | ∞ | |
+| A (0) | **0** | 4 | 1 | ∞ | ∞ | B and C, from A |
+| C (1) | 0 | 3 | **1** | 6 | ∞ | B goes down from 4 to 3; D appears |
+| B (3) | 0 | **3** | 1 | 4 | 9 | D goes down from 6 to 4; E appears |
+| D (4) | 0 | 3 | 1 | **4** | 7 | E goes down from 9 to 7 |
+| E (7) | 0 | 3 | 1 | 4 | **7** | |
+
+### Why is it never wrong?
+
+When we choose C, its distance is 1, the smallest of all the pending ones. Could there be a shorter path to C that we have not seen yet? It would have to leave the chosen nodes through another pending node, and all of those are already at distance 1 or more. As the rest of the path cannot **subtract** anything, that path cannot be shorter. So the choice is final, and this is why a greedy algorithm is enough.
+
+The argument has one condition: **no weight can be negative**.
+
+<ProofLink to="/concepts/greedy-algorithms/proofs#dijkstras-algorithm-is-correct" title="Dijkstra's algorithm is correct" />
+
+---
+
+## The code
+
+To choose the closest node, a [priority queue](../02-trees-and-graphs/02-heaps.mdx) is the natural structure. There is one detail: when a distance improves, its old pair is still in the queue. Instead of looking for it, we add the new one, and ignore the old one when it comes out.
+
+<CodeTabs id="dijkstra">
+
+```java
+static final int INF = Integer.MAX_VALUE;
+
+// graph[u] = the edges of u, as pairs {v, weight}; no negative weights
+int[] dijkstra(int[][][] graph, int start) {
+    int[] distance = new int[graph.length];
+    Arrays.fill(distance, INF);
+    distance[start] = 0;
+    // pairs {distance, node}: the smallest distance first
+    PriorityQueue<int[]> pending = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+    pending.add(new int[] {0, start});
+    while (!pending.isEmpty()) {
+        int[] closest = pending.poll();
+        int d = closest[0], u = closest[1];
+        // an old pair: a shorter path was found later
+        if (d > distance[u]) continue;
+        for (int[] edge : graph[u]) {
+            int v = edge[0], weight = edge[1];
+            // is it shorter through u?
+            if (d + weight < distance[v]) {
+                distance[v] = d + weight;
+                pending.add(new int[] {distance[v], v});
+            }
+        }
+    }
+    return distance;
+}
+```
+
+```python
+import heapq
+import math
+
+INF = math.inf
+
+# graph[u] = the edges of u, as pairs [v, weight]; no negative weights
+def dijkstra(graph: list, start: int) -> list:
+    distance = [INF] * len(graph)
+    distance[start] = 0
+    # pairs (distance, node): the smallest distance first
+    pending = [(0, start)]
+    while pending:
+        d, u = heapq.heappop(pending)
+        # an old pair: a shorter path was found later
+        if d > distance[u]:
+            continue
+        for v, weight in graph[u]:
+            # is it shorter through u?
+            if d + weight < distance[v]:
+                distance[v] = d + weight
+                heapq.heappush(pending, (distance[v], v))
+    return distance
+```
+
+```javascript
+const INF = Infinity;
+
+// graph[u] = the edges of u, as pairs [v, weight]; no negative weights
+// (JavaScript has no priority queue: this version looks for the closest
+//  pending node in the array, which is simpler and costs O(n²))
+function dijkstra(graph, start) {
+  const distance = new Array(graph.length).fill(INF);
+  const done = new Array(graph.length).fill(false);
+  distance[start] = 0;
+  while (true) {
+    // the closest node that is not done
+    let u = -1;
+    for (let v = 0; v < graph.length; v++)
+      if (!done[v] && distance[v] < INF && (u === -1 || distance[v] < distance[u]))
+        u = v;
+    if (u === -1) return distance;
+    done[u] = true;
+    for (const [v, weight] of graph[u])
+      // is it shorter through u?
+      if (distance[u] + weight < distance[v])
+        distance[v] = distance[u] + weight;
+  }
+}
+```
+
+</CodeTabs>
+
+### The cost
+
+With $n$ nodes and $m$ edges, each edge adds at most one pair to the queue, so there are at most $m$ insertions and extractions: **$O(m \log n)$**, plus $O(n)$ to prepare the arrays. The version without a queue, which looks for the closest node by going through the whole array, costs $O(n^2)$. It is not always worse: if almost every pair of nodes has an edge, $m$ is close to $n^2$, and the simple version wins.
+
+| Graph | With a priority queue | With an array |
+| :--- | :--- | :--- |
+| Few edges ($m$ close to $n$), like roads | $O(n \log n)$ | $O(n^2)$ |
+| Almost all the possible edges ($m$ close to $n^2$) | $O(n^2 \log n)$ | $O(n^2)$ |
+
+### From the distance to the path
+
+The code gives distances. To know **where** to go, keep another array, `previous`: each time that the distance of `v` improves through `u`, write `previous[v] = u`. At the end, go back from the destination: E comes from D, D from B, B from C and C from A. Reading it in the opposite direction, A-C-B-D-E.
+
+<details>
+  <summary>🧠 <strong>Checkpoint: One destination</strong></summary>
+
+  **Question:** If we only want the distance to D, when can we stop?
+
+  **Answer:** When D is **chosen**, that is, when it comes out of the queue. Not when it appears for the first time: in the example it appears with 6, and its real distance is 4.
+</details>
+
+---
+
+## Negative weights
+
+What would a negative weight mean? A road that gives you time back does not exist, but an operation that returns money does. And then the greedy choice fails: a node may be chosen too early, before discovering a detour that costs more at first and is recovered later. There is a small example in the [exercises](./04-exercises.mdx#ex-dijkstra-and-negative-weights).
+
+Adding the same amount to all the weights, so that none is negative, does not work either: it adds more to the paths with more edges, and the shortest one may change. The solution is another technique, [dynamic programming](../09-dynamic-programming/03-shortest-paths.mdx).
+
+:::info And real maps?
+Dijkstra explores in all directions, also away from the destination. [A\*](../11-branch-and-bound/01-branch-and-bound-scheme.mdx#branch-and-bound-and-a) adds an estimate of the distance that remains, such as the straight line, and explores mostly in the right direction. Real applications also calculate part of the work in advance.
+:::
+
+<RepoCode files={['greedy/shortestpaths/Dijkstra.java']} />
+
+<Origin who="Edsger W. Dijkstra" year="1959" title="A note on two problems in connexion with graphs" venue="Numerische Mathematik 1:269–271" url="https://doi.org/10.1007/BF01386390">
+  The article takes only three pages, and also contains the algorithm that we know as Prim’s.
+</Origin>
+
+:::warning Common mistakes
+
+- **Using it with negative weights.** It does not give an error, but a wrong result.
+- **Marking a node as final when it enters the queue.** It is final when it comes out.
+- **Processing old pairs.** Without `if (d > distance[u]) continue`, the result is still correct, but the work may grow a lot.
+- **Forgetting overflow.** If `INF` is the largest integer, `INF + weight` is negative. Here it is never added, because only nodes that have been reached enter the queue.
+
+:::
+
+---
+
+## Summary
+
+- The shortest path is the one with the smallest **sum of weights**, not the fewest edges.
+- Dijkstra chooses the closest pending node, declares its distance final, and improves its neighbors.
+- It is correct because, without negative weights, a longer path can never become shorter.
+- With a priority queue it costs $O(m \log n)$, and with an array, $O(n^2)$.
+
+---
+
+## Practice
+
+<div className="practice-box">
+
+- **✍️ Trace it.** Repeat the table of the lesson starting from C. Which nodes cannot be reached?
+- **🗺️ The path.** Add the array `previous` to the code, and write a function that returns the path as a list of nodes.
+- **🧩 A grid.** Each cell of a grid has the cost of stepping on it. Find the cheapest path from one corner to the opposite one. Which are the nodes, and which are the edges?
+- **⚖️ Compare with Prim.** The codes of [Prim](./02-classic-problems.mdx#prims-algorithm) and Dijkstra are almost the same. Which line is different? Find a graph for which they give different trees.
+
+</div>

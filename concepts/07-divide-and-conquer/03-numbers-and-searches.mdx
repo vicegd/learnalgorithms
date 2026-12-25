@@ -110,7 +110,7 @@ Both are $O(n)$ in time, but the iterative version needs $O(1)$ extra memory ins
 
 ### Sequential search by subtraction
 
-To find the position of an element `x` in a vector, examine the first element of the remaining part; if it is not `x`, search in the rest:
+To find the position of an element `x` in an array, examine the first element of the remaining part; if it is not `x`, search in the rest:
 
 <CodeTabs id="search-by-subtraction">
 
@@ -156,7 +156,7 @@ $a = 1$, $b = 1$, $k = 0$: $O(n)$ in the worst case, like the iterative version,
 
 ### Binary search by division
 
-If the vector is **sorted**, compare `x` with the central element, and search only in the half where it can be:
+If the array is **sorted**, compare `x` with the central element, and search only in the half where it can be:
 
 <CodeTabs id="search-by-division">
 
@@ -202,7 +202,7 @@ Although the code contains **two** recursive calls, only **one** of them is exec
 <details>
   <summary>🧠 <strong>Checkpoint: How deep is binary search?</strong></summary>
 
-  **Question:** With the code above, how many calls does `searchByDivision` make, at most, on a sorted vector of 1,000,000 elements?
+  **Question:** With the code above, how many calls does `searchByDivision` make, at most, on a sorted array of 1,000,000 elements?
 
   **Answer:** At most **21**: each call halves the part, and $\log_2 10^6 \approx 20$, so about 20 halvings reach a part of one element; an unsuccessful search makes one more call on an empty part. A sequential search may need a million comparisons.
 </details>
@@ -341,7 +341,7 @@ Linear time and constant memory. Each subproblem is solved exactly once.
 </TabItem>
 <TabItem value="array" label="With a table: O(n)">
 
-Store all the values in a vector. This uses $O(n)$ memory, but it is the typical structure of a dynamic programming solution, and it keeps every value available in case it is needed later:
+Store all the values in an array. This uses $O(n)$ memory, but it is the typical structure of a dynamic programming solution, and it keeps every value available in case it is needed later:
 
 <CodeTabs id="fibonacci-array">
 
