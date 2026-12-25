@@ -122,6 +122,170 @@ const THEORY_CARDS = [
   },
 ];
 
+// Data structures and other basics (chapter 0)
+const BASICS_CARDS = [
+  {
+    id: 'basics-reference',
+    paradigm: 'Data Structures',
+    front: 'After b = a, where a is an array, what happens to a if you change b[0]?',
+    answer:
+      'It changes too: both variables refer to the same array. Assigning copies the reference, not the data; an independent array needs an explicit copy.',
+    lessonUrl: '/concepts/before-you-start/reading-code',
+  },
+  {
+    id: 'basics-recursion',
+    paradigm: 'Data Structures',
+    front: 'What two parts does every recursive function need?',
+    answer:
+      'A base case, solved directly, and a recursive case, which calls the function with a smaller problem and completes its answer. Every call must get closer to the base case.',
+    lessonUrl: '/concepts/before-you-start/recursion',
+  },
+  {
+    id: 'basics-call-stack',
+    paradigm: 'Data Structures',
+    front: 'How much memory does a recursive function need for its pending calls?',
+    answer:
+      'It depends on the depth of the recursion, not on the total number of calls: finished calls leave the call stack. If the base case is never reached, the stack overflows.',
+    lessonUrl: '/concepts/before-you-start/recursion',
+  },
+  {
+    id: 'basics-array-access',
+    paradigm: 'Data Structures',
+    front: 'Why does an array reach any position in constant time?',
+    answer:
+      'Its elements are consecutive and have the same size, so the address of position i is calculated (start + i · size) instead of searched for.',
+    lessonUrl: '/concepts/before-you-start/arrays-and-linked-lists',
+  },
+  {
+    id: 'basics-array-vs-list',
+    paradigm: 'Data Structures',
+    front: 'When is a linked list faster than an array?',
+    answer:
+      'When inserting or removing at the beginning, or at a node you already have: it only changes references, while an array has to move elements. To read by position the array wins.',
+    lessonUrl: '/concepts/before-you-start/arrays-and-linked-lists',
+  },
+  {
+    id: 'basics-amortized',
+    paradigm: 'Data Structures',
+    front: 'Why is adding at the end of a dynamic array constant on average, if it sometimes copies everything?',
+    answer:
+      'Because the size doubles each time it is full: the copies become rarer and rarer, and in total there is about one copy per element. This is called amortized constant cost.',
+    lessonUrl: '/concepts/before-you-start/arrays-and-linked-lists',
+  },
+  {
+    id: 'basics-stack-vs-queue',
+    paradigm: 'Data Structures',
+    front: 'Which element leaves first in a stack? And in a queue?',
+    answer:
+      'In a stack, the last to enter (LIFO). In a queue, the first to enter (FIFO).',
+    lessonUrl: '/concepts/before-you-start/stacks-and-queues',
+  },
+  {
+    id: 'basics-circular-array',
+    paradigm: 'Data Structures',
+    front: 'How does a queue on an array avoid moving its elements?',
+    answer:
+      'With a circular array: removing only advances the position of the front, and the free positions at the start are reused with the remainder, (head + size) mod length.',
+    lessonUrl: '/concepts/before-you-start/stacks-and-queues',
+  },
+  {
+    id: 'basics-brackets',
+    paradigm: 'Data Structures',
+    front: 'Which structure checks that brackets are balanced, and why?',
+    answer:
+      'A stack: each closing bracket must match the most recent one still open, which is the one at the top. At the end the stack must be empty.',
+    lessonUrl: '/concepts/before-you-start/stacks-and-queues',
+  },
+  {
+    id: 'basics-hash',
+    paradigm: 'Data Structures',
+    front: 'How does a hash table find an element without searching for it?',
+    answer:
+      'A hash function turns the element into a number, and its remainder by the size of the table gives the position. Search, add and remove are constant on average, and linear in the worst case.',
+    lessonUrl: '/concepts/before-you-start/hash-tables',
+  },
+  {
+    id: 'basics-collision',
+    paradigm: 'Data Structures',
+    front: 'What is a collision in a hash table, and how does chaining solve it?',
+    answer:
+      'Two different elements that get the same position. With chaining, each position keeps a short list with all its elements; the table grows when it fills up, so that the lists stay short.',
+    lessonUrl: '/concepts/before-you-start/hash-tables',
+  },
+  {
+    id: 'basics-bst',
+    paradigm: 'Data Structures',
+    front: 'What rule does a binary search tree follow, and which traversal gives its elements sorted?',
+    answer:
+      'All the elements on the left of a node are smaller than it, and all the ones on the right are larger. The inorder traversal (left, root, right) gives them sorted.',
+    lessonUrl: '/concepts/before-you-start/trees',
+  },
+  {
+    id: 'basics-balance',
+    paradigm: 'Data Structures',
+    front: 'Why must a search tree be balanced?',
+    answer:
+      'Its operations cost as many steps as its height: logarithmic if it is balanced, but linear if it degenerates, for example when sorted data is inserted without rebalancing.',
+    lessonUrl: '/concepts/before-you-start/trees',
+  },
+  {
+    id: 'basics-tree-vs-hash',
+    paradigm: 'Data Structures',
+    front: 'When is a balanced search tree better than a hash table?',
+    answer:
+      'When the order matters: the smallest element, the ones between two values, the next one after a given value, or all of them sorted.',
+    lessonUrl: '/concepts/before-you-start/trees',
+  },
+  {
+    id: 'basics-heap',
+    paradigm: 'Data Structures',
+    front: 'What two rules does a min-heap follow?',
+    answer:
+      'Order: each node is smaller than or equal to its children, so the smallest is at the root. Shape: all the levels are full except perhaps the last one, which is filled from left to right.',
+    lessonUrl: '/concepts/before-you-start/heaps',
+  },
+  {
+    id: 'basics-heap-array',
+    paradigm: 'Data Structures',
+    front: 'A heap is stored in an array starting at 0. Where are the children and the parent of position i?',
+    answer:
+      'The children are at 2i + 1 and 2i + 2, and the parent at (i − 1) / 2, with integer division.',
+    lessonUrl: '/concepts/before-you-start/heaps',
+  },
+  {
+    id: 'basics-bfs-dfs',
+    paradigm: 'Data Structures',
+    front: 'What is the difference between breadth-first and depth-first search?',
+    answer:
+      'Breadth-first (BFS) uses a queue and visits level by level, so it finds the paths with the fewest edges. Depth-first (DFS) uses recursion or a stack and follows each path as far as it can before going back.',
+    lessonUrl: '/concepts/before-you-start/graphs',
+  },
+  {
+    id: 'basics-graph-storage',
+    paradigm: 'Data Structures',
+    front: 'Adjacency matrix or adjacency lists?',
+    answer:
+      'Lists for most graphs: their memory is proportional to n + m. The matrix takes n^2 cells, but answers in constant time whether two nodes are joined; it suits small or very dense graphs.',
+    lessonUrl: '/concepts/before-you-start/graphs',
+  },
+  {
+    id: 'basics-union-find',
+    paradigm: 'Data Structures',
+    front: 'What does union-find do, and which two improvements make it almost constant?',
+    answer:
+      'It keeps groups that merge and says whether two elements are in the same one. Improvements: hang the smaller group from the larger one (union by size), and bring nodes closer to the root while searching (path compression).',
+    lessonUrl: '/concepts/before-you-start/disjoint-sets',
+  },
+  {
+    id: 'basics-choosing',
+    paradigm: 'Data Structures',
+    front: 'What is the first question when choosing a data structure?',
+    answer:
+      'Which operation the program repeats the most. Then choose the structure in which that operation is fast, or combine two if two operations matter.',
+    lessonUrl: '/concepts/before-you-start/choosing-a-structure',
+  },
+];
+
 function renderMathText(text, keyPrefix = 'm') {
   if (!text) return null;
   const parts = [];
@@ -164,7 +328,7 @@ function buildDeck() {
     notes: alg.notes || '',
     lessonUrl: alg.lessonUrl,
   }));
-  return [...THEORY_CARDS, ...algoCards];
+  return [...THEORY_CARDS, ...BASICS_CARDS, ...algoCards];
 }
 
 function loadLeitner() {
@@ -368,7 +532,7 @@ export default function FlashcardsPage() {
   return (
     <Layout
       title="Flashcards"
-      description="Interactive study flashcards for algorithms, complexities, and core theory — saved locally in your browser.">
+      description="Interactive study flashcards for algorithms, complexities, data structures, and core theory — saved locally in your browser.">
       <main className={styles.main}>
         <header className={styles.header}>
           <div>

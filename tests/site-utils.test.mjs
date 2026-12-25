@@ -42,7 +42,7 @@ test('computeStreak counts consecutive active days up to today or yesterday', ()
   assert.equal(computeStreak(['2026-11-18', '2026-11-19'], '2026-11-22'), 0);
 });
 
-test('recommendNextLessons suggests unlocked lessons ranked by downstream impact', () => {
+test('recommendNextLessons suggests unlocked lessons in the order of the course', () => {
   const concepts = [
     {title: 'A', url: '/concepts/ch1/a', prerequisites: []},
     {title: 'B', url: '/concepts/ch1/b', prerequisites: ['/concepts/ch1/a']},
@@ -54,6 +54,20 @@ test('recommendNextLessons suggests unlocked lessons ranked by downstream impact
   assert.equal(recs[0].url, '/concepts/ch1/b'); // unlocks C
   assert.match(recs[0].reason, /Prerequisite completed \(A\)/);
   assert.match(recs[0].reason, /unlocks 1 topic/);
+  // the order of the course wins over the number of lessons unlocked
+  const fresh = [{title: 'Z', url: '/concepts/ch0/z', prerequisites: []}, ...concepts];
+  assert.deepEqual(recommendNextLessons(fresh, new Set()).map((r) => r.title), ['Z', 'A']);
+});
+
+test('recommendNextLessons: a completed lesson covers its prerequisites', () => {
+  const concepts = [
+    {title: 'Basics', url: '/concepts/ch0/basics', prerequisites: []},
+    {title: 'Old', url: '/concepts/ch1/old', prerequisites: ['/concepts/ch0/basics']},
+    {title: 'New', url: '/concepts/ch2/new', prerequisites: ['/concepts/ch0/basics']},
+  ];
+  const recs = recommendNextLessons(concepts, new Set(['/concepts/ch1/old']), 3);
+  assert.deepEqual(recs.map((r) => r.title), ['New', 'Basics']);
+  assert.match(recs[0].reason, /covered by the lessons you completed/);
 });
 
 test('progress badges are signed by the API and hand-edited ones fail the check', async () => {
