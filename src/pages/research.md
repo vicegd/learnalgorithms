@@ -17,7 +17,7 @@ learnalgorithms.dev is the free, open website that accompanies Algorithmics. Thi
 
 ## What is collected
 
-- Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches, solutions opened.
+- Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches, solutions opened. They are grouped with a random number that disappears when you close the tab.
 - Visit statistics without cookies: country, the domain of the website you came from, language, browser, operating system and type of screen. Visits on different days cannot be linked to each other.
 - If you choose to give them: your rating of a lesson ("Was this page helpful?"), comments, anonymous questions to the teacher and the end-of-course [survey](/survey) (4 ratings from 1 to 5 and an optional comment).
 - Sometimes the website shows, at random, one of two versions of the same feature (an A/B test) to see which works better. Both versions have exactly the same content.

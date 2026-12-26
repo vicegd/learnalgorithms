@@ -25,7 +25,7 @@ const GROUPS = [
         path: '/popular',
         summary: 'Most read lessons of the last 7 days',
         details:
-          'Computed from the site\'s own visit statistics (distinct daily visitors per lesson) and cached in memory for 15 minutes.',
+          'Computed from the site\'s own visit statistics (distinct daily visitors per lesson). The result is recalculated every 15 minutes at most, so it may be slightly out of date.',
         tryUrl: `${API_BASE}/popular`,
         responses: ['200 OK — {"pages":[{"page":"...","visits":42}]}'],
         example: `curl -i ${API_BASE}/popular`,
@@ -49,7 +49,7 @@ const GROUPS = [
         summary: 'Submit anonymous lesson feedback',
         auth: 'Origin: learnalgorithms.dev',
         details:
-          'Stores a helpful/not-helpful vote with an optional comment (max 500 chars). Protected against bots with a honeypot field, minimum time on page (1 s), and one row per page, client, and day (same-day vote/comment updates allowed).',
+          'Stores a helpful/not-helpful vote with an optional comment (max 500 chars). Protected against bots with a minimum time on page (1 s) and a trap: website is a field that people do not see, so it must be empty, and anything written in it reveals a bot. client is a random number kept by the browser. There is one row per page, client, and day (same-day vote/comment updates allowed).',
         payload: `{
   "page": "/concepts/sorting/quicksort",
   "helpful": true,
@@ -73,7 +73,7 @@ const GROUPS = [
         summary: 'Record anonymous student/usage telemetry events',
         auth: 'Origin: learnalgorithms.dev',
         details:
-          'Accepts a single event or a batch (max 20 events, 4 KB body). Allowed eventType values: page_view, page_leave, lesson_complete, lesson_uncomplete, cheat_sheet_filter, cheat_sheet_compare, visualizer_interact, search, details_open, resource_click, web_vitals.',
+          'Accepts a single event or a batch (max 20 events, 4 KB body). sessionId is a random number that the browser chooses for each tab, and forgets when the tab is closed: it groups the events of a tab. Visitors are counted with another key, which the server computes from the IP and the browser, and which changes every day; the IP is not stored. Allowed eventType values: page_view, page_leave, lesson_complete, lesson_uncomplete, cheat_sheet_filter, cheat_sheet_compare, visualizer_interact, search, details_open, resource_click, web_vitals.',
         payload: `{
   "events": [
     {

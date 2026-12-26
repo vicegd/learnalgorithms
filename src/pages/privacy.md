@@ -11,9 +11,9 @@ This website does not collect personal data. There are no accounts and no identi
 
 ## What is collected
 
-- Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches and solutions opened.
-- Visit statistics without cookies: number of visitors per day, the country (worked out from the IP address, which is then discarded), the domain of the website you came from, the language of your browser, its family (for example, Firefox) and operating system, and whether the screen is a phone, tablet or computer. Visits on different days cannot be linked to each other. Besides the website's own server, these statistics are counted by `stats.garcia.at`, the author's own cookieless counter for all his websites, which works the same way.
-- Anything you choose to send: lesson ratings, comments, [anonymous questions](/ask) and the [course survey](/survey).
+- Anonymous usage indicators: pages visited, active reading time, how far you scroll, lessons marked as completed, searches and solutions opened. Those of the same tab are grouped with a **session number**, chosen at random by your browser, which disappears when you close the tab.
+- Visit statistics without cookies: number of visitors per day (counted with a **key that the server computes** from the IP address and the browser, and that changes every day), the country (worked out from the IP address, which is then discarded), the domain of the website you came from, the language of your browser, its family (for example, Firefox) and operating system, and whether the screen is a phone, tablet or computer. Visits on different days cannot be linked to each other. Besides the website's own server, these statistics are counted by `stats.garcia.at`, the author's own cookieless counter for all his websites, which works the same way.
+- Anything you choose to send: lesson ratings, comments, [anonymous questions](/ask) and the [course survey](/survey). If you rate a lesson or answer the survey, your browser keeps a random number, only so that you are not counted twice.
 
 Sometimes the website shows, at random, one of two versions of the same feature (an A/B test). Both versions have exactly the same content.
 
