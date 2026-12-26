@@ -155,7 +155,7 @@ function pairWithSum(a, target) {
 
 Each step moves one of the two ends, so there are at most $n - 1$ steps: $O(n)$. We measured it with 200,000 numbers and a target that no pair reaches: brute force took 6.6 seconds, and the two pointers, less than a millisecond.
 
-If the array is not sorted, sorting it first costs $O(n \log n)$, which is still much better than $O(n^2)$. Another option is a [hash table](../01-first-steps/05-hash-tables.mdx): go through the numbers, and ask whether the one that is missing has already appeared. It is $O(n)$ on average without sorting, but needs $O(n)$ memory.
+If the array is not sorted, sorting it first costs $O(n \log n)$, which is still much better than $O(n^2)$. Another option is a [hash table](../01-first-steps/04-hash-tables.mdx): go through the numbers, and ask whether the one that is missing has already appeared. It is $O(n)$ on average without sorting, but needs $O(n)$ memory.
 
 The same idea with both positions moving **in the same direction** merges two sorted lists, as in [Mergesort](../07-divide-and-conquer/04-classic-problems.mdx#mergesort).
 

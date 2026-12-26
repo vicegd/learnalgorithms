@@ -7,7 +7,7 @@ description: How you can use learnalgorithms.dev. All rights reserved, with a pe
 
 Copyright © 2026 Vicente García Díaz. All rights reserved.
 
-learnalgorithms.dev is free to read and study online, for anyone. If you teach, you can also use its figures, examples and exercises [in your classes](#if-you-teach), without asking. What you cannot do is copy the course and publish it somewhere else.
+learnalgorithms.dev is free to read and study online, for anyone, and teachers can use parts of it [in their classes](#if-you-teach). What you cannot do is copy the course and publish it somewhere else.
 
 ## What these terms cover
 
@@ -17,7 +17,7 @@ Everything published on learnalgorithms.dev and in [its repository](https://gith
 
 - Read, study and use the material through the website, free of charge.
 - Link to any page of the website or file of the repository.
-- Quote short fragments, with a clear reference to the author and to learnalgorithms.dev, within the limits that copyright law allows (for example, quotation for teaching, criticism or research).
+- Quote short fragments, with a clear reference to learnalgorithms.dev, within the limits that copyright law allows (for example, quotation for teaching, criticism or research).
 
 ## If you teach
 
@@ -29,7 +29,7 @@ You may use parts of the lessons in your own classes, free of charge and without
 
 Three conditions:
 
-- **Give credit**, clearly.
+- **Mention learnalgorithms.dev**, with a link if you can. The name of the author is not necessary.
 - **Parts, not the whole.** Not complete chapters, nor the course. To give your students a complete lesson, link to it: it is free.
 - **Not for profit.** The regular courses of schools and universities are allowed, even if the students pay fees to the institution. Courses, books or products sold for profit are not.
 

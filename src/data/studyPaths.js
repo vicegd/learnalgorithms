@@ -9,7 +9,7 @@ export const STUDY_PATHS = [
     id: 'from-scratch', title: 'From scratch', icon: '🌱',
     goal: 'You can write small programs, but you have never studied algorithms or data structures.',
     steps: [
-      'first-steps/reading-code', 'first-steps/recursion', 'first-steps/arrays-and-linked-lists', 'first-steps/stacks-and-queues', 'first-steps/hash-tables',
+      'first-steps/reading-code', 'first-steps/arrays-and-linked-lists', 'first-steps/stacks-and-queues', 'first-steps/hash-tables', 'first-steps/recursion',
       'trees-and-graphs/trees', 'trees-and-graphs/heaps', 'trees-and-graphs/graphs', 'trees-and-graphs/choosing-a-structure',
       {to: '/practice?topic=basics', label: 'Practice: recursion and data structures'},
       'principles-of-algorithmics/algorithmic-thinking', 'principles-of-algorithmics/problems-and-good-solutions', 'principles-of-algorithmics/case-study-pairwise',

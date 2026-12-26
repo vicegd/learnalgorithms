@@ -254,7 +254,7 @@ And a Las Vegas algorithm can be turned into a Monte Carlo one: set a time limit
 
 ## More examples that you already know
 
-- **[Hash tables](../01-first-steps/05-hash-tables.mdx)**: several languages choose something at random at the start of the program, so that nobody can prepare keys that all collide.
+- **[Hash tables](../01-first-steps/04-hash-tables.mdx)**: several languages choose something at random at the start of the program, so that nobody can prepare keys that all collide.
 - **[Reservoir sampling](../14-large-data-and-online-decisions/02-data-that-passes-once.mdx)** and **Bloom filters**: chance to save memory.
 - **[Rabin–Karp](../16-graphs-text-and-geometry/03-searching-in-text.mdx)** with a random prime number.
 - **Checking a multiplication of matrices.** To know whether $A \cdot B = C$, do not multiply. Take a vector $x$ of random zeros and ones, and check whether $A(Bx) = Cx$, in $O(n^2)$. If the product was wrong, each attempt notices it with a probability of at least 1/2.

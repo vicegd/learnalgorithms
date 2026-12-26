@@ -118,7 +118,7 @@ For $n = 10^6$ that is 20 iterations, and for $n = 10^9$, 30. And no algorithm t
 
 ## Adding to a dynamic array has a constant amortized cost
 
-A [dynamic array](../01-first-steps/03-arrays-and-linked-lists.mdx#a-list-that-grows) doubles its capacity when it is full. One addition may copy all the elements, so in the worst case it costs $O(n)$. But the expensive ones are so rare that a sequence of them is cheap. We count one unit for writing or copying an element.
+A [dynamic array](../01-first-steps/02-arrays-and-linked-lists.mdx#a-list-that-grows) doubles its capacity when it is full. One addition may copy all the elements, so in the worst case it costs $O(n)$. But the expensive ones are so rare that a sequence of them is cheap. We count one unit for writing or copying an element.
 
 **Claim.** Starting with an empty array, $n$ additions cost less than $3n$ in total, whatever $n$ is. So the **amortized** cost of each one is constant.
 

@@ -178,7 +178,7 @@ function search(text, pattern) {
 
 ## Rabin–Karp: comparing numbers
 
-Another idea: calculate a [hash](../01-first-steps/05-hash-tables.mdx) of the pattern, a number, and compare it with the hash of each piece of the text of the same length. If the numbers are different, the texts are too. If they are the same, check letter by letter, because it may be a collision.
+Another idea: calculate a [hash](../01-first-steps/04-hash-tables.mdx) of the pattern, a number, and compare it with the hash of each piece of the text of the same length. If the numbers are different, the texts are too. If they are the same, check letter by letter, because it may be a collision.
 
 But calculating the hash of each piece costs $m$, and we would gain nothing. The trick is to choose a hash that can be **updated**, like a [sliding window](../06-brute-force/02-avoiding-repeated-work.mdx#sliding-windows-update-do-not-recalculate). Read the letters as the digits of a number. With digits, to go from 3141 to 1415 in 31415: remove the 3 (3141 − 3000 = 141), multiply by 10 (1410), and add the 5 (1415). With letters it is the same, in base 256, and keeping only the remainder of dividing by a prime number, so that it does not grow:
 

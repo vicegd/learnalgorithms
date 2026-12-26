@@ -68,7 +68,7 @@ To visit all the nodes that can be reached from one, the rule is always the same
 
 ### Breadth-first: like a wave
 
-**BFS** (*breadth-first search*) visits first the neighbors, then the neighbors of the neighbors, and so on. The pending nodes wait in a [queue](../01-first-steps/04-stacks-and-queues.mdx): the first to be discovered is the first to be attended to.
+**BFS** (*breadth-first search*) visits first the neighbors, then the neighbors of the neighbors, and so on. The pending nodes wait in a [queue](../01-first-steps/03-stacks-and-queues.mdx): the first to be discovered is the first to be attended to.
 
 Nodes are therefore reached in order of **distance**. The first time we see a node, it has been by a path with the fewest possible edges:
 
@@ -137,7 +137,7 @@ function distances(graph, start) {
 
 ### Depth-first: like a maze
 
-**DFS** (*depth-first search*) goes from a node to one of its neighbors, from there to another, and only goes back when it finds nothing new. It is how you would explore a maze. The recursion does all the work, because the [call stack](../01-first-steps/02-recursion.mdx) remembers the way back:
+**DFS** (*depth-first search*) goes from a node to one of its neighbors, from there to another, and only goes back when it finds nothing new. It is how you would explore a maze. The recursion does all the work, because the [call stack](../01-first-steps/05-recursion.mdx) remembers the way back:
 
 :::tip See it moving
 The [visualizer](/visualizer?algorithm=dfs) shows the same graph depth-first, with the calls that are waiting.

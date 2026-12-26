@@ -41,6 +41,7 @@ const GRAPH = {
 };
 
 Object.assign(BASICS, {
+  'reading-test': callCase('reading-test', 'mystery', [[[1, 2, 3, 4, 5]], [[7]], [[1, 2, 3, 4]]]),
   'largest-value': callCase('largest-value', 'largest', [[[4, 9, 2, 11]], [[-5, -2, -8]], [[7]]]),
   'reference-or-copy': {
     kind: 'run',

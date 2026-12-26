@@ -51,7 +51,7 @@ Hammer nails into a board, surround them with a rubber band, and let it go. The 
 
 By brute force: a segment between two points is part of the border if all the others are on the same side. There are $n^2$ segments and $n$ points: $O(n^3)$.
 
-A better idea is to go round the border. **Sort** the points from left to right, and build the lower half: walk through the points, and always turn **left**. If the new point forces us to turn right, the previous one was not a corner: remove it, and check again with the one before. The candidates are a [stack](../01-first-steps/04-stacks-and-queues.mdx). Then do the same from right to left for the upper half.
+A better idea is to go round the border. **Sort** the points from left to right, and build the lower half: walk through the points, and always turn **left**. If the new point forces us to turn right, the previous one was not a corner: remove it, and check again with the one before. The candidates are a [stack](../01-first-steps/03-stacks-and-queues.mdx). Then do the same from right to left for the upper half.
 
 <CodeTabs id="convex-hull">
 

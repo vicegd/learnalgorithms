@@ -16,10 +16,10 @@ const CHAPTERS = [
     title: 'First Steps',
     topics: [
       { label: "Reading code", to: '/concepts/first-steps/reading-code' },
-      { label: "Recursion", to: '/concepts/first-steps/recursion' },
       { label: "Arrays and lists", to: '/concepts/first-steps/arrays-and-linked-lists' },
       { label: "Stacks and queues", to: '/concepts/first-steps/stacks-and-queues' },
       { label: "Hash tables", to: '/concepts/first-steps/hash-tables' },
+      { label: "Recursion", to: '/concepts/first-steps/recursion' },
       { label: "Summary", to: '/concepts/first-steps/summary' },
       { label: "Exercises", to: '/concepts/first-steps/exercises' },
       { label: "References", to: '/concepts/first-steps/references' },

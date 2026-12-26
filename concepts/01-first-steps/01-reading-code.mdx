@@ -3,7 +3,7 @@ title: Reading the Code of the Course
 sidebar_label: Reading Code
 sidebar_position: 1
 tags: [Foundations, Programming, Variables, Loops, Functions, References]
-description: "The few pieces of programming the course uses (variables, conditions, loops, functions, arrays and references), and how to follow a program by hand."
+description: "An optional review: a short test to know if you need it, how to follow a program by hand, integer division, and references."
 ---
 
 import CodeTabs from '@site/src/components/CodeTabs';
@@ -11,18 +11,71 @@ import FigReferences from './img/references.svg';
 
 # Reading the Code of the Course
 
-An algorithm is an idea, and the same idea can be written in any language. The course shows its code in Java, Python and JavaScript, but it uses only a small part of each: the part that almost every language shares. This lesson reviews it. If you have written small programs in any language, you will recognize everything here.
+An algorithm is an idea, and the same idea can be written in any language. The course shows its code in Java, Python and JavaScript, but it uses only the small part that almost every language shares. This lesson is a **review**, not a programming course: if you can write small programs, try the test below, and perhaps you can skip it.
 
 :::note What you will learn in this lesson
-- The six pieces that all the programs of the course are made of.
 - How to **trace** a program: follow it by hand, step by step.
 - The small differences between languages that change the result of an algorithm.
 - Why two variables can refer to the **same** data.
 :::
 
----
+## Do you need this lesson?
 
-## Six pieces
+Without running it, say what `mystery` returns with `values = [1, 2, 3, 4, 5]`.
+
+<CodeTabs id="reading-test">
+
+```java showLineNumbers
+int mystery(int[] values) {
+    int[] other = values;
+    int middle = values.length / 2;
+    other[0] = 10;
+    int total = 0;
+    for (int i = 0; i <= middle; i++)
+        total = total + values[i];
+    return total;
+}
+```
+
+```python showLineNumbers
+def mystery(values: list[int]) -> int:
+    other = values
+    middle = len(values) // 2
+    other[0] = 10
+    total = 0
+    for i in range(middle + 1):
+        total = total + values[i]
+    return total
+```
+
+```javascript showLineNumbers
+function mystery(values) {
+  const other = values;
+  const middle = Math.floor(values.length / 2);
+  other[0] = 10;
+  let total = 0;
+  for (let i = 0; i <= middle; i++)
+    total = total + values[i];
+  return total;
+}
+```
+
+</CodeTabs>
+
+<details>
+  <summary>🧠 <strong>Checkpoint: Your answer</strong></summary>
+
+  It returns **15**: 10 + 2 + 3.
+
+  - **15, and you know why:** go on to [Arrays and Linked Lists](./02-arrays-and-linked-lists.mdx).
+  - **6:** you thought that `other` was a copy. Read [Two names for the same thing](#two-names-for-the-same-thing).
+  - **12 or 19:** you stopped one position too early or too late. Read [Tracing](#tracing-be-the-computer) and the [integer division](#the-same-idea-different-details).
+  - **You could not follow the code:** you need a first programming course before this one. Any language is fine.
+
+</details>
+
+<details>
+  <summary><strong>The words of this course: variable, loop, array, function…</strong></summary>
 
 | Piece | What it does |
 | :--- | :--- |
@@ -33,7 +86,13 @@ An algorithm is an idea, and the same idea can be written in any language. The c
 | **Function** | A piece of program with a name. It receives data (its *parameters*) and gives back a result (`return`). |
 | **Class** | Groups some data with the functions that work on it. The course uses it to build data structures. |
 
-This function uses five of them. It finds the largest value of an array: it keeps the best one seen so far, and replaces it whenever a larger one appears.
+</details>
+
+---
+
+## Tracing: be the computer
+
+This function finds the largest value of an array: it keeps the best one seen so far, and replaces it whenever a larger one appears.
 
 <CodeTabs id="largest-value">
 
@@ -71,10 +130,6 @@ function largest(values) {
 </CodeTabs>
 
 Press **Run** to execute it, or **Edit** to change it first. Most of the programs of the course work this way, and you cannot break anything.
-
----
-
-## Tracing: be the computer
 
 The best way to understand a program is to **trace** it: take a small example, write a column for each variable, and add a row for each step. With `values = [4, 9, 2, 11]`:
 
@@ -195,7 +250,7 @@ After the first instruction the old value of `a` is lost, and both hold the valu
 
 ## Key ideas
 
-- The programs of the course use variables, conditions, loops, arrays, functions and a few classes. The language is a detail.
+- The programs of the course use the small part that almost every language shares. The language is a detail.
 - **Trace** by hand, with small examples, whatever you do not understand.
 - Positions start at **0**, and the middle of an array needs an **integer** division.
 - Arrays and objects are handled through **references**: assigning does not copy.

@@ -48,7 +48,7 @@ const sidebars = {
     'index',
     part('Part 0. Before You Start', [
       chapter('1. First Steps', '01-first-steps', '/first-steps',
-        'What you need before studying algorithms, from scratch and whatever your programming language: reading code, recursion, and the basic data structures, from arrays and linked lists to stacks, queues and hash tables.'),
+        'What you need before studying algorithms, from scratch and whatever your programming language: reading code, the basic data structures, from arrays and linked lists to stacks, queues and hash tables, and recursion.'),
       chapter('2. Trees and Graphs', '02-trees-and-graphs', '/trees-and-graphs',
         'The data structures with branches and connections: search trees, heaps and priority queues, graphs and how to explore them, topological order, and disjoint sets, with a guide to choose the right structure for each problem.'),
     ]),

@@ -15,7 +15,7 @@ import TabItem from '@theme/TabItem';
 
 Niklaus Wirth summed up programming in a formula: *Algorithms + Data Structures = Programs*. The two cannot be designed separately. The maximum pairwise product already gave us a hint: the same algorithm used several times more memory with a `List<Integer>` than with an `int[]`.
 
-[Part 0](../01-first-steps/03-arrays-and-linked-lists.mdx) explains how each structure works inside, in any language, and [how to choose one](../02-trees-and-graphs/06-choosing-a-structure.mdx). This lesson does not repeat it: it shows the ones that **Java** offers ready to use, because it is the reference language of the course. If you work in Python or JavaScript, you can skip most of it and go to the table of [equivalents](#equivalents-in-other-languages).
+[Part 0](../01-first-steps/02-arrays-and-linked-lists.mdx) explains how each structure works inside, in any language, and [how to choose one](../02-trees-and-graphs/06-choosing-a-structure.mdx). This lesson does not repeat it: it shows the ones that **Java** offers ready to use, because it is the reference language of the course. If you work in Python or JavaScript, you can skip most of it and go to the table of [equivalents](#equivalents-in-other-languages).
 
 :::note What you will learn in this lesson
 - The primitive types of Java and their limits.
@@ -52,7 +52,7 @@ Two practical consequences, both relevant for algorithms:
 
 The structures of Part 0 are already written, tested and optimized in the **Java Collections Framework** (the `java.util` package). It separates two things:
 
-- An **interface** (`List`, `Set`, `Map`...) says **which operations** there are. It is an [abstract data type](../01-first-steps/04-stacks-and-queues.mdx).
+- An **interface** (`List`, `Set`, `Map`...) says **which operations** there are. It is an [abstract data type](../01-first-steps/03-stacks-and-queues.mdx).
 - A **class** (`ArrayList`, `HashSet`, `TreeMap`...) says **how** they are done: it is the data structure.
 
 Write your program against the interface, and choose the class whose fast operations are the ones you repeat the most. Changing it later is changing one line.
@@ -98,7 +98,7 @@ It is the one of the structure that each class uses inside:
 | `HashSet` / `HashMap` | not available | constant on average² | constant on average | constant on average |
 | `TreeSet` / `TreeMap` | not available | logarithmic | logarithmic | logarithmic |
 
-¹ When its array is full, an `ArrayList` copies everything to another one about 1.5 times larger. It happens so rarely that the average is constant ([amortized cost](../01-first-steps/03-arrays-and-linked-lists.mdx)). ² With a good [hash function](../01-first-steps/05-hash-tables.mdx).
+¹ When its array is full, an `ArrayList` copies everything to another one about 1.5 times larger. It happens so rarely that the average is constant ([amortized cost](../01-first-steps/02-arrays-and-linked-lists.mdx)). ² With a good [hash function](../01-first-steps/04-hash-tables.mdx).
 
 :::tip Choosing a collection
 Ask yourself which operations your algorithm will perform **most often**:

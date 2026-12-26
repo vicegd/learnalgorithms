@@ -3,29 +3,27 @@ title: "Summary: First Steps"
 sidebar_label: Summary
 sidebar_position: 5.5
 tags: [Summary, Data Structures, Recursion]
-description: "Chapter 1 summary: reading code, recursion, and the basic data structures with their costs."
+description: "Chapter 1 summary: reading code, the basic data structures with their costs, and recursion."
 ---
 
 # Summary: First Steps
 
 Everything on one page. If you can explain each line in your own words, you are ready for [trees and graphs](../02-trees-and-graphs/01-trees.mdx).
 
-## Reading code and recursion
+## Reading code
 
 - Programs are made of variables, conditions, loops, arrays and functions. **Trace** by hand the ones you do not understand ([Reading Code](./01-reading-code.mdx)).
 - Arrays start at position **0**, and are handled through **references**: assigning does not copy.
-- A **recursive** function has a base case and a call with a smaller problem. The waiting calls are kept in the **call stack** ([Recursion](./02-recursion.mdx)).
-- One recursive call gives a line of calls; two give a **tree**.
 
 ## The structures
 
 | Structure | Idea | Use it for |
 | :--- | :--- | :--- |
-| [Array](./03-arrays-and-linked-lists.mdx) | Consecutive positions, calculated | Reading by position; the default choice |
-| [Linked list](./03-arrays-and-linked-lists.mdx) | Nodes joined by references | Inserting without moving; as a part of other structures |
-| [Stack](./04-stacks-and-queues.mdx) | Last in, first out | Undoing, nesting, exploring in depth |
-| [Queue](./04-stacks-and-queues.mdx) | First in, first out | Turns, exploring by levels |
-| [Hash table](./05-hash-tables.mdx) | The position is calculated from the element | "Is it inside?", counting, remembering |
+| [Array](./02-arrays-and-linked-lists.mdx) | Consecutive positions, calculated | Reading by position; the default choice |
+| [Linked list](./02-arrays-and-linked-lists.mdx) | Nodes joined by references | Inserting without moving; as a part of other structures |
+| [Stack](./03-stacks-and-queues.mdx) | Last in, first out | Undoing, nesting, exploring in depth |
+| [Queue](./03-stacks-and-queues.mdx) | First in, first out | Turns, exploring by levels |
+| [Hash table](./04-hash-tables.mdx) | The position is calculated from the element | "Is it inside?", counting, remembering |
 
 ## Two kinds of cost
 
@@ -35,3 +33,8 @@ Everything on one page. If you can explain each line in your own words, you are 
 | Linear | 1,000,000 steps | Searching in a list, inserting at the beginning of an array |
 
 Between the two there is a third one, logarithmic, which appears with the [trees](../02-trees-and-graphs/01-trees.mdx) of the next chapter: about 20 steps with a million elements.
+
+## Recursion
+
+- A **recursive** function has a base case and a call with a smaller problem. The waiting calls are kept in the **call stack** ([Recursion](./05-recursion.mdx)).
+- One recursive call gives a line of calls; two give a **tree**.

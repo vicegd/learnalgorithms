@@ -1,10 +1,11 @@
 ---
 title: Recursion from Scratch
 sidebar_label: Recursion
-sidebar_position: 2
+sidebar_position: 5
 tags: [Foundations, Recursion, Call Stack, Base Case]
 prerequisites:
   - /concepts/first-steps/reading-code
+  - /concepts/first-steps/stacks-and-queues
 description: "What recursion is, what happens in the call stack, how to write a recursive function in three steps, and why two recursive calls can be explosive."
 ---
 
@@ -13,7 +14,7 @@ import FigCallStack from './img/call-stack.svg';
 
 # Recursion from Scratch
 
-A function is **recursive** when it calls itself. It sounds like a circular definition, but it is not: each call works on a **smaller** problem, until one is so small that its answer is obvious. Half of the techniques of the course are written this way, so it is worth being comfortable with it from the start.
+A function is **recursive** when it calls itself. It sounds like a circular definition, but it is not: each call works on a **smaller** problem, until one is so small that its answer is obvious. The trees of the next chapter and half of the techniques of the course are written this way, so take your time with this lesson.
 
 :::note What you will learn in this lesson
 - The two parts of every recursive function.
@@ -70,7 +71,7 @@ function factorial(n) {
 
 ## What happens inside: the call stack
 
-`factorial(3)` cannot finish until it knows `factorial(2)`, which waits for `factorial(1)`, which waits for `factorial(0)`. The computer keeps each waiting call, with its own `n`, in a pile: the **call stack**. The last call to arrive is the first to finish.
+`factorial(3)` cannot finish until it knows `factorial(2)`, which waits for `factorial(1)`, which waits for `factorial(0)`. The computer keeps each waiting call, with its own `n`, in a [stack](./03-stacks-and-queues.mdx), the **call stack**. The last call to arrive is the first to finish.
 
 <Figure caption="The calls of factorial(3). On the way down each call waits; the base case answers 1, and on the way back each call multiplies and finishes.">
   <FigCallStack />
