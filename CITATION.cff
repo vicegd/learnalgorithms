@@ -13,3 +13,11 @@ keywords:
   - algorithmics
   - algorithm design
   - education
+preferred-citation:
+  type: website
+  title: "learnalgorithms.dev: The design and analysis of algorithms, from intuition to proof"
+  authors:
+    - family-names: "García-Díaz"
+      given-names: "Vicente"
+  year: 2026
+  url: "https://learnalgorithms.dev"
