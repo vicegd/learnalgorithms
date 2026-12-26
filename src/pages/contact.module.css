@@ -1,0 +1,153 @@
+.page {
+  max-width: 1000px;
+}
+
+.page h1,
+.lead {
+  text-align: center;
+}
+
+.lead {
+  margin-bottom: 1.75rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.1rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* One accent for each card: --c for lines and text, --bg behind the drawing. */
+.question {
+  --c: #1f7a4d;
+}
+
+.issue {
+  --c: #a3470a;
+}
+
+.mail {
+  --c: #1d5fa8;
+}
+
+[data-theme='dark'] .question {
+  --c: #6fd6a0;
+}
+
+[data-theme='dark'] .issue {
+  --c: #f5b06b;
+}
+
+[data-theme='dark'] .mail {
+  --c: #8cc1f7;
+}
+
+.card,
+.card:hover {
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 0 1.25rem 1.25rem;
+  overflow: hidden;
+  text-align: center;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 16px;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--c);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 12%);
+  transform: translateY(-3px);
+}
+
+.drawing {
+  box-sizing: content-box;
+  width: 130px;
+  height: 90px;
+  margin-bottom: 1.1rem;
+  padding: 1.4rem 100%;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+}
+
+.soft {
+  fill: color-mix(in srgb, var(--c) 22%, var(--ifm-background-surface-color));
+}
+
+.solid,
+.fill {
+  fill: var(--c);
+}
+
+.line,
+.onSolid {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke: var(--c);
+}
+
+.onSolid {
+  stroke: var(--ifm-background-surface-color);
+}
+
+.onSolidFill {
+  fill: var(--ifm-background-surface-color);
+}
+
+.title {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+}
+
+.text {
+  margin-bottom: 0.9rem;
+}
+
+.note {
+  margin-top: auto;
+  margin-bottom: 0.9rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+}
+
+.action {
+  color: var(--c);
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: none;
+  }
+}

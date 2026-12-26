@@ -11,7 +11,7 @@ The lessons start from scratch, with recursion and data structures, and go on to
 
 ## Author
 
-The site is written and maintained by [Vicente García Díaz](https://www.vicentegarciadiaz.com), Full Professor at the University of Oviedo, who has taught Algorithmics for more than a decade ([ORCID](https://orcid.org/0000-0003-2037-8548)).
+The site is written and maintained by [Vicente García Díaz](https://www.vicentegarciadiaz.com), Full Professor at the University of Oviedo, who has taught Algorithmics for more than a decade.
 
 ## How the site works
 
