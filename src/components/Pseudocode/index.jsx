@@ -4,14 +4,17 @@ import {check, parts, tidy} from '@site/src/visual/pseudocode';
 import {EXAMPLES} from './examples';
 import styles from './styles.module.css';
 
+const TAG = {control: 'b', change: 'mark', comment: 'i'};
+/** One line with its three colors. They are only a help: without them, it reads the same. */
+export const Llano = ({text}) => parts(text).map(([t, role], i) => { const Tag = TAG[role]; return Tag ? <Tag key={i} className={styles[role]}>{t}</Tag> : t; });
+
 /** One of the examples: <Pseudo of="sort" /> */
 export function Pseudo({of: name, label = 'Pseudocode'}) {
   const lines = EXAMPLES[name].split('\n');
   return (
     <pre className={styles.code} tabIndex={0} aria-label={label}>
       {lines.map((l, i) => {
-        const {list, comment} = parts(l);
-        return <code key={i}>{list.map((p, k) => (k % 2 ? <b key={k}>{p}</b> : p))}{comment ? <i>{comment}</i> : null}{'\n'}</code>;
+        return <code key={i}><Llano text={l} />{'\n'}</code>;
       })}
     </pre>
   );

@@ -6,7 +6,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import {CODE} from '@site/src/visual/code';
-import {parts} from '@site/src/visual/pseudocode';
+import {Llano} from '@site/src/components/Pseudocode';
 import usePlayer, {SPEEDS} from './usePlayer';
 import {Legend} from './Views';
 import {minus} from './MoreViews';
@@ -26,7 +26,7 @@ function CodePanel({lines, active}) {
         return (
           <code key={i} className={clsx(on && styles.codeOn)} {...(on ? {'data-on': '', 'aria-current': 'step'} : {})}>
             <span className={styles.codeNumber}>{l.text ? i + 1 : ''}</span>
-            {parts(l.text).list.map((part, k) => (k % 2 ? <b key={k}>{part}</b> : part))}{'\n'}
+            <Llano text={l.text} />{'\n'}
           </code>
         );
       })}

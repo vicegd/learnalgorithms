@@ -39,13 +39,15 @@ A colon opens a block, and the indentation, of **two spaces**, says what is insi
 
 **Why?** The indentation is what readers look at, so a second mark for the same thing can only contradict it. In a classic experiment, readers understood programs best with 2 to 4 spaces [\[7\]](#references). A replication in 2019 found no effect [\[8\]](#references), and an experiment of 2023 with Java found a large one: without indentation, readers needed more than twice as long [\[9\]](#references).
 
-### Repeat
+### Loops
 
-<Pseudo of="repeat" />
+There are only two words. Write `for` when you know what you are going to go through, and `while` when it depends on what happens.
 
-If the first value is already beyond the last one, the loop does nothing. `stop` leaves the closest loop, and `skip` goes on to its next element.
+<Pseudo of="loops" />
 
-**Why `repeat k times`?** In the same study, `repeat` was the clearest word for a loop, and `for` the worst one of all [\[1\]](#references). We keep `for` because every language and every book uses it, and `repeat` where there is a choice.
+If the first value of a `for` is already beyond the last one, the loop does nothing. `stop` leaves the closest loop, and `skip` goes on to its next element.
+
+**Why not `repeat`?** In the same study, people who had never programmed found `repeat` the clearest word for a loop, and `for` the worst one of all [\[1\]](#references). But `for` is in every language and every book, so readers will have to learn it anyway, and `repeat` would be one more form, not one less. Everything it does can be written with the other two.
 
 ### Functions
 
@@ -79,6 +81,18 @@ If the first value is already beyond the last one, the loop does nothing. `stop`
 - Keywords, in small letters. Capitals make them the loudest thing on the page, and they are the least important.
 - `//` begins a comment. It says **why**, because the line already says what.
 - One instruction per line. Two very short ones that belong together may share it: `low ← 0;  high ← n − 1`.
+
+### Color
+
+Three colors, and each one answers a question:
+
+- **Violet and bold, the control**: what runs, and how many times? They are the words of the loops, `if`, `else`, `return`, `stop` and `skip`, and also `and`, `or` and `not` when they are in a condition.
+- **Orange, the change**: where does a value change? It is the arrow, and nothing else.
+- **Gray and italics, the comment**: what can be skipped?
+
+The rest has the color of the text. **Color never says anything on its own**: there is always a symbol or a kind of letter that says the same. On paper, by hand, or for somebody who does not tell these colors apart, the algorithm is complete.
+
+**Why so few?** Editors also color numbers, names and calls, and when everything stands out, nothing does. Calls do not need it, because they have parentheses. The arrow does: to follow an algorithm by hand is to look for the places where something changes.
 
 ### Sentences
 
@@ -138,15 +152,16 @@ In LaTeX, with the `listings` package. Type `<-`, `<=`, `>=` and `!=`, and the s
 ```latex
 \usepackage[T1]{fontenc}
 \usepackage{courier}   % a font with bold letters
-\usepackage{listings}
+\usepackage{listings,xcolor}
 \lstdefinelanguage{llano}{
-  morekeywords={for,each,down,to,while,repeat,until,if,else,
-    return,stop,skip,and,or,not,mod,true,false},
+  morekeywords={for,each,down,to,while,if,else,
+    return,stop,skip,and,or,not},
   morecomment=[l]{//}, sensitive=true}
 \lstset{language=llano, basicstyle=\ttfamily\small,
-  keywordstyle=\bfseries, columns=fullflexible, keepspaces=true,
+  keywordstyle=\bfseries\color{violet},
+  commentstyle=\itshape\color{gray}, columns=fullflexible, keepspaces=true,
   mathescape=true,
-  literate={<-}{{$\leftarrow$}}2 {<=}{{$\leq$}}1
+  literate={<-}{{\textcolor{orange!85!black}{$\leftarrow$}}}2 {<=}{{$\leq$}}1
            {>=}{{$\geq$}}1 {!=}{{$\neq$}}1 {infinity}{{$\infty$}}1}
 ```
 

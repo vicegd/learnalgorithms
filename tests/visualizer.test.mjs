@@ -15,7 +15,7 @@ import {RECURSION} from '../src/visual/recursion.js';
 import {DECISIONS, GREEDY, readCosts, readLeaves, readRequests, readSubset, readWord} from '../src/visual/techniques.js';
 import {place} from '../src/visual/layout.js';
 import {EXAMPLES} from '../src/components/Pseudocode/examples.js';
-import {check, tidy} from '../src/visual/pseudocode.js';
+import {check, parts, tidy} from '../src/visual/pseudocode.js';
 import {CODE, NO_LINE} from '../src/visual/code.js';
 import {nextLabel, packGraph, unpackGraph} from '../src/visual/data.js';
 import {askOf, identities, isRight} from '../src/visual/steps.js';
@@ -224,9 +224,13 @@ test('the pseudocode follows its own notation, in the visualizer and in its page
   for (const [id, {code}] of Object.entries(CODE)) assert.deepEqual(check(code.map((l) => l.text).join('\n')), [], id);
   const blocks = Object.values(EXAMPLES);
   for (const b of blocks) assert.deepEqual(check(b), [], b);
-  const wrong = {'x := 3': 1, 'x <- 3': 1, 'if a <= b:\n  stop': 1, 'if a == b:\n  stop': 1, 'if p && q:\n  stop': 1, 'IF a: stop': 1, 'if a then\n  stop': 1, 'if a:\nstop': 1, 'if a': 1, ' x ← 3': 1, 'i++': 1, 'x ← 3;': 1, 'x = 3': 1, 'end if': 1, '\tx ← 3': 1};
+  const wrong = {'x := 3': 1, 'x <- 3': 1, 'if a <= b:\n  stop': 1, 'if a == b:\n  stop': 1, 'if p && q:\n  stop': 1, 'IF a: stop': 1, 'if a then\n  stop': 1, 'if a:\nstop': 1, 'if a': 1, ' x ← 3': 1, 'i++': 1, 'x ← 3;': 1, 'x = 3': 1, 'end if': 1, 'repeat:\n  x ← 3': 1, 'until x = 3': 1, '\tx ← 3': 1};
   for (const [t, n] of Object.entries(wrong)) assert.ok(check(t).length >= n, t);
   for (const t of ['x := 3', 'IF x == 3 THEN\n  y = y + 1\nENDIF', 'while !done && i <= n do\n  i++', 'total += a[i];']) assert.deepEqual(check(tidy(t)), [], tidy(t));
+  assert.deepEqual(parts('for i ← 1 to n: // go to it'), [['for', 'control'], [' i '], ['←', 'change'], [' 1 '], ['to', 'control'], [' n'], [': '], ['// go to it', 'comment']]);
+  const control = (l) => parts(l).filter(([, role]) => role === 'control').map(([w]) => w);
+  assert.deepEqual(control('exchange a[i] and a[j]'), []); assert.deepEqual(control('if i < j and not done: exchange a[i] and a[j]'), ['if', 'and', 'not']);
+  for (const {code} of Object.values(CODE)) for (const l of code) assert.equal(parts(l.text).map(([x]) => x).join(''), l.text);
   assert.equal(tidy('x = 7 % 2 // x = 1'), 'x ← 7 mod 2 // x = 1');
 });
 

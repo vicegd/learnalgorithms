@@ -70,11 +70,10 @@ quickSort(left, right):              @call
   if there are 3 or fewer: return    @small
   hide the pivot at the end          @hide
   i ← left;  j ← right − 1
-  repeat:
+  while i < j:
     while a[i] ≤ pivot: i ← i + 1    @i
     while a[j] ≥ pivot: j ← j − 1    @j
     if i < j: exchange a[i] and a[j] @swap
-  until i and j cross
   exchange a[i] and the pivot        @place
   quickSort(left, i − 1)
   quickSort(i + 1, right)`)},
@@ -126,13 +125,12 @@ collect(u, c):
   dijkstra: {worst: 'O(m log n)', memory: 'O(n + m)', note: 'with a priority queue', code: code(`
 distance[v] ← ∞ for each v
 distance[start] ← 0                  @init
-repeat:
+while a node can be reached:
   u ← closest node, not final yet    @take
   u is final
   for each edge u → v of weight w:
     if distance[u] + w < distance[v]: @no
-      distance[v] ← distance[u] + w  @yes
-until no other node can be reached`)},
+      distance[v] ← distance[u] + w  @yes`)},
   prim: {worst: 'O(m log n)', memory: 'O(n + m)', note: 'with a priority queue', code: code(`
 tree ← {start}                       @init
 while an edge leaves the tree:
@@ -286,7 +284,7 @@ countingSort(a, k):
     count[x] ← count[x] + 1          @count
   position ← 0
   for x ← 0 to k − 1:                @none
-    repeat count[x] times:
+    for j ← 1 to count[x]:
       a[position] ← x                @write
       position ← position + 1`)},
 
@@ -374,7 +372,7 @@ move(n, source, work, target):
 
   bellman: {worst: 'O(n · m)', memory: 'O(n)', code: code(`
 distance[v] ← ∞;  distance[s] ← 0    @init
-repeat n times:
+for round ← 1 to n:
   for each edge u → v, of weight w:
     if distance[u] + w < distance[v]: @no
       distance[v] ← distance[u] + w  @yes

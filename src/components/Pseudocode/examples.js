@@ -17,19 +17,14 @@ exchange a[i] and a[j]`,
 else if x > node:
   look on the right
 else: return true`,
-  repeat: `for i ← 0 to n − 1:           // both ends are included
+  loops: `for i ← 0 to n − 1:           // both ends are included
   print a[i]
-for i ← n − 1 down to 0:
+for i ← n − 1 down to 0:      // backwards
   print a[i]
 for each neighbor v of u:     // in any order, unless it is said
   visit v
-repeat k times:               // when the counter is not needed
-  roll the dice
 while queue is not empty:     // zero times or more
-  take the first one
-repeat:                       // once or more
-  try again
-until it works`,
+  take the first one`,
   functions: `gcd(a, b):
   if b = 0: return a
   return gcd(b, a mod b)`,

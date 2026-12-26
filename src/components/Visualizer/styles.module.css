@@ -158,7 +158,6 @@
 .panel h2 { margin: 0 0 -0.55rem; font-size: 0.86rem; font-weight: 700; color: var(--ifm-color-emphasis-800); }
 .code { position: relative; max-height: 27rem; margin: 0; padding: 0.7rem 0; overflow: auto; border-radius: 12px; background: #10201a; color: #dbe7e1; font-size: 0.8rem; line-height: 1.75; }
 .code code { display: block; min-width: max-content; padding: 0 0.9rem 0 0; border: 0; border-left: 3px solid transparent; background: none; color: inherit; font-size: inherit; line-height: inherit; white-space: pre; transition: background 0.15s; }
-.code b { font-weight: 600; color: #8ee6b3; }
 .codeNumber { display: inline-block; width: 2rem; margin-right: 0.75rem; text-align: right; color: #7d968a; user-select: none; }
 .code .codeOn { border-left-color: #ffd166; background: rgb(255 209 102 / 20%); color: #fff; }
 .counters { display: grid; gap: 0.55rem; margin: 0; font-variant-numeric: tabular-nums; }

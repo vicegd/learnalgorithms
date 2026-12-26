@@ -4,15 +4,22 @@
  * with every algorithm of the visualizer.
  */
 
-const BLOCK = /^(for|while|if|else|repeat)\b/;
-const WORDS = 'for each|for|down to|while|repeat|until|if|else|return|stop|skip|and|or|not|mod|true|false';
-const KEYWORD = new RegExp(`\\b(${WORDS})\\b`);
+const BLOCK = /^(for|while|if|else)\b/;
+const WORDS = ['for each', 'for', 'down to', 'while', 'if', 'else', 'return', 'stop', 'skip'];
 
-/** The text of a line in parts: the odd ones are keywords. `to` is a keyword only in a loop. */
+/**
+ * The text of a line in parts, [text, role]: 'control' (a keyword), 'change' (the
+ * arrow), 'comment' or nothing. Some words are keywords only in their place: `to` in
+ * a loop, and `and`, `or` and `not` in a condition. In `exchange a and b`, they are not.
+ */
 export function parts(line) {
   const [text, ...comment] = line.split('//');
-  const list = text.split(/^\s*for\b/.test(text) && text.includes('←') ? new RegExp(`\\b(${WORDS}|to)\\b`) : KEYWORD);
-  return comment.length ? {list, comment: `//${comment.join('//')}`} : {list};
+  const end = text.indexOf(':') === -1 ? text.length : text.indexOf(':'); // the condition finishes at the colon
+  const split = (t, more) => t.split(new RegExp(`\\b(${[...WORDS, ...more].join('|')})\\b`))
+    .flatMap((w, i) => (i % 2 ? [[w, 'control']] : w.split(/(←)/).map((x) => (x === '←' ? [x, 'change'] : [x]))));
+  const more = /^\s*for\b/.test(text) && text.includes('←') ? ['to'] : /^\s*(else )?(if|while)\b/.test(text) ? ['and', 'or', 'not'] : [];
+  const list = [...split(text.slice(0, end), more), ...split(text.slice(end), [])].filter(([x]) => x);
+  return comment.length ? [...list, [`//${comment.join('//')}`, 'comment']] : list;
 }
 
 /** What people type on a keyboard → the symbols. [pattern, symbol, what the message says] */
@@ -36,6 +43,7 @@ const OTHERS = [
   [/^\s*(end\s?(if|for|while|loop|function|procedure)?|fi|od|done|next\s+\w)\s*$/i, () => 'No closing word: the indentation says where the block ends'],
   [/\b(then|do)\s*:?\s*$/i, (m) => `No “${m[1].toLowerCase()}”: a colon opens the block`],
   [/^\s*(elif|elseif|elsif)\b/i, () => 'Write else if'],
+  [/^\s*(repeat|until|loop)\b/i, (m) => `No “${m[1].toLowerCase()}”: write for if you know what to go through, and while if you do not`],
   [/\b(var|let|const|int|float|double|boolean|String)\s+\w+\s*(←|=|:=)/, (m) => `No declarations: without “${m[1]}”`],
 ];
 
