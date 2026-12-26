@@ -32,6 +32,6 @@ Taking part, or not, has no effect at all on your grade. You can use the whole w
 
 The data are on the website's own server, in France (EU), and the exports for analysis in the teacher's institutional OneDrive (University of Oviedo). They are used only for this research and to improve the course, and are published only as aggregates: totals, averages and anonymous quotes from comments. Raw usage records are deleted when the project ends.
 
-## Your rights and contacts
+## Contacts
 
-For questions about the study, write to the teacher at his University of Oviedo email address, or [ask anonymously](/ask). For data protection matters: secretariageneral@uniovi.es, or the University's Data Protection Officer at delegadopdatos@uniovi.es. You may also lodge a complaint with the Spanish Data Protection Agency (AEPD).
+For questions about the study, write to the teacher at his University of Oviedo email address, or [ask anonymously](/ask). You can also write to the University's Data Protection Officer: delegadopdatos@uniovi.es.
