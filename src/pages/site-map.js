@@ -32,21 +32,21 @@ const TOOLS = [
   {to: '/cheat-sheet', label: 'Big-O cheat sheet', text: 'Complexities of every algorithm in the course, with filters.'},
   {to: '/knowledge-graph', label: 'Dependency map', text: 'How the lessons depend on each other.'},
   {to: '/flashcards', label: 'Flashcards', text: 'Spaced-repetition cards to review the key ideas.'},
-  {to: '/my-study', label: 'My study', text: 'Your progress, study path, practice, flashcards and questions; take them to another device.'},
+  {to: '/my-study', label: 'My study', text: 'Your progress, study path, practice, flashcards, sections to review later and questions; take them to another device.'},
   {to: '/practice', label: 'Practice', text: 'Questions that are new every time and corrected at once, and exams that can be shared with a code.'},
-  {to: '/later', label: 'Review later', text: 'The sections you marked to come back to.'},
   {to: '/study-paths', label: 'Study paths', text: 'Ways of going through the course with a goal: from scratch, interviews, an exam…'},
   {to: '/visualizer', label: 'Visualizer', text: 'Sorting, graphs, dynamic programming tables, n-queens, searching in text and B-trees, step by step, with your own data.'},
 ];
 
 const PARTICIPATE = [
   {to: '/ask', label: 'Ask a question', text: 'Ask the author privately and anonymously.'},
+  {to: '/contact', label: 'Contact', text: 'Every way of writing to the author.'},
   {to: '/survey', label: 'Course survey', text: 'End-of-course survey for students of Algorithmics.'},
-  {href: 'https://github.com/vicegd/learnalgorithms/issues/new/choose', label: 'Report an issue', text: 'Report an error or suggest an improvement on GitHub.'},
+  {href: 'https://github.com/vicegd/learnalgorithms/issues/new/choose', label: 'Report an issue on GitHub', text: 'Report an error or suggest an improvement, in public.'},
 ];
 
 const ABOUT = [
-  {to: '/about', label: 'About', text: 'What the site is, who makes it, how to contact the author and how to cite it.'},
+  {to: '/about', label: 'About', text: 'What the site is, who makes it and how to cite it.'},
   {to: '/api-docs', label: 'API', text: 'Documentation of the public API.'},
   {to: '/blog', label: 'Blog', text: 'News of the site and notes on teaching algorithms.'},
   {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},

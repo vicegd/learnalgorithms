@@ -21,7 +21,7 @@ export default function ReviewBar() {
   function go(nextIndex) {
     if (nextIndex >= review.queue.length) {
       setReview(null);
-      window.location.assign('/later?finished=1');
+      window.location.assign('/my-study?finished=1#later');
       return;
     }
     setReview({...review, index: nextIndex});

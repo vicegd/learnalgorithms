@@ -124,16 +124,29 @@
   cursor: pointer;
 }
 
-/* /later page */
+/* The list in My study */
+.laterCard {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-surface-color);
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.laterCard h2 {
+  font-size: 1.15rem;
+}
+
 .chapter {
-  margin-top: 2rem;
-  padding-top: 0.5rem;
-  border-top: 2px solid var(--ifm-color-emphasis-200);
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
 }
 
 .chapterTitle {
   margin-bottom: 0.5rem;
-  font-size: 1.3rem;
+  font-size: 1.05rem;
 }
 
 .lesson {
@@ -142,7 +155,7 @@
 
 .lessonTitle {
   margin-bottom: 0.5rem;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
 }
 
 .reviewLesson {

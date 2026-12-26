@@ -21,12 +21,6 @@ The site is written and maintained by [Vicente García Díaz](https://www.vicent
 - **A living text.** Lessons are corrected and improved continuously; each one shows the date of its last update.
 - **Code you can run.** The examples of the lessons are shown in Java, Python and JavaScript, and the algorithms are implemented in Java, with tests, in a [separate repository](https://vicegd.github.io/algorithms/).
 
-## Contact
-
-- Questions about the content: [ask a question](/ask) (private and anonymous).
-- Errors and suggestions: [report an issue](https://github.com/vicegd/learnalgorithms/issues/new/choose) on GitHub.
-- Anything else, such as using the site in your classes, permission for other uses of the material (see the [license](/license)) or a proposal: write to [hello@learnalgorithms.dev](mailto:hello@learnalgorithms.dev), in English or Spanish.
-
 ## How to cite
 
 If you use learnalgorithms.dev in your work, please cite it as:

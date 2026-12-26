@@ -34,7 +34,7 @@ export default function NotFoundContent({className}) {
           <p>
             If you followed a link from this site,{' '}
             <a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">
-              please report it
+              please report it on GitHub
             </a>{' '}
             so it can be fixed.
           </p>

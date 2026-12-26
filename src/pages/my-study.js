@@ -22,6 +22,8 @@ import {STUDY_PATHS, stepUrl} from '@site/src/data/studyPaths';
 import {forgetPath, goToStep, sanitizePath, writePath} from '@site/src/utils/studyPath';
 import {byTopic} from '@site/src/practice/engine';
 import {MAX_QR, linkFor, pack, takeIncoming, unpack} from '@site/src/utils/transfer';
+import LaterList from '@site/src/components/Later/LaterList';
+import {LATER_EVENT} from '@site/src/utils/later';
 import styles from './my-study.module.css';
 
 const WEEKS = 12;
@@ -154,7 +156,7 @@ function LaterSection({data}) {
   const pages = new Set(data.later.map((x) => x.page)).size;
   const oldest = data.later.map((x) => x.addedAt).filter(Boolean).sort()[0];
   return (
-    <Section title="Review later" action={<Link to="/later">{n > 0 ? 'Review them →' : 'Open →'}</Link>}>
+    <Section title="Review later" action={n > 0 ? <a href="#later">See them ↓</a> : null}>
       {n === 0 ? (
         <p className={styles.muted}>
           Nothing yet. Use the 🔖 button next to any section of a lesson to come back to it later.
@@ -602,11 +604,13 @@ export default function MyStudy() {
     refresh();
     window.addEventListener('storage', refresh);
     window.addEventListener(CHANGED_EVENT, refresh);
+    window.addEventListener(LATER_EVENT, refresh);
     // Ask the API right away whether any question has been answered (no 15-minute wait on this page).
     refreshQuestions({force: true}).catch(() => null);
     return () => {
       window.removeEventListener('storage', refresh);
       window.removeEventListener(CHANGED_EVENT, refresh);
+      window.removeEventListener(LATER_EVENT, refresh);
     };
   }, [refresh]);
 
@@ -629,6 +633,7 @@ export default function MyStudy() {
           <LaterSection data={data} />
           <QuestionsSection data={data} />
         </div>
+        <LaterList />
         <div className={styles.pair}>
           <ProgressSection data={data} concepts={concepts} />
           <div className={styles.stack}>

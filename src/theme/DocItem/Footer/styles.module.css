@@ -43,6 +43,7 @@
 .helpActions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -76,12 +77,6 @@
   background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
 }
 
-.helpBtnNote {
-  font-size: 0.76rem;
-  font-weight: 400;
-  color: var(--ifm-color-emphasis-700);
-}
-
 .askPanel {
   margin-top: 0.9rem;
   padding: 0.9rem 1rem;
@@ -90,8 +85,29 @@
   background: var(--ifm-background-surface-color);
 }
 
+.github {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.githubHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+  margin-bottom: 0.6rem;
+}
+
+.githubTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .helpNote {
-  margin: 0.7rem 0 0;
   font-size: 0.8rem;
   color: var(--ifm-color-emphasis-700);
 }

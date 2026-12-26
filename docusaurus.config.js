@@ -206,16 +206,12 @@ const config = {
         style: 'dark',
         copyright: [
           `<div class="la-footer-credit">© ${new Date().getFullYear()} learnalgorithms.dev · Created by <a href="https://www.vicentegarciadiaz.com" target="_blank" rel="noopener noreferrer">Vicente García Díaz</a></div>`,
-          '<nav class="la-footer-links" aria-label="Study tools">',
-          // Both lists in alphabetical order
-          '<a href="/ask">🙋 Ask a question</a>',
-          '<a href="https://github.com/vicegd/learnalgorithms/issues/new/choose" target="_blank" rel="noopener noreferrer">🐞 Report an issue</a>',
-          '<a href="/later">🔖 Review later</a>',
-          '</nav>',
+          // In alphabetical order
           '<nav class="la-footer-tech" aria-label="About the site">',
           '<a href="/about">About</a>',
           '<a href="/api-docs">API</a>',
           '<a href="/blog">Blog</a>',
+          '<a href="/contact">Contact</a>',
           '<a href="/license">License</a>',
           '<a href="/privacy">Privacy</a>',
           '<a href="/site-map">Site map</a>',
@@ -321,7 +317,7 @@ const config = {
     // Old addresses of the lessons that have changed chapter
     [
       '@docusaurus/plugin-client-redirects',
-      {redirects: [{from: '/api', to: '/api-docs'}, ...Object.entries(MOVED_PAGES).map(([from, to]) => ({from, to}))]},
+      {redirects: [{from: '/api', to: '/api-docs'}, {from: '/later', to: '/my-study'}, ...Object.entries(MOVED_PAGES).map(([from, to]) => ({from, to}))]},
     ],
     ...(SHOW_ALGORITHMS
       ? [

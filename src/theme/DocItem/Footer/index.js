@@ -14,6 +14,15 @@ import styles from './styles.module.css';
 
 const REPO = 'https://github.com/vicegd/learnalgorithms';
 
+/** The GitHub mark, so that it is clear where a button leads. */
+function GithubMark() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+    </svg>
+  );
+}
+
 /** Link to a GitHub issue form with the current page already filled in. */
 function issueUrl(template, prefix, title, pageUrl) {
   const params = new URLSearchParams({
@@ -23,6 +32,12 @@ function issueUrl(template, prefix, title, pageUrl) {
   });
   return `${REPO}/issues/new?${params.toString()}`;
 }
+
+const GITHUB_FORMS = [
+  {template: '1-report-error.yml', prefix: '[Error]', label: 'Report an error'},
+  {template: '2-suggest-improvement.yml', prefix: '[Suggestion]', label: 'Suggest an improvement'},
+  {template: '3-ask-question.yml', prefix: '[Question]', label: 'Ask in public'},
+];
 
 function isTrackableLesson(permalink) {
   const normalized = normalizePermalink(permalink);
@@ -117,31 +132,35 @@ export default function FooterWrapper(props) {
       )}
       <section className={styles.card} aria-label="Questions and feedback">
         <div className={styles.cardTitle}>Questions, or something wrong?</div>
-        <div className={styles.helpActions}>
-          {trackable && (
+        {trackable && (
+          <div className={styles.helpActions}>
             <button
               type="button"
               className={`${styles.helpBtn} ${styles.helpBtnPrimary}`}
               aria-expanded={askOpen}
               onClick={() => setAskOpen(!askOpen)}>
-              🙋 Ask a question <span className={styles.helpBtnNote}>private &amp; anonymous</span>
+              🙋 Ask the author
             </button>
-          )}
-          <a className={styles.helpBtn} href={issueUrl('3-ask-question.yml', '[Question]', title, pageUrl)}
-             target="_blank" rel="noopener noreferrer">💬 Ask in public <span className={styles.helpBtnNote}>GitHub</span></a>
-          <a className={styles.helpBtn} href={issueUrl('1-report-error.yml', '[Error]', title, pageUrl)}
-             target="_blank" rel="noopener noreferrer">🐞 Report an error</a>
-          <a className={styles.helpBtn} href={issueUrl('2-suggest-improvement.yml', '[Suggestion]', title, pageUrl)}
-             target="_blank" rel="noopener noreferrer">💡 Suggest an improvement</a>
-        </div>
+            <span className={styles.helpNote}>Private and anonymous, here on this page.</span>
+          </div>
+        )}
         {trackable && askOpen && (
           <div className={styles.askPanel}>
             <AskForm page={currentNorm} pageTitle={title} autoFocus />
           </div>
         )}
-        <p className={styles.helpNote}>
-          Errors, suggestions and public questions open a form on GitHub, visible to everyone.
-        </p>
+        <div className={styles.github} role="group" aria-labelledby="on-github">
+          <div className={styles.githubHead}>
+            <span id="on-github" className={styles.githubTitle}><GithubMark /> On GitHub</span>
+            <span className={styles.helpNote}>Public: everyone can read it, and you need a GitHub account.</span>
+          </div>
+          <div className={styles.helpActions}>
+            {GITHUB_FORMS.map((f) => (
+              <a key={f.template} className={styles.helpBtn} href={issueUrl(f.template, f.prefix, title, pageUrl)}
+                target="_blank" rel="noopener noreferrer">{f.label} <span aria-hidden="true">↗</span></a>
+            ))}
+          </div>
+        </div>
       </section>
       <Footer {...props} />
     </>

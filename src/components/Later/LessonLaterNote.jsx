@@ -16,7 +16,7 @@ export default function LessonLaterNote({page}) {
   return (
     <span className={styles.footerLater}>
       🔖 {count === 1 ? '1 section' : `${count} sections`} of this lesson marked for later ·{' '}
-      <Link to="/later">review</Link>
+      <Link to="/my-study#later">review</Link>
     </span>
   );
 }
