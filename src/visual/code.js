@@ -11,30 +11,30 @@ const N2 = 'O(n²)'; const NLOGN = 'O(n log n)'; const GRAPH = 'O(n + m)';
 export const CODE = {
   bubble: {best: 'O(n)', average: N2, worst: N2, memory: 'O(1)', stable: true, code: code(`
 bubbleSort(a):
-  repeat with i from 1 to n − 1:
-    repeat with j from n − 1 down to i:
+  repeat i from 1 to n − 1:
+    repeat j from n − 1 down to i:
       if a[j − 1] > a[j]:            @cmp
         a[j − 1] ↔ a[j]              @swap
     if nothing was exchanged: stop   @pass`)},
   insertion: {best: 'O(n)', average: N2, worst: N2, memory: 'O(1)', stable: true, code: code(`
 insertionSort(a):
-  repeat with i from 1 to n − 1:
+  repeat i from 1 to n − 1:
     key ← a[i];  j ← i − 1           @take
     repeat while j ≥ 0 and a[j] > key: @cmp
       a[j + 1] ← a[j];  j ← j − 1    @move
     a[j + 1] ← key                   @pass`)},
   selection: {best: N2, average: N2, worst: N2, memory: 'O(1)', stable: false, code: code(`
 selectionSort(a):
-  repeat with i from 0 to n − 2:     @pass
+  repeat i from 0 to n − 2:          @pass
     min ← i
-    repeat with j from i + 1 to n − 1:
+    repeat j from i + 1 to n − 1:
       if a[j] < a[min]: min ← j      @cmp
     a[i] ↔ a[min]                    @swap`)},
   shell: {best: NLOGN, average: 'depends on the gaps', worst: N2, memory: 'O(1)', stable: false, code: code(`
 shellSort(a):
   gap ← n / 2, rounded down
   repeat while gap > 0:              @gap
-    repeat with i from gap to n − 1:
+    repeat i from gap to n − 1:
       key ← a[i];  j ← i − gap
       repeat while j ≥ 0 and a[j] > key: @cmp
         a[j + gap] ← a[j]            @move
@@ -43,9 +43,9 @@ shellSort(a):
     gap ← gap / 2, rounded down      @pass`)},
   heap: {best: NLOGN, average: NLOGN, worst: NLOGN, memory: 'O(1)', stable: false, code: code(`
 heapSort(a):
-  repeat with each parent i, backwards: @built
+  repeat each parent i, backwards:   @built
     sink(i, n)
-  repeat with last from n − 1 down to 1:
+  repeat last from n − 1 down to 1:
     a[0] ↔ a[last]                   @out
     sink(0, last)                    @pass
 
@@ -85,7 +85,7 @@ bfs(start):
   mark start;  add it to the queue   @init
   repeat while the queue is not empty:
     u ← first one of the queue       @take
-    repeat with each neighbor v of u:
+    repeat each neighbor v of u:
       if v is not marked:            @old
         mark v
         distance[v] ← distance[u] + 1
@@ -94,43 +94,43 @@ bfs(start):
   dfs: {worst: GRAPH, memory: 'O(n)', code: code(`
 visit(u):
   mark u                             @visit
-  repeat with each neighbor v of u:  @back
+  repeat each neighbor v of u:       @back
     if v is not marked:              @old
       visit(v)`)},
   topological: {worst: GRAPH, memory: 'O(n)', code: code(`
-repeat with each v:
+repeat each v:
   waiting[v] ← edges that arrive     @count
 queue ← nodes with waiting = 0       @ready
 repeat while the queue is not empty:
   u ← first one of the queue         @take
   add u to the order
-  repeat with each edge u → v:
+  repeat each edge u → v:
     waiting[v] ← waiting[v] − 1      @less
     if waiting[v] = 0:
       add v to the queue             @free`)},
   scc: {worst: GRAPH, memory: 'O(n + m)', code: code(`
-repeat with each u not visited: first(u) @one
-repeat with each u, last to end first: @two
+repeat each u not visited: first(u)  @one
+repeat each u, last to end first:    @two
   if u has no component:
     collect(u, a new component)      @done
 
 first(u):
   mark u                             @visit
-  repeat with each edge u → v:
+  repeat each edge u → v:
     if v is not marked: first(v)     @seen
   u finishes                         @finish
 
 collect(u, c):
   component[u] ← c                   @mark
-  repeat with each edge v → u:
+  repeat each edge v → u:
     if v has none: collect(v, c)     @other`)},
   dijkstra: {worst: 'O(m log n)', memory: 'O(n + m)', note: 'with a priority queue', code: code(`
-distance[v] ← ∞ for each v
+distance[v] ← ∞ in every v
 distance[start] ← 0                  @init
 repeat while a node can be reached:
   u ← closest node, not final yet    @take
   u is final
-  repeat with each edge u → v, weight w:
+  repeat each edge u → v, weight w:
     if distance[u] + w < distance[v]: @no
       distance[v] ← distance[u] + w  @yes`)},
   prim: {worst: 'O(m log n)', memory: 'O(n + m)', note: 'with a priority queue', code: code(`
@@ -141,15 +141,15 @@ repeat while an edge leaves the tree:
   kruskal: {worst: 'O(m log n)', memory: 'O(n)', note: 'with disjoint sets', code: code(`
 sort the edges by weight             @sort
 each node is a tree
-repeat with each edge (u, v):
+repeat each edge (u, v):
   if they are in different trees:
     accept it, and join them         @yes
   otherwise: reject it               @no
   if there are n − 1 edges: stop     @end`)},
 
   knapsack: {worst: 'O(n · W)', memory: 'O(n · W)', code: code(`
-T[0][j] ← 0 for each j               @init
-repeat with each object i, capacity j:
+T[0][j] ← 0 in every j               @init
+repeat each object i, capacity j:
   if w[i] > j:
     T[i][j] ← T[i−1][j]              @no
   otherwise:
@@ -162,8 +162,8 @@ repeat while i > 0:
   otherwise: take i;  j ← j − w[i]   @taken
   i ← i − 1`)},
   change: {worst: 'O(n · A)', memory: 'O(n · A)', code: code(`
-T[0][j] ← j for each j               @init
-repeat with each coin c[i], amount j:
+T[0][j] ← j in every j               @init
+repeat each coin c[i], amount j:
   if c[i] > j:
     T[i][j] ← T[i−1][j]              @no
   otherwise:
@@ -176,7 +176,7 @@ repeat while j > 0:
   otherwise: use c[i];  j ← j − c[i] @taken`)},
   lcs: {worst: 'O(n · m)', memory: 'O(n · m)', code: code(`
 T[i][0] ← 0;  T[0][j] ← 0            @init
-repeat with each letter a[i] and b[j]:
+repeat each letter a[i] and b[j]:
   if a[i] = b[j]:
     T[i][j] ← T[i−1][j−1] + 1        @eq
   otherwise:
@@ -188,7 +188,7 @@ walk back from the last cell         @back
   different: to the larger neighbor  @same`)},
   edit: {worst: 'O(n · m)', memory: 'O(n · m)', code: code(`
 T[i][0] ← i;  T[0][j] ← j            @init
-repeat with each letter a[i] and b[j]:
+repeat each letter a[i] and b[j]:
   d ← 0 if a[i] = b[j], otherwise 1
   T[i][j] ← min(T[i−1][j−1] + d,
                 T[i−1][j] + 1,
@@ -200,7 +200,7 @@ walk back from the last cell         @back
   queens: {worst: 'O(n!)', memory: 'O(n)', code: code(`
 place(j):
   if j = n: it is a solution         @end
-  repeat with each row i:
+  repeat each row i:
     if a queen attacks (i, j): skip  @no
     put a queen in (i, j)            @put
     if place(j + 1): return true
@@ -208,7 +208,7 @@ place(j):
   return false`)},
 
   naive: {best: 'O(m)', average: 'O(n + m)', worst: 'O(n · m)', memory: 'O(1)', code: code(`
-repeat with shift from 0 to n − m:   @init
+repeat shift from 0 to n − m:        @init
   j ← 0
   repeat while j < m and
         t[shift + j] = p[j]:         @cmp
@@ -218,7 +218,7 @@ repeat with shift from 0 to n − m:   @init
   kmp: {worst: 'O(n + m)', memory: 'O(m)', code: code(`
 calculate the borders of p           @init
 k ← 0
-repeat with each letter t[i]:
+repeat each letter t[i]:
   repeat while k > 0 and t[i] ≠ p[k]:
     k ← border[k − 1]                @move
   if t[i] = p[k]: k ← k + 1          @cmp
@@ -268,25 +268,25 @@ pairWithSum(a, target):
 bestWindow(a, k):
   total ← sum of the first k         @init
   best ← total
-  repeat with i from k to n − 1:
+  repeat i from k to n − 1:
     total ← total + a[i] − a[i − k]  @move
     if total > best: best ← total    @best
   return best                        @end`)},
   subarray: {worst: 'O(n)', memory: 'O(1)', code: code(`
 maxSubarray(a):
   here ← a[0];  best ← a[0]          @init
-  repeat with i from 1 to n − 1:
+  repeat i from 1 to n − 1:
     here ← max(a[i], here + a[i])    @step
     best ← max(best, here)
   return best                        @end`)},
   counting: {worst: 'O(n + k)', memory: 'O(k)', note: 'k: how many values are possible', code: code(`
 countingSort(a, k):
   count ← k zeros                    @init
-  repeat with each x in a:
+  repeat each x in a:
     count[x] ← count[x] + 1          @count
   position ← 0
-  repeat with x from 0 to k − 1:     @none
-    repeat with j from 1 to count[x]:
+  repeat x from 0 to k − 1:          @none
+    repeat j from 1 to count[x]:
       a[position] ← x                @write
       position ← position + 1`)},
 
@@ -328,7 +328,7 @@ add(x):
   go down, as in a search tree       @init
   if x is there: return              @there
   put x in its place                 @put
-  repeat with each node, going back up:
+  repeat each node, going back up:
     compare its two heights          @check
     if they differ in more than 1:
       if the middle is the tall part:
@@ -377,22 +377,22 @@ move(n, source, work, target):
 
   bellman: {worst: 'O(n · m)', memory: 'O(n)', code: code(`
 distance[v] ← ∞;  distance[s] ← 0    @init
-repeat with round from 1 to n:
-  repeat with each edge u → v, weight w:
+repeat round from 1 to n:
+  repeat each edge u → v, weight w:
     if distance[u] + w < distance[v]: @no
       distance[v] ← distance[u] + w  @yes
   if nothing has changed: return     @stop
 there is a negative cycle            @cycle`)},
   floyd: {worst: 'O(n³)', memory: 'O(n²)', code: code(`
 d ← the matrix with the edges        @init
-repeat with each node k:             @k
-  repeat with each node i, node j:
+repeat each node k:                  @k
+  repeat each node i, node j:
     if d[i][k] + d[k][j] < d[i][j]:  @no
       d[i][j] ← d[i][k] + d[k][j]    @yes`)},
   activities: {worst: NLOGN, memory: 'O(n)', code: code(`
 sort the requests by their end       @sort
 free ← −∞
-repeat with each request:
+repeat each request:
   if its start ≥ free:               @no
     accept it
     free ← its end                   @yes`)},
@@ -421,7 +421,7 @@ subsets(level, total):               @start
 alpha ← −∞;  beta ← ∞                @init
 
 value(node):
-  repeat with each child:            @rival
+  repeat each child:                 @rival
     x ← value(child)
     if it is my turn:
       alpha ← max(alpha, x)          @best
@@ -435,7 +435,7 @@ live ← the root
 repeat while live is not empty:
   node ← the best bound in live      @expand
   if its bound ≥ limit: stop         @stop
-  repeat with each child:
+  repeat each child:
     if it is complete:
       limit ← min(limit, its cost)   @solution
     otherwise if its bound < limit:  @prune
@@ -443,7 +443,7 @@ repeat while live is not empty:
 
   prefix: {worst: 'O(n)', memory: 'O(n)', note: 'and then, O(1) for each question', code: code(`
 prefix[0] ← 0                        @init
-repeat with i from 0 to n − 1:
+repeat i from 0 to n − 1:
   prefix[i + 1] ← prefix[i] + a[i]   @add
 
 sum(from, to):                       @ask
@@ -452,7 +452,7 @@ sum(from, to):                       @ask
   letters: {worst: 'O(n)', memory: 'O(n)', code: code(`
 longestRun(text):
   start ← 0;  best ← 0               @init
-  repeat with end from 0 to n − 1:
+  repeat end from 0 to n − 1:
     c ← text[end]
     if c is already in the window:   @repeated
       start ← just after that c
@@ -463,7 +463,7 @@ longestRun(text):
 select(left, right, k):              @init
   if left = right: return a[left]    @one
   pivot ← the one in the center      @pivot
-  repeat with each other element x:
+  repeat each other element x:
     if x ≤ pivot: x to the left part @small
     otherwise: x stays on the right  @large
   p ← final position of the pivot    @place
@@ -474,15 +474,15 @@ select(left, right, k):              @init
   radix: {worst: 'O(d · n)', memory: 'O(n)', note: 'd digits', stable: true, code: code(`
 radixSort(a):
   queues ← 10 empty queues           @init
-  repeat with each digit, from the last:
-    repeat with each x in a:
+  repeat each digit, from the last:
+    repeat each x in a:
       put x in the queue of its digit @put
     a ← the queues, from 0 to 9      @collect`)},
 
   brackets: {worst: 'O(n)', memory: 'O(n)', code: code(`
 isBalanced(text):
   stack ← empty                      @init
-  repeat with each bracket c of text:
+  repeat each bracket c of text:
     if c opens: push c               @push
     otherwise:
       if stack is empty: return false @empty
@@ -508,7 +508,7 @@ root ← a node with no children       @init
 
 add(word):
   node ← root
-  repeat with each letter of word:
+  repeat each letter of word:
     if node has no child for it:
       make that child                @new
     node ← that child                @walk
@@ -534,7 +534,7 @@ add(i, amount):                      @change
     i ← i + last(i)                  @add`)},
   segment: {worst: 'O(log n)', memory: 'O(n)', note: 'for each question; O(n) to build it', code: code(`
 the values are tree[n..2n − 1]       @init
-repeat with i from n − 1 down to 1:
+repeat i from n − 1 down to 1:
   tree[i] ← min of its two children  @build
 
 minimum(from, to):                   @ask
@@ -554,11 +554,11 @@ minimum(from, to):                   @ask
 bits ← all of them 0                 @init
 
 add(word):
-  repeat with each hash function h:
+  repeat each hash function h:
     bits[h(word)] ← 1                @add
 
 mayContain(word):
-  repeat with each hash function h:
+  repeat each hash function h:
     if bits[h(word)] = 0:
       return false                   @no
   return true                        @yes`)},
@@ -576,15 +576,15 @@ get(x):
   fraction: {worst: NLOGN, memory: 'O(n)', code: code(`
 sort the objects by value / weight   @sort
 weight ← 0
-repeat with each object:
+repeat each object:
   if weight = capacity: stop         @full
   if it fits: take it all            @all
   otherwise: take the part that fits @part`)},
   chain: {worst: 'O(n³)', memory: 'O(n²)', code: code(`
 cost[i][i] ← 0                       @init
-repeat with length from 2 to n:
-  repeat with each i..j of that length:
-    repeat with k from i to j − 1:
+repeat length from 2 to n:
+  repeat each i..j of that length:
+    repeat k from i to j − 1:
       last ← d[i] · d[k + 1] · d[j + 1]
       c ← cost[i][k] + cost[k + 1][j]
           + last                     @try
@@ -594,14 +594,14 @@ repeat with length from 2 to n:
 permute(level):                      @start
   if level = n:
     write it;  return                @found
-  repeat with each element x not used:
+  repeat each element x not used:
     put x in position level          @choose
     permute(level + 1)
     take x away                      @undo`)},
   coloring: {worst: 'O(mⁿ)', memory: 'O(n)', note: 'm colors; it stops at the first solution', code: code(`
 color(v):                            @init
   if v = n: return true              @end
-  repeat with each color c:
+  repeat each color c:
     if a neighbor of v has c: skip   @no
     paint v with c                   @paint
     if color(v + 1): return true
@@ -611,7 +611,7 @@ color(v):                            @init
 solve():                             @load
   if there are no empty cells:
     return true
-  repeat with v from 1 to 4:
+  repeat v from 1 to 4:
     if v is in its row, column or box:
       skip                           @no
     write v in the first empty cell  @write
@@ -631,7 +631,7 @@ sort the points from left to right   @sort
 
 half(points):                        @half
   stack ← empty
-  repeat with each point p:
+  repeat each point p:
     repeat while p does not turn left: @ok
       take the last one out          @pop
     push p                           @push`)},

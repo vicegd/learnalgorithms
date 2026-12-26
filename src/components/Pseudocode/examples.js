@@ -1,7 +1,7 @@
 /** The examples of /pseudocode. They are here because MDX removes the indentation of the text inside a component. */
 export const EXAMPLES = {
   sort: `insertionSort(a):                  // sorts a[0..n − 1]
-  repeat with i from 1 to n − 1:
+  repeat i from 1 to n − 1:
     key ← a[i]
     j ← i − 1
     repeat while j ≥ 0 and a[j] > key:
@@ -19,11 +19,11 @@ otherwise if x > node:
 otherwise: return true`,
   loops: `repeat 3 times:
   roll the die
-repeat with i from 0 to n − 1:       // both ends are included
+repeat i from 0 to n − 1:            // both ends are included
   print a[i]
-repeat with i from n − 1 down to 0:  // backwards
+repeat i from n − 1 down to 0:       // backwards
   print a[i]
-repeat with each neighbor v of u:    // in any order, unless it is said
+repeat each neighbor v of u:         // in any order, unless it is said
   visit v
 repeat while the queue is not empty: // zero times or more
   take the first one`,

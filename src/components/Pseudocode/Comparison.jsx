@@ -9,7 +9,7 @@ const two = (a, b) => <>{c(a)}<br />{c(b)}</>;
 const mine = (t) => <code className={styles.mine}><Llano text={t} /></code>;
 const NO = <span className={styles.none}>not stated</span>;
 const ROWS = [
-  ['Llano', null, mine('x ← 5'), <>{mine('x = y')}<br />{mine('x ≠ y')}</>, mine('a ↔ b'), <>{mine('repeat with i from 1 to n:')}<br />{mine('repeat n times:')}</>, mine('repeat with each x in a:'), mine('repeat while x > 0:'), mine('otherwise:'), mine('return x'), mine('a / b, rounded down'), mine('remainder of a / b'), 'indentation', '0', mine('// …'), 'no', 'small letters, bold'],
+  ['Llano', null, mine('x ← 5'), <>{mine('x = y')}<br />{mine('x ≠ y')}</>, mine('a ↔ b'), <>{mine('repeat i from 1 to n:')}<br />{mine('repeat n times:')}</>, mine('repeat each x in a:'), mine('repeat while x > 0:'), mine('otherwise:'), mine('return x'), mine('a / b, rounded down'), mine('remainder of a / b'), 'indentation', '0', mine('// …'), 'no', 'small letters, bold'],
   ['Cormen et al., 3rd and 4th ed.', 12, c('x = 5'), two('x == y', 'x ≠ y'), c('exchange a with b'), c('for i = 1 to n'), c('for each x ∈ a'), two('while x > 0', 'repeat … until x ≤ 0'), c('else'), c('return x'), c('⌊a / b⌋'), c('a mod b'), 'indentation', '1, usually', c('// …'), 'no', 'small letters, bold'],
   ['Knuth', 2, c('x ← 5'), two('x = y', 'x ≠ y'), c('a ↔ b'), 'numbered steps', 'numbered steps', 'numbered steps', 'in a sentence', 'in a sentence', c('⌊a / b⌋'), c('a mod b'), 'numbered steps', '1, usually', c('[…]'), 'no', 'none'],
   ['Erickson', 3, c('x ← 5'), two('x = y', 'x ≠ y'), c('swap a ↔ b'), c('for i ← 1 to n'), c('for all x in a'), c('while x > 0'), c('else'), c('return x'), c('⌊a / b⌋'), c('a mod b'), 'indentation', '1 or 0, stated', c('⟨⟨…⟩⟩'), 'no', 'small letters'],

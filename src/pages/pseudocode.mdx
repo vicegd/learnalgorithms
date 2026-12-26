@@ -42,13 +42,13 @@ A colon opens a block, and the indentation, of **two spaces**, says what is insi
 
 ### Loops
 
-Everything that is repeated begins with **`repeat`**. What comes after says how many times: a number of `times`, `with` each value, or `while` something is true.
+Everything that is repeated begins with **`repeat`**. What comes after says how many times: a number of `times`, the values that `i` goes through, `each` element, or `while` something is true.
 
 <Pseudo of="loops" />
 
 If the first value is already beyond the last one, nothing is repeated. `while` looks at its condition before each time. `stop` ends the closest `repeat`, and `skip` goes on to its next time.
 
-**Why not `for`?** Stefik and Siebert asked 82 people who did not program to rate words for a loop, from 0 to 10. `repeat` was the first, with 6.9. `while` and `for` were the last two, with 2.4 and 2.1, and Python’s `for i in range` was the worst complete loop [\[1\]](#references). `for` looks easy only to those who already know it. AppleScript, designed to read like English, also writes `repeat with i from 1 to 10` [\[16\]](#references).
+**Why not `for`?** Stefik and Siebert asked 82 people who did not program to rate words for a loop, from 0 to 10. `repeat` was the first, with 6.9. `while` and `for` were the last two, with 2.4 and 2.1, and Python’s `for i in range` was the worst complete loop [\[1\]](#references). `for` looks easy only to those who already know it. AppleScript, designed to read like English, writes `repeat with i from 1 to 10` [\[16\]](#references). Llano also leaves out `with`, because nothing is lost without it.
 
 `while` stays, but only after `repeat`, where it is an ordinary English word: “repeat while the queue is not empty”. `stop` and `skip` take the place of `break` and `continue` for the same reason. Outside programming, *continue* means the opposite of leaving something out.
 
@@ -61,6 +61,7 @@ If the first value is already beyond the last one, nothing is repeated. `while` 
 <Pseudo of="functions" />
 
 - `return` finishes the function and gives its result, or several: `return low, high`. In the study, people who did not program gave this word almost as much as the best one, `provide` (6.0 and 6.2), so there is no reason to change it [\[1\]](#references).
+- `print` shows a value to whoever runs the algorithm. It is not the same as `return`, which gives it to whoever called the function.
 - Numbers are passed by value. A function that receives an array, a list or a node works on **that one**, not on a copy.
 - Variables belong to the function where they appear.
 - Parentheses call, and square brackets look something up: `distance(v)` is work, and `distance[v]` is a value that is already there.
@@ -99,10 +100,10 @@ If the first value is already beyond the last one, nothing is repeated. `while` 
 
 Five colors, and each one answers a question:
 
-- **Violet and bold, the control**: what runs, and how many times? They are the words of `repeat`, `if`, `otherwise`, `return`, `stop` and `skip`, and also `and`, `or` and `not` when they are in a condition.
+- **Violet and bold, the words of Llano**: what has a fixed meaning? They are those of `repeat`, `if`, `otherwise`, `return`, `stop`, `skip`, `print`, `remainder of`, `rounded down` and `rounded up`, and also `and`, `or` and `not` when they are in a condition.
 - **Green, the functions**: where does this go? It is the name of a function, both where it is defined and where it is called.
 - **Orange, the change**: where does a value change? The two arrows, `←` and `↔`.
-- **Garnet, the explanations**: what is said with English words? They are neither names nor part of the notation, so each one is a small task that the reader will have to work out: `take the smaller of the first`.
+- **Garnet, the explanations**: what is said with English words? They are neither names nor words of Llano, so each one is a small task that the reader will have to work out: `take the smaller of the first`.
 - **Gray and italics, the comment**: what can be skipped?
 
 The rest, which is the names and the values, has the color of the text. **Color never says anything on its own**: there is always a symbol or a kind of letter that says the same. A function has its parentheses, for example. On paper, by hand, or for somebody who does not tell these colors apart, the algorithm is complete.
@@ -136,9 +137,9 @@ Write an algorithm, or paste one from another notation, and see how much of it c
 | `remainder of a / b`, positive | `a % b` | `a % b` | `a % b` |
 | `a[i] ↔ a[j]` | with a temporary variable | `a[i], a[j] = a[j], a[i]` | `[a[i], a[j]] = [a[j], a[i]];` |
 | `repeat 3 times:` | `for (int k = 0; k < 3; k++)` | `for _ in range(3):` | `for (let k = 0; k < 3; k++)` |
-| `repeat with i from 0 to n − 1:` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
-| `repeat with i from n − 1 down to 0:` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
-| `repeat with each x in a:` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
+| `repeat i from 0 to n − 1:` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
+| `repeat i from n − 1 down to 0:` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
+| `repeat each x in a:` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
 | `repeat while i < n:` | `while (i < n)` | `while i < n:` | `while (i < n)` |
 | `otherwise if`, `otherwise` | `else if`, `else` | `elif`, `else` | `else if`, `else` |
 | `p and not q` | `p && !q` | `p and not q` | `p && !q` |
@@ -165,8 +166,9 @@ In LaTeX, with the `listings` package. Type `<-`, `<->`, `<=`, `>=` and `!=`, an
 \usepackage{courier}   % a font with bold letters
 \usepackage{listings,xcolor}
 \lstdefinelanguage{llano}{
-  morekeywords={repeat,with,each,from,down,to,times,while,
-    if,otherwise,return,stop,skip,and,or,not},
+  morekeywords={repeat,each,from,down,up,to,times,while,
+    if,otherwise,return,stop,skip,print,and,or,not,
+    remainder,rounded},
   morecomment=[l]{//}, sensitive=true}
 \lstset{language=llano, basicstyle=\ttfamily\small,
   keywordstyle=\bfseries\color{violet},

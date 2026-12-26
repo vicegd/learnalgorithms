@@ -6,7 +6,7 @@
 
 const BLOCK = /^(repeat|if|otherwise)\b/;
 /** The words that begin an instruction. Inside a sentence, `the last to finish the loop`, they are words like any other. */
-const FIRST = new Set(['repeat', 'return', 'stop', 'skip']);
+const FIRST = new Set(['repeat', 'return', 'stop', 'skip', 'print']);
 
 /** Words that are a value, not an explanation. */
 const VALUES = new Set(['true', 'false', 'empty', 'infinity']);
@@ -22,16 +22,16 @@ export function namesOf(source) {
     const all = (pattern) => { for (const m of line.matchAll(pattern)) m.slice(1).forEach((x) => { if (x && !VALUES.has(x)) names.add(x); }); };
     const head = line.match(/^\s*[A-Za-z_]\w*\(([^)]*)\)\s*:/); if (head) head[1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => names.add(x));
     all(/([A-Za-z_]\w*)(?:\[[^\]]*\]|\.\w+)*\s*(?:←|↔)/g); all(/([A-Za-z_]\w*), ([A-Za-z_]\w*) ←/g); all(/↔ ([A-Za-z_]\w*)\s*$/g);
-    all(/\brepeat with ([A-Za-z_]\w*) from\b/g); all(/([A-Za-z_]\w*)(?=\[)/g); all(/[[{]([A-Za-z_]\w*)[\]}]/g); all(/(\w+)\.([A-Za-z_]\w*)/g); all(/\b([a-z]+[A-Z]\w*)\b(?!\()/g);
+    all(/\brepeat ([A-Za-z_]\w*) from\b/g); all(/([A-Za-z_]\w*)(?=\[)/g); all(/[[{]([A-Za-z_]\w*)[\]}]/g); all(/(\w+)\.([A-Za-z_]\w*)/g); all(/\b([a-z]+[A-Z]\w*)\b(?!\()/g);
     all(/([A-Za-z_]\w*) *[=≠≤≥<>+−·*/]/g); all(/[=≠≤≥<>+−·*/] *([A-Za-z_]\w*)\b(?!\(| +(?!and\b|or\b)[a-z]{2,})/g);
   }
   return names;
 }
 
 /**
- * The text of a line in parts, [text, role]: 'control' (a keyword), 'call' (the name of a
+ * The text of a line in parts, [text, role]: 'control' (a word of the notation), 'call' (the name of a
  * function), 'change' (the arrows), 'words' (what is explained in English), 'comment' or nothing. Some words are keywords only
- * in their place: `with`, `from` and `to` in a `repeat`, and `and`, `or` and `not` in a condition.
+ * in their place: `each`, `from` and `to` in a `repeat`, and `and`, `or` and `not` in a condition.
  */
 export function parts(line, names = namesOf(line)) {
   const [text, ...comment] = line.split('//');
@@ -45,9 +45,10 @@ export function parts(line, names = namesOf(line)) {
     const [w] = m; const i = m.index; const head = i < colon; const before = text.slice(0, i);
     const role = w === '←' || w === '↔' ? 'change'
       : w === 'if' || w === 'otherwise' || (FIRST.has(w) && /(^\s*|[:;]\s*)$/.test(before)) ? 'control'
-      : loop && head && ((last === 'repeat' && (w === 'with' || w === 'while')) || (last === 'with' && w === 'each') || (w === 'in' && /\beach\b/.test(before)) || (w === 'times' && /^\s*:?\s*$/.test(text.slice(i + 5)))
-        || (['from', 'down', 'to'].includes(w) && /^\s*repeat with (?!each\b)/.test(before))) ? 'control'
+      : loop && head && ((last === 'repeat' && (w === 'each' || w === 'while')) || (w === 'in' && /\beach\b/.test(before)) || (w === 'times' && /^\s*:?\s*$/.test(text.slice(i + 5)))
+        || (['from', 'down', 'to'].includes(w) && /^\s*repeat (?!each\b|while\b)/.test(before))) ? 'control'
       : head && ['and', 'or', 'not'].includes(w) && /^\s*(repeat while|(otherwise )?if)\b/.test(text) ? 'control'
+      : (w === 'remainder' && /^ of\b/.test(text.slice(i + 9))) || (w === 'of' && last === 'remainder') || (w === 'rounded' && /^ (up|down)\b/.test(text.slice(i + 7))) || (last === 'rounded' && (w === 'up' || w === 'down')) ? 'control'
       : text[i + w.length] === '(' ? 'call'
       : isName(w, text.slice(i + w.length)) ? '' : 'words';
     last = w; if (role) add(i, w, role);
@@ -80,10 +81,10 @@ const OTHERS = [
   [/;\s*$/, () => 'No semicolon at the end of a line. It only separates two short instructions'],
   [/^\s*(end\s?(if|for|while|loop|function|procedure)?|fi|od|done|next\s+\w)\s*$/i, () => 'No closing word: the indentation says where the block ends'],
   [/\b(then|do)\s*:?\s*$/i, (m) => `No “${m[1].toLowerCase()}”: a colon opens the block`],
-  [/^\s*for\b/i, () => 'Every loop begins with repeat: repeat with i from 0 to n − 1, or repeat with each x in a'],
+  [/^\s*for\b/i, () => 'Every loop begins with repeat: repeat i from 0 to n − 1, or repeat each x in a'],
   [/^\s*while\b/i, () => 'Every loop begins with repeat: repeat while'],
   [/^\s*(until|loop)\b/i, () => 'Every loop begins with repeat, and the condition says when it goes on: repeat while'],
-  [/^\s*repeat (for|until)\b/i, (m) => (m[1].toLowerCase() === 'for' ? 'Write repeat with' : 'Write repeat while, with the opposite condition')],
+  [/^\s*repeat (for|with|until)\b/i, (m) => (m[1].toLowerCase() !== 'until' ? `Without “${m[1].toLowerCase()}”: repeat i from 0 to n − 1, or repeat each x in a` : 'Write repeat while, with the opposite condition')],
   [/^\s*(else|elif|elseif|elsif)\b/i, (m) => (/^else\b(?!\s+if)/i.test(m[0].trim()) ? 'Write otherwise' : 'Write otherwise if')],
   [/(^\s*|[:;]\s*)(break|continue)\b/i, (m) => (m[2].toLowerCase() === 'break' ? 'Write stop' : 'Write skip')],
   [/^\s*(exchange|swap)\b/i, () => 'Write ↔ to exchange two values: a ↔ b'],
@@ -106,7 +107,7 @@ export function check(source) {
     if (!follows) { start = indent; if (indent % 2) say(i, 'Two spaces for each level of indentation'); }
     for (const [pattern, , message] of SYMBOLS) { pattern.lastIndex = 0; if (pattern.test(line)) say(i, message); }
     for (const [pattern, message] of OTHERS) { const m = line.match(pattern); if (m) say(i, message(m)); }
-    const shout = line.match(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|WITH|UNTIL|RETURN|THEN|DO|EACH|AND|OR|NOT)\b/);
+    const shout = line.match(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|UNTIL|RETURN|THEN|DO|EACH|AND|OR|NOT)\b/);
     if (shout) say(i, `Keywords go in small letters: ${shout[1].toLowerCase()}`);
     const next = lines.slice(i + 1).map(strip).find((l) => l.trim());
     const deeper = next !== undefined && next.length - next.trimStart().length > start;
@@ -124,17 +125,17 @@ export function tidy(source) {
     const [text, ...comment] = raw.replace(/\t/g, '  ').split('//');
     let t = text.replace(/\s*\{\s*$/, ':');
     // the loops with numbers of Java, JavaScript and Python
-    t = t.replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (<=?) ([^;]+); (?:\2\+\+|\+\+\2)\):?/, (_, s, i, a, op, b) => `${s}repeat with ${i} from ${a} to ${b}${op === '<' ? ' − 1' : ''}:`)
-      .replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (>=?) ([^;]+); (?:\2--|--\2)\):?/, (_, s, i, a, op, b) => `${s}repeat with ${i} from ${a} down to ${b}${op === '>' ? ' + 1' : ''}:`)
-      .replace(/^(\s*)for (\w+) in range\((?:([^,()]+), ?)?([^,()]+)\):/, (_, s, i, a, b) => `${s}repeat with ${i} from ${a || 0} to ${b} − 1:`);
+    t = t.replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (<=?) ([^;]+); (?:\2\+\+|\+\+\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${a} to ${b}${op === '<' ? ' − 1' : ''}:`)
+      .replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (>=?) ([^;]+); (?:\2--|--\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${a} down to ${b}${op === '>' ? ' + 1' : ''}:`)
+      .replace(/^(\s*)for (\w+) in range\((?:([^,()]+), ?)?([^,()]+)\):/, (_, s, i, a, b) => `${s}repeat ${i} from ${a || 0} to ${b} − 1:`);
     for (const [pattern, symbol] of SYMBOLS) t = t.replace(pattern, symbol);
     t = t.replace(/(\w+)\+\+/g, '$1 ← $1 + 1').replace(/(\w+)--/g, '$1 ← $1 − 1').replace(/^(\s*)([\w.[\]]+)\s*([+*/-])=\s*/, (_, s, x, op) => `${s}${x} ← ${x} ${op === '-' ? '−' : op} `);
     t = t.replace(/ - /g, ' − ').replace(/;\s*$/, '');
-    t = t.replace(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|WITH|TIMES|UNTIL|RETURN|THEN|DO|EACH|IN|FROM|AND|OR|NOT|TO|DOWNTO|DOWN|BREAK|CONTINUE)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
+    t = t.replace(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|TIMES|UNTIL|RETURN|THEN|DO|EACH|IN|FROM|AND|OR|NOT|TO|DOWNTO|DOWN|BREAK|CONTINUE)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
     t = t.replace(/^(\s*)([\w.[\]]+) = /, '$1$2 ← ');
     // the words of the programming languages
-    t = t.replace(/^(\s*)(?:repeat )?for (?:each |all )?(\w+) ?(?:←|=|from) ?(.+?) (down ?to|to) (.+)$/, (_, s, i, a, to, b) => `${s}repeat with ${i} from ${a} ${to === 'to' ? 'to' : 'down to'} ${b}`)
-      .replace(/^(\s*)(?:repeat )?for (?:each |all )?/, '$1repeat with each ').replace(/^(\s*)while\b/, '$1repeat while')
+    t = t.replace(/^(\s*)(?:repeat )?for (?:each |all )?(\w+) ?(?:←|=|from) ?(.+?) (down ?to|to) (.+)$/, (_, s, i, a, to, b) => `${s}repeat ${i} from ${a} ${to === 'to' ? 'to' : 'down to'} ${b}`)
+      .replace(/^(\s*)repeat with /, '$1repeat ').replace(/^(\s*)(?:repeat )?for (?:each |all )?/, '$1repeat each ').replace(/^(\s*)while\b/, '$1repeat while')
       .replace(/^(\s*)(?:elif|elseif|elsif|else if)\b/i, '$1otherwise if').replace(/^(\s*)else\b/, '$1otherwise')
       .replace(/(^\s*|[:;]\s*)break$/, '$1stop').replace(/(^\s*|[:;]\s*)continue$/, '$1skip')
       .replace(/^(\s*)(?:exchange|swap) (\S+)(?: and | with |, ?)(\S+)$/, '$1$2 ↔ $3').replace(/^(\s*)swap\((\S+), ?(\S+)\)$/, '$1$2 ↔ $3');
