@@ -25,7 +25,7 @@ Each chapter contains:
 And for the whole course:
 
 - **Practice** (`/practice`): questions that are new every time and corrected at once, and exams that are shared with a code.
-- **Visualizer** (`/visualizer`): the algorithms step by step, with the reader's own data.
+- **Visualizer** (`/visualizer`): the algorithms step by step next to their code, with the reader's own data and graphs, questions about the next step, and all the sorting algorithms compared at once.
 - **Study paths** (`/study-paths`), **flashcards** with spaced repetition (`/flashcards`), a **dependency map** of the lessons (`/knowledge-graph`) and **benchmarks** (`/benchmarks`).
 - **Big-O Cheat Sheet** (`/cheat-sheet`): interactive complexity comparison table with search, paradigm and property filters (*Stable*, *In-place*, *Optimal*), column sorting, and side-by-side comparison.
 - **My study** (`/my-study`): the progress of the reader, kept only in the browser, which can be taken to another device with a link or a QR code.

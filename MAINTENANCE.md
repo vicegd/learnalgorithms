@@ -132,7 +132,7 @@ The page of a lesson, or of a summary, offers questions at its end if it is in `
 
 Changing a generator changes the questions of the exam codes already created: the page warns about it. The traces of `sorting.js` also feed `/visualizer`.
 
-The other algorithms of the visualizer are recorded in `src/visual/` (`graphs.js`, `tables.js`, `queens.js`, `text.js`, `btree.js`), starting with the example of their lesson, and drawn by `src/components/Visualizer/`. If the example of a lesson changes, change it there too: `tests/visualizer.test.mjs` compares the results. The lessons link to `/visualizer?algorithm=…`.
+The other algorithms of the visualizer are recorded in `src/visual/` (`graphs.js`, `tables.js`, `queens.js`, `text.js`, `btree.js`), starting with the example of their lesson, and drawn by `src/components/Visualizer/`. If the example of a lesson changes, change it there too: `tests/visualizer.test.mjs` compares the results. The pseudocode and the costs are in `src/visual/code.js`: each frame says its line, and may carry a question for the mode “Predict” (`ask`). To add an algorithm: its frames, its pseudocode and, if it is a new kind, its view and its panel (`Views.jsx`, `panels.jsx`). The lessons link to `/visualizer?algorithm=…`.
 
 The topics of the exam codes are positions in `TOPICS`: add new ones at the end. Those of the chapters of Part V and chapter 14 have `further: true`, and are only asked if the reader chooses them.
 
