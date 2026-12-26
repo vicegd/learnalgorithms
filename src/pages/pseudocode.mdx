@@ -20,7 +20,7 @@ There is no standard pseudocode. Each book and each exam has its own, and most o
 
 1. **For people.** A program has to convince a compiler. Pseudocode has to be understood by a reader.
 2. **One symbol, one meaning.** If `=` compares, it does not assign.
-3. **As little as possible.** No symbol is there only to help a machine: no braces, no `then`, no `end if`, no types.
+3. **As little as possible.** No symbol is there only to help a machine: no braces, no colons, no semicolons, no `then`, no `end if`, no types.
 4. **No programming language gets a say.** Each word means what it means in everyday English. That programmers are used to a word is not a reason to keep it.
 5. **Ready to be translated.** Each line goes to Java, Python or JavaScript without having to think.
 
@@ -34,19 +34,19 @@ There is no standard pseudocode. Each book and each exam has its own, and most o
 
 ### Blocks
 
-A colon opens a block, and the indentation, of **two spaces**, says what is inside. Nothing closes it. If the block is one short instruction, it may go on the same line.
+What depends on a line goes below it, **two spaces** to the right, even if it is only one instruction. Nothing opens a block, and nothing closes it. Only four things have one: `repeat`, `if`, `otherwise` and the name of a function.
 
 <Pseudo of="blocks" />
 
-**Why?** The indentation is what readers look at, so a second mark for the same thing can only contradict it. In a classic experiment, readers understood programs best with 2 to 4 spaces [\[7\]](#references). A replication in 2019 found no effect [\[8\]](#references), and an experiment of 2023 with Java found a large one: without indentation, readers needed more than twice as long [\[9\]](#references).
+**Why?** The indentation is what readers look at, so a second mark for the same thing can only contradict it. In a classic experiment, readers understood programs best with 2 to 4 spaces [\[7\]](#references). A replication in 2019 found no effect [\[8\]](#references), and an experiment of 2023 with Java found a large one: without indentation, readers needed more than twice as long [\[9\]](#references). For the same reason there is no colon, and nothing goes next to the condition: there is one way of writing each thing, and what depends on a condition is seen at a glance.
 
 ### Loops
 
-Everything that is repeated begins with **`repeat`**. What comes after says how many times: a number of `times`, the values that `i` goes through, `each` element, or `while` something is true.
+Everything that is repeated begins with **`repeat`**. What comes after says how many times: a number of `times`, the values that `i` goes through, `each` element `in` a group, or `while` something is true.
 
 <Pseudo of="loops" />
 
-If the first value is already beyond the last one, nothing is repeated. `while` looks at its condition before each time. `stop` ends the closest `repeat`, and `skip` goes on to its next time.
+If the first value is already beyond the last one, nothing is repeated. `while` looks at its condition before each time. `stop` ends the closest `repeat`, and `skip` goes on to its next time. With a comma and `backwards`, a group is gone through from the end: `repeat each x in a, backwards`.
 
 **Why not `for`?** Stefik and Siebert asked 82 people who did not program to rate words for a loop, from 0 to 10. `repeat` was the first, with 6.9. `while` and `for` were the last two, with 2.4 and 2.1, and Python’s `for i in range` was the worst complete loop [\[1\]](#references). `for` looks easy only to those who already know it. AppleScript, designed to read like English, writes `repeat with i from 1 to 10` [\[16\]](#references). Llano also leaves out `with`, because nothing is lost without it.
 
@@ -61,7 +61,7 @@ If the first value is already beyond the last one, nothing is repeated. `while` 
 <Pseudo of="functions" />
 
 - `return` finishes the function and gives its result, or several: `return low, high`. In the study, people who did not program gave this word almost as much as the best one, `provide` (6.0 and 6.2), so there is no reason to change it [\[1\]](#references).
-- `print` shows a value to whoever runs the algorithm. It is not the same as `return`, which gives it to whoever called the function.
+- `show` presents a value to whoever runs the algorithm. It is not the same as `return`, which gives it to whoever called the function.
 - Numbers are passed by value. A function that receives an array, a list or a node works on **that one**, not on a copy.
 - Variables belong to the function where they appear.
 - Parentheses call, and square brackets look something up: `distance(v)` is work, and `distance[v]` is a value that is already there.
@@ -77,36 +77,32 @@ If the first value is already beyond the last one, nothing is repeated. `while` 
 
 ### Operations
 
-- `+ − · /` are those of school, so `7 / 2` is 3.5.
-- If the result has to be a whole number, say how, at the end: `7 / 2, rounded down` is 3, and `7 / 2, rounded up` is 4.
-- `remainder of 7 / 2` is what is left over, 1.
+- `+ − · /` are those of school. Between whole numbers, the division has no decimals, so `7 / 2` is 3: half of 7 positions is not a position. If you want them, say so: `value / weight, with decimals`.
+- `remainder of 7 / 2` is what is left over, 1. Of all the forms in the study, it was the favorite of those who did not program. `%` was among the last three for them [\[1\]](#references), because outside programming it is a percentage.
 - `and`, `or` and `not` are words. They are evaluated from left to right, and only as far as necessary: in `j ≥ 0 and a[j] > key`, `a[j]` is not looked at when `j` is −1.
+- `is`, `is not` and `is in` ask about something: `queue is empty`, `v is not marked`, `x is in list`.
 - `max(a, b)`, `min(a, b)` and `|x|`, as usual.
 
 <Pseudo of="divide" />
-
-**Why say how to round?** In Java, `7 / 2` is 3, and in Python and JavaScript, 3.5. Without the words, the same line would be two algorithms. The usual symbol, `⌊7 / 2⌋`, has to be explained to nearly everyone.
-
-**Why not `mod` or `%`?** Of all the forms in the study, `remainder of 7 / 2` was the favorite of those who did not program, and it was among the first three for those who did [\[1\]](#references).
 
 ### Names and comments
 
 - Whole words, such as `total` or `freeFrom`, and one letter for the usual ones: `i`, `j`, `n`, `u`, `v`.
 - Keywords, in small letters. Capitals make them the loudest thing on the page, and they are the least important.
 - `//` begins a comment. It says **why**, because the line already says what.
-- One instruction per line. Two very short ones that belong together may share it: `low ← 0;  high ← n − 1`.
+- **One instruction for each line**, always. There is no semicolon to put two together.
 
 ### Color
 
 Five colors, and each one answers a question:
 
-- **Violet and bold, the words of Llano**: what has a fixed meaning? They are those of `repeat`, `if`, `otherwise`, `return`, `stop`, `skip`, `print`, `remainder of`, `rounded down` and `rounded up`, and also `and`, `or` and `not` when they are in a condition.
+- **Violet and bold, the words of Llano**: what has a fixed meaning? They are the ones of the [list below](#all-the-words). The small ones, `and`, `or`, `not`, `is` and `in`, are violet when they join names, values or conditions, as in `each x in a` and `v is not marked`.
 - **Green, the functions**: where does this go? It is the name of a function, both where it is defined and where it is called.
 - **Orange, the change**: where does a value change? The two arrows, `←` and `↔`.
-- **Garnet, the explanations**: what is said with English words? They are neither names nor words of Llano, so each one is a small task that the reader will have to work out: `take the smaller of the first`.
+- **Garnet, the explanations**: what is said with English words? They are neither names nor words of Llano. A sentence goes whole in this color, with its small words, because it is one single thing: a task that the reader will have to work out, such as `take the smaller of the first`.
 - **Gray and italics, the comment**: what can be skipped?
 
-The rest, which is the names and the values, has the color of the text. **Color never says anything on its own**: there is always a symbol or a kind of letter that says the same. A function has its parentheses, for example. On paper, by hand, or for somebody who does not tell these colors apart, the algorithm is complete.
+The rest, which is the names and the numbers, has the color of the text. **Color never says anything on its own**: there is always a symbol or a kind of letter that says the same. A function has its parentheses, for example. On paper, by hand, or for somebody who does not tell these colors apart, the algorithm is complete.
 
 **Why so few?** Editors also color numbers, strings and types, and when everything stands out, nothing does. The names stay as they are, because they are what everything else talks about.
 
@@ -121,6 +117,20 @@ An instruction can be a sentence, on two conditions:
 
 This is the rule that takes the most practice. De Weerdt proposes a good test: translate it to a real language without thinking. If you have to think, a detail is missing, and if it is as long as the program, there are too many [\[11\]](#references).
 
+### All the words
+
+There are 24, and nothing else is reserved.
+
+| Words | What for |
+| :--- | :--- |
+| `repeat`, `times`, `from`, `to`, `down to`, `each`, `in`, `backwards`, `while` | repeat |
+| `stop`, `skip` | end the `repeat`, or go on to its next time |
+| `if`, `otherwise` | decide |
+| `and`, `or`, `not`, `is` | ask |
+| `return`, `show` | give a result, or present it |
+| `remainder of` | calculate |
+| `true`, `false`, `empty` | values |
+
 ## Check yours
 
 Write an algorithm, or paste one from another notation, and see how much of it can be translated. It looks at the notation, not at whether the algorithm is right.
@@ -133,14 +143,14 @@ Write an algorithm, or paste one from another notation, and see how much of it c
 | :--- | :--- | :--- | :--- |
 | `x ← 5`, the first time | `int x = 5;` | `x = 5` | `let x = 5;` |
 | `x = y`, `x ≠ y` | `x == y`, `x != y` | `x == y`, `x != y` | `x === y`, `x !== y` |
-| `a / b, rounded down`, positive | `a / b` | `a // b` | `Math.floor(a / b)` |
+| `a / b`, whole and positive | `a / b` | `a // b` | `Math.floor(a / b)` |
 | `remainder of a / b`, positive | `a % b` | `a % b` | `a % b` |
 | `a[i] ↔ a[j]` | with a temporary variable | `a[i], a[j] = a[j], a[i]` | `[a[i], a[j]] = [a[j], a[i]];` |
-| `repeat 3 times:` | `for (int k = 0; k < 3; k++)` | `for _ in range(3):` | `for (let k = 0; k < 3; k++)` |
-| `repeat i from 0 to n − 1:` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
-| `repeat i from n − 1 down to 0:` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
-| `repeat each x in a:` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
-| `repeat while i < n:` | `while (i < n)` | `while i < n:` | `while (i < n)` |
+| `repeat 3 times` | `for (int k = 0; k < 3; k++)` | `for _ in range(3):` | `for (let k = 0; k < 3; k++)` |
+| `repeat i from 0 to n − 1` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
+| `repeat i from n − 1 down to 0` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
+| `repeat each x in a` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
+| `repeat while i < n` | `while (i < n)` | `while i < n:` | `while (i < n)` |
 | `otherwise if`, `otherwise` | `else if`, `else` | `elif`, `else` | `else if`, `else` |
 | `p and not q` | `p && !q` | `p and not q` | `p && !q` |
 | `stop`, `skip` | `break`, `continue` | `break`, `continue` | `break`, `continue` |
@@ -159,16 +169,16 @@ If you are going to take one of those exams, learn its notation: your examiner k
 
 ## Use it in your documents
 
-In LaTeX, with the `listings` package. Type `<-`, `<->`, `<=`, `>=` and `!=`, and the symbols appear by themselves. The names of the functions go in `emph`. The garnet of the explanations cannot be automatic there: use `emph={[2]…}` with `emphstyle={[2]\color{purple}}`, or leave it out.
+In LaTeX, with the `listings` package. Type `<-`, `<->`, `<=`, `>=` and `!=`, and the symbols appear by themselves. The names of the functions go in `emph`. LaTeX looks at each word on its own, so it does not tell a sentence apart, and the garnet of the explanations is not automatic: use `emph={[2]…}` with `emphstyle={[2]\color{purple}}`, or leave it out.
 
 ```latex
 \usepackage[T1]{fontenc}
 \usepackage{courier}   % a font with bold letters
 \usepackage{listings,xcolor}
 \lstdefinelanguage{llano}{
-  morekeywords={repeat,each,from,down,up,to,times,while,
-    if,otherwise,return,stop,skip,print,and,or,not,
-    remainder,rounded},
+  morekeywords={repeat,each,from,down,to,times,while,
+    if,otherwise,return,stop,skip,show,and,or,not,
+    is,in,backwards,true,false,empty,remainder},
   morecomment=[l]{//}, sensitive=true}
 \lstset{language=llano, basicstyle=\ttfamily\small,
   keywordstyle=\bfseries\color{violet},
@@ -183,8 +193,9 @@ In LaTeX, with the `listings` package. Type `<-`, `<->`, `<=`, `>=` and `!=`, an
 
 ```latex
 \begin{lstlisting}[emph={gcd}]
-gcd(a, b):
-  if b = 0: return a
+gcd(a, b)
+  if b = 0
+    return a
   return gcd(b, remainder of a / b)
 \end{lstlisting}
 ```

@@ -6,7 +6,7 @@
 
 const BLOCK = /^(repeat|if|otherwise)\b/;
 /** The words that begin an instruction. Inside a sentence, `the last to finish the loop`, they are words like any other. */
-const FIRST = new Set(['repeat', 'return', 'stop', 'skip', 'print']);
+const FIRST = new Set(['repeat', 'return', 'stop', 'skip', 'show']);
 
 /** Words that are a value, not an explanation. */
 const VALUES = new Set(['true', 'false', 'empty', 'infinity']);
@@ -20,9 +20,9 @@ export function namesOf(source) {
   for (const raw of String(source).split('\n')) {
     const line = raw.split('//')[0];
     const all = (pattern) => { for (const m of line.matchAll(pattern)) m.slice(1).forEach((x) => { if (x && !VALUES.has(x)) names.add(x); }); };
-    const head = line.match(/^\s*[A-Za-z_]\w*\(([^)]*)\)\s*:/); if (head) head[1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => names.add(x));
+    const head = line.match(/^\s*[A-Za-z_]\w*\(([^)]*)\)\s*:?\s*$/); if (head) head[1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => names.add(x));
     all(/([A-Za-z_]\w*)(?:\[[^\]]*\]|\.\w+)*\s*(?:←|↔)/g); all(/([A-Za-z_]\w*), ([A-Za-z_]\w*) ←/g); all(/↔ ([A-Za-z_]\w*)\s*$/g);
-    all(/\brepeat ([A-Za-z_]\w*) from\b/g); all(/([A-Za-z_]\w*)(?=\[)/g); all(/[[{]([A-Za-z_]\w*)[\]}]/g); all(/(\w+)\.([A-Za-z_]\w*)/g); all(/\b([a-z]+[A-Z]\w*)\b(?!\()/g);
+    all(/\brepeat ([A-Za-z_]\w*) from\b/g); const each = line.match(/\brepeat each \(?([\w, ]+?)\)? in\b/); if (each) each[1].split(',').forEach((x) => names.add(x.trim())); all(/([A-Za-z_]\w*)(?=\[)/g); all(/[[{]([A-Za-z_]\w*)[\]}]/g); all(/(\w+)\.([A-Za-z_]\w*)/g); all(/\b([a-z]+[A-Z]\w*)\b(?!\()/g);
     all(/([A-Za-z_]\w*) *[=≠≤≥<>+−·*/]/g); all(/[=≠≤≥<>+−·*/] *([A-Za-z_]\w*)\b(?!\(| +(?!and\b|or\b)[a-z]{2,})/g);
   }
   return names;
@@ -30,27 +30,37 @@ export function namesOf(source) {
 
 /**
  * The text of a line in parts, [text, role]: 'control' (a word of the notation), 'call' (the name of a
- * function), 'change' (the arrows), 'words' (what is explained in English), 'comment' or nothing. Some words are keywords only
- * in their place: `each`, `from` and `to` in a `repeat`, and `and`, `or` and `not` in a condition.
+ * function), 'change' (the arrows), 'words' (what is explained in English), 'comment' or nothing. The small words
+ * (`and`, `of`, `in`, `is`…) are of the notation when they join names or values, and part of the explanation in a sentence.
  */
 export function parts(line, names = namesOf(line)) {
   const [text, ...comment] = line.split('//');
-  const colon = text.indexOf(':') === -1 ? text.length : text.indexOf(':'); // the condition finishes at the colon
-  const loop = /^\s*repeat\b/.test(text); const list = []; let end = 0; let last = '';
+  const loop = /^\s*repeat\b/.test(text); const list = []; let end = 0; let last = ''; let test = 0; let joined = false;
   // one letter is a name, except the article: `a new tree`
-  const isName = (w, after) => (w === 'a' ? !/^ (?!and\b|or\b|to\b|from\b|down\b)[a-z]{2,}/.test(after) : w.length === 1 || names.has(w) || VALUES.has(w));
+  const isName = (w, after) => (w === 'a' ? !/^ (?!and\b|or\b|to\b|from\b|down\b)[a-z]{2,}/.test(after) : w.length === 1 || names.has(w));
+  // `and` and `or` join two names or two conditions. In a sentence, `the row, the column or the box`, they do not
+  const joins = (before, after) => { const next = after.match(/^ (not |\(|remainder of|−?\d|∞)|^ ([A-Za-z_]\w*)/); const name = next?.[2] && (VALUES.has(next[2]) || after[next[0].length] === '(' || isName(next[2], after.slice(next[0].length)));
+    return /\b(if|while)\b.*([=≠<>≤≥]|\bis\b)/.test(before) || (/[\w)\]] $/.test(before) && list[list.length - 1]?.[1] !== 'words' | end < before.trimEnd().length && Boolean(next && (next[1] || name))); };
   const add = (from, word, role) => { const gap = text.slice(end, from); const before = list[list.length - 1];
     if (role === 'words' && before?.[1] === 'words' && /^,? *$/.test(gap)) before[0] += gap + word; else { if (gap) list.push([gap]); list.push([word, role]); } end = from + word.length; };
   for (const m of text.matchAll(/[A-Za-z_]\w*|←|↔/g)) {
-    const [w] = m; const i = m.index; const head = i < colon; const before = text.slice(0, i);
+    const [w] = m; const i = m.index; const before = text.slice(0, i);
+    const after = text.slice(i + w.length);
+    if (w === 'is') { // `x is marked`, `x is not empty`, `x is in list`: until where it is a word of Llano
+      const [all, , inside, next] = after.match(/^( not)?( in)? ([A-Za-z_]\w*)/) || [''];
+      if (VALUES.has(next) || (inside && isName(next, after.slice(all.length)))) test = i + 2 + all.length - next.length;
+      else if (last && /[\w\]] $/.test(before) && list[list.length - 1]?.[1] !== 'words' | end < i - 1) test = i + (/^ not\b/.test(after) ? 6 : 2); // after a name
+    }
     const role = w === '←' || w === '↔' ? 'change'
-      : w === 'if' || w === 'otherwise' || (FIRST.has(w) && /(^\s*|[:;]\s*)$/.test(before)) ? 'control'
-      : loop && head && ((last === 'repeat' && (w === 'each' || w === 'while')) || (w === 'in' && /\beach\b/.test(before)) || (w === 'times' && /^\s*:?\s*$/.test(text.slice(i + 5)))
+      : VALUES.has(w) || w === 'if' || w === 'otherwise' || (FIRST.has(w) && /(^\s*|[:;]\s*)$/.test(before)) || i < test ? 'control'
+      : loop && ((last === 'repeat' && (w === 'each' || w === 'while')) || (!joined && w === 'in' && /^\s*repeat each\b/.test(before)) || (w === 'backwards' && last && /, $/.test(before)) || (w === 'times' && /^\s*:?\s*$/.test(after))
         || (['from', 'down', 'to'].includes(w) && /^\s*repeat (?!each\b|while\b)/.test(before))) ? 'control'
-      : head && ['and', 'or', 'not'].includes(w) && /^\s*(repeat while|(otherwise )?if)\b/.test(text) ? 'control'
-      : (w === 'remainder' && /^ of\b/.test(text.slice(i + 9))) || (w === 'of' && last === 'remainder') || (w === 'rounded' && /^ (up|down)\b/.test(text.slice(i + 7))) || (last === 'rounded' && (w === 'up' || w === 'down')) ? 'control'
+      : (w === 'and' || w === 'or') && joins(before, after) ? 'control'
+      : w === 'not' && /(\b(if|while|and|or) |[(])$/.test(before) ? 'control'
+      : (w === 'remainder' && /^ of\b/.test(after)) || (w === 'of' && last === 'remainder') ? 'control'
       : text[i + w.length] === '(' ? 'call'
-      : isName(w, text.slice(i + w.length)) ? '' : 'words';
+      : isName(w, after) ? '' : 'words';
+    if (role === 'control' && w === 'in') joined = true;
     last = w; if (role) add(i, w, role);
   }
   if (end < text.length) list.push([text.slice(end)]);
@@ -70,17 +80,17 @@ const SYMBOLS = [
   [/\s*\|\|\s*/g, ' or ', 'Write the word or'],
   [/!(?=[\w(])/g, 'not ', 'Write the word not'],
   [/([\w.[\]]+) *(?:%| mod ) *([\w.[\]]+)/gi, 'remainder of $1 / $2', 'Write the remainder with words: remainder of a / b'],
-  [/([\w.[\]]+) +div +([\w.[\]]+)$/gi, '$1 / $2, rounded down', 'Write the division, and at the end, “rounded down”'],
-  [/⌊(.*)⌋$/g, '$1, rounded down', 'Write the division, and at the end, “rounded down”'],
-  [/⌈(.*)⌉$/g, '$1, rounded up', 'Write the division, and at the end, “rounded up”'],
+  [/ +div +/gi, ' / ', 'Write / for the division. Between whole numbers, it rounds down'],
+  [/(?:Math\.floor\(|⌊)([^⌊⌋]+?)(?:\)$|⌋)/g, '$1', 'Write only a / b: between whole numbers, it rounds down'],
 ];
 const OTHERS = [
   [/(\w+)\s*(\+\+|--)/, (m) => `Write the whole operation: ${m[1]} ← ${m[1]} ${m[2] === '++' ? '+' : '−'} 1`],
   [/(\w+)\s*([+\-*/])=/, (m) => `Write the whole operation: ${m[1]} ← ${m[1]} ${m[2] === '-' ? '−' : m[2]} …`],
   [/\{\s*$|^\s*\}/, () => 'No braces: the indentation says where a block begins and ends'],
-  [/;\s*$/, () => 'No semicolon at the end of a line. It only separates two short instructions'],
+  [/;/, () => 'No semicolons: one instruction for each line'],
   [/^\s*(end\s?(if|for|while|loop|function|procedure)?|fi|od|done|next\s+\w)\s*$/i, () => 'No closing word: the indentation says where the block ends'],
-  [/\b(then|do)\s*:?\s*$/i, (m) => `No “${m[1].toLowerCase()}”: a colon opens the block`],
+  [/\b(then|do)\s*:?\s*$/i, (m) => `No “${m[1].toLowerCase()}”: the indentation says where the block begins`],
+  [/^\s*(print|output|display)\b/i, () => 'Write show'],
   [/^\s*for\b/i, () => 'Every loop begins with repeat: repeat i from 0 to n − 1, or repeat each x in a'],
   [/^\s*while\b/i, () => 'Every loop begins with repeat: repeat while'],
   [/^\s*(until|loop)\b/i, () => 'Every loop begins with repeat, and the condition says when it goes on: repeat while'],
@@ -111,8 +121,11 @@ export function check(source) {
     if (shout) say(i, `Keywords go in small letters: ${shout[1].toLowerCase()}`);
     const next = lines.slice(i + 1).map(strip).find((l) => l.trim());
     const deeper = next !== undefined && next.length - next.trimStart().length > start;
-    if (BLOCK.test(text) && !follows && !line.includes(':') && !/^(and|or|[=≠≤≥<>])/.test((next || '').trim()) && !/(\band|\bor)$/.test(text) && !/[{]|\b(then|do)$/i.test(text)) say(i, 'A colon opens the block');
-    if (text.endsWith(':') && !deeper) say(i, 'After a colon at the end of a line, the block goes below, two spaces to the right');
+    const opens = BLOCK.test(text) || /^[A-Za-z_]\w*\([^()]*\)$/.test(text.replace(/:$/, ''));
+    if (/^(repeat|if|otherwise|else|for|while)\b.*:|^\w+\([^)]*\):|:$/.test(text)) say(i, 'No colon: the block goes below, two spaces to the right, and that is enough');
+    else if (BLOCK.test(text) && !deeper && !/(\band|\bor)$/.test(text) && !/^(and|or|[=≠≤≥<>])/.test((next || '').trim())) say(i, 'What depends on this line goes below, two spaces to the right');
+    if (!opens && !follows && !/^(for|while|else|elif|if|repeat|otherwise)\b|:$/i.test(text) && next !== undefined && deeper && !/(\band|\bor|,|[+−*/([])$/.test(text) && !/^([=≠≤≥<>+−]|and\b|or\b)/.test(next.trim()) && (line.match(/[([]/g) || []).length === (line.match(/[)\]]/g) || []).length) say(i + 1, 'Only repeat, if, otherwise and the name of a function have a block below');
+    if (/^repeat each\b/.test(text) && !/ in /.test(text)) say(i, 'Say where the elements come from: repeat each x in a');
     const equals = text.match(/^([\w.[\]]+)\s=\s/);
     if (equals && !follows) say(i, `If this gives a value to ${equals[1]}, write ←. The symbol = compares`);
   });
@@ -121,9 +134,9 @@ export function check(source) {
 
 /** The same text with the symbols of the notation. It changes only what has one possible meaning. */
 export function tidy(source) {
-  return String(source).split('\n').map((raw) => {
+  return String(source).split('\n').flatMap((raw) => {
     const [text, ...comment] = raw.replace(/\t/g, '  ').split('//');
-    let t = text.replace(/\s*\{\s*$/, ':');
+    let t = text.replace(/^(\s*)(?:procedure|function|def|algorithm) +(?=\w+\()/i, '$1').replace(/^(\s*(?:if|else|for|while)\b.*?)\s*\{\s*(.+?)\s*\}\s*$/i, '$1: $2').replace(/\s*\{\s*$/, ':');
     // the loops with numbers of Java, JavaScript and Python
     t = t.replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (<=?) ([^;]+); (?:\2\+\+|\+\+\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${a} to ${b}${op === '<' ? ' − 1' : ''}:`)
       .replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (>=?) ([^;]+); (?:\2--|--\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${a} down to ${b}${op === '>' ? ' + 1' : ''}:`)
@@ -131,7 +144,7 @@ export function tidy(source) {
     for (const [pattern, symbol] of SYMBOLS) t = t.replace(pattern, symbol);
     t = t.replace(/(\w+)\+\+/g, '$1 ← $1 + 1').replace(/(\w+)--/g, '$1 ← $1 − 1').replace(/^(\s*)([\w.[\]]+)\s*([+*/-])=\s*/, (_, s, x, op) => `${s}${x} ← ${x} ${op === '-' ? '−' : op} `);
     t = t.replace(/ - /g, ' − ').replace(/;\s*$/, '');
-    t = t.replace(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|TIMES|UNTIL|RETURN|THEN|DO|EACH|IN|FROM|AND|OR|NOT|TO|DOWNTO|DOWN|BREAK|CONTINUE)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
+    t = t.replace(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|TIMES|UNTIL|RETURN|THEN|DO|EACH|IN|FROM|AND|OR|NOT|TO|DOWNTO|DOWN|DIV|BREAK|CONTINUE)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
     t = t.replace(/^(\s*)([\w.[\]]+) = /, '$1$2 ← ');
     // the words of the programming languages
     t = t.replace(/^(\s*)(?:repeat )?for (?:each |all )?(\w+) ?(?:←|=|from) ?(.+?) (down ?to|to) (.+)$/, (_, s, i, a, to, b) => `${s}repeat ${i} from ${a} ${to === 'to' ? 'to' : 'down to'} ${b}`)
@@ -139,7 +152,11 @@ export function tidy(source) {
       .replace(/^(\s*)(?:elif|elseif|elsif|else if)\b/i, '$1otherwise if').replace(/^(\s*)else\b/, '$1otherwise')
       .replace(/(^\s*|[:;]\s*)break$/, '$1stop').replace(/(^\s*|[:;]\s*)continue$/, '$1skip')
       .replace(/^(\s*)(?:exchange|swap) (\S+)(?: and | with |, ?)(\S+)$/, '$1$2 ↔ $3').replace(/^(\s*)swap\((\S+), ?(\S+)\)$/, '$1$2 ↔ $3');
-    if (BLOCK.test(t.trim()) && !t.includes(':') && !/(\band|\bor)\s*$/.test(t)) t = `${t.trimEnd()}:`;
-    return comment.length ? `${t}//${comment.join('//')}` : t;
+    t = t.replace(/^(\s*)(?:print|output|display|show|console\.log|System\.out\.println)(?:\((.*)\)| +(.+))$/i, (_, s, a, b) => `${s}show ${a ?? b}`);
+    // one instruction for each line, and the blocks below
+    const [, space, head, body] = t.match(/^(\s*)((?:repeat|if|otherwise|\w+\([^)]*\))\b[^:]*:|\w+\([^)]*\):)\s+(\S.*)$/) || [];
+    const lines = head ? [space + head.slice(0, -1), ...body.split(/\s*;\s*/).filter((x) => x.trim()).flatMap((x) => tidy(`${space}  ${x.trim()}`).split('\n'))] : t.split(/\s*;\s*/).flatMap((x, i) => (i ? tidy(t.match(/^\s*/)[0] + x).split('\n') : [x]));
+    if (comment.length) lines[0] = `${lines[0]}${lines.length > 1 ? '  ' : ''}//${comment.join('//')}`;
+    return lines.map((l) => l.replace(/^((?:[^/]|\/(?!\/))*?)\s*:(\s*(?:\/\/.*)?)$/, '$1$2'));
   }).filter((l) => !/^\s*(end\s?(if|for|while|loop|function|procedure)|\})\s*$/i.test(l)).join('\n');
 }

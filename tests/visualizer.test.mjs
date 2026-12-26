@@ -268,18 +268,26 @@ test('the pseudocode follows its own notation, in the visualizer and in its page
   for (const [id, {code}] of Object.entries(CODE)) assert.deepEqual(check(code.map((l) => l.text).join('\n')), [], id);
   const blocks = Object.values(EXAMPLES);
   for (const b of blocks) assert.deepEqual(check(b), [], b);
-  const wrong = {'x := 3': 1, 'x <- 3': 1, 'if a <= b:\n  stop': 1, 'if a == b:\n  stop': 1, 'if p && q:\n  stop': 1, 'IF a: stop': 1, 'if a then\n  stop': 1, 'if a:\nstop': 1, 'if a': 1, ' x ← 3': 1, 'i++': 1, 'x ← 3;': 1, 'x = 3': 1, 'end if': 1, 'for i ← 0 to 3:\n  x ← i': 1, 'while x < 3:\n  x ← 3': 1, 'repeat for each x in a:\n  print x': 1, 'repeat with i from 0 to 3:\n  print i': 1, 'until x = 3': 1, 'else: stop': 1, 'break': 1, 'swap a and b': 1, 'x ← 7 mod 2': 1, 'x ← ⌊7 / 2⌋': 1, 'x <-> y': 1, '\tx ← 3': 1};
-  for (const [t, n] of Object.entries(wrong)) assert.ok(check(t).length >= n, t);
-  for (const t of ['x := 3', 'IF x == 3 THEN\n  y = y + 1\nENDIF', 'while !done && i <= n do\n  i++', 'total += a[i];', 'for each x in a\n  if x == 0\n    continue\n  else\n    break', 'swap(a[i], a[j])', 'for (int i = 0; i < n; i++) {\n  total += a[i];\n}', 'for (let i = n - 1; i >= 0; i--) {\n  i--;\n}', 'for i in range(1, n):\n  total += i', 'k ← n DIV 2']) assert.deepEqual(check(tidy(t)), [], tidy(t));
-  assert.deepEqual(parts('repeat i from 1 to n: // go to it'), [['repeat', 'control'], [' i '], ['from', 'control'], [' 1 '], ['to', 'control'], [' n: '], ['// go to it', 'comment']]);
-  const control = (l) => parts(l).filter(([, role]) => role === 'control').map(([w]) => w);
-  assert.deepEqual(control('take a and b, the last to stop'), []); assert.deepEqual(control('if i < j and not done: join a and b'), ['if', 'and', 'not']); assert.deepEqual(control('repeat each digit, from the last:'), ['repeat', 'each']); assert.deepEqual(control('repeat 3 times:'), ['repeat', 'times']); assert.deepEqual(control('x ← remainder of a / b'), ['remainder', 'of']); assert.deepEqual(control('mid ← n / 2, rounded down'), ['rounded', 'down']); assert.deepEqual(control('print x'), ['print']);
-  const words = (l) => parts(l).filter(([, role]) => role === 'words').map(([w]) => w);
-  assert.deepEqual(words('u ← first one of the line'), ['first one of the line']); assert.deepEqual(words('total ← total + a[i]'), []); assert.deepEqual(words('if left < right: return true'), []); assert.deepEqual(words('join them in a new tree, with x in it'), ['join them in a new tree, with', 'in it']);
-  assert.deepEqual([...namesOf('f(low, high):\n  k ← low\n  repeat i from 0 to n:\n    put i in the box')], ['low', 'high', 'k', 'i']);
-  assert.deepEqual(parts('x ← max(a, add(b))').filter(([, role]) => role === 'call').map(([w]) => w), ['max', 'add']);
+  const wrong = ['x := 3', 'x <- 3', 'if a <= b\n  stop', 'if a == b\n  stop', 'if p && q\n  stop', 'IF a\n  stop', 'if a then\n  stop', 'if a\nstop', 'if a', 'if a:\n  stop', ' x ← 3', 'i++', 'x ← 3;', 'x ← 3;  y ← 4', 'if a: stop', 'f(x): return x', 'repeat each v of u\n  visit v', 'x = 3', 'end if',
+    'x ← 3\n  y ← 4', 'for i ← 0 to 3\n  x ← i', 'while x < 3\n  x ← 3', 'repeat for each x in a\n  show x', 'repeat with i from 0 to 3\n  show i', 'until x = 3', 'else\n  stop', 'break', 'print x', 'swap a and b', 'x ← 7 mod 2', 'x ← 7 % 2', 'x ← 7 div 2', 'x ← ⌊7 / 2⌋', 'x <-> y', '\tx ← 3'];
+  for (const t of wrong) assert.ok(check(t).length, t);
+  for (const t of ['x := 3', 'IF x == 3 THEN\n  y = y + 1\nENDIF', 'while !done && i <= n do\n  i++', 'total += a[i];', 'for each x in a\n  if x == 0\n    continue\n  else\n    break', 'swap(a[i], a[j])', 'for (int i = 0; i < n; i++) {\n  total += a[i];\n}', 'for (let i = n - 1; i >= 0; i--) {\n  i--;\n}', 'for i in range(1, n):\n  total += i', 'k ← ⌊(a + b) / 2⌋', 'k ← n DIV 2', 'k ← n MOD 3', 'if (a == b) { return a; }', 'else: x = 1; y = 2', 'for x in a: total += x  // all of them', 'def f(x):\n  print(x)']) assert.deepEqual(check(tidy(t)), [], tidy(t));
+  assert.equal(tidy('x = 7 mod 2 // x = 1:'), 'x ← remainder of 7 / 2 // x = 1:'); assert.equal(tidy('def half(x):\n  return x div 2'), 'half(x)\n  return x / 2');
+  assert.deepEqual(parts('repeat i from 1 to n // go to it'), [['repeat', 'control'], [' i '], ['from', 'control'], [' 1 '], ['to', 'control'], [' n '], ['// go to it', 'comment']]);
+  const only = (l, role) => parts(l).filter(([, r]) => r === role).map(([w]) => w); const control = (l) => only(l, 'control'); const words = (l) => only(l, 'words');
+  // the small words: of the notation when they join names or conditions, and not in a sentence
+  const joined = {'repeat each x in a': ['repeat', 'each', 'in'], 'repeat each v in the neighbors of u, backwards': ['repeat', 'each', 'in', 'backwards'], 'repeat 3 times': ['repeat', 'times'], 'if v is not marked': ['if', 'is', 'not'], 'repeat while the queue is not empty': ['repeat', 'while', 'is', 'not', 'empty'], 'if x is in list[i] and not done': ['if', 'is', 'in', 'and', 'not'], 'if i < j and not done': ['if', 'and', 'not'],
+    'if there are 2 or more trees': ['if'], 'take the first one of the line': [], 'put x in the box': [], 'if its row, column or box has v': ['if'], 'return x or y': ['return', 'or'], 'add e, and its new node': [], 'the last to stop': [], 'show x': ['show'], 'x ← remainder of a / b': ['remainder', 'of']};
+  for (const [l, expected] of Object.entries(joined)) assert.deepEqual(control(l), expected, l);
+  assert.deepEqual(words('u ← first one of the line'), ['first one of the line']); assert.deepEqual(words('total ← total + a[i]'), []); assert.deepEqual(words('if left < right'), []); assert.deepEqual(words('join them in a new tree, with x in it'), ['join them in a new tree, with', 'in it']);
+  assert.deepEqual([...namesOf('f(low, high)\n  k ← low\n  repeat i from 0 to n\n    put i in the box')], ['low', 'high', 'k', 'i']);
+  assert.deepEqual(only('x ← max(a, add(b))', 'call'), ['max', 'add']);
+  // every word of the list of the page has its color
+  const list = fs.readFileSync('src/pages/pseudocode.mdx', 'utf8').split('### All the words')[1].split('## Check yours')[0];
+  const reserved = new Set([...list.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1].split(' '))); assert.ok(list.includes(`There are ${reserved.size},`));
+  const used = new Set([...Object.values(CODE).flatMap(({code}) => { const names = namesOf(code.map((l) => l.text).join('\n')); return code.flatMap((l) => parts(l.text, names)); }), ...blocks.flatMap((b) => b.split('\n')).flatMap((l) => parts(l))].filter(([, r]) => r === 'control').map(([w]) => w));
+  assert.deepEqual([...used].sort(), [...reserved].sort());
   for (const {code} of Object.values(CODE)) for (const l of code) assert.equal(parts(l.text).map(([x]) => x).join(''), l.text);
-  assert.equal(tidy('x = 7 % 2 // x = 1'), 'x ← remainder of 7 / 2 // x = 1');
 });
 
 // -- What the page adds to the frames: the line of the pseudocode, the questions and the movement
