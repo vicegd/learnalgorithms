@@ -12,7 +12,7 @@ export const CODE = {
   bubble: {best: 'O(n)', average: N2, worst: N2, memory: 'O(1)', stable: true, code: code(`
 bubbleSort(a)
   repeat i from 1 to n − 1
-    repeat j from n − 1 down to i
+    repeat j from i to n − 1, backwards
       if a[j − 1] > a[j]             @cmp
         a[j − 1] ↔ a[j]              @swap
     if nothing was exchanged         @pass
@@ -48,9 +48,9 @@ shellSort(a)
     gap ← gap / 2                  @pass`)},
   heap: {best: NLOGN, average: NLOGN, worst: NLOGN, memory: 'O(1)', stable: false, code: code(`
 heapSort(a)
-  repeat i from last parent down to 0 @built
+  repeat each i in parents, backwards @built
     sink(i, n)
-  repeat last from n − 1 down to 1
+  repeat last from 1 to n − 1, backwards
     a[0] ↔ a[last]                   @out
     sink(0, last)                    @pass
 
@@ -620,7 +620,7 @@ add(i, amount)                       @change
     i ← i + last(i)                  @add`)},
   segment: {worst: 'O(log n)', memory: 'O(n)', note: 'for each question; O(n) to build it', code: code(`
 the values are tree[n..2n − 1]       @init
-repeat i from n − 1 down to 1
+repeat i from 1 to n − 1, backwards
   tree[i] ← min of its two children  @build
 
 minimum(from, to)                    @ask

@@ -54,7 +54,7 @@ export function parts(line, names = namesOf(line)) {
     const role = w === '←' || w === '↔' ? 'change'
       : VALUES.has(w) || w === 'if' || w === 'otherwise' || (FIRST.has(w) && /(^\s*|[:;]\s*)$/.test(before)) || i < test ? 'control'
       : loop && ((last === 'repeat' && (w === 'each' || w === 'while')) || (!joined && w === 'in' && /^\s*repeat each\b/.test(before)) || (w === 'backwards' && last && /, $/.test(before)) || (w === 'times' && /^\s*:?\s*$/.test(after))
-        || (['from', 'down', 'to'].includes(w) && /^\s*repeat (?!each\b|while\b)/.test(before))) ? 'control'
+        || (['from', 'to'].includes(w) && /^\s*repeat (?!each\b|while\b)/.test(before))) ? 'control'
       : (w === 'and' || w === 'or') && joins(before, after) ? 'control'
       : w === 'not' && /(\b(if|while|and|or) |[(])$/.test(before) ? 'control'
       : (w === 'remainder' && /^ of\b/.test(after)) || (w === 'of' && last === 'remainder') ? 'control'
@@ -93,6 +93,7 @@ const OTHERS = [
   [/^\s*(print|output|display)\b/i, () => 'Write show'],
   [/^\s*for\b/i, () => 'Every loop begins with repeat: repeat i from 0 to n − 1, or repeat each x in a'],
   [/^\s*while\b/i, () => 'Every loop begins with repeat: repeat while'],
+  [/\bdown ?to\b/i, () => 'Write the smaller one first, and backwards at the end: repeat i from 0 to n − 1, backwards'],
   [/^\s*(until|loop)\b/i, () => 'Every loop begins with repeat, and the condition says when it goes on: repeat while'],
   [/^\s*repeat (for|with|until)\b/i, (m) => (m[1].toLowerCase() !== 'until' ? `Without “${m[1].toLowerCase()}”: repeat i from 0 to n − 1, or repeat each x in a` : 'Write repeat while, with the opposite condition')],
   [/^\s*(else|elif|elseif|elsif)\b/i, (m) => (/^else\b(?!\s+if)/i.test(m[0].trim()) ? 'Write otherwise' : 'Write otherwise if')],
@@ -139,7 +140,7 @@ export function tidy(source) {
     let t = text.replace(/^(\s*)(?:procedure|function|def|algorithm) +(?=\w+\()/i, '$1').replace(/^(\s*(?:if|else|for|while)\b.*?)\s*\{\s*(.+?)\s*\}\s*$/i, '$1: $2').replace(/\s*\{\s*$/, ':');
     // the loops with numbers of Java, JavaScript and Python
     t = t.replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (<=?) ([^;]+); (?:\2\+\+|\+\+\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${a} to ${b}${op === '<' ? ' − 1' : ''}:`)
-      .replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (>=?) ([^;]+); (?:\2--|--\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${a} down to ${b}${op === '>' ? ' + 1' : ''}:`)
+      .replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (>=?) ([^;]+); (?:\2--|--\2)\):?/, (_, s, i, a, op, b) => `${s}repeat ${i} from ${b}${op === '>' ? ' + 1' : ''} to ${a}, backwards:`)
       .replace(/^(\s*)for (\w+) in range\((?:([^,()]+), ?)?([^,()]+)\):/, (_, s, i, a, b) => `${s}repeat ${i} from ${a || 0} to ${b} − 1:`);
     for (const [pattern, symbol] of SYMBOLS) t = t.replace(pattern, symbol);
     t = t.replace(/(\w+)\+\+/g, '$1 ← $1 + 1').replace(/(\w+)--/g, '$1 ← $1 − 1').replace(/^(\s*)([\w.[\]]+)\s*([+*/-])=\s*/, (_, s, x, op) => `${s}${x} ← ${x} ${op === '-' ? '−' : op} `);
@@ -147,8 +148,8 @@ export function tidy(source) {
     t = t.replace(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|TIMES|UNTIL|RETURN|THEN|DO|EACH|IN|FROM|AND|OR|NOT|TO|DOWNTO|DOWN|DIV|BREAK|CONTINUE)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
     t = t.replace(/^(\s*)([\w.[\]]+) = /, '$1$2 ← ');
     // the words of the programming languages
-    t = t.replace(/^(\s*)(?:repeat )?for (?:each |all )?(\w+) ?(?:←|=|from) ?(.+?) (down ?to|to) (.+)$/, (_, s, i, a, to, b) => `${s}repeat ${i} from ${a} ${to === 'to' ? 'to' : 'down to'} ${b}`)
-      .replace(/^(\s*)repeat with /, '$1repeat ').replace(/^(\s*)(?:repeat )?for (?:each |all )?/, '$1repeat each ').replace(/^(\s*)while\b/, '$1repeat while')
+    t = t.replace(/^(\s*)(?:repeat )?for (?:each |all )?(\w+) ?(?:←|=|from) ?(.+?) (down ?to|to) (.+)$/, (_, s, i, a, to, b) => (to === 'to' ? `${s}repeat ${i} from ${a} to ${b}` : `${s}repeat ${i} from ${b.replace(/:$/, '')} to ${a}, backwards`))
+      .replace(/^(\s*)repeat with /, '$1repeat ').replace(/^(\s*)repeat (\w+) from (.+?) down ?to ([^:]+):?$/, '$1repeat $2 from $4 to $3, backwards').replace(/^(\s*)(?:repeat )?for (?:each |all )?/, '$1repeat each ').replace(/^(\s*)while\b/, '$1repeat while')
       .replace(/^(\s*)(?:elif|elseif|elsif|else if)\b/i, '$1otherwise if').replace(/^(\s*)else\b/, '$1otherwise')
       .replace(/(^\s*|[:;]\s*)break$/, '$1stop').replace(/(^\s*|[:;]\s*)continue$/, '$1skip')
       .replace(/^(\s*)(?:exchange|swap) (\S+)(?: and | with |, ?)(\S+)$/, '$1$2 ↔ $3').replace(/^(\s*)swap\((\S+), ?(\S+)\)$/, '$1$2 ↔ $3');

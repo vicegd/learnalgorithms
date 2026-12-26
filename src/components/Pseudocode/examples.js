@@ -23,7 +23,7 @@ otherwise
   roll the die
 repeat i from 0 to n − 1             // both ends are included
   show a[i]
-repeat i from n − 1 down to 0        // backwards
+repeat i from 0 to n − 1, backwards  // from n − 1 to 0
   show a[i]
 repeat each v in the neighbors of u  // in any order, unless it is said
   visit v

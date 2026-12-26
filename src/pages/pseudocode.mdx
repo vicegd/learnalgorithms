@@ -46,7 +46,7 @@ Everything that is repeated begins with **`repeat`**. What comes after says how 
 
 <Pseudo of="loops" />
 
-If the first value is already beyond the last one, nothing is repeated. `while` looks at its condition before each time. `stop` ends the closest `repeat`, and `skip` goes on to its next time. With a comma and `backwards`, a group is gone through from the end: `repeat each x in a, backwards`.
+If the first value is already beyond the last one, nothing is repeated. `while` looks at its condition before each time. `stop` ends the closest `repeat`, and `skip` goes on to its next time. `backwards`, after a comma, begins at the end, with numbers and with groups: `repeat each x in a, backwards`. The smaller number always goes first. If `from 1 to 0` could also go backwards, an array with a single element would be out of its limits in many algorithms.
 
 **Why not `for`?** Stefik and Siebert asked 82 people who did not program to rate words for a loop, from 0 to 10. `repeat` was the first, with 6.9. `while` and `for` were the last two, with 2.4 and 2.1, and Python’s `for i in range` was the worst complete loop [\[1\]](#references). `for` looks easy only to those who already know it. AppleScript, designed to read like English, writes `repeat with i from 1 to 10` [\[16\]](#references). Llano also leaves out `with`, because nothing is lost without it.
 
@@ -119,11 +119,11 @@ This is the rule that takes the most practice. De Weerdt proposes a good test: t
 
 ### All the words
 
-There are 24, and nothing else is reserved.
+There are 23, and nothing else is reserved.
 
 | Words | What for |
 | :--- | :--- |
-| `repeat`, `times`, `from`, `to`, `down to`, `each`, `in`, `backwards`, `while` | repeat |
+| `repeat`, `times`, `from`, `to`, `each`, `in`, `backwards`, `while` | repeat |
 | `stop`, `skip` | end the `repeat`, or go on to its next time |
 | `if`, `otherwise` | decide |
 | `and`, `or`, `not`, `is` | ask |
@@ -148,7 +148,7 @@ Write an algorithm, or paste one from another notation, and see how much of it c
 | `a[i] ↔ a[j]` | with a temporary variable | `a[i], a[j] = a[j], a[i]` | `[a[i], a[j]] = [a[j], a[i]];` |
 | `repeat 3 times` | `for (int k = 0; k < 3; k++)` | `for _ in range(3):` | `for (let k = 0; k < 3; k++)` |
 | `repeat i from 0 to n − 1` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
-| `repeat i from n − 1 down to 0` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
+| `repeat i from 0 to n − 1, backwards` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
 | `repeat each x in a` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
 | `repeat while i < n` | `while (i < n)` | `while i < n:` | `while (i < n)` |
 | `otherwise if`, `otherwise` | `else if`, `else` | `elif`, `else` | `else if`, `else` |
@@ -176,7 +176,7 @@ In LaTeX, with the `listings` package. Type `<-`, `<->`, `<=`, `>=` and `!=`, an
 \usepackage{courier}   % a font with bold letters
 \usepackage{listings,xcolor}
 \lstdefinelanguage{llano}{
-  morekeywords={repeat,each,from,down,to,times,while,
+  morekeywords={repeat,each,from,to,times,while,
     if,otherwise,return,stop,skip,show,and,or,not,
     is,in,backwards,true,false,empty,remainder},
   morecomment=[l]{//}, sensitive=true}
