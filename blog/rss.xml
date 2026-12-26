@@ -23,7 +23,7 @@
 <li class=""><strong>Predict.</strong> The visualizer stops before the important steps and asks: which node leaves the queue, which number goes in the cell, which half of the array we keep, whether a branch is cut. It corrects you at once.</li>
 <li class=""><strong>Use your own data.</strong> Write the array, the words, the coins or the requests, or draw the graph. There are also examples chosen to make each algorithm suffer.</li>
 <li class=""><strong>Go back.</strong> Every step can be undone, and you can jump to the important moments: the next pass, the next rotation, the next cut.</li>
-<li class=""><strong>Read the code at the same time.</strong> The line that is running is marked in the pseudocode, next to the variables and the counters.</li>
+<li class=""><strong>Read the code at the same time.</strong> The line that is running is marked, next to the variables and the counters. Choose pseudocode, <strong>Java, Python or JavaScript</strong>: it is the same code as in the lesson.</li>
 <li class=""><strong>Share a step.</strong> The link that you copy keeps the algorithm, your data and the exact moment.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-is-new">What is new<a href="https://learnalgorithms.dev/blog/new-visualizer#what-is-new" class="hash-link" aria-label="Direct link to What is new" title="Direct link to What is new" translate="no">​</a></h2>
