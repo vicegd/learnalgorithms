@@ -4,11 +4,45 @@
         <title>learnalgorithms.dev</title>
         <link>https://learnalgorithms.dev/blog</link>
         <description>learnalgorithms.dev Blog</description>
-        <lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Sat, 26 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>Vicente García Díaz</copyright>
+        <item>
+            <title><![CDATA[A new visualizer, and a pseudocode for everyone]]></title>
+            <link>https://learnalgorithms.dev/blog/new-visualizer</link>
+            <guid>https://learnalgorithms.dev/blog/new-visualizer</guid>
+            <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[42 algorithms that you can stop, rewind, feed with your own data and try to predict. And the notation in which they are written, explained rule by rule and free for anyone to use.]]></description>
+            <content:encoded><![CDATA[<p>Watching an animation feels like understanding. Then you close it, take a sheet of paper, and cannot write the next step. The new <a class="" href="https://learnalgorithms.dev/visualizer">visualizer</a> is made for that moment: it shows <strong>42 algorithms of the course</strong>, and it can also stop and ask you what comes next.</p>
+<!-- -->
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="you-have-to-do-something">You have to do something<a href="https://learnalgorithms.dev/blog/new-visualizer#you-have-to-do-something" class="hash-link" aria-label="Direct link to You have to do something" title="Direct link to You have to do something" translate="no">​</a></h2>
+<p>In 2002, Hundhausen, Douglas and Stasko reviewed 24 experiments with animations of algorithms. Their main conclusion was that what students <strong>do</strong> with an animation matters more than what the animation shows (<a href="https://doi.org/10.1006/jvlc.2002.0237" target="_blank" rel="noopener noreferrer" class=""><em>A Meta-Study of Algorithm Visualization Effectiveness</em></a>). So there are several things to do:</p>
+<ul>
+<li class=""><strong>Predict.</strong> The visualizer stops before the important steps and asks: which node leaves the queue, which number goes in the cell, which half of the array we keep, whether a branch is cut. It corrects you at once.</li>
+<li class=""><strong>Use your own data.</strong> Write the array, the words, the coins or the requests, or draw the graph. There are also examples chosen to make each algorithm suffer.</li>
+<li class=""><strong>Go back.</strong> Every step can be undone, and you can jump to the important moments: the next pass, the next rotation, the next cut.</li>
+<li class=""><strong>Read the code at the same time.</strong> The line that is running is marked in the pseudocode, next to the variables and the counters.</li>
+<li class=""><strong>Share a step.</strong> The link that you copy keeps the algorithm, your data and the exact moment.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-is-new">What is new<a href="https://learnalgorithms.dev/blog/new-visualizer#what-is-new" class="hash-link" aria-label="Direct link to What is new" title="Direct link to What is new" translate="no">​</a></h2>
+<p>Until now there were 22. These 20 are new:</p>
+<ul>
+<li class=""><strong>Searching and arrays:</strong> <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=sequential">sequential</a> and <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=binary">binary search</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=pairs">two pointers</a>, the <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=window">sliding window</a>, the <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=subarray">maximum subarray</a> and <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=counting">counting sort</a>.</li>
+<li class=""><strong>Data structures:</strong> <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=hash">hash tables</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=bst">search trees</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=avl">AVL trees</a> and <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=sets">disjoint sets</a>.</li>
+<li class=""><strong>Recursion:</strong> the <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=calls">tree of calls</a>, the same <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=memo">with memory</a>, and the <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=hanoi">towers of Hanoi</a>.</li>
+<li class=""><strong>Techniques:</strong> <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=activities">activity selection</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=huffman">Huffman</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=bellman">Bellman-Ford</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=floyd">Floyd-Warshall</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=subsets">subset sum</a>, <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=alphabeta">minimax with alpha-beta</a> and <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=assignment">branch and bound</a>.</li>
+</ul>
+<p>Each one starts with the example of its lesson, so what you see is what you have just read, and each lesson has a link to its algorithm.</p>
+<p>If you only try one, take the <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=calls">tree of calls</a> with 7 steps, and then the same question <a class="" href="https://learnalgorithms.dev/visualizer?algorithm=memo">with memory</a>. The difference between the two is the main idea of dynamic programming.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="a-pseudocode-for-everyone">A pseudocode for everyone<a href="https://learnalgorithms.dev/blog/new-visualizer#a-pseudocode-for-everyone" class="hash-link" aria-label="Direct link to A pseudocode for everyone" title="Direct link to A pseudocode for everyone" translate="no">​</a></h2>
+<p>When we wrote the code of 42 algorithms, a question came up: which pseudocode is this? There is no standard one. Each book has its own, and few of them say why.</p>
+<p>So we have written ours down: <a class="" href="https://learnalgorithms.dev/pseudocode">a small notation</a>, with the reason for each rule, what Knuth, Cormen, Erickson and several official exams do, and what the experiments say about what is easier to read. There is a box that checks what you write, and a LaTeX definition for your documents. <strong>Anyone can use it</strong>, in classes, exams or papers.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="if-you-teach">If you teach<a href="https://learnalgorithms.dev/blog/new-visualizer#if-you-teach" class="hash-link" aria-label="Direct link to If you teach" title="Direct link to If you teach" translate="no">​</a></h2>
+<p>The visualizer works on a full screen and on a phone. Prepare the data at home, copy the link, and open it in class at the exact step that you want to discuss. And if you miss an algorithm, <a class="" href="https://learnalgorithms.dev/contact">tell me</a>.</p>]]></content:encoded>
+            <category>News</category>
+        </item>
         <item>
             <title><![CDATA[The course now starts from scratch]]></title>
             <link>https://learnalgorithms.dev/blog/starting-from-scratch</link>
