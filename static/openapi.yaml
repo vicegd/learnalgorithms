@@ -43,14 +43,11 @@ components:
         elapsed:
           type: integer
           minimum: 0
-          description: Time spent on page in milliseconds (submissions < 3000 ms are silently discarded).
-        website:
-          type: string
-          description: Trap for bots. People do not see this field, so it must be empty; a submission with anything in it is discarded.
+          description: Time spent on page in milliseconds.
         client:
           type: [string, 'null']
           format: uuid
-          description: Optional random UUID generated in browser localStorage to distinguish students behind a shared campus IP.
+          description: Random number that the browser creates the first time it votes, and keeps, to count one vote per lesson and day also behind a shared IP. Never stored on the server, and different from the sessionId of the usage events, so that votes cannot be linked to the pages visited.
     TelemetryEvent:
       type: object
       required: [sessionId, eventType, page]
@@ -141,7 +138,7 @@ paths:
         '200':
           description: Already voted for this page today
         '202':
-          description: Silently discarded (bot check)
+          description: Accepted
         '400':
           description: Validation error
           content:
@@ -386,11 +383,10 @@ paths:
                 overall: { type: integer, minimum: 1, maximum: 5 }
                 comment: { type: string, maxLength: 500, nullable: true }
                 elapsed: { type: number }
-                website: { type: string }
-                client: { type: string, format: uuid }
+                client: { type: string, format: uuid, description: The same random number as in /feedback. One response per browser and day. }
       responses:
         '201': { description: Survey response saved or updated }
-        '202': { description: Silently discarded by bot protection }
+        '202': { description: Accepted }
         '400': { description: Invalid ratings or comment }
         '403': { description: Origin not allowed, survey closed, or invalid course code }
 
@@ -409,10 +405,9 @@ paths:
                 question: { type: string, minLength: 1, maxLength: 2000 }
                 page: { type: string, nullable: true, example: /concepts/sorting/quicksort }
                 elapsed: { type: number }
-                website: { type: string }
       responses:
         '201': { description: 'Saved; returns {"status":"saved","ticket":"K7Q4-MXP2-D9RT"}' }
-        '202': { description: Silently discarded by bot protection }
+        '202': { description: Accepted }
         '400': { description: Invalid question or page }
         '403': { description: Origin not allowed }
 

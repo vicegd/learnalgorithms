@@ -49,19 +49,18 @@ const GROUPS = [
         summary: 'Submit anonymous lesson feedback',
         auth: 'Origin: learnalgorithms.dev',
         details:
-          'Stores a helpful/not-helpful vote with an optional comment (max 500 chars). Protected against bots with a minimum time on page (1 s) and a trap: website is a field that people do not see, so it must be empty, and anything written in it reveals a bot. client is a random number kept by the browser. There is one row per page, client, and day (same-day vote/comment updates allowed).',
+          'Stores a helpful/not-helpful vote with an optional comment (max 500 chars). client is a random number that the browser creates the first time it votes, and keeps: it only serves to count one vote per lesson and day (a second one updates the first). It is never stored on the server, and it is not the sessionId of the usage events, so that votes cannot be linked to the pages visited.',
         payload: `{
   "page": "/concepts/sorting/quicksort",
   "helpful": true,
   "comment": "The partition trace made it click!",
   "elapsed": 12000,
-  "website": "",
   "client": "11111111-1111-4111-8111-111111111111"
 }`,
         responses: [
           '201 Created — stored',
           '200 OK — already voted today',
-          '202 Accepted — bot check',
+          '202 Accepted',
           '400 Bad Request',
           '403 Forbidden',
           '429 Too Many Requests',
@@ -73,7 +72,7 @@ const GROUPS = [
         summary: 'Record anonymous student/usage telemetry events',
         auth: 'Origin: learnalgorithms.dev',
         details:
-          'Accepts a single event or a batch (max 20 events, 4 KB body). sessionId is a random number that the browser chooses for each tab, and forgets when the tab is closed: it groups the events of a tab. Visitors are counted with another key, which the server computes from the IP and the browser, and which changes every day; the IP is not stored. Allowed eventType values: page_view, page_leave, lesson_complete, lesson_uncomplete, cheat_sheet_filter, cheat_sheet_compare, visualizer_interact, search, details_open, resource_click, web_vitals.',
+          'Accepts a single event or a batch (max 20 events, 4 KB body). sessionId is a random number that the browser chooses for each tab, and forgets when the tab is closed: it only groups the events of a tab. Visitors are counted with another key, which the server computes from the IP and the browser, and which changes every day; the IP is not stored. Allowed eventType values: page_view, page_leave, lesson_complete, lesson_uncomplete, cheat_sheet_filter, cheat_sheet_compare, visualizer_interact, search, details_open, resource_click, web_vitals.',
         payload: `{
   "events": [
     {
@@ -93,18 +92,18 @@ const GROUPS = [
         summary: 'Submit anonymous course satisfaction survey (1–5)',
         auth: 'Origin: learnalgorithms.dev',
         details:
-          'Requires the shared course code given in class (403 if it is wrong or the survey is closed). Records four 1–5 ratings (clarity, usefulness, tools, overall) plus an optional comment. One updatable row per client and day; no personal data or IPs stored.',
+          'Requires the shared course code given in class (403 if it is wrong or the survey is closed). Records four 1–5 ratings (clarity, usefulness, tools, overall) plus an optional comment. client works as in /feedback: one response per browser and day, and a second one updates the first. No personal data or IPs stored.',
         payload: `{
   "code": "COURSE-CODE",
   "clarity": 5,
   "usefulness": 5,
   "tools": 4,
   "overall": 5,
-  "comment": "The Cheat Sheet and Knowledge Graph are super useful.",
+  "comment": "The Cheat Sheet and Dependency Map are super useful.",
   "elapsed": 8000,
-  "website": ""
+  "client": "11111111-1111-4111-8111-111111111111"
 }`,
-        responses: ['201 Created — {"status":"saved"}', '202 Accepted — bot check', '400 Bad Request', '403 Forbidden'],
+        responses: ['201 Created — {"status":"saved"}', '202 Accepted', '400 Bad Request', '403 Forbidden'],
       },
       {
         method: 'POST',
@@ -156,10 +155,9 @@ const GROUPS = [
         payload: `{
   "page": "/concepts/sorting/quicksort",
   "question": "Why is the pivot swapped at the end of the partition?",
-  "elapsed": 8000,
-  "website": ""
+  "elapsed": 8000
 }`,
-        responses: ['201 Created — {"status":"saved","ticket":"K7Q4-MXP2-D9RT"}', '202 Accepted — bot check', '400 Bad Request', '403 Forbidden'],
+        responses: ['201 Created — {"status":"saved","ticket":"K7Q4-MXP2-D9RT"}', '202 Accepted', '400 Bad Request', '403 Forbidden'],
       },
       {
         method: 'POST',
