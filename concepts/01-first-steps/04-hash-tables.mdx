@@ -148,6 +148,8 @@ class IntSet {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="hash" name="Hash table">The elements go to their lists, and the table grows.</VisualizerLink>
+
 The method `grow` is what keeps the table fast. If the elements were ten times more than the positions, each list would have about ten elements, and the searches would become slower and slower. When the table fills up, we move everything to a larger one, as with dynamic arrays, so the lists stay short and the average cost is **constant**. The number of elements divided by the number of positions is called the **load factor**; here it never goes above 1, and Java's `HashMap` grows when it reaches 0.75.
 
 <details>

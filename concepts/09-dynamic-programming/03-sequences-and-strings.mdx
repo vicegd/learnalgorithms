@@ -153,9 +153,7 @@ $$
 
 If the last characters match, they are part of the LCS; otherwise, one of them is not, and we keep the best of discarding either one. The table has $(|a| + 1) \times (|b| + 1)$ cells: $O(|a| \cdot |b|)$. The `diff` tool that compares versions of a file is based on this idea, applied to lines instead of characters.
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=lcs) fills the table of these two words, or of yours, and recovers the letters.
-:::
+<VisualizerLink algorithm="lcs" name="Common subsequence">The table of these two words, or of yours, and how the letters are recovered.</VisualizerLink>
 
 <ProofLink to="/concepts/dynamic-programming/proofs#the-lcs-recurrence-is-correct" title="The LCS recurrence is correct" />
 
@@ -183,9 +181,7 @@ with $D(i, 0) = i$ and $D(0, j) = j$. The complete table for `KITTEN` (rows) and
 | E | 5 | 5 | 4 | 3 | 2 | 2 | 3 | 4 |
 | N | 6 | 6 | 5 | 4 | 3 | 3 | 2 | **3** |
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=edit) fills this table step by step, and finds the three changes. Try it with your own words.
-:::
+<VisualizerLink algorithm="edit" name="Edit distance">This table, and the three changes. Try it with your own words.</VisualizerLink>
 
 <ProofLink to="/concepts/dynamic-programming/proofs#the-edit-distance-recurrence-is-correct" title="The edit distance recurrence is correct" />
 

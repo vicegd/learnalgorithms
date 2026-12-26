@@ -1,0 +1,177 @@
+---
+title: Pseudocode
+description: A small, reasoned notation to write algorithms for people. Each rule with its reason, what the best-known books and exams do, and a box that checks yours. Free for anyone to use.
+---
+
+import {Checker, Pseudo} from '@site/src/components/Pseudocode';
+
+# A pseudocode that anyone can read
+
+There is no standard pseudocode. Each book and each exam has its own, and most of them never say why. This page defines the one of this site, small enough to learn in five minutes, and gives the reason for each rule. The [visualizer](/visualizer) uses it in all its algorithms.
+
+**You can use it in your classes, exams, books and papers**, without asking. This is version 1.0, of December 2026.
+
+<Pseudo of="sort" />
+
+## Five principles
+
+1. **For people.** A program has to convince a compiler. Pseudocode has to convince a reader, so what the reader already knows is left out.
+2. **One symbol, one meaning.** If `=` compares, it does not assign.
+3. **As little as possible.** No symbol is there only to help a machine: no braces, no `then`, no `end if`, no types.
+4. **Close to every language, equal to none.** Anyone who has programmed in Java, Python or JavaScript should read it at first sight, and translate it line by line.
+5. **Words, when words are clearer.** `exchange a[i] and a[j]` says more than three assignments.
+
+## The rules
+
+### Assign and compare
+
+<Pseudo of="assign" />
+
+**Why the arrow?** Stefik and Siebert asked people who had never programmed which symbols were the most natural. `=` won for assigning… and also for comparing [\[1\]](#references). It cannot do both, and in `x = x + 1` it says something false. So it keeps the meaning that it has had in mathematics for centuries, and the arrow shows in which direction the value goes. Knuth [\[2\]](#references), Erickson [\[3\]](#references), Cambridge [\[4\]](#references), AQA [\[5\]](#references) and the AP exams [\[6\]](#references) also write `←`.
+
+### Blocks
+
+A colon opens a block, and the indentation, of **two spaces**, says what is inside. Nothing closes it. If the block is one short instruction, it may go on the same line.
+
+<Pseudo of="blocks" />
+
+**Why?** The indentation is what readers look at, so a second mark for the same thing can only contradict it. In a classic experiment, readers understood programs best with 2 to 4 spaces [\[7\]](#references). A replication in 2019 found no effect [\[8\]](#references), and an experiment of 2023 with Java found a large one: without indentation, readers needed more than twice as long [\[9\]](#references).
+
+### Repeat
+
+<Pseudo of="repeat" />
+
+If the first value is already beyond the last one, the loop does nothing. `stop` leaves the closest loop, and `skip` goes on to its next element.
+
+**Why `repeat k times`?** In the same study, `repeat` was the clearest word for a loop, and `for` the worst one of all [\[1\]](#references). We keep `for` because every language and every book uses it, and `repeat` where there is a choice.
+
+### Functions
+
+<Pseudo of="functions" />
+
+- `return` finishes the function, and may give several values: `return low, high`.
+- Numbers are passed by value. A function that receives an array, a list or a node works on **that one**, not on a copy.
+- Variables belong to the function where they appear.
+- Parentheses call, and square brackets look something up: `distance(v)` is work, and `distance[v]` is a value that is already there.
+
+### Arrays and structures
+
+- The first position is **0**. An array `a` of `n` elements goes from `a[0]` to `a[n − 1]`, and a table is `T[i][j]`.
+- `a[i..j]` is the part between `i` and `j`, both included. It is empty if `i > j`.
+- `[]` is an empty list, and `node.left` is a field of a node.
+- `∞` is larger than any number, and `empty` means that there is nothing.
+
+**Why from 0?** Dijkstra gave the classic argument: the index of an element is then the number of elements before it [\[10\]](#references). There is also a practical reason. Java, Python and JavaScript start at 0, and going from one origin to the other is an excellent way of making a mistake by one. Cormen and many other books start at 1, which is more natural when counting. Whatever you choose, say it.
+
+### Operations
+
+- `+ − · /` are those of mathematics, so `7 / 2` is 3.5. To round down, `⌊7 / 2⌋` is 3, and to round up, `⌈7 / 2⌉` is 4. `7 mod 2` is the remainder, 1.
+- `and`, `or` and `not` are words. They are evaluated from left to right, and only as far as necessary: in `j ≥ 0 and a[j] > key`, `a[j]` is not looked at when `j` is −1.
+- `max(a, b)`, `min(a, b)` and `|x|`, as usual.
+
+**Why say how to round?** In Java, `7 / 2` is 3, and in Python and JavaScript, 3.5. Without the mark, the same line would be two algorithms.
+
+### Names and comments
+
+- Whole words, such as `total` or `freeFrom`, and one letter for the usual ones: `i`, `j`, `n`, `u`, `v`.
+- Keywords, in small letters. Capitals make them the loudest thing on the page, and they are the least important.
+- `//` begins a comment. It says **why**, because the line already says what.
+- One instruction per line. Two very short ones that belong together may share it: `low ← 0;  high ← n − 1`.
+
+### Sentences
+
+An instruction can be a sentence, on two conditions:
+
+1. **Everybody would program the same**, or it does not matter how. `sort the edges by weight` is fine. `process the node` is not.
+2. **It does not hide the cost.** If the analysis depends on that step, write how it is done, or say how much it costs.
+
+<Pseudo of="sentences" />
+
+This is the rule that takes the most practice. De Weerdt proposes a good test: translate it to a real language without thinking. If you have to think, a detail is missing, and if it is as long as the program, there are too many [\[11\]](#references).
+
+## Check yours
+
+Write an algorithm, or paste one. It looks at the notation, not at whether the algorithm is right.
+
+<Checker />
+
+## In three languages
+
+| Pseudocode | Java | Python | JavaScript |
+| :--- | :--- | :--- | :--- |
+| `x ← 5` | `int x = 5;` | `x = 5` | `let x = 5;` |
+| `x = y`, `x ≠ y` | `x == y`, `x != y` | `x == y`, `x != y` | `x === y`, `x !== y` |
+| `⌊a / b⌋`, positive | `a / b` | `a // b` | `Math.floor(a / b)` |
+| `a mod b`, positive | `a % b` | `a % b` | `a % b` |
+| `exchange a[i] and a[j]` | with a temporary variable | `a[i], a[j] = a[j], a[i]` | `[a[i], a[j]] = [a[j], a[i]];` |
+| `for i ← 0 to n − 1:` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
+| `for i ← n − 1 down to 0:` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
+| `for each x in a:` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
+| `p and not q` | `p && !q` | `p and not q` | `p && !q` |
+| `stop`, `skip` | `break`, `continue` | `break`, `continue` | `break`, `continue` |
+
+## What the others do
+
+None of them is wrong, and each one answers to its own readers. This notation takes the arrow of Knuth, the indentation of Cormen, and the arrays from 0 of AQA and the IB.
+
+| | Assign | Compare | End of a block | First position | Keywords |
+| :--- | :---: | :---: | :--- | :---: | :--- |
+| **This one** | `←` | `=` | indentation | 0 | small letters |
+| Cormen et al., 3rd and 4th ed. [\[12\]](#references) | `=` | `==` | indentation | 1, usually | small letters, bold |
+| Knuth [\[2\]](#references) | `←` | `=` | numbered steps, in prose | 1, usually | none |
+| Erickson [\[3\]](#references) | `←` | `=` | indentation | 1 or 0, stated | small letters |
+| Cambridge International [\[4\]](#references) | `←` | `=` | `ENDIF`, `NEXT i`… | stated, usually 1 | capitals |
+| AQA [\[5\]](#references) | `←` | `=` | `ENDIF`, `ENDFOR`… | 0 | capitals |
+| AP Computer Science Principles [\[6\]](#references) | `←` | `=` | braces | 1 | capitals |
+| International Baccalaureate, 2012 [\[13\]](#references) | `=` | `=` | `end if`, `end loop` | 0 | small letters |
+
+If you are going to take one of those exams, learn its notation: your examiner knows that one.
+
+**Does it work without knowing the language?** Tew and Guzdial wrote an exam in pseudocode for students who had learned with Java, Python or MATLAB, and found that it was a suitable way of not depending on a language [\[14\]](#references). Zobel’s advice for papers goes further: pseudocode is not enough on its own, and needs an explanation next to it [\[15\]](#references).
+
+## Use it in your documents
+
+In LaTeX, with the `listings` package. Type `<-`, `<=`, `>=` and `!=`, and the symbols appear by themselves. Any other goes between dollar signs, such as `$\lfloor$`.
+
+```latex
+\usepackage[T1]{fontenc}
+\usepackage{courier}   % a font with bold letters
+\usepackage{listings}
+\lstdefinelanguage{pseudocode}{
+  morekeywords={for,each,down,to,while,repeat,until,if,else,
+    return,stop,skip,and,or,not,mod,true,false},
+  morecomment=[l]{//}, sensitive=true}
+\lstset{language=pseudocode, basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries, columns=fullflexible, keepspaces=true,
+  mathescape=true,
+  literate={<-}{{$\leftarrow$}}2 {<=}{{$\leq$}}1
+           {>=}{{$\geq$}}1 {!=}{{$\neq$}}1 {infinity}{{$\infty$}}1}
+```
+
+```latex
+\begin{lstlisting}
+gcd(a, b):
+  if b = 0: return a
+  return gcd(b, a mod b)
+\end{lstlisting}
+```
+
+To say where it comes from: *Pseudocode of learnalgorithms.dev, version 1.0, `https://learnalgorithms.dev/pseudocode`*. If you change a rule, say which one: your readers will thank you.
+
+## References
+
+1. Stefik, A., and Siebert, S. (2013). An empirical investigation into programming language syntax. *ACM Transactions on Computing Education*, 13(4). [doi.org/10.1145/2534973](https://doi.org/10.1145/2534973)
+2. Knuth, D. E. (1997). *The Art of Computer Programming, volume 1: Fundamental Algorithms*, 3rd ed. Addison-Wesley.
+3. Erickson, J. (2019). *Algorithms*. [jeffe.cs.illinois.edu/teaching/algorithms](https://jeffe.cs.illinois.edu/teaching/algorithms/)
+4. Cambridge International. *AS & A Level Computer Science 9618: Pseudocode Guide for Teachers*, for exams in 2026. [PDF](https://www.cambridgeinternational.org/Images/697401-2026-syllabus-legacy-notice.pdf)
+5. AQA (2024). *GCSE Computer Science 8525. Notes and guidance: Pseudo-code*. [PDF](https://filestore.aqa.org.uk/resources/computing/AQA-8525-NG-PC.PDF)
+6. College Board (2020). *AP Computer Science Principles Exam Reference Sheet*.
+7. Miara, R. J., Musselman, J. A., Navarro, J. A., and Shneiderman, B. (1983). Program indentation and comprehensibility. *Communications of the ACM*, 26(11), 861–867. [doi.org/10.1145/182.358437](https://doi.org/10.1145/182.358437)
+8. Bauer, J., et al. (2019). Indentation: simply a matter of style or support for program comprehension? [PDF](https://www.infosun.fim.uni-passau.de/publications/docs/Bauer19.pdf)
+9. Morzeck, J., Hanenberg, S., Werger, O., and Gruhn, V. (2023). Indentation in source code: a randomized control trial on the readability of control flows in Java code with large effects. *Proceedings of ICSOFT 2023*, 117–128. [doi.org/10.5220/0012087500003538](https://doi.org/10.5220/0012087500003538)
+10. Dijkstra, E. W. (1982). *Why numbering should start at zero* (EWD 831). [Transcription](https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html)
+11. De Weerdt, M. (2019). *What is pseudocode?* Delft University of Technology. [doi.org/10.4233/uuid:8af9f012-24ff-4cb0-95a3-f740ed52d047](https://doi.org/10.4233/uuid:8af9f012-24ff-4cb0-95a3-f740ed52d047)
+12. Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. (2022). *Introduction to Algorithms*, 4th ed. MIT Press.
+13. International Baccalaureate (2012). *Approved notation for developing pseudocode*.
+14. Tew, A. E., and Guzdial, M. (2011). The FCS1: a language independent assessment of CS1 knowledge. *Proceedings of SIGCSE 2011*. [doi.org/10.1145/1953163.1953200](https://doi.org/10.1145/1953163.1953200)
+15. Zobel, J. (2014). Algorithms. In *Writing for Computer Science*, 3rd ed. Springer. [doi.org/10.1007/978-1-4471-6639-9_10](https://doi.org/10.1007/978-1-4471-6639-9_10)

@@ -70,9 +70,7 @@ We always add in a **leaf**. If there is space, that is all. And if the node was
 
 The parent has now one more key, so it may be full too, and split in its turn. In the worst case the splits reach the root, and a new root is born above it. All the leaves go one level down **at the same time**, and that is why they are always at the same depth. An ordinary tree grows from the leaves and has to be repaired; a B-tree grows from the root and never loses its balance.
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=btree) adds keys one by one, and shows each split.
-:::
+<VisualizerLink algorithm="btree" name="B-tree">Keys that arrive one by one, and each split.</VisualizerLink>
 
 <CodeTabs id="b-tree">
 

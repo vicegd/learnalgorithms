@@ -1,0 +1,44 @@
+---
+slug: new-visualizer
+title: A new visualizer, and a pseudocode for everyone
+description: "42 algorithms that you can stop, rewind, feed with your own data and try to predict. And the notation in which they are written, explained rule by rule and free for anyone to use."
+authors: [vicente]
+tags: [news]
+---
+
+Watching an animation feels like understanding. Then you close it, take a sheet of paper, and cannot write the next step. The new [visualizer](/visualizer) is made for that moment: it shows **42 algorithms of the course**, and it can also stop and ask you what comes next.
+
+{/* truncate */}
+
+## You have to do something
+
+In 2002, Hundhausen, Douglas and Stasko reviewed 24 experiments with animations of algorithms. Their main conclusion was that what students **do** with an animation matters more than what the animation shows ([*A Meta-Study of Algorithm Visualization Effectiveness*](https://doi.org/10.1006/jvlc.2002.0237)). So there are several things to do:
+
+- **Predict.** The visualizer stops before the important steps and asks: which node leaves the queue, which number goes in the cell, which half of the array we keep, whether a branch is cut. It corrects you at once.
+- **Use your own data.** Write the array, the words, the coins or the requests, or draw the graph. There are also examples chosen to make each algorithm suffer.
+- **Go back.** Every step can be undone, and you can jump to the important moments: the next pass, the next rotation, the next cut.
+- **Read the code at the same time.** The line that is running is marked in the pseudocode, next to the variables and the counters.
+- **Share a step.** The link that you copy keeps the algorithm, your data and the exact moment.
+
+## What is new
+
+Until now there were 22. These 20 are new:
+
+- **Searching and arrays:** [sequential](/visualizer?algorithm=sequential) and [binary search](/visualizer?algorithm=binary), [two pointers](/visualizer?algorithm=pairs), the [sliding window](/visualizer?algorithm=window), the [maximum subarray](/visualizer?algorithm=subarray) and [counting sort](/visualizer?algorithm=counting).
+- **Data structures:** [hash tables](/visualizer?algorithm=hash), [search trees](/visualizer?algorithm=bst), [AVL trees](/visualizer?algorithm=avl) and [disjoint sets](/visualizer?algorithm=sets).
+- **Recursion:** the [tree of calls](/visualizer?algorithm=calls), the same [with memory](/visualizer?algorithm=memo), and the [towers of Hanoi](/visualizer?algorithm=hanoi).
+- **Techniques:** [activity selection](/visualizer?algorithm=activities), [Huffman](/visualizer?algorithm=huffman), [Bellman-Ford](/visualizer?algorithm=bellman), [Floyd-Warshall](/visualizer?algorithm=floyd), [subset sum](/visualizer?algorithm=subsets), [minimax with alpha-beta](/visualizer?algorithm=alphabeta) and [branch and bound](/visualizer?algorithm=assignment).
+
+Each one starts with the example of its lesson, so what you see is what you have just read, and each lesson has a link to its algorithm.
+
+If you only try one, take the [tree of calls](/visualizer?algorithm=calls) with 7 steps, and then the same question [with memory](/visualizer?algorithm=memo). The difference between the two is the main idea of dynamic programming.
+
+## A pseudocode for everyone
+
+When we wrote the code of 42 algorithms, a question came up: which pseudocode is this? There is no standard one. Each book has its own, and few of them say why.
+
+So we have written ours down: [a small notation](/pseudocode), with the reason for each rule, what Knuth, Cormen, Erickson and several official exams do, and what the experiments say about what is easier to read. There is a box that checks what you write, and a LaTeX definition for your documents. **Anyone can use it**, in classes, exams or papers.
+
+## If you teach
+
+The visualizer works on a full screen and on a phone. Prepare the data at home, copy the link, and open it in class at the exact step that you want to discuss. And if you miss an algorithm, [tell me](/contact).

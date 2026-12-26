@@ -30,6 +30,14 @@ export const GRAPHS = {
     directed: false, nodes: [N(1, 260, 35), N(2, 80, 130), N(3, 260, 150), N(4, 440, 130), N(5, 145, 265), N(6, 375, 265)],
     edges: [[0, 1, 6], [0, 2, 1], [0, 3, 5], [1, 2, 5], [1, 4, 3], [2, 3, 5], [2, 4, 6], [2, 5, 4], [3, 5, 2], [4, 5, 6]],
   },
+  negative: { // the edges are in the order in which Bellman-Ford looks at them
+    directed: true, nodes: [N('A', 50, 150), N('B', 185, 55), N('C', 185, 245), N('D', 330, 100), N('E', 470, 185)],
+    edges: [[3, 4, 1], [1, 3, 2], [2, 1, -3], [0, 1, 4], [0, 2, 5]],
+  },
+  pairs: {
+    directed: true, nodes: [N('A', 80, 45), N('B', 440, 45), N('C', 260, 125), N('D', 260, 265)],
+    edges: [[0, 1, 6], [0, 2, 2], [1, 3, 2], [2, 1, 1], [2, 3, 7], [3, 0, 4]],
+  },
 };
 
 // Positions and possible edges of the random graphs: no edge crosses another, and all of them go to the right.
@@ -45,16 +53,20 @@ const shuffled = (list, random) => {
 };
 
 /** Another graph of 8 nodes, connected (and, if directed, with every node reachable from A). */
-export function randomGraph({directed = false, weighted = false, cycles = false} = {}, random = Math.random) {
-  const n = MESH.at.length;
+export function randomGraph({directed = false, weighted = false, cycles = false, negative = false, size = MESH.at.length} = {}, random = Math.random) {
+  const n = size; const mesh = MESH.edges.filter(([, v]) => v < n);
   const chosen = new Set();
-  for (let v = 1; v < n; v += 1) { const into = MESH.edges.filter((e) => e[1] === v); chosen.add(into[Math.floor(random() * into.length)]); }
-  for (const e of shuffled(MESH.edges, random)) { if (chosen.size >= 11) break; chosen.add(e); }
+  for (let v = 1; v < n; v += 1) { const into = mesh.filter((e) => e[1] === v); chosen.add(into[Math.floor(random() * into.length)]); }
+  for (const e of shuffled(mesh, random)) { if (chosen.size >= 11) break; chosen.add(e); }
   const weights = shuffled(Array.from({length: 14}, (_, i) => i + 1), random);
   return {
     directed,
-    nodes: MESH.at.map(([x, y], i) => N('ABCDEFGH'[i], x, y)),
-    edges: MESH.edges.filter((e) => chosen.has(e)).map(([u, v], i) => (weighted ? [u, v, weights[i]] : cycles && random() < 0.45 ? [v, u] : [u, v])),
+    nodes: MESH.at.slice(0, n).map(([x, y], i) => N('ABCDEFGH'[i], x, y)),
+    // they go to the right, so a negative weight cannot make a negative cycle
+    edges: mesh.filter((e) => chosen.has(e)).map(([u, v], i) => {
+      const w = weighted ? [negative && random() < 0.3 ? -Math.ceil(weights[i] / 4) : weights[i]] : [];
+      return cycles && random() < 0.45 ? [v, u, ...w] : [u, v, ...w];
+    }),
   };
 }
 
@@ -217,7 +229,6 @@ export function components(g) {
 export function dijkstra(g, start) {
   const r = new Recorder(g); const adj = neighbors(g);
   const d = g.nodes.map(() => Infinity); const via = g.nodes.map(() => -1); const done = [];
-  const show = (x) => (x === Infinity ? '∞' : String(x));
   const lists = () => [
     {name: 'Provisional distances', items: d.map((x, v) => ({t: `${r.name(v)} ${show(x)}`, s: 'wait', v})).filter((x) => !done.includes(x.v) && d[x.v] < Infinity)},
     {name: 'Final distances', items: done.map((v) => ({t: `${r.name(v)} ${d[v]}`, s: 'done'}))},
@@ -247,6 +258,67 @@ export function dijkstra(g, start) {
   }
   const away = d.map((x, v) => (x === Infinity ? r.name(v) : null)).filter((x) => x !== null);
   r.frame(`All the distances are final${away.length ? `, and there is no path to ${away.join(', ')}` : ''}. The marked edges form the shortest paths from ${r.name(start)}.`, lists(), {result: d.map(show).join(' ')});
+  return r.frames;
+}
+
+const signed = (w) => (w < 0 ? `(${w})` : String(w)); // the page writes the minus sign
+const show = (x) => (x === Infinity ? '∞' : String(x));
+
+export function bellmanFord(g, start) {
+  const r = new Recorder(g); const n = g.nodes.length;
+  const d = g.nodes.map(() => Infinity); const via = g.nodes.map(() => -1); let round = 0;
+  const lists = (e) => [{name: round ? `Round ${round}: the edges, in order` : 'The edges, in order', items: g.edges.map(([u, v, w], i) => ({t: `${r.name(u)}→${r.name(v)} (${w})`, s: i < e ? 'done' : i === e ? 'wait' : ''}))}];
+  const note = () => { d.forEach((x, v) => { r.notes[v] = show(x); r.nodes[v] = x < Infinity ? 'wait' : ''; }); r.edges = g.edges.map((_, i) => (via.includes(i) ? 'tree' : '')); };
+  d[start] = 0; note();
+  r.frame(`The distance of ${r.name(start)} is 0, and the others are infinite. There are ${n} nodes, so at most ${n - 1} rounds can improve something.`, lists(-1), {line: 'init'});
+  for (round = 1; round <= n; round += 1) {
+    let changed = 0;
+    g.edges.forEach(([u, v, w], e) => {
+      if (d[u] === Infinity) { r.frame(`${r.name(u)}→${r.name(v)}: we do not know how to reach ${r.name(u)} yet.`, lists(e), {line: 'no', round: e === 0, edge: {[e]: 'look'}}); return; }
+      const now = d[u] + w; const before = d[v]; const better = now < before; const sum = `${d[u]} + ${signed(w)} = ${now}`;
+      const ask = {q: `${r.name(u)}→${r.name(v)}: ${r.name(v)} is at ${show(before)}, and through ${r.name(u)} it would be at ${sum}. Does it improve?`, options: ['Yes', 'No'], answer: better ? 'Yes' : 'No'};
+      if (better) { d[v] = now; via[v] = e; changed += 1; note(); }
+      r.frame(better ? `${r.name(u)}→${r.name(v)}: ${sum}, ${before === Infinity ? 'the first path that we find' : `better than ${before}`}.` : `${r.name(u)}→${r.name(v)}: ${sum}, not better than ${before}.`, lists(e), {line: better ? 'yes' : 'no', round: e === 0, ask, node: better ? {[v]: 'now'} : {}, edge: better ? {} : {[e]: 'look'}});
+    });
+    if (!changed) {
+      r.nodes = d.map((x) => (x < Infinity ? 'done' : ''));
+      const away = d.map((x, v) => (x === Infinity ? r.name(v) : null)).filter((x) => x !== null);
+      r.frame(`Nothing has changed in round ${round}: the distances are final.${away.length ? ` There is no path to ${away.join(', ')}.` : ''}`, lists(g.edges.length), {line: 'stop', result: d.map(show).join(' ')});
+      return r.frames;
+    }
+  }
+  round = n;
+  r.frame(`Round ${n} has still improved something. A shortest path has at most ${n - 1} edges, so there is a negative cycle: each time around it, the path is shorter.`, lists(g.edges.length), {line: 'cycle', result: null});
+  return r.frames;
+}
+
+/** Its frames also have `grid`: the matrix of distances. */
+export function floydWarshall(g) {
+  const r = new Recorder(g); const n = g.nodes.length;
+  const d = Array.from({length: n}, (_, i) => Array.from({length: n}, (__, j) => (i === j ? 0 : Infinity)));
+  const next = d.map((row) => row.map(() => -1)); // the edge with which the path starts
+  g.edges.forEach(([u, v, w], e) => { d[u][v] = w; next[u][v] = e; });
+  const path = (i, j) => { const out = []; let u = i; while (u !== j && next[u][j] !== -1 && out.length < n) { out.push(next[u][j]); u = g.edges[next[u][j]][1]; } return out; };
+  const frame = (text, k, i, j, state, rest = {}) => r.frame(text, [], {
+    vars: k === null ? {} : {k: r.name(k), ...(i === null ? {} : {i: r.name(i), j: r.name(j)})},
+    grid: d.map((row, x) => row.map((v, y) => ({t: show(v), s: x === i && y === j ? state : i !== null && ((x === i && y === k) || (x === k && y === j)) ? 'compare' : i === null && k !== null && (x === k || y === k) ? 'compare' : ''}))), ...rest,
+  });
+  frame('The matrix has the edges, 0 in the diagonal, and ∞ if there is no edge.', null, null, null, '', {line: 'init'});
+  for (let k = 0; k < n; k += 1) {
+    frame(`Now ${r.name(k)} is allowed in the middle. Its row and its column say how to reach it, and where to go from it.`, k, null, null, '', {line: 'k', round: true, node: {[k]: 'now'}});
+    for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) {
+      if (i === k || j === k || i === j || d[i][k] === Infinity || d[k][j] === Infinity) continue;
+      const sum = d[i][k] + d[k][j]; const before = d[i][j]; const better = sum < before;
+      const said = `From ${r.name(i)} to ${r.name(j)} through ${r.name(k)}: ${d[i][k]} + ${d[k][j]} = ${sum}`;
+      if (better) { d[i][j] = sum; next[i][j] = next[i][k]; }
+      const through = [...path(i, k), ...path(k, j)];
+      frame(`${said}, ${better ? before === Infinity ? 'the first path that we find' : `better than ${before}` : `not better than ${before}`}.`, k, i, j, better ? 'sorted' : 'wrong', {
+        line: better ? 'yes' : 'no', node: {[i]: 'wait', [j]: 'wait', [k]: 'now'}, edge: Object.fromEntries(through.map((e) => [e, better ? 'tree' : 'look'])),
+        ask: {q: `From ${r.name(i)} to ${r.name(j)}: we had ${show(before)}. Through ${r.name(k)}, ${d[i][k]} + ${d[k][j]}. Which number is left in the cell?`, number: d[i][j]},
+      });
+    }
+  }
+  frame('All the nodes have been allowed: these are the distances between every pair of nodes.', null, null, null, '', {line: 'end', result: d.map((row) => row.map(show).join(' '))});
   return r.frames;
 }
 
@@ -301,4 +373,6 @@ export const GRAPH_ALGORITHMS = {
   dijkstra: {name: 'Dijkstra', idea: 'Shortest paths: choose the closest node, and improve its neighbors through it.', lesson: '/concepts/greedy-algorithms/shortest-paths', graph: 'paths', directed: true, weighted: true, start: true, run: dijkstra},
   prim: {name: 'Prim', idea: 'Minimum spanning tree: a single tree grows with the cheapest edge that leaves it.', lesson: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#prims-algorithm', graph: 'tree', weighted: true, start: true, run: prim},
   kruskal: {name: 'Kruskal', idea: 'Minimum spanning tree: takes the edges from the cheapest one, except those that close a cycle.', lesson: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#kruskals-algorithm', graph: 'tree', weighted: true, run: kruskal},
+  bellman: {name: 'Bellman-Ford', idea: 'Shortest paths, also with negative weights: looks at every edge, round after round, until nothing improves.', lesson: '/concepts/dynamic-programming/shortest-paths#bellman-ford-with-at-most-k-edges', graph: 'negative', directed: true, weighted: true, negative: true, start: true, run: bellmanFord},
+  floyd: {name: 'Floyd-Warshall', idea: 'The distances between all the pairs of nodes: allows one more node in the middle each time.', lesson: '/concepts/dynamic-programming/shortest-paths#floyd-warshall-all-the-pairs', graph: 'pairs', directed: true, weighted: true, cycles: true, size: 5, run: floydWarshall},
 };

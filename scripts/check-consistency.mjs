@@ -224,6 +224,18 @@ for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) {
 for (const m of overview.matchAll(/^### (.*)\n\n1\. /gm)) fail(`Course overview: the chapter "${m[1]}" has no explanation.`);
 for (const m of overview.matchAll(/^\d+\. \[([^\]]+)\]\([^)]*\)$/gm)) fail(`Course overview: "${m[1]}" has no explanation.`);
 
+// Visualizer: every algorithm has a link in its lesson, and every link goes to one of them. The texts say how many there are.
+const linked = new Map();
+for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) for (const m of read(f).matchAll(/<VisualizerLink algorithm="(\w+)"/g)) linked.set(m[1], [...(linked.get(m[1]) || []), `/${f.replace(/\.mdx$/, '').split('/').map((x) => x.replace(/^\d+-/, '')).join('/')}`]);
+const drawn = {};
+for (const f of ['src/practice/sorting.js', ...['arrays', 'structures', 'recursion', 'techniques', 'graphs', 'tables', 'text'].map((x) => `src/visual/${x}.js`), 'src/components/Visualizer/panels.jsx']) {
+  for (const m of read(f).matchAll(/(\w+): \{\s*name: '[^']+',[^\n]*?(?:\n[^\n]*?)??lesson: '([^'#]+)|(\w+): \{name: '[^']+',[^\n]*?lesson: `\$\{(\w+)\}([^`#]*)/g)) drawn[m[1] || m[3]] = m[2] || read(f).match(new RegExp(`const ${m[4]} = '([^'#]+)`))[1] + m[5];
+}
+for (const [id, lesson] of Object.entries(drawn)) if (!linked.get(id)?.includes(lesson)) fail(`Visualizer: ${lesson} has no <VisualizerLink algorithm="${id}">.`);
+for (const id of linked.keys()) if (!drawn[id]) fail(`Visualizer: a lesson links to ${id}, which does not exist.`);
+const many = Object.keys(drawn).length;
+for (const f of ['src/pages/visualizer.js', 'src/pages/site-map.js', 'concepts/00-index.mdx', 'README.md']) if (!read(f).includes(`${many} algorithms`)) fail(`${f}: it should say that the visualizer has ${many} algorithms.`);
+
 // 9. The chapters of the README, and the pages in the site map.
 for (const c of chapters) if (!read('README.md').includes(`    ${c.label}\n`)) fail(`README: the chapter "${c.label}" is not in its content tree.`);
 const siteMap = read('src/pages/site-map.js');

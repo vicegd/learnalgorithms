@@ -71,6 +71,8 @@ function countingSort(elements, k) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="counting" name="Counting sort">The counters go up, and then the elements are written.</VisualizerLink>
+
 With 3 1 0 3 1 3 and $k = 4$, the counters are 1, 2, 0 and 3: one 0, two 1s, no 2s and three 3s. The result is 0 1 1 3 3 3.
 
 There is not a single comparison between elements. The value itself says where it goes, because it is the **index** of its counter. The first loop costs $O(n)$, and the second one goes through the $k$ counters and writes $n$ elements: $O(n + k)$ in total, with $O(k)$ extra memory. If $k$ is not much larger than $n$, it is **linear**.

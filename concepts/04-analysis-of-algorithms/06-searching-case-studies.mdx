@@ -76,6 +76,8 @@ function search(list, value) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="sequential" name="Sequential search">What happens if the value is the first one, the last one, or is not there.</VisualizerLink>
+
 The `while` condition contains two comparisons. The first one, `i < n`, protects the array: thanks to the short-circuit evaluation of `&&`, `list[i]` is only accessed when `i` is a valid position. When `i` reaches `n`, the second comparison is not evaluated.
 
 We count each elementary instruction as one unit of time. The cost depends on **where** the value is, so we analyze the three cases.
@@ -374,6 +376,8 @@ function search(list, value) {
 ```
 
 </CodeTabs>
+
+<VisualizerLink algorithm="binary" name="Binary search">The example of the figure. In the mode “Predict”, you calculate each center.</VisualizerLink>
 
 <Figure caption="Binary search for 56 in a sorted array of 16 elements. Each comparison with the central element (blue) discards half of the remaining interval (gray); the value is found in the fourth iteration.">
   <FigBinarySearch />

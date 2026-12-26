@@ -417,6 +417,8 @@ function selectActivities(activities) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="activities" name="Activity selection">These eight requests, or yours, one by one.</VisualizerLink>
+
 **Why does it work?** Take any optimal selection, and look at its first activity. Exchange it for the one that ends first of all. The new one ends no later, so it does not overlap with the rest, and the number of activities is the same. So there is an optimal selection that starts with the greedy choice. What remains is the same problem with the activities that start afterwards, and the argument repeats.
 
 <ProofLink to="/concepts/greedy-algorithms/proofs#activity-selection-the-one-that-ends-first" title="Activity selection: the one that ends first" />

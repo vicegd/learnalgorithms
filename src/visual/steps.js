@@ -6,7 +6,7 @@ export const askOf = (f) => f?.ask || (f?.cells && f.at ? {q: 'Which number goes
 /** Is it the right answer? `given`: a node, an option, or what was written in the box. */
 export const isRight = (ask, given) => {
   if (ask.node !== undefined) return given === ask.node;
-  if (ask.number !== undefined) return String(given).trim() === String(ask.number);
+  if (ask.number !== undefined) return String(given).trim().replace(/^[−–]/, '-') === String(ask.number);
   return given === ask.answer;
 };
 

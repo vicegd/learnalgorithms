@@ -49,9 +49,7 @@ How do we find that starting point? **Kosaraju's algorithm** has an elegant answ
 2. **Reverse** all the edges. The components do not change (whoever could go and come back still can), but the exits are now entrances.
 3. Go through the nodes from the **last** to finish to the first. From each one that has no component yet, search in the reversed graph: everything new that it reaches is one component.
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=scc) shows the two searches with this graph, or with others.
-:::
+<VisualizerLink algorithm="scc" name="Strongly connected components">The two searches, with this graph or with others.</VisualizerLink>
 
 <CodeTabs id="strong-components">
 

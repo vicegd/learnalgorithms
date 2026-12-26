@@ -127,6 +127,8 @@ function bellmanFord(n, edges, start) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="bellman" name="Bellman-Ford">The rounds of this example, edge by edge. You can also draw a negative cycle.</VisualizerLink>
+
 Let us follow it with five nodes, from A, and the edges in this order: D→E (1), B→D (2), C→B (−3), A→B (4), A→C (5). It is a bad order on purpose, so that all the rounds are needed:
 
 | Round | A | B | C | D | E |
@@ -226,6 +228,8 @@ function floydWarshall(d) {
 ```
 
 </CodeTabs>
+
+<VisualizerLink algorithm="floyd" name="Floyd-Warshall">The graph and its matrix, while each node is allowed in the middle.</VisualizerLink>
 
 <Figure caption="The graph of the example, with four nodes and six directed edges.">
   <FigFloydGraph />

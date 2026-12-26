@@ -5,6 +5,7 @@
  */
 import React, {useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
+import {minus} from './MoreViews';
 import styles from './styles.module.css';
 
 // -- Arrays ---------------------------------------------------------------------
@@ -128,7 +129,7 @@ export function GraphView({graph, frame, ask, onNode, edit, onMove, mini = false
             {w === undefined ? null : (
               <g className={clsx(styles.weight, styles[c])}>
                 <rect x={(x1 + x2) / 2 - 12} y={(y1 + y2) / 2 - 10} width="24" height="20" rx="10" />
-                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 0.5} textAnchor="middle" dominantBaseline="central">{w}</text>
+                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 0.5} textAnchor="middle" dominantBaseline="central">{minus(w)}</text>
               </g>
             )}
           </g>
@@ -139,7 +140,7 @@ export function GraphView({graph, frame, ask, onNode, edit, onMove, mini = false
           {...(choosing ? {role: 'button', tabIndex: 0, 'aria-label': `Node ${n.label}`, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onNode(i); } }} : {})}>
           {wide ? <rect x={n.x - rx} y={n.y - R + 3} width={2 * rx} height={2 * R - 6} rx="9" /> : <circle cx={n.x} cy={n.y} r={R} />}
           <text className={wide ? styles.wideLabel : undefined} x={n.x} y={n.y + 0.5} textAnchor="middle" dominantBaseline="central">{n.label}</text>
-          {frame.notes[i] ? <text className={styles.note} x={n.x < 250 ? n.x - rx - 1 : n.x + rx + 3} y={n.y - R + 1} textAnchor={n.x < 250 ? 'end' : 'start'} dominantBaseline="central">{frame.notes[i]}</text> : null}
+          {frame.notes[i] ? <text className={styles.note} x={n.x < 250 ? n.x - rx - 1 : n.x + rx + 3} y={n.y - R + 1} textAnchor={n.x < 250 ? 'end' : 'start'} dominantBaseline="central">{minus(frame.notes[i])}</text> : null}
         </g>
       ))}
     </svg>
@@ -153,7 +154,7 @@ export function Lists({lists}) {
       {lists.map((l) => (
         <div key={l.name}>
           <span className={styles.listName}>{l.name}</span>
-          <ol>{l.items.length ? l.items.map((x, i) => <li key={`${x.t}-${i}`} className={styles[{wait: 'swap', done: 'sorted', no: 'rejected'}[x.s]]}>{x.t}</li>) : <li className={styles.empty}>empty</li>}</ol>
+          <ol>{l.items.length ? l.items.map((x, i) => <li key={`${x.t}-${i}`} className={styles[{wait: 'swap', done: 'sorted', no: 'rejected'}[x.s]]}>{minus(x.t)}</li>) : <li className={styles.empty}>empty</li>}</ol>
         </div>
       ))}
     </div>

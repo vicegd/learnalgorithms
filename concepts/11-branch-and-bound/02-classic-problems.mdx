@@ -84,6 +84,8 @@ The live nodes are kept in a priority queue ordered by heuristic. The search pro
   <FigAssignmentTree />
 </Figure>
 
+<VisualizerLink algorithm="assignment" name="Branch and bound">This trace, with the live nodes, the bounds and the matrix. You can also try other costs.</VisualizerLink>
+
 The optimal solution is **(a, 1), (b, 3), (c, 4), (d, 2)**, with cost $11 + 13 + 23 + 14 = 61$.
 
 Only **4 complete assignments** were generated (6 if we count the two diagonals used for the initial limit), instead of the $4! = 24$ that exhaustive backtracking examines. Nodes a3, a4, a2 b1, a1 b2 and a1 b4 were never expanded.

@@ -225,9 +225,7 @@ Some cells, step by step:
 
 The optimal value is **10**, better than the 8 of the greedy algorithm.
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=knapsack) fills this table cell by cell, and then walks it back. You can also try your own objects.
-:::
+<VisualizerLink algorithm="knapsack" name="0/1 knapsack">This table cell by cell, and then the way back. You can also try your own objects.</VisualizerLink>
 
 ### Recovering the objects
 
@@ -344,9 +342,7 @@ With coins of 1, 4, 5 and 12 and $A = 15$, the table has one row per coin value 
 | up to 5 | 0 | 1 | 2 | 3 | 1 | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | **3** |
 | up to 12 | 0 | 1 | 2 | 3 | 1 | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 1 | 2 | 3 | **3** |
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=change) fills this table cell by cell, and then walks it back. You can also try other coins.
-:::
+<VisualizerLink algorithm="change" name="The change">This table cell by cell, and then the way back. You can also try other coins.</VisualizerLink>
 
 The answer is **3 coins**. To know which ones, walk back from the last cell: if a cell equals the one above it, the coin of its row was not needed, so move up; otherwise one coin of its row was used, so subtract its value and move left. From $C(4, 15) = C(3, 15) = 3$ we move up, and in row "up to 5" we take three coins of 5: **5 + 5 + 5**. The greedy algorithm would take 12 + 1 + 1 + 1, four coins.
 

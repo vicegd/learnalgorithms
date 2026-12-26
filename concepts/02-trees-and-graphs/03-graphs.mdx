@@ -72,9 +72,7 @@ To visit all the nodes that can be reached from one, the rule is always the same
 
 Nodes are therefore reached in order of **distance**. The first time we see a node, it has been by a path with the fewest possible edges:
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=bfs) shows this search on the graph of the figure, or on others, with what is in the queue at each moment.
-:::
+<VisualizerLink algorithm="bfs" name="Breadth-first search">The graph of the figure, or others, with what is in the queue at each moment.</VisualizerLink>
 
 <CodeTabs id="bfs-distances">
 
@@ -139,9 +137,7 @@ function distances(graph, start) {
 
 **DFS** (*depth-first search*) goes from a node to one of its neighbors, from there to another, and only goes back when it finds nothing new. It is how you would explore a maze. The recursion does all the work, because the [call stack](../01-first-steps/05-recursion.mdx) remembers the way back:
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=dfs) shows the same graph depth-first, with the calls that are waiting.
-:::
+<VisualizerLink algorithm="dfs" name="Depth-first search">The same graph, with the calls that are waiting.</VisualizerLink>
 
 <CodeTabs id="dfs-order">
 

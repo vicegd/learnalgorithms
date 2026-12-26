@@ -6,12 +6,12 @@ import React, {useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import {CODE} from '@site/src/visual/code';
+import {parts} from '@site/src/visual/pseudocode';
 import usePlayer, {SPEEDS} from './usePlayer';
 import {Legend} from './Views';
+import {minus} from './MoreViews';
 import VizIcon from './icons';
 import styles from './styles.module.css';
-
-const KEYWORDS = /\b(for|each|while|repeat|until|if|else|return|from|to|down|is|are|not|and|stop|found)\b/;
 
 function CodePanel({lines, active}) {
   const box = useRef(null);
@@ -26,7 +26,7 @@ function CodePanel({lines, active}) {
         return (
           <code key={i} className={clsx(on && styles.codeOn)} {...(on ? {'data-on': '', 'aria-current': 'step'} : {})}>
             <span className={styles.codeNumber}>{l.text ? i + 1 : ''}</span>
-            {l.text.split(KEYWORDS).map((part, k) => (k % 2 ? <b key={k}>{part}</b> : part))}{'\n'}
+            {parts(l.text).list.map((part, k) => (k % 2 ? <b key={k}>{part}</b> : part))}{'\n'}
           </code>
         );
       })}
@@ -50,11 +50,11 @@ function Question({ask, answer}) {
   const [value, setValue] = useState('');
   return (
     <div className={styles.question} role="group" aria-label="Question">
-      <p>{ask.q}{ask.node !== undefined ? <span className={styles.muted}> Choose it in the graph.</span> : null}</p>
+      <p>{minus(ask.q)}{ask.node !== undefined ? <span className={styles.muted}> Choose it in the graph.</span> : null}</p>
       {ask.options ? <div className={styles.options}>{ask.options.map((o, i) => <button key={`${o}-${i}`} type="button" className={styles.option} onClick={() => answer(o)}>{o}</button>)}</div> : null}
       {ask.number !== undefined ? (
         <form className={styles.options} onSubmit={(e) => { e.preventDefault(); if (value.trim()) answer(value); }}>
-          <input type="text" inputMode="numeric" autoComplete="off" autoFocus aria-label="Your answer" value={value} onChange={(e) => setValue(e.target.value)} />
+          <input type="text" inputMode={ask.number < 0 ? 'text' : 'numeric'} autoComplete="off" autoFocus aria-label="Your answer" value={value} onChange={(e) => setValue(e.target.value)} />
           <button type="submit" className={styles.option}>Check</button>
         </form>
       ) : null}
@@ -91,7 +91,7 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
 
   useEffect(() => {
     const onKey = (e) => {
-      if (editor || e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A', 'SUMMARY'].includes(e.target.tagName)) return;
+      if (editor || e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT', 'TEXTAREA', ...(e.key === ' ' ? ['BUTTON', 'A', 'SUMMARY'] : [])].includes(e.target.tagName)) return;
       const action = {ArrowRight: p.next, ArrowLeft: () => p.go(p.at - 1), ' ': p.play, Home: () => p.go(0), End: () => p.go(p.end)}[e.key];
       if (action) { e.preventDefault(); action(); }
     };
@@ -136,8 +136,8 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
                 <div className={clsx(styles.caption, p.ask && styles.asking)}>
                   {p.ask ? <Question key={p.at} ask={p.ask} answer={p.answer} /> : (
                     <p aria-live={p.playing ? 'off' : 'polite'}>
-                      {p.verdict ? <strong className={p.verdict.ok ? styles.good : styles.bad}>{p.verdict.ok ? '✓ Right. ' : p.verdict.answer === undefined ? '✗ Not that one. ' : `✗ No: ${p.verdict.answer}. `}</strong> : null}
-                      {frame.text}
+                      {p.verdict ? <strong className={p.verdict.ok ? styles.good : styles.bad}>{p.verdict.ok ? '✓ Right. ' : p.verdict.answer === undefined ? '✗ Not that one. ' : `✗ No: ${minus(p.verdict.answer)}. `}</strong> : null}
+                      {minus(frame.text)}
                     </p>
                   )}
                   {p.predict && p.score.total ? <span className={styles.score}>{p.score.right} of {p.score.total} right</span> : null}
@@ -167,7 +167,7 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
         </section>
 
         <aside className={styles.panel} aria-label="Code and state">
-          <h2>Code</h2>
+          <h2>Pseudocode <Link to="/pseudocode">How to read it</Link></h2>
           <CodePanel lines={info.code} active={live} />
           {counters.length && !editor ? (
             <dl className={styles.counters}>
@@ -177,7 +177,7 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
             </dl>
           ) : null}
           {frames.some((f) => f.vars) && !editor ? (
-            <div className={styles.vars}><h2>Variables</h2><ul>{vars.length ? vars.map(([k, v]) => <li key={k}><code>{k}</code> {v}</li>) : <li className={styles.muted}>–</li>}</ul></div>
+            <div className={styles.vars}><h2>Variables</h2><ul>{vars.length ? vars.map(([k, v]) => <li key={k}><code>{k}</code> {minus(v)}</li>) : <li className={styles.muted}>–</li>}</ul></div>
           ) : null}
           <details className={styles.tips} open>
             <summary>Try this</summary>

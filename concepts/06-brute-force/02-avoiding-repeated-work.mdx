@@ -153,6 +153,8 @@ function pairWithSum(a, target) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="pairs" name="Two pointers">Each step, with the element that it discards.</VisualizerLink>
+
 Each step moves one of the two ends, so there are at most $n - 1$ steps: $O(n)$. We measured it with 200,000 numbers and a target that no pair reaches: brute force took 6.6 seconds, and the two pointers, less than a millisecond.
 
 If the array is not sorted, sorting it first costs $O(n \log n)$, which is still much better than $O(n^2)$. Another option is a [hash table](../01-first-steps/04-hash-tables.mdx): go through the numbers, and ask whether the one that is missing has already appeared. It is $O(n)$ on average without sorting, but needs $O(n)$ memory.
@@ -224,6 +226,8 @@ function bestWindow(a, k) {
 ```
 
 </CodeTabs>
+
+<VisualizerLink algorithm="window" name="Sliding window">One element enters, another one leaves, and the sum is updated.</VisualizerLink>
 
 It is $O(n)$, whatever the size of the window.
 

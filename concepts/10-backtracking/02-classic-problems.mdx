@@ -239,6 +239,8 @@ subsets(level, sum) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="subsets" name="Subset sum">How the tree grows, and why each branch is cut.</VisualizerLink>
+
 <Figure caption="The pruned search tree for {1, 2, 3, 4, 5} and c = 10. Each node shows the current sum; solid edges take the next number and dashed edges leave it. The search reaches the 3 solutions with 25 calls instead of the 63 nodes of the full tree.">
   <FigSubsetSumTree />
 </Figure>
@@ -440,9 +442,7 @@ With $n = 4$ the search goes like this (rows and columns numbered from 0):
   <FigQueens4 />
 </Figure>
 
-:::tip See it moving
-The [visualizer](/visualizer?algorithm=queens) shows this trace on the board, and also larger boards.
-:::
+<VisualizerLink algorithm="queens" name="N-queens">This trace on the board, and also larger boards.</VisualizerLink>
 
 The first-solution version stops here after generating 9 nodes. The all-solutions version continues and finds the second (and last) solution, $(2, 0, 3, 1)$, which is the mirror image of the first.
 

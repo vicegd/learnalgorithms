@@ -5,7 +5,7 @@
  * for the graphs also graph= (see src/visual/data.js) and start=. Without an
  * algorithm, it is the gallery.
  */
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import {trackEvent} from '@site/src/telemetry';
@@ -15,21 +15,13 @@ import {TABLE_ALGORITHMS} from '@site/src/visual/tables';
 import {TEXT_ALGORITHMS, readText} from '@site/src/visual/text';
 import {unpackGraph} from '@site/src/visual/data';
 import Gallery from '@site/src/components/Visualizer/Gallery';
+import Menu from '@site/src/components/Visualizer/Menu';
 import Race from '@site/src/components/Visualizer/Race';
-import VizIcon from '@site/src/components/Visualizer/icons';
-import {GraphPanel, QUEENS, QueensPanel, SortingPanel, TREES, TablePanel, TextPanel, TreePanel, kindOf} from '@site/src/components/Visualizer/panels';
+import {known} from '@site/src/components/Visualizer/groups';
+import {GraphPanel, QueensPanel, SortingPanel, TablePanel, TextPanel, TreePanel, kindOf} from '@site/src/components/Visualizer/panels';
+import {SIMPLE, SimplePanel} from '@site/src/components/Visualizer/simple';
 import styles from '@site/src/components/Visualizer/styles.module.css';
 
-const GROUPS = [
-  {id: 'sorting', label: 'Sorting', list: SORTING},
-  {id: 'graphs', label: 'Graphs', list: GRAPH_ALGORITHMS},
-  {id: 'tables', label: 'Dynamic programming', list: TABLE_ALGORITHMS},
-  {id: 'board', label: 'Backtracking', list: QUEENS},
-  {id: 'text', label: 'Text', list: TEXT_ALGORITHMS},
-  {id: 'trees', label: 'Trees', list: TREES},
-];
-const groupOf = (name) => GROUPS.find((g) => Object.hasOwn(g.list, name));
-const known = (name) => name === 'race' || Boolean(groupOf(name));
 const href = (id) => `/visualizer?algorithm=${id}`;
 
 export default function VisualizerPage() {
@@ -65,45 +57,22 @@ export default function VisualizerPage() {
   // links, so that they can be opened in another tab
   const choose = (id) => (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); open(id); };
 
-  // in a long list, the chosen one is in sight
-  const side = useRef(null);
-  useEffect(() => {
-    const el = side.current; const on = el?.querySelector('[aria-current]');
-    if (on && (on.offsetTop < el.scrollTop || on.offsetTop + on.offsetHeight > el.scrollTop + el.clientHeight)) el.scrollTop = on.offsetTop - el.clientHeight / 2;
-  }, [name]);
-
-  const group = groupOf(name);
+  const is = (list) => Object.hasOwn(list, name || '');
   const common = {initialStep: initial.step || 0};
   return (
-    <Layout title="Visualizer" description="See the algorithms of the course step by step next to their code, forwards and backwards, with your own data: sorting, breadth-first and depth-first search, Dijkstra, Prim, Kruskal, dynamic programming tables, n-queens, searching in text and B-trees.">
+    <Layout title="Visualizer" description="See 42 algorithms step by step next to their pseudocode, forwards and backwards, with your own data: searching, sorting, trees, hash tables, recursion, graphs, shortest paths, greedy algorithms, dynamic programming, backtracking, and branch and bound.">
       <main className={clsx(styles.main, name && styles.mainOpen)}>
-        {name === null ? <Gallery groups={GROUPS} choose={choose} href={href} /> : (
+        {name === null ? <Gallery choose={choose} href={href} /> : (
           <>
-            <nav ref={side} className={styles.side} aria-label="Algorithms">
-              <a href="/visualizer" className={styles.all} onClick={choose(null)}><VizIcon name="grid" size={16} /> All the algorithms</a>
-              {GROUPS.map((g) => (
-                <div key={g.id}>
-                  <h2>{g.label}</h2>
-                  <ul>
-                    {g.id === 'sorting' ? <li><a href={href('race')} className={clsx(name === 'race' && styles.sideOn)} aria-current={name === 'race' ? 'page' : undefined} onClick={choose('race')}>Compare all</a></li> : null}
-                    {Object.entries(g.list).map(([id, a]) => <li key={id}><a href={href(id)} className={clsx(id === name && styles.sideOn)} aria-current={id === name ? 'page' : undefined} onClick={choose(id)}>{a.name}</a></li>)}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-            <div className={styles.picker}>
-              <a href="/visualizer" onClick={choose(null)} aria-label="All the algorithms"><VizIcon name="grid" /></a>
-              <select aria-label="Algorithm" value={name} onChange={(e) => open(e.target.value)}>
-                {GROUPS.map((g) => <optgroup key={g.id} label={g.label}>{g.id === 'sorting' ? <option value="race">Compare all</option> : null}{Object.entries(g.list).map(([id, a]) => <option key={id} value={id}>{a.name}</option>)}</optgroup>)}
-              </select>
-            </div>
+            <Menu name={name} href={href} choose={choose} open={open} />
             {name === 'race' ? <Race choose={open} /> : null}
-            {group?.id === 'sorting' ? <SortingPanel key={initial.key || ''} name={name} initial={initial.data} {...common} /> : null}
-            {group?.id === 'graphs' ? <GraphPanel key={`${GRAPH_ALGORITHMS[name].graph} ${initial.key || ''}`} name={name} custom={custom} setCustom={setCustom} initialStart={initial.start} {...common} /> : null}
-            {group?.id === 'tables' ? <TablePanel key={`${name} ${initial.key || ''}`} name={name} initial={initial.data} {...common} /> : null}
-            {group?.id === 'board' ? <QueensPanel key={initial.key || ''} initial={initial.data} {...common} /> : null}
-            {group?.id === 'text' ? <TextPanel name={name} data={search} setData={setSearch} {...common} /> : null}
-            {group?.id === 'trees' ? <TreePanel key={initial.key || ''} initial={initial.data} {...common} /> : null}
+            {is(SIMPLE) ? <SimplePanel key={`${name} ${initial.key || ''}`} name={name} initial={initial.data} {...common} /> : null}
+            {is(SORTING) ? <SortingPanel key={initial.key || ''} name={name} initial={initial.data} {...common} /> : null}
+            {is(GRAPH_ALGORITHMS) ? <GraphPanel key={`${GRAPH_ALGORITHMS[name].graph} ${initial.key || ''}`} name={name} custom={custom} setCustom={setCustom} initialStart={initial.start} {...common} /> : null}
+            {is(TABLE_ALGORITHMS) ? <TablePanel key={`${name} ${initial.key || ''}`} name={name} initial={initial.data} {...common} /> : null}
+            {name === 'queens' ? <QueensPanel key={initial.key || ''} initial={initial.data} {...common} /> : null}
+            {is(TEXT_ALGORITHMS) ? <TextPanel name={name} data={search} setData={setSearch} {...common} /> : null}
+            {name === 'btree' ? <TreePanel key={initial.key || ''} initial={initial.data} {...common} /> : null}
           </>
         )}
       </main>

@@ -1,6 +1,5 @@
 /** The data, the questions and the picture of each group of algorithms. */
 import React, {useMemo, useState} from 'react';
-import clsx from 'clsx';
 import {ALGORITHMS as SORTING} from '@site/src/practice/sorting';
 import {GRAPHS, GRAPH_ALGORITHMS, randomGraph} from '@site/src/visual/graphs';
 import {MAX_WORD, TABLE_ALGORITHMS, readCoins, readKnapsack, readWords} from '@site/src/visual/tables';
@@ -9,30 +8,14 @@ import {MAX_PATTERN, MAX_TEXT, TEXT_ALGORITHMS, readText} from '@site/src/visual
 import {MAX_KEYS, START_KEYS, bTree, readKeys} from '@site/src/visual/btree';
 import {KINDS, MAX, MAX_NODES, MIN, START, nextLabel, packGraph, random, readData} from '@site/src/visual/data';
 import Workspace from './Workspace';
-import VizIcon from './icons';
+import {Form, Kinds} from './Form';
+import {GridView} from './MoreViews';
 import {useIdentities} from './usePlayer';
 import {Bars, BoardView, GraphView, HeapTree, Lists, TableView, TextView, TreeView} from './Views';
 import styles from './styles.module.css';
 
 export const QUEENS = {queens: {name: 'N-queens', idea: 'Places a queen in each column. If there is no safe row, goes back and moves the previous one.', lesson: '/concepts/backtracking/classic-problems#n-queens'}};
 export const TREES = {btree: {name: 'B-tree', idea: `Each node has up to ${MAX_KEYS} keys. When there is one too many, it splits, and the key in the middle goes up.`, lesson: '/concepts/advanced-data-structures/b-trees-and-indexes#growing-from-the-root'}};
-
-/** Some boxes to write in, and a button. `read(values)` gives the data, or null if they are not valid. */
-function Form({fields, start, read, error, use}) {
-  const [values, setValues] = useState(start);
-  const [wrong, setWrong] = useState(false);
-  const submit = (e) => { e.preventDefault(); const d = read(values); setWrong(!d); if (d) use(d); };
-  return (
-    <form className={styles.form} onSubmit={submit}>
-      {fields.map(([label, placeholder, size], i) => (
-        <label key={label}><span>{label}</span><input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={placeholder} style={{width: `${size}ch`}} value={values[i]} onChange={(e) => { setValues(values.map((v, k) => (k === i ? e.target.value : v))); setWrong(false); }} /></label>
-      ))}
-      <button type="submit" className={styles.apply}>Use</button>
-      {wrong ? <p className={styles.error} role="alert">{error}</p> : null}
-    </form>
-  );
-}
-const Kinds = ({label, items}) => <div className={styles.kinds} role="group" aria-label={label}>{items.map(([text, onClick, extra = {}]) => <button key={text} type="button" className={clsx(extra.on && styles.on)} aria-pressed={extra.on} disabled={extra.disabled} onClick={onClick}>{extra.icon ? <VizIcon name={extra.icon} size={16} /> : null}{text}</button>)}</div>;
 
 // -- Sorting --------------------------------------------------------------------
 
@@ -81,6 +64,8 @@ const GRAPH_LEGEND = {
   dijkstra: [['key', 'chosen now'], ['swap', 'provisional distance'], ['sorted', 'final distance']],
   prim: [['key', 'just added'], ['sorted', 'in the tree']],
   kruskal: [['key', 'ends of the edge'], ['sorted', 'in some tree']],
+  bellman: [['key', 'has just improved'], ['swap', 'provisional distance'], ['sorted', 'final distance']],
+  floyd: [['key', 'allowed in the middle'], ['compare', 'the two cells that it adds up'], ['sorted', 'improves'], ['wrong', 'does not improve']],
 };
 const GRAPH_TIPS = {
   bfs: [<>Turn on <strong>Predict</strong>, and choose the node that leaves the queue.</>, <>Do the same graph with <strong>depth-first search</strong>: which one reaches the farthest node first?</>],
@@ -90,8 +75,10 @@ const GRAPH_TIPS = {
   dijkstra: [<>Turn on <strong>Predict</strong>: the next one is always the smallest number that is not final.</>, <>Look for a node whose distance goes down twice.</>],
   prim: [<>Start at another node: the edges are chosen in another order, but the cost is the same.</>, <>Do the same graph with <strong>Kruskal</strong>, and compare the order.</>],
   kruskal: [<>Before each step, say if the edge will be accepted or rejected.</>, <>Do the same graph with <strong>Prim</strong>: the total is the same.</>],
+  bellman: [<>The edges are in a bad order on purpose. In which round does each node get its final distance?</>, <>Edit the graph, and make a negative cycle: join E with A, with weight −20.</>, <>Why is Dijkstra wrong with this graph?</>],
+  floyd: [<>Turn on <strong>Predict</strong>: each cell needs only one addition and one comparison.</>, <>When a node is allowed, its own row and column do not change. Why?</>],
 };
-export const kindOf = (a) => `${a.directed ? 'd' : 'u'}${a.weighted ? 'w' : ''}${a.cycles ? 'c' : ''}`;
+export const kindOf = (a) => `${a.directed ? 'd' : 'u'}${a.weighted ? 'w' : ''}${a.cycles ? 'c' : ''}${a.negative ? 'n' : ''}`;
 
 /** Draw a graph: add nodes, move them, join them, and change or delete what is selected. */
 function GraphEditor({graph, algorithm, change, close}) {
@@ -128,7 +115,7 @@ function GraphEditor({graph, algorithm, change, close}) {
         {edge ? (
           <>
             <strong>{nodes[edge[0]].label} {algorithm.directed ? '→' : '–'} {nodes[edge[1]].label}</strong>
-            {algorithm.weighted ? <label>Weight <input type="number" min="1" max="99" value={edge[2]} onChange={(e) => { const w = Math.round(Number(e.target.value)); if (w >= 1 && w <= 99) setEdge([edge[0], edge[1], w]); }} /></label> : null}
+            {algorithm.weighted ? <label>Weight <input key={selected.edge} type="number" min={algorithm.negative ? -99 : 1} max="99" defaultValue={edge[2]} onChange={(e) => { const w = Math.round(Number(e.target.value)); if (e.target.value !== '' && w >= (algorithm.negative ? -99 : 1) && w <= 99) setEdge([edge[0], edge[1], w]); }} /></label> : null}
             {algorithm.directed ? <button type="button" onClick={() => setEdge([edge[1], edge[0], ...edge.slice(2)])}>Turn round</button> : null}
             <button type="button" onClick={remove}>Delete the edge</button>
           </>
@@ -157,10 +144,15 @@ export function GraphPanel({name, custom, setCustom, initialStart, initialStep})
   const move = (i, x, y) => change({...graph, nodes: graph.nodes.map((n, k) => (k === i ? {...n, x, y} : n))});
   return (
     <Workspace key={name} id={name} algorithm={algorithm} frames={frames} initialStep={initialStep} tips={GRAPH_TIPS[name]} legend={GRAPH_LEGEND[name]}
-      topic={name === 'scc' ? 'further' : ['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}
+      topic={name === 'scc' ? 'further' : ['bellman', 'floyd'].includes(name) ? 'dp' : ['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}
       share={() => ({...(custom[kind] ? {graph: packGraph(graph)} : {}), ...(algorithm.start && from ? {start: from} : {})})}
-      view={(frame, {ask, onNode}) => <GraphView graph={graph} frame={frame} ask={ask} onNode={onNode} onMove={move} />}
-      below={(frame) => <Lists lists={frame.lists} />}
+      view={(frame, {ask, onNode}) => {
+        const picture = <GraphView graph={graph} frame={frame} ask={ask} onNode={onNode} onMove={move} />;
+        const names = graph.nodes.map((n) => n.label);
+        return frame.grid ? <div className={styles.sideBySide}>{picture}<GridView grid={frame.grid} rows={names} columns={names} corner="From \ to" /></div> : picture;
+      }}
+      jump={{bellman: {label: 'Next round', find: (f) => f.round}, floyd: {label: 'Next node allowed', find: (f) => f.round}}[name]}
+      below={name === 'floyd' ? undefined : (frame) => <Lists lists={frame.lists} />}
       editor={editing ? <GraphEditor graph={graph} algorithm={algorithm} change={change} close={() => setEditing(false)} /> : null}
       data={(
         <>
@@ -170,7 +162,7 @@ export function GraphPanel({name, custom, setCustom, initialStart, initialStep})
             [editing ? 'Editing' : 'Edit it', () => setEditing(!editing), {icon: 'edit', on: editing}],
           ]} />
           {algorithm.start ? <label className={styles.pick}><span>Start at</span><select value={from} onChange={(e) => setStart(Number(e.target.value))}>{graph.nodes.map((n, i) => <option key={i} value={i}>{n.label}</option>)}</select></label> : null}
-          <span className={styles.muted}>With several options, it takes the first node in order.</span>
+          {['bellman', 'floyd'].includes(name) ? null : <span className={styles.muted}>With several options, it takes the first node in order.</span>}
         </>
       )} />
   );

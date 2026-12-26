@@ -9,6 +9,13 @@ import {TEXT_ALGORITHMS, readText} from '../src/visual/text.js';
 import {START_KEYS, bTree, readKeys} from '../src/visual/btree.js';
 import {strongComponents} from '../src/practice/further.js';
 import {ALGORITHMS as SORTING} from '../src/practice/sorting.js';
+import {ARRAY_ALGORITHMS, COUNTING} from '../src/visual/arrays.js';
+import {STRUCTURES, readPairs} from '../src/visual/structures.js';
+import {RECURSION} from '../src/visual/recursion.js';
+import {DECISIONS, GREEDY, readCosts, readLeaves, readRequests, readSubset, readWord} from '../src/visual/techniques.js';
+import {place} from '../src/visual/layout.js';
+import {EXAMPLES} from '../src/components/Pseudocode/examples.js';
+import {check, tidy} from '../src/visual/pseudocode.js';
 import {CODE, NO_LINE} from '../src/visual/code.js';
 import {nextLabel, packGraph, unpackGraph} from '../src/visual/data.js';
 import {askOf, identities, isRight} from '../src/visual/steps.js';
@@ -122,6 +129,107 @@ test('the B-tree is always in order, with its leaves at the same depth and no no
   assert.deepEqual(readKeys('4, 7 1'), [4, 7, 1]); assert.equal(readKeys('100'), null); assert.equal(readKeys(''), null);
 });
 
+// -- Arrays, structures, recursion and techniques
+
+const SIMPLE = {...ARRAY_ALGORITHMS, ...COUNTING, ...STRUCTURES, ...RECURSION, ...GREEDY, ...DECISIONS};
+const end = (id, data) => SIMPLE[id].run(data || SIMPLE[id].data).at(-1);
+const byValue = (a, b) => a - b;
+/** Data of each algorithm, at random. */
+const someData = (id, r) => {
+  const list = (n, max = 99) => Array.from({length: r.int(1, n)}, () => r.int(0, max));
+  const up = (l) => l.sort(byValue);
+  const two = (l) => (l.length > 1 ? l : [...l, 50]);
+  return {
+    sequential: () => ({list: list(16, 20), value: r.int(0, 20)}), binary: () => ({list: up(list(16, 30)), value: r.int(0, 30)}), pairs: () => ({list: up(two(list(16, 20))), value: r.int(0, 40)}),
+    window: () => { const l = list(16, 20); return {list: l, value: r.int(1, l.length)}; }, subarray: () => ({list: list(16, 20).map((x) => x - 12)}), counting: () => ({list: list(16, 11)}),
+    hash: () => ({list: list(15, 40), value: r.int(0, 2) ? r.int(0, 40) : null}), bst: () => ({list: list(15, 40), value: r.int(0, 2) ? r.int(0, 40) : null}), avl: () => ({list: list(15, 40)}),
+    sets: () => ({n: 10, pairs: Array.from({length: r.int(1, 14)}, () => { const a = r.int(0, 9); return [a, (a + r.int(1, 9)) % 10]; })}),
+    calls: () => ({n: r.int(1, 7)}), memo: () => ({n: r.int(1, 7)}), hanoi: () => ({n: r.int(1, 5)}),
+    activities: () => ({requests: Array.from({length: r.int(1, 10)}, () => { const a = r.int(0, 20); return [a, a + r.int(1, 4)]; })}), huffman: () => ({text: `AB${Array.from({length: r.int(1, 12)}, () => r.pick([...'ABCDEFGH'])).join('')}`}),
+    subsets: () => ({list: r.distinct(r.int(1, 6), 1, 12), target: r.int(1, 25)}), alphabeta: () => ({leaves: Array.from({length: 9}, () => r.int(0, 12))}), assignment: () => ({cost: Array.from({length: 4}, () => Array.from({length: 4}, () => r.int(1, 40)))}),
+  }[id]();
+};
+
+test('the examples of the lessons give the results of the lessons', () => {
+  assert.equal(end('binary').comparisons, 4); assert.equal(end('binary').result, 12);
+  assert.deepEqual(end('pairs').result, [2, 3]); assert.equal(end('pairs').comparisons, 5);
+  assert.equal(end('window').result, 14); assert.equal(end('subarray').result, 6); assert.deepEqual(end('counting').result, [0, 1, 1, 3, 3, 3]);
+  assert.deepEqual(end('subarray').rows[1].cells.map((c) => c.t), ['3', '-2', '4', '3', '5', '6', '0', '3']);
+  assert.deepEqual(end('hash').table.map((x) => x.items.map((y) => y.t)), [[], [15], [], [24, 10], [], [5, 40], [27]]);
+  assert.equal(end('avl').result, 2); assert.equal(end('avl').rotations, 3); assert.equal(end('avl').tree[0].id, 40);
+  assert.deepEqual([5, 6, 7].map((n) => end('calls', {n}).calls), [15, 25, 41]); assert.equal(end('calls').result, 8); assert.equal(end('memo').calls, 11);
+  assert.equal(end('hanoi').moves, 7); assert.equal(end('activities').result, 5); assert.equal(end('huffman').result, 13);
+  assert.deepEqual(end('huffman').lists[1].items.map((x) => x.t).sort(), ['A 10', 'C 110', 'E 111', 'R 0']);
+  assert.equal(end('subsets').calls, 25); assert.equal(end('subsets').result.length, 3);
+  assert.equal(end('alphabeta').result, 3); assert.equal(end('assignment').result, 61); assert.equal(end('assignment').expanded, 5);
+  assert.equal(result('bellman', GRAPHS.negative), '0 2 5 4 5');
+  assert.deepEqual(result('floyd', GRAPHS.pairs), ['0 3 2 5', '6 0 8 2', '7 1 0 3', '4 7 6 0']);
+});
+
+test('with random data, the results are those of another method', () => {
+  const r = makeRandom('simple');
+  for (let k = 0; k < 150; k += 1) {
+    const d = (id) => someData(id, r); let x;
+    x = d('sequential'); assert.equal(end('sequential', x).result, x.list.indexOf(x.value));
+    x = d('binary'); { const at = end('binary', x).result; assert.equal(at === -1, !x.list.includes(x.value)); if (at !== -1) assert.equal(x.list[at], x.value); }
+    x = d('pairs'); { const p = end('pairs', x).result; const there = x.list.some((a, i) => x.list.some((b, j) => i !== j && a + b === x.value)); assert.equal(p !== null, there); if (p) assert.equal(x.list[p[0]] + x.list[p[1]], x.value); }
+    x = d('window'); assert.equal(end('window', x).result, Math.max(...x.list.slice(x.value - 1).map((_, i) => x.list.slice(i, i + x.value).reduce((a, b) => a + b, 0))));
+    x = d('subarray'); assert.equal(end('subarray', x).result, Math.max(...x.list.flatMap((_, i) => x.list.slice(i).map((__, j) => x.list.slice(i, i + j + 1).reduce((a, b) => a + b, 0)))));
+    x = d('counting'); assert.deepEqual(end('counting', x).result, [...x.list].sort(byValue));
+    x = d('hash'); assert.deepEqual(end('hash', x).table.flatMap((l) => l.items.map((y) => y.t)).sort(byValue), [...new Set(x.list)].sort(byValue));
+    for (const id of ['bst', 'avl']) {
+      x = d(id); const {tree} = end(id, x);
+      const {at} = place(tree, true); assert.deepEqual([...tree].sort((a, b) => at.get(a.id)[0] - at.get(b.id)[0]).map((n) => n.id), [...new Set(x.list)].sort(byValue));
+      if (id === 'avl') for (const n of tree) { const h = (side) => Number(tree.find((y) => y.parent === n.id && y.side === side)?.sub.slice(2) ?? -1); assert.ok(Math.abs(h(0) - h(1)) <= 1); }
+    }
+    x = d('sets'); { const g = Array.from({length: x.n}, (_, i) => i); x.pairs.forEach(([a, b]) => { const o = g[b]; g.forEach((v, i) => { if (v === o) g[i] = g[a]; }); }); assert.equal(end('sets', x).result, new Set(g).size); }
+    x = d('activities'); { const best = (free, l) => l.reduce((m, a, i) => (a[0] >= free ? Math.max(m, 1 + best(a[1], l.filter((_, j) => j !== i))) : m), 0); if (x.requests.length < 7) assert.equal(end('activities', x).result, best(-1, x.requests)); }
+    x = d('huffman'); { const f = Object.values([...x.text].reduce((o, c) => ({...o, [c]: (o[c] || 0) + 1}), {})); let bits = 0; while (f.length > 1) { f.sort(byValue); const s = f.shift() + f.shift(); bits += s; f.push(s); } assert.equal(end('huffman', x).result, bits); }
+    x = d('subsets'); { let n = 0; for (let m = 1; m < 2 ** x.list.length; m += 1) if (x.list.filter((_, i) => m & (1 << i)).reduce((a, b) => a + b, 0) === x.target) n += 1; assert.equal(end('subsets', x).result.length, n); }
+    x = d('alphabeta'); assert.equal(end('alphabeta', x).result, Math.max(...[0, 3, 6].map((i) => Math.min(...x.leaves.slice(i, i + 3)))));
+    x = d('assignment'); { let best = Infinity; const go = (i, used, c) => { if (i === 4) { best = Math.min(best, c); return; } for (let t2 = 0; t2 < 4; t2 += 1) if (!used.includes(t2)) go(i + 1, [...used, t2], c + x.cost[i][t2]); }; go(0, [], 0); assert.equal(end('assignment', x).result, best); }
+    const g = randomGraph(GRAPH_ALGORITHMS.bellman, random(`b${k}`)); const all = result('floyd', g); assert.equal(result('bellman', g, k % 8), all[k % 8]);
+  }
+  for (const n of [1, 2, 3, 4, 5]) for (const f of RECURSION.hanoi.run({n})) for (const rod of f.rods) rod.discs.forEach((x, i) => assert.ok(i === 0 || rod.discs[i - 1] > x));
+  const cycle = {directed: true, nodes: ['A', 'B', 'C'].map((label) => ({label, x: 0, y: 0})), edges: [[0, 1, 1], [1, 2, -5], [2, 0, 2]]};
+  assert.match(run('bellman', cycle).at(-1).text, /negative cycle/);
+});
+
+test('in every tree, the parents exist, and no two nodes are in the same place', () => {
+  const r = makeRandom('trees');
+  for (const id of ['bst', 'avl', 'sets', 'calls', 'memo', 'huffman', 'subsets', 'alphabeta', 'assignment']) for (let k = 0; k < 12; k += 1) {
+    const frames = SIMPLE[id].run(someData(id, r)); const last = frames.at(-1).tree;
+    for (const f of frames) {
+      const ids = f.tree.map((n) => n.id); assert.equal(new Set(ids).size, ids.length);
+      f.tree.forEach((n, i) => assert.ok(n.parent === null || (id === 'sets' ? ids.includes(n.parent) : ids.indexOf(n.parent) < i)));
+      const {at} = place(f.tree, ['bst', 'avl'].includes(id)); assert.equal(new Set([...at.values()].map(String)).size, ids.length);
+      // the trees that only grow are placed as in the last frame
+      if (['calls', 'memo', 'subsets', 'assignment'].includes(id)) assert.ok(ids.every((x) => last.some((n) => n.id === x)), id);
+    }
+  }
+});
+
+test('the boxes of the new algorithms accept what they say, and nothing else', () => {
+  assert.deepEqual(ARRAY_ALGORITHMS.binary.read('9 3, 5', '3'), {list: [3, 5, 9], value: 3}); assert.equal(ARRAY_ALGORITHMS.binary.read('1 2 x', '3'), null); assert.equal(ARRAY_ALGORITHMS.window.read('1 2', '3'), null);
+  assert.deepEqual(ARRAY_ALGORITHMS.subarray.read('-3 4'), {list: [-3, 4]}); assert.equal(COUNTING.counting.read('12'), null);
+  assert.deepEqual(STRUCTURES.hash.read('7 14', ''), {list: [7, 14], value: null}); assert.equal(STRUCTURES.hash.read('7 14', 'x'), null);
+  assert.deepEqual(readPairs('0-1 4-2'), {n: 5, pairs: [[0, 1], [4, 2]]}); assert.equal(readPairs('1-1'), null);
+  assert.deepEqual(readRequests('8-11, 9-10'), {requests: [[8, 11], [9, 10]]}); assert.equal(readRequests('9-8'), null);
+  assert.deepEqual(readWord('carrera'), {text: 'CARRERA'}); assert.equal(readWord('AAAA'), null);
+  assert.equal(readSubset('1 1', '3'), null); assert.equal(readLeaves('1 2 3'), null); assert.equal(readCosts('1 2'), null);
+  assert.deepEqual(RECURSION.hanoi.read('4'), {n: 4}); assert.equal(RECURSION.hanoi.read('6'), null);
+});
+
+test('the pseudocode follows its own notation, in the visualizer and in its page', () => {
+  for (const [id, {code}] of Object.entries(CODE)) assert.deepEqual(check(code.map((l) => l.text).join('\n')), [], id);
+  const blocks = Object.values(EXAMPLES);
+  for (const b of blocks) assert.deepEqual(check(b), [], b);
+  const wrong = {'x := 3': 1, 'x <- 3': 1, 'if a <= b:\n  stop': 1, 'if a == b:\n  stop': 1, 'if p && q:\n  stop': 1, 'IF a: stop': 1, 'if a then\n  stop': 1, 'if a:\nstop': 1, 'if a': 1, ' x ← 3': 1, 'i++': 1, 'x ← 3;': 1, 'x = 3': 1, 'end if': 1, '\tx ← 3': 1};
+  for (const [t, n] of Object.entries(wrong)) assert.ok(check(t).length >= n, t);
+  for (const t of ['x := 3', 'IF x == 3 THEN\n  y = y + 1\nENDIF', 'while !done && i <= n do\n  i++', 'total += a[i];']) assert.deepEqual(check(tidy(t)), [], tidy(t));
+  assert.equal(tidy('x = 7 % 2 // x = 1'), 'x ← 7 mod 2 // x = 1');
+});
+
 // -- What the page adds to the frames: the line of the pseudocode, the questions and the movement
 
 const everyRun = () => {
@@ -133,9 +241,11 @@ const everyRun = () => {
     for (const [id, a] of Object.entries(GRAPH_ALGORITHMS)) add(id, a.run(k ? randomGraph(a, random(`q${k}`)) : GRAPHS[a.graph], 0));
     const word = (n) => Array.from({length: n}, () => r.pick(['a', 'b'])).join('');
     for (const [id, a] of Object.entries(TEXT_ALGORITHMS)) add(id, a.run({text: word(r.int(6, 16)), pattern: word(r.int(1, 5))}));
+    for (const [id, a] of Object.entries(SIMPLE)) add(id, a.run(k ? someData(id, r) : a.data));
     add('btree', bTree(Array.from({length: r.int(1, 24)}, () => r.int(0, 60))));
   }
   for (const [id, a] of Object.entries(TABLE_ALGORITHMS)) add(id, a.run(a.data));
+  add('bellman', GRAPH_ALGORITHMS.bellman.run({directed: true, nodes: ['A', 'B'].map((label) => ({label, x: 0, y: 0})), edges: [[0, 1, -2], [1, 0, 1]]}, 0)); // a negative cycle
   for (const n of [3, 4, 5, 6]) add('queens', queens(n));
   return out;
 };
@@ -166,6 +276,7 @@ test('the questions have one right answer, and it is among the options', () => {
     assert.doesNotMatch(ask.q, /undefined|NaN|null/);
     assert.equal([ask.node, ask.number, ask.answer].filter((x) => x !== undefined).length, 1, id);
     if (ask.options) assert.equal(ask.options.filter((o) => o === ask.answer).length, 1, `${id}: ${ask.q}`);
+    if (ask.options) assert.ok(new Set(ask.options).size === ask.options.length, ask.q);
     if (ask.node !== undefined) assert.ok(f.nodes[ask.node] !== undefined);
     assert.ok(isRight(ask, ask.node ?? ask.number ?? ask.answer));
   }
@@ -217,9 +328,9 @@ test('what the reader types is checked', () => {
 });
 
 test('no frame has a broken text, and the lessons exist', () => {
-  const all = [...Object.values(GRAPH_ALGORITHMS).flatMap((a) => a.run(GRAPHS[a.graph], 0)), ...Object.values(TABLE_ALGORITHMS).flatMap((a) => a.run(a.data)), ...queens(5), ...Object.values(TEXT_ALGORITHMS).flatMap((a) => a.run(a.data)), ...bTree(START_KEYS)];
+  const all = [...Object.values(GRAPH_ALGORITHMS).flatMap((a) => a.run(GRAPHS[a.graph], 0)), ...Object.values(TABLE_ALGORITHMS).flatMap((a) => a.run(a.data)), ...queens(5), ...Object.values(TEXT_ALGORITHMS).flatMap((a) => a.run(a.data)), ...bTree(START_KEYS), ...Object.values(SIMPLE).flatMap((a) => a.run(a.data))];
   for (const f of all) assert.doesNotMatch(f.text, /undefined|NaN|Infinity|null/, f.text);
-  for (const a of [...Object.values(GRAPH_ALGORITHMS), ...Object.values(TABLE_ALGORITHMS), ...Object.values(TEXT_ALGORITHMS)]) {
+  for (const a of [...Object.values(GRAPH_ALGORITHMS), ...Object.values(TABLE_ALGORITHMS), ...Object.values(TEXT_ALGORITHMS), ...Object.values(SIMPLE)]) {
     const [, , chapter, page] = a.lesson.split('#')[0].split('/');
     const dir = fs.readdirSync('concepts').find((d) => d.replace(/^\d+-/, '') === chapter);
     assert.ok(fs.readdirSync(`concepts/${dir}`).some((x) => x.replace(/^\d+-/, '') === `${page}.mdx`), a.lesson);

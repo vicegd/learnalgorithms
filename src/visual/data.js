@@ -28,7 +28,7 @@ export function readData(text) {
 /** A graph → text for the address: nodes A,50,150;B,… | edges 0,1,4;… */
 export const MAX_NODES = 10;
 export const packGraph = (g) => `${g.nodes.map((n) => [n.label, n.x, n.y].join(',')).join(';')}|${g.edges.map((e) => e.filter((x) => x !== undefined).join(',')).join(';')}`;
-export function unpackGraph(text, {directed = false, weighted = false} = {}) {
+export function unpackGraph(text, {directed = false, weighted = false, negative = false} = {}) {
   const [a, b] = String(text || '').split('|');
   if (!a || b === undefined) return null;
   const nodes = a.split(';').map((s) => { const [label, x, y] = s.split(','); return {label, x: Number(x), y: Number(y)}; });
@@ -38,7 +38,7 @@ export function unpackGraph(text, {directed = false, weighted = false} = {}) {
   const seen = new Set();
   for (const e of edges) {
     const [u, v, w] = e; const key = [u, v].sort((x, y) => x - y).join('-');
-    if (e.length !== (weighted ? 3 : 2) || !inside(u, nodes.length - 1) || !inside(v, nodes.length - 1) || u === v || seen.has(key) || (weighted && (!Number.isInteger(w) || w < 1 || w > 99))) return null;
+    if (e.length !== (weighted ? 3 : 2) || !inside(u, nodes.length - 1) || !inside(v, nodes.length - 1) || u === v || seen.has(key) || (weighted && (!Number.isInteger(w) || w < (negative ? -99 : 1) || w > 99))) return null;
     seen.add(key);
   }
   return {directed, nodes, edges};
