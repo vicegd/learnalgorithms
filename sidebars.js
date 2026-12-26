@@ -28,7 +28,7 @@ const TOOLS = [
   {type: 'link', label: 'Dependency Map', href: '/knowledge-graph'},
   {type: 'link', label: 'Flashcards', href: '/flashcards'},
   {type: 'link', label: 'Practice', href: '/practice'},
-  {type: 'link', label: 'Pseudocode', href: '/pseudocode'},
+  {type: 'link', label: 'Pseudocode (Llano)', href: '/pseudocode'},
   {type: 'link', label: 'Study Paths', href: '/study-paths'},
   {type: 'link', label: 'Visualizer', href: '/visualizer'},
 ];

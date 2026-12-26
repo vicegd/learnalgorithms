@@ -1,5 +1,5 @@
 /**
- * The rules of the pseudocode of the site, explained in /pseudocode. The page uses
+ * The rules of Llano, the pseudocode of the site, explained in /pseudocode. The page uses
  * `check` and `tidy` with what the reader writes, and tests/visualizer.test.mjs
  * with every algorithm of the visualizer.
  */

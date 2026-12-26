@@ -134,7 +134,7 @@ Changing a generator changes the questions of the exam codes already created: th
 
 The other algorithms of the visualizer are recorded in `src/visual/` (`arrays.js`, `structures.js`, `recursion.js`, `techniques.js`, `graphs.js`, `tables.js`, `queens.js`, `text.js`, `btree.js`), starting with the example of their lesson, and drawn by `src/components/Visualizer/`. If the example of a lesson changes, change it there too: `tests/visualizer.test.mjs` compares the results. The pseudocode and the costs are in `src/visual/code.js`: each frame says its line, and may carry a question for the mode “Predict” (`ask`). To add an algorithm: its frames, its pseudocode, its category in `groups.jsx`, how it is drawn and its examples (in `SHOW`, in `simple.jsx`, unless it needs its own panel in `panels.jsx`), a `<VisualizerLink>` in its lesson, and the number of algorithms in the texts. `npm run check` looks for the last two.
 
-The pseudocode follows the notation of `/pseudocode`. Its rules are in `src/visual/pseudocode.js`, used by the box of that page and by the tests, which check all the algorithms of the visualizer and the examples of the page. If a rule changes, change the version of the notation too.
+The pseudocode follows Llano, the notation of `/pseudocode`. Its rules are in `src/visual/pseudocode.js`, used by the box of that page and by the tests, which check all the algorithms of the visualizer and the examples of the page. If a rule changes, change the version of the notation too.
 
 The topics of the exam codes are positions in `TOPICS`: add new ones at the end. Those of the chapters of Part V and chapter 14 have `further: true`, and are only asked if the reader chooses them.
 

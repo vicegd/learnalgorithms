@@ -194,7 +194,7 @@ Some algorithms deliberately use randomness (for example, randomized Quicksort, 
 
 A crucial distinction for this course is that **not every piece of code is automatically an algorithm**, and that an algorithm is not the same thing as a program:
 
-- An **algorithm** is an abstract method. It can be described in natural language, with a diagram or in **pseudocode** (a semi-formal notation that ignores the details of any particular language, such as [the one of this site](/pseudocode)).
+- An **algorithm** is an abstract method. It can be described in natural language, with a diagram or in **pseudocode** (a semi-formal notation that ignores the details of any particular language, such as [Llano](/pseudocode), the one of this site).
 - A **program** is the expression of one or more algorithms in a concrete programming language, together with everything a real system needs: input/output, error handling, data representation, libraries, etc.
 
 A code fragment may fail to terminate on some inputs, omit edge cases, rely on undocumented assumptions or produce outputs that are not meaningfully tied to the problem. In such cases we do not yet have a robust algorithm, only an implementation attempt. Many software failures do not come from syntax errors but from **incomplete formalization**: a program can compile, run and even pass several tests while still violating one of the properties above. In that sense, algorithm design begins *before* coding, when we define the problem precisely enough to make correctness and analysis possible.

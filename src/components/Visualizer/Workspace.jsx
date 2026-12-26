@@ -167,7 +167,7 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
         </section>
 
         <aside className={styles.panel} aria-label="Code and state">
-          <h2>Pseudocode <Link to="/pseudocode">How to read it</Link></h2>
+          <h2>Pseudocode <Link to="/pseudocode">in Llano</Link></h2>
           <CodePanel lines={info.code} active={live} />
           {counters.length && !editor ? (
             <dl className={styles.counters}>

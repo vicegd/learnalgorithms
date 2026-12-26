@@ -1,4 +1,4 @@
-/** Blocks in the pseudocode of the site, and a box that checks the one of the reader. The rules are in src/visual/pseudocode.js. */
+/** Blocks in Llano, the pseudocode of the site, and a box that checks the one of the reader. The rules are in src/visual/pseudocode.js. */
 import React, {useState} from 'react';
 import {check, parts, tidy} from '@site/src/visual/pseudocode';
 import {EXAMPLES} from './examples';
@@ -35,7 +35,7 @@ export function Checker() {
       <div className={styles.result} role="status">
         {!text.trim() ? <p>Write or paste an algorithm.</p> : found.length ? (
           <ul>{found.map((f, i) => <li key={i}><strong>Line {f.line}.</strong> {f.text}.</li>)}</ul>
-        ) : <p className={styles.good}>✓ It follows the notation.</p>}
+        ) : <p className={styles.good}>✓ This is good Llano.</p>}
         <div className={styles.buttons}>
           <button type="button" className="button button--primary button--sm" onClick={() => setText(tidy(text))} disabled={tidy(text) === text}>Correct the symbols</button>
           <button type="button" className="button button--secondary button--sm" onClick={() => setText('')}>Empty</button>

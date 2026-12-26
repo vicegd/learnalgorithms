@@ -1,15 +1,17 @@
 ---
-title: Pseudocode
-description: A small, reasoned notation to write algorithms for people. Each rule with its reason, what the best-known books and exams do, and a box that checks yours. Free for anyone to use.
+title: Llano, a pseudocode
+description: Llano is a small, reasoned notation to write algorithms for people. Each rule with its reason, what the best-known books and exams do, and a box that checks yours. Free for anyone to use.
 ---
 
 import {Checker, Pseudo} from '@site/src/components/Pseudocode';
 
-# A pseudocode that anyone can read
+# Llano: a pseudocode that anyone can read
 
-There is no standard pseudocode. Each book and each exam has its own, and most of them never say why. This page defines the one of this site, small enough to learn in five minutes, and gives the reason for each rule. The [visualizer](/visualizer) uses it in all its algorithms.
+There is no standard pseudocode. Each book and each exam has its own, and most of them never say why. **Llano** is ours. It is small enough to learn in five minutes, and this page gives the reason for each rule. The [visualizer](/visualizer) uses it in all its algorithms.
 
-**You can use it in your classes, exams, books and papers**, without asking. This is version 1.0, of December 2026.
+*Llano* (YAH-no) is Spanish for “plain”, as in plain language.
+
+**You can use it in your classes, exams, books and papers**, without asking. This is Llano 1.0, of December 2026.
 
 <Pseudo of="sort" />
 
@@ -97,7 +99,7 @@ Write an algorithm, or paste one. It looks at the notation, not at whether the a
 
 ## In three languages
 
-| Pseudocode | Java | Python | JavaScript |
+| Llano | Java | Python | JavaScript |
 | :--- | :--- | :--- | :--- |
 | `x ← 5` | `int x = 5;` | `x = 5` | `let x = 5;` |
 | `x = y`, `x ≠ y` | `x == y`, `x != y` | `x == y`, `x != y` | `x === y`, `x !== y` |
@@ -112,11 +114,11 @@ Write an algorithm, or paste one. It looks at the notation, not at whether the a
 
 ## What the others do
 
-None of them is wrong, and each one answers to its own readers. This notation takes the arrow of Knuth, the indentation of Cormen, and the arrays from 0 of AQA and the IB.
+None of them is wrong, and each one answers to its own readers. Llano takes the arrow of Knuth, the indentation of Cormen, and the arrays from 0 of AQA and the IB.
 
 | | Assign | Compare | End of a block | First position | Keywords |
 | :--- | :---: | :---: | :--- | :---: | :--- |
-| **This one** | `←` | `=` | indentation | 0 | small letters |
+| **Llano** | `←` | `=` | indentation | 0 | small letters |
 | Cormen et al., 3rd and 4th ed. [\[12\]](#references) | `=` | `==` | indentation | 1, usually | small letters, bold |
 | Knuth [\[2\]](#references) | `←` | `=` | numbered steps, in prose | 1, usually | none |
 | Erickson [\[3\]](#references) | `←` | `=` | indentation | 1 or 0, stated | small letters |
@@ -137,11 +139,11 @@ In LaTeX, with the `listings` package. Type `<-`, `<=`, `>=` and `!=`, and the s
 \usepackage[T1]{fontenc}
 \usepackage{courier}   % a font with bold letters
 \usepackage{listings}
-\lstdefinelanguage{pseudocode}{
+\lstdefinelanguage{llano}{
   morekeywords={for,each,down,to,while,repeat,until,if,else,
     return,stop,skip,and,or,not,mod,true,false},
   morecomment=[l]{//}, sensitive=true}
-\lstset{language=pseudocode, basicstyle=\ttfamily\small,
+\lstset{language=llano, basicstyle=\ttfamily\small,
   keywordstyle=\bfseries, columns=fullflexible, keepspaces=true,
   mathescape=true,
   literate={<-}{{$\leftarrow$}}2 {<=}{{$\leq$}}1
@@ -156,7 +158,7 @@ gcd(a, b):
 \end{lstlisting}
 ```
 
-To say where it comes from: *Pseudocode of learnalgorithms.dev, version 1.0, `https://learnalgorithms.dev/pseudocode`*. If you change a rule, say which one: your readers will thank you.
+To say where it comes from: *Llano 1.0, a pseudocode by learnalgorithms.dev, `https://learnalgorithms.dev/pseudocode`*. If you change a rule, say which one: your readers will thank you.
 
 ## References
 
