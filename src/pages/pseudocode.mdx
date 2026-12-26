@@ -3,11 +3,12 @@ title: Llano, a pseudocode
 description: Llano is a small, reasoned notation to write algorithms for people. Each rule with its reason, what the best-known books and exams do, and a box that checks yours. Free for anyone to use.
 ---
 
-import {Checker, Pseudo} from '@site/src/components/Pseudocode';
+import CiteBox from '@site/src/components/CiteBox';
+import {Checker, Comparison, Pseudo} from '@site/src/components/Pseudocode';
 
 # Llano: a pseudocode that anyone can read
 
-There is no standard pseudocode. Each book and each exam has its own, and most of them never say why. **Llano** is ours. It is small enough to learn in five minutes, and this page gives the reason for each rule. The [visualizer](/visualizer) uses it in all its algorithms.
+There is no standard pseudocode. Each book and each exam has its own, and most of them never say why. **Llano** is ours. It has one ambition: that **somebody who has never programmed** can read it. It is small enough to learn in five minutes, and this page gives the reason for each rule. The [visualizer](/visualizer) uses it in all its algorithms.
 
 *Llano* (YAH-no) is Spanish for “plain”, as in plain language.
 
@@ -17,11 +18,11 @@ There is no standard pseudocode. Each book and each exam has its own, and most o
 
 ## Five principles
 
-1. **For people.** A program has to convince a compiler. Pseudocode has to convince a reader, so what the reader already knows is left out.
+1. **For people.** A program has to convince a compiler. Pseudocode has to be understood by a reader.
 2. **One symbol, one meaning.** If `=` compares, it does not assign.
 3. **As little as possible.** No symbol is there only to help a machine: no braces, no `then`, no `end if`, no types.
-4. **Close to every language, equal to none.** Anyone who has programmed in Java, Python or JavaScript should read it at first sight, and translate it line by line.
-5. **Words, when words are clearer.** `exchange a[i] and a[j]` says more than three assignments.
+4. **No programming language gets a say.** Each word means what it means in everyday English. That programmers are used to a word is not a reason to keep it.
+5. **Ready to be translated.** Each line goes to Java, Python or JavaScript without having to think.
 
 ## The rules
 
@@ -29,7 +30,7 @@ There is no standard pseudocode. Each book and each exam has its own, and most o
 
 <Pseudo of="assign" />
 
-**Why the arrow?** Stefik and Siebert asked people who had never programmed which symbols were the most natural. `=` won for assigning… and also for comparing [\[1\]](#references). It cannot do both, and in `x = x + 1` it says something false. So it keeps the meaning that it has had in mathematics for centuries, and the arrow shows in which direction the value goes. Knuth [\[2\]](#references), Erickson [\[3\]](#references), Cambridge [\[4\]](#references), AQA [\[5\]](#references) and the AP exams [\[6\]](#references) also write `←`.
+**Why the arrow?** Stefik and Siebert asked people who had never programmed which symbols were the most natural. `=` won for assigning… and also for comparing [\[1\]](#references). It cannot do both, and in `x = x + 1` it says something false. So it keeps the meaning that it has had in mathematics for centuries, and the arrow shows in which direction the value goes. To exchange two values, an arrow with two heads. Knuth writes both [\[2\]](#references), and Erickson [\[3\]](#references), Cambridge [\[4\]](#references), AQA [\[5\]](#references) and the AP exams [\[6\]](#references) also use `←`.
 
 ### Blocks
 
@@ -41,19 +42,25 @@ A colon opens a block, and the indentation, of **two spaces**, says what is insi
 
 ### Loops
 
-There are only two words. Write `for` when you know what you are going to go through, and `while` when it depends on what happens.
+Everything that is repeated begins with **`repeat`**. What comes after says how many times: a number of `times`, `with` each value, or `while` something is true.
 
 <Pseudo of="loops" />
 
-If the first value of a `for` is already beyond the last one, the loop does nothing. `stop` leaves the closest loop, and `skip` goes on to its next element.
+If the first value is already beyond the last one, nothing is repeated. `while` looks at its condition before each time. `stop` ends the closest `repeat`, and `skip` goes on to its next time.
 
-**Why not `repeat`?** In the same study, people who had never programmed found `repeat` the clearest word for a loop, and `for` the worst one of all [\[1\]](#references). But `for` is in every language and every book, so readers will have to learn it anyway, and `repeat` would be one more form, not one less. Everything it does can be written with the other two.
+**Why not `for`?** Stefik and Siebert asked 82 people who did not program to rate words for a loop, from 0 to 10. `repeat` was the first, with 6.9. `while` and `for` were the last two, with 2.4 and 2.1, and Python’s `for i in range` was the worst complete loop [\[1\]](#references). `for` looks easy only to those who already know it. AppleScript, designed to read like English, also writes `repeat with i from 1 to 10` [\[16\]](#references).
+
+`while` stays, but only after `repeat`, where it is an ordinary English word: “repeat while the queue is not empty”. `stop` and `skip` take the place of `break` and `continue` for the same reason. Outside programming, *continue* means the opposite of leaving something out.
+
+### Decisions
+
+`if`, `otherwise if` and `otherwise`. In English, *else* never goes alone, and *otherwise* does.
 
 ### Functions
 
 <Pseudo of="functions" />
 
-- `return` finishes the function, and may give several values: `return low, high`.
+- `return` finishes the function and gives its result, or several: `return low, high`. In the study, people who did not program gave this word almost as much as the best one, `provide` (6.0 and 6.2), so there is no reason to change it [\[1\]](#references).
 - Numbers are passed by value. A function that receives an array, a list or a node works on **that one**, not on a copy.
 - Variables belong to the function where they appear.
 - Parentheses call, and square brackets look something up: `distance(v)` is work, and `distance[v]` is a value that is already there.
@@ -62,18 +69,24 @@ If the first value of a `for` is already beyond the last one, the loop does noth
 
 - The first position is **0**. An array `a` of `n` elements goes from `a[0]` to `a[n − 1]`, and a table is `T[i][j]`.
 - `a[i..j]` is the part between `i` and `j`, both included. It is empty if `i > j`.
-- `[]` is an empty list, and `node.left` is a field of a node.
-- `∞` is larger than any number, and `empty` means that there is nothing.
+- `node.left` is a field of a node.
+- `∞` is larger than any number, and `empty` means that there is nothing: an empty list, or a place without a node.
 
-**Why from 0?** Dijkstra gave the classic argument: the index of an element is then the number of elements before it [\[10\]](#references). There is also a practical reason. Java, Python and JavaScript start at 0, and going from one origin to the other is an excellent way of making a mistake by one. Cormen and many other books start at 1, which is more natural when counting. Whatever you choose, say it.
+**Why from 0?** Dijkstra gave the classic argument: the index of an element is then the number of elements before it [\[10\]](#references). This is the only rule that a newcomer will find strange, because people count from 1. We keep it for them: Java, Python and JavaScript start at 0, and changing the origin on the way is an excellent way of making a mistake by one. If you prefer 1, as Cormen does, say so at the beginning.
 
 ### Operations
 
-- `+ − · /` are those of mathematics, so `7 / 2` is 3.5. To round down, `⌊7 / 2⌋` is 3, and to round up, `⌈7 / 2⌉` is 4. `7 mod 2` is the remainder, 1.
+- `+ − · /` are those of school, so `7 / 2` is 3.5.
+- If the result has to be a whole number, say how, at the end: `7 / 2, rounded down` is 3, and `7 / 2, rounded up` is 4.
+- `remainder of 7 / 2` is what is left over, 1.
 - `and`, `or` and `not` are words. They are evaluated from left to right, and only as far as necessary: in `j ≥ 0 and a[j] > key`, `a[j]` is not looked at when `j` is −1.
 - `max(a, b)`, `min(a, b)` and `|x|`, as usual.
 
-**Why say how to round?** In Java, `7 / 2` is 3, and in Python and JavaScript, 3.5. Without the mark, the same line would be two algorithms.
+<Pseudo of="divide" />
+
+**Why say how to round?** In Java, `7 / 2` is 3, and in Python and JavaScript, 3.5. Without the words, the same line would be two algorithms. The usual symbol, `⌊7 / 2⌋`, has to be explained to nearly everyone.
+
+**Why not `mod` or `%`?** Of all the forms in the study, `remainder of 7 / 2` was the favorite of those who did not program, and it was among the first three for those who did [\[1\]](#references).
 
 ### Names and comments
 
@@ -84,15 +97,17 @@ If the first value of a `for` is already beyond the last one, the loop does noth
 
 ### Color
 
-Three colors, and each one answers a question:
+Five colors, and each one answers a question:
 
-- **Violet and bold, the control**: what runs, and how many times? They are the words of the loops, `if`, `else`, `return`, `stop` and `skip`, and also `and`, `or` and `not` when they are in a condition.
-- **Orange, the change**: where does a value change? It is the arrow, and nothing else.
+- **Violet and bold, the control**: what runs, and how many times? They are the words of `repeat`, `if`, `otherwise`, `return`, `stop` and `skip`, and also `and`, `or` and `not` when they are in a condition.
+- **Green, the functions**: where does this go? It is the name of a function, both where it is defined and where it is called.
+- **Orange, the change**: where does a value change? The two arrows, `←` and `↔`.
+- **Garnet, the explanations**: what is said with English words? They are neither names nor part of the notation, so each one is a small task that the reader will have to work out: `take the smaller of the first`.
 - **Gray and italics, the comment**: what can be skipped?
 
-The rest has the color of the text. **Color never says anything on its own**: there is always a symbol or a kind of letter that says the same. On paper, by hand, or for somebody who does not tell these colors apart, the algorithm is complete.
+The rest, which is the names and the values, has the color of the text. **Color never says anything on its own**: there is always a symbol or a kind of letter that says the same. A function has its parentheses, for example. On paper, by hand, or for somebody who does not tell these colors apart, the algorithm is complete.
 
-**Why so few?** Editors also color numbers, names and calls, and when everything stands out, nothing does. Calls do not need it, because they have parentheses. The arrow does: to follow an algorithm by hand is to look for the places where something changes.
+**Why so few?** Editors also color numbers, strings and types, and when everything stands out, nothing does. The names stay as they are, because they are what everything else talks about.
 
 ### Sentences
 
@@ -107,7 +122,7 @@ This is the rule that takes the most practice. De Weerdt proposes a good test: t
 
 ## Check yours
 
-Write an algorithm, or paste one. It looks at the notation, not at whether the algorithm is right.
+Write an algorithm, or paste one from another notation, and see how much of it can be translated. It looks at the notation, not at whether the algorithm is right.
 
 <Checker />
 
@@ -115,31 +130,27 @@ Write an algorithm, or paste one. It looks at the notation, not at whether the a
 
 | Llano | Java | Python | JavaScript |
 | :--- | :--- | :--- | :--- |
-| `x ← 5` | `int x = 5;` | `x = 5` | `let x = 5;` |
+| `x ← 5`, the first time | `int x = 5;` | `x = 5` | `let x = 5;` |
 | `x = y`, `x ≠ y` | `x == y`, `x != y` | `x == y`, `x != y` | `x === y`, `x !== y` |
-| `⌊a / b⌋`, positive | `a / b` | `a // b` | `Math.floor(a / b)` |
-| `a mod b`, positive | `a % b` | `a % b` | `a % b` |
-| `exchange a[i] and a[j]` | with a temporary variable | `a[i], a[j] = a[j], a[i]` | `[a[i], a[j]] = [a[j], a[i]];` |
-| `for i ← 0 to n − 1:` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
-| `for i ← n − 1 down to 0:` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
-| `for each x in a:` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
+| `a / b, rounded down`, positive | `a / b` | `a // b` | `Math.floor(a / b)` |
+| `remainder of a / b`, positive | `a % b` | `a % b` | `a % b` |
+| `a[i] ↔ a[j]` | with a temporary variable | `a[i], a[j] = a[j], a[i]` | `[a[i], a[j]] = [a[j], a[i]];` |
+| `repeat 3 times:` | `for (int k = 0; k < 3; k++)` | `for _ in range(3):` | `for (let k = 0; k < 3; k++)` |
+| `repeat with i from 0 to n − 1:` | `for (int i = 0; i < n; i++)` | `for i in range(n):` | `for (let i = 0; i < n; i++)` |
+| `repeat with i from n − 1 down to 0:` | `for (int i = n - 1; i >= 0; i--)` | `for i in range(n - 1, -1, -1):` | `for (let i = n - 1; i >= 0; i--)` |
+| `repeat with each x in a:` | `for (int x : a)` | `for x in a:` | `for (const x of a)` |
+| `repeat while i < n:` | `while (i < n)` | `while i < n:` | `while (i < n)` |
+| `otherwise if`, `otherwise` | `else if`, `else` | `elif`, `else` | `else if`, `else` |
 | `p and not q` | `p && !q` | `p and not q` | `p && !q` |
 | `stop`, `skip` | `break`, `continue` | `break`, `continue` | `break`, `continue` |
 
 ## What the others do
 
-None of them is wrong, and each one answers to its own readers. Llano takes the arrow of Knuth, the indentation of Cormen, and the arrays from 0 of AQA and the IB.
+None of them is wrong, and each one answers to its own readers. Llano takes the arrows of Knuth, the indentation of Cormen, the `repeat` of the AP exams, and the arrays from 0 of AQA and the IB. The table can be moved to the sides.
 
-| | Assign | Compare | End of a block | First position | Keywords |
-| :--- | :---: | :---: | :--- | :---: | :--- |
-| **Llano** | `←` | `=` | indentation | 0 | small letters |
-| Cormen et al., 3rd and 4th ed. [\[12\]](#references) | `=` | `==` | indentation | 1, usually | small letters, bold |
-| Knuth [\[2\]](#references) | `←` | `=` | numbered steps, in prose | 1, usually | none |
-| Erickson [\[3\]](#references) | `←` | `=` | indentation | 1 or 0, stated | small letters |
-| Cambridge International [\[4\]](#references) | `←` | `=` | `ENDIF`, `NEXT i`… | stated, usually 1 | capitals |
-| AQA [\[5\]](#references) | `←` | `=` | `ENDIF`, `ENDFOR`… | 0 | capitals |
-| AP Computer Science Principles [\[6\]](#references) | `←` | `=` | braces | 1 | capitals |
-| International Baccalaureate, 2012 [\[13\]](#references) | `=` | `=` | `end if`, `end loop` | 0 | small letters |
+<Comparison />
+
+*Not stated*: its document, the one of the references, does not say it.
 
 If you are going to take one of those exams, learn its notation: your examiner knows that one.
 
@@ -147,33 +158,40 @@ If you are going to take one of those exams, learn its notation: your examiner k
 
 ## Use it in your documents
 
-In LaTeX, with the `listings` package. Type `<-`, `<=`, `>=` and `!=`, and the symbols appear by themselves. Any other goes between dollar signs, such as `$\lfloor$`.
+In LaTeX, with the `listings` package. Type `<-`, `<->`, `<=`, `>=` and `!=`, and the symbols appear by themselves. The names of the functions go in `emph`. The garnet of the explanations cannot be automatic there: use `emph={[2]…}` with `emphstyle={[2]\color{purple}}`, or leave it out.
 
 ```latex
 \usepackage[T1]{fontenc}
 \usepackage{courier}   % a font with bold letters
 \usepackage{listings,xcolor}
 \lstdefinelanguage{llano}{
-  morekeywords={for,each,down,to,while,if,else,
-    return,stop,skip,and,or,not},
+  morekeywords={repeat,with,each,from,down,to,times,while,
+    if,otherwise,return,stop,skip,and,or,not},
   morecomment=[l]{//}, sensitive=true}
 \lstset{language=llano, basicstyle=\ttfamily\small,
   keywordstyle=\bfseries\color{violet},
+  emphstyle=\color{green!45!black},
   commentstyle=\itshape\color{gray}, columns=fullflexible, keepspaces=true,
   mathescape=true,
-  literate={<-}{{\textcolor{orange!85!black}{$\leftarrow$}}}2 {<=}{{$\leq$}}1
-           {>=}{{$\geq$}}1 {!=}{{$\neq$}}1 {infinity}{{$\infty$}}1}
+  literate={<-}{{\textcolor{orange!85!black}{$\leftarrow$}}}2
+           {<->}{{\textcolor{orange!85!black}{$\leftrightarrow$}}}3
+           {<=}{{$\leq$}}1 {>=}{{$\geq$}}1 {!=}{{$\neq$}}1
+           {infinity}{{$\infty$}}1}
 ```
 
 ```latex
-\begin{lstlisting}
+\begin{lstlisting}[emph={gcd}]
 gcd(a, b):
   if b = 0: return a
-  return gcd(b, a mod b)
+  return gcd(b, remainder of a / b)
 \end{lstlisting}
 ```
 
-To say where it comes from: *Llano 1.0, a pseudocode by learnalgorithms.dev, `https://learnalgorithms.dev/pseudocode`*. If you change a rule, say which one: your readers will thank you.
+If you change a rule, say which one: your readers will thank you.
+
+## How to cite it
+
+<CiteBox page="/pseudocode" title="Llano 1.0: A pseudocode that anyone can read" titleCaps="Llano 1.0: A Pseudocode That Anyone Can Read" id="llano" />
 
 ## References
 
@@ -192,3 +210,4 @@ To say where it comes from: *Llano 1.0, a pseudocode by learnalgorithms.dev, `ht
 13. International Baccalaureate (2012). *Approved notation for developing pseudocode*.
 14. Tew, A. E., and Guzdial, M. (2011). The FCS1: a language independent assessment of CS1 knowledge. *Proceedings of SIGCSE 2011*. [doi.org/10.1145/1953163.1953200](https://doi.org/10.1145/1953163.1953200)
 15. Zobel, J. (2014). Algorithms. In *Writing for Computer Science*, 3rd ed. Springer. [doi.org/10.1007/978-1-4471-6639-9_10](https://doi.org/10.1007/978-1-4471-6639-9_10)
+16. Apple Computer (1999). *AppleScript Language Guide*, for AppleScript 1.3.7. [PDF](https://www3.cs.stonybrook.edu/~tony/hci/AppleScript/AppleScriptLanguageGuide.pdf)

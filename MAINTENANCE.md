@@ -136,7 +136,7 @@ The other algorithms of the visualizer are recorded in `src/visual/` (`arrays.js
 
 The code in Java, Python and JavaScript is in `src/data/listings.json`, written by `node scripts/generate-listings.mjs`. It takes it from the lessons (`scripts/listings/lessons.mjs` says which block, and which line for each step), and what is not in any lesson from `scripts/listings/own.mjs`. Run it when the code of a lesson changes: `tests/listings.test.mjs` fails if the file is old, if a step has no line, or if the three languages do not give the results of the visualizer.
 
-The pseudocode follows Llano, the notation of `/pseudocode`. Its rules are in `src/visual/pseudocode.js`, used by the box of that page and by the tests, which check all the algorithms of the visualizer and the examples of the page. If a rule changes, change the version of the notation too.
+The pseudocode follows Llano, the notation of `/pseudocode`. Its rules are in `src/visual/pseudocode.js`, used by the box of that page and by the tests, which check all the algorithms of the visualizer and the examples of the page. If a rule changes, change the version of the notation too. A word enters only if somebody who has never programmed understands it.
 
 The topics of the exam codes are positions in `TOPICS`: add new ones at the end. Those of the chapters of Part V and chapter 14 have `further: true`, and are only asked if the reader chooses them.
 

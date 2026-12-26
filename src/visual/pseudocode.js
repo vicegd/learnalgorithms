@@ -4,26 +4,61 @@
  * with every algorithm of the visualizer.
  */
 
-const BLOCK = /^(for|while|if|else)\b/;
-const WORDS = ['for each', 'for', 'down to', 'while', 'if', 'else', 'return', 'stop', 'skip'];
+const BLOCK = /^(repeat|if|otherwise)\b/;
+/** The words that begin an instruction. Inside a sentence, `the last to finish the loop`, they are words like any other. */
+const FIRST = new Set(['repeat', 'return', 'stop', 'skip']);
+
+/** Words that are a value, not an explanation. */
+const VALUES = new Set(['true', 'false', 'empty', 'infinity']);
 
 /**
- * The text of a line in parts, [text, role]: 'control' (a keyword), 'change' (the
- * arrow), 'comment' or nothing. Some words are keywords only in their place: `to` in
- * a loop, and `and`, `or` and `not` in a condition. In `exchange a and b`, they are not.
+ * The names of an algorithm: what receives a value or is a parameter, goes through a
+ * loop, has [ ] or a field, or is next to an operation. The other words explain something.
  */
-export function parts(line) {
+export function namesOf(source) {
+  const names = new Set();
+  for (const raw of String(source).split('\n')) {
+    const line = raw.split('//')[0];
+    const all = (pattern) => { for (const m of line.matchAll(pattern)) m.slice(1).forEach((x) => { if (x && !VALUES.has(x)) names.add(x); }); };
+    const head = line.match(/^\s*[A-Za-z_]\w*\(([^)]*)\)\s*:/); if (head) head[1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => names.add(x));
+    all(/([A-Za-z_]\w*)(?:\[[^\]]*\]|\.\w+)*\s*(?:←|↔)/g); all(/([A-Za-z_]\w*), ([A-Za-z_]\w*) ←/g); all(/↔ ([A-Za-z_]\w*)\s*$/g);
+    all(/\brepeat with ([A-Za-z_]\w*) from\b/g); all(/([A-Za-z_]\w*)(?=\[)/g); all(/[[{]([A-Za-z_]\w*)[\]}]/g); all(/(\w+)\.([A-Za-z_]\w*)/g); all(/\b([a-z]+[A-Z]\w*)\b(?!\()/g);
+    all(/([A-Za-z_]\w*) *[=≠≤≥<>+−·*/]/g); all(/[=≠≤≥<>+−·*/] *([A-Za-z_]\w*)\b(?!\(| +(?!and\b|or\b)[a-z]{2,})/g);
+  }
+  return names;
+}
+
+/**
+ * The text of a line in parts, [text, role]: 'control' (a keyword), 'call' (the name of a
+ * function), 'change' (the arrows), 'words' (what is explained in English), 'comment' or nothing. Some words are keywords only
+ * in their place: `with`, `from` and `to` in a `repeat`, and `and`, `or` and `not` in a condition.
+ */
+export function parts(line, names = namesOf(line)) {
   const [text, ...comment] = line.split('//');
-  const end = text.indexOf(':') === -1 ? text.length : text.indexOf(':'); // the condition finishes at the colon
-  const split = (t, more) => t.split(new RegExp(`\\b(${[...WORDS, ...more].join('|')})\\b`))
-    .flatMap((w, i) => (i % 2 ? [[w, 'control']] : w.split(/(←)/).map((x) => (x === '←' ? [x, 'change'] : [x]))));
-  const more = /^\s*for\b/.test(text) && text.includes('←') ? ['to'] : /^\s*(else )?(if|while)\b/.test(text) ? ['and', 'or', 'not'] : [];
-  const list = [...split(text.slice(0, end), more), ...split(text.slice(end), [])].filter(([x]) => x);
+  const colon = text.indexOf(':') === -1 ? text.length : text.indexOf(':'); // the condition finishes at the colon
+  const loop = /^\s*repeat\b/.test(text); const list = []; let end = 0; let last = '';
+  // one letter is a name, except the article: `a new tree`
+  const isName = (w, after) => (w === 'a' ? !/^ (?!and\b|or\b|to\b|from\b|down\b)[a-z]{2,}/.test(after) : w.length === 1 || names.has(w) || VALUES.has(w));
+  const add = (from, word, role) => { const gap = text.slice(end, from); const before = list[list.length - 1];
+    if (role === 'words' && before?.[1] === 'words' && /^,? *$/.test(gap)) before[0] += gap + word; else { if (gap) list.push([gap]); list.push([word, role]); } end = from + word.length; };
+  for (const m of text.matchAll(/[A-Za-z_]\w*|←|↔/g)) {
+    const [w] = m; const i = m.index; const head = i < colon; const before = text.slice(0, i);
+    const role = w === '←' || w === '↔' ? 'change'
+      : w === 'if' || w === 'otherwise' || (FIRST.has(w) && /(^\s*|[:;]\s*)$/.test(before)) ? 'control'
+      : loop && head && ((last === 'repeat' && (w === 'with' || w === 'while')) || (last === 'with' && w === 'each') || (w === 'in' && /\beach\b/.test(before)) || (w === 'times' && /^\s*:?\s*$/.test(text.slice(i + 5)))
+        || (['from', 'down', 'to'].includes(w) && /^\s*repeat with (?!each\b)/.test(before))) ? 'control'
+      : head && ['and', 'or', 'not'].includes(w) && /^\s*(repeat while|(otherwise )?if)\b/.test(text) ? 'control'
+      : text[i + w.length] === '(' ? 'call'
+      : isName(w, text.slice(i + w.length)) ? '' : 'words';
+    last = w; if (role) add(i, w, role);
+  }
+  if (end < text.length) list.push([text.slice(end)]);
   return comment.length ? [...list, [`//${comment.join('//')}`, 'comment']] : list;
 }
 
 /** What people type on a keyboard → the symbols. [pattern, symbol, what the message says] */
 const SYMBOLS = [
+  [/<->/g, '↔', 'Write ↔ to exchange two values'],
   [/:=/g, '←', 'Write ← to assign, and not :='],
   [/<-(?!\d)/g, '←', 'Write ← to assign, and not <-'],
   [/!==?|<>|=\/=/g, '≠', 'Write ≠ for “different”'],
@@ -33,7 +68,10 @@ const SYMBOLS = [
   [/\s*&&\s*/g, ' and ', 'Write the word and'],
   [/\s*\|\|\s*/g, ' or ', 'Write the word or'],
   [/!(?=[\w(])/g, 'not ', 'Write the word not'],
-  [/\s*%\s*/g, ' mod ', 'Write mod for the remainder'],
+  [/([\w.[\]]+) *(?:%| mod ) *([\w.[\]]+)/gi, 'remainder of $1 / $2', 'Write the remainder with words: remainder of a / b'],
+  [/([\w.[\]]+) +div +([\w.[\]]+)$/gi, '$1 / $2, rounded down', 'Write the division, and at the end, “rounded down”'],
+  [/⌊(.*)⌋$/g, '$1, rounded down', 'Write the division, and at the end, “rounded down”'],
+  [/⌈(.*)⌉$/g, '$1, rounded up', 'Write the division, and at the end, “rounded up”'],
 ];
 const OTHERS = [
   [/(\w+)\s*(\+\+|--)/, (m) => `Write the whole operation: ${m[1]} ← ${m[1]} ${m[2] === '++' ? '+' : '−'} 1`],
@@ -42,8 +80,13 @@ const OTHERS = [
   [/;\s*$/, () => 'No semicolon at the end of a line. It only separates two short instructions'],
   [/^\s*(end\s?(if|for|while|loop|function|procedure)?|fi|od|done|next\s+\w)\s*$/i, () => 'No closing word: the indentation says where the block ends'],
   [/\b(then|do)\s*:?\s*$/i, (m) => `No “${m[1].toLowerCase()}”: a colon opens the block`],
-  [/^\s*(elif|elseif|elsif)\b/i, () => 'Write else if'],
-  [/^\s*(repeat|until|loop)\b/i, (m) => `No “${m[1].toLowerCase()}”: write for if you know what to go through, and while if you do not`],
+  [/^\s*for\b/i, () => 'Every loop begins with repeat: repeat with i from 0 to n − 1, or repeat with each x in a'],
+  [/^\s*while\b/i, () => 'Every loop begins with repeat: repeat while'],
+  [/^\s*(until|loop)\b/i, () => 'Every loop begins with repeat, and the condition says when it goes on: repeat while'],
+  [/^\s*repeat (for|until)\b/i, (m) => (m[1].toLowerCase() === 'for' ? 'Write repeat with' : 'Write repeat while, with the opposite condition')],
+  [/^\s*(else|elif|elseif|elsif)\b/i, (m) => (/^else\b(?!\s+if)/i.test(m[0].trim()) ? 'Write otherwise' : 'Write otherwise if')],
+  [/(^\s*|[:;]\s*)(break|continue)\b/i, (m) => (m[2].toLowerCase() === 'break' ? 'Write stop' : 'Write skip')],
+  [/^\s*(exchange|swap)\b/i, () => 'Write ↔ to exchange two values: a ↔ b'],
   [/\b(var|let|const|int|float|double|boolean|String)\s+\w+\s*(←|=|:=)/, (m) => `No declarations: without “${m[1]}”`],
 ];
 
@@ -63,11 +106,11 @@ export function check(source) {
     if (!follows) { start = indent; if (indent % 2) say(i, 'Two spaces for each level of indentation'); }
     for (const [pattern, , message] of SYMBOLS) { pattern.lastIndex = 0; if (pattern.test(line)) say(i, message); }
     for (const [pattern, message] of OTHERS) { const m = line.match(pattern); if (m) say(i, message(m)); }
-    const shout = line.match(/\b(IF|ELSE|FOR|WHILE|REPEAT|UNTIL|RETURN|THEN|DO|EACH|AND|OR|NOT)\b/);
+    const shout = line.match(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|WITH|UNTIL|RETURN|THEN|DO|EACH|AND|OR|NOT)\b/);
     if (shout) say(i, `Keywords go in small letters: ${shout[1].toLowerCase()}`);
     const next = lines.slice(i + 1).map(strip).find((l) => l.trim());
     const deeper = next !== undefined && next.length - next.trimStart().length > start;
-    if (BLOCK.test(text) && !line.includes(':') && !/^(and|or|[=≠≤≥<>])/.test((next || '').trim()) && !/(\band|\bor)$/.test(text) && !/[{]|\b(then|do)$/i.test(text)) say(i, 'A colon opens the block');
+    if (BLOCK.test(text) && !follows && !line.includes(':') && !/^(and|or|[=≠≤≥<>])/.test((next || '').trim()) && !/(\band|\bor)$/.test(text) && !/[{]|\b(then|do)$/i.test(text)) say(i, 'A colon opens the block');
     if (text.endsWith(':') && !deeper) say(i, 'After a colon at the end of a line, the block goes below, two spaces to the right');
     const equals = text.match(/^([\w.[\]]+)\s=\s/);
     if (equals && !follows) say(i, `If this gives a value to ${equals[1]}, write ←. The symbol = compares`);
@@ -79,12 +122,23 @@ export function check(source) {
 export function tidy(source) {
   return String(source).split('\n').map((raw) => {
     const [text, ...comment] = raw.replace(/\t/g, '  ').split('//');
-    let t = text;
+    let t = text.replace(/\s*\{\s*$/, ':');
+    // the loops with numbers of Java, JavaScript and Python
+    t = t.replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (<=?) ([^;]+); (?:\2\+\+|\+\+\2)\):?/, (_, s, i, a, op, b) => `${s}repeat with ${i} from ${a} to ${b}${op === '<' ? ' − 1' : ''}:`)
+      .replace(/^(\s*)for \((?:int|let|var) (\w+) = ([^;]+); \2 (>=?) ([^;]+); (?:\2--|--\2)\):?/, (_, s, i, a, op, b) => `${s}repeat with ${i} from ${a} down to ${b}${op === '>' ? ' + 1' : ''}:`)
+      .replace(/^(\s*)for (\w+) in range\((?:([^,()]+), ?)?([^,()]+)\):/, (_, s, i, a, b) => `${s}repeat with ${i} from ${a || 0} to ${b} − 1:`);
     for (const [pattern, symbol] of SYMBOLS) t = t.replace(pattern, symbol);
     t = t.replace(/(\w+)\+\+/g, '$1 ← $1 + 1').replace(/(\w+)--/g, '$1 ← $1 − 1').replace(/^(\s*)([\w.[\]]+)\s*([+*/-])=\s*/, (_, s, x, op) => `${s}${x} ← ${x} ${op === '-' ? '−' : op} `);
     t = t.replace(/ - /g, ' − ').replace(/;\s*$/, '');
-    t = t.replace(/\b(IF|ELSE|FOR|WHILE|REPEAT|UNTIL|RETURN|THEN|DO|EACH|AND|OR|NOT|TO|DOWN)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
-    t = t.replace(/^(\s*)([\w.[\]]+) = /, '$1$2 ← ').replace(/^(\s*)(elif|elseif|elsif)\b/i, '$1else if');
+    t = t.replace(/\b(IF|OTHERWISE|ELSE|FOR|WHILE|REPEAT|WITH|TIMES|UNTIL|RETURN|THEN|DO|EACH|IN|FROM|AND|OR|NOT|TO|DOWNTO|DOWN|BREAK|CONTINUE)\b/g, (w) => w.toLowerCase()).replace(/\s+(then|do)\s*:?\s*$/, ':');
+    t = t.replace(/^(\s*)([\w.[\]]+) = /, '$1$2 ← ');
+    // the words of the programming languages
+    t = t.replace(/^(\s*)(?:repeat )?for (?:each |all )?(\w+) ?(?:←|=|from) ?(.+?) (down ?to|to) (.+)$/, (_, s, i, a, to, b) => `${s}repeat with ${i} from ${a} ${to === 'to' ? 'to' : 'down to'} ${b}`)
+      .replace(/^(\s*)(?:repeat )?for (?:each |all )?/, '$1repeat with each ').replace(/^(\s*)while\b/, '$1repeat while')
+      .replace(/^(\s*)(?:elif|elseif|elsif|else if)\b/i, '$1otherwise if').replace(/^(\s*)else\b/, '$1otherwise')
+      .replace(/(^\s*|[:;]\s*)break$/, '$1stop').replace(/(^\s*|[:;]\s*)continue$/, '$1skip')
+      .replace(/^(\s*)(?:exchange|swap) (\S+)(?: and | with |, ?)(\S+)$/, '$1$2 ↔ $3').replace(/^(\s*)swap\((\S+), ?(\S+)\)$/, '$1$2 ↔ $3');
+    if (BLOCK.test(t.trim()) && !t.includes(':') && !/(\band|\bor)\s*$/.test(t)) t = `${t.trimEnd()}:`;
     return comment.length ? `${t}//${comment.join('//')}` : t;
   }).filter((l) => !/^\s*(end\s?(if|for|while|loop|function|procedure)|\})\s*$/i.test(l)).join('\n');
 }

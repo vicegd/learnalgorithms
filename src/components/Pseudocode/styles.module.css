@@ -1,14 +1,30 @@
 .code { margin: 0 0 1.25rem; padding: 0.8rem 1.1rem; overflow-x: auto; border-radius: 12px; background: #10201a; color: #dbe7e1; font-size: 0.86rem; line-height: 1.7; }
 .code code { display: block; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; white-space: pre; }
-/* the three colors of Llano, always on a dark box */
+/* the five colors of Llano, always on a dark box */
 .control { font-weight: 700; color: #c4b5fd; }
+.call { color: #86e0a3; }
+.words { color: #f58ea6; }
 .change { padding: 0; background: none; font-weight: 700; color: #ffb35c; }
 .comment { font-style: italic; color: #9db3a8; }
 .checker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 1.1rem; margin-bottom: 1.5rem; }
 .checker label { grid-column: 1 / -1; font-weight: 700; }
-.checker textarea { width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--ifm-color-emphasis-400); border-radius: 12px; background: var(--ifm-background-surface-color); color: inherit; font-family: var(--ifm-font-family-monospace); font-size: 0.88rem; line-height: 1.7; resize: vertical; }
+.editor { display: grid; }
+.editor > * { grid-area: 1 / 1; min-width: 0; min-height: 15rem; margin: 0; padding: 0.8rem 1rem; border: 1px solid var(--ifm-color-emphasis-400); border-radius: 12px; font-family: var(--ifm-font-family-monospace); font-size: 0.88rem; line-height: 1.7; letter-spacing: 0; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+.editor pre code { font-family: inherit; white-space: inherit; overflow-wrap: inherit; }
+.editor textarea { width: 100%; background: none; color: transparent; caret-color: #fff; resize: none; }
+.editor textarea::selection { color: transparent; background: rgb(120 180 255 / 35%); }
+.wide { max-height: 80vh; margin-bottom: 1.25rem; overflow: auto; border: 1px solid var(--ifm-color-emphasis-300); border-radius: 12px; }
+.wide table { display: table; width: max-content; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+.wide th, .wide td { border: 0; border-bottom: 1px solid var(--ifm-color-emphasis-300); padding: 0.5rem 0.8rem; text-align: left; vertical-align: top; }
+.wide td { max-width: 13rem; }
+.wide code { white-space: nowrap; }
+.wide thead th { position: sticky; top: 0; z-index: 1; background: var(--ifm-color-emphasis-200); }
+.wide th:first-child { position: sticky; left: 0; z-index: 1; width: 9.5rem; min-width: 9.5rem; max-width: 9.5rem; background: var(--ifm-background-surface-color); border-right: 1px solid var(--ifm-color-emphasis-300); }
+.wide thead th:first-child { z-index: 2; background: var(--ifm-color-emphasis-200); }
+.wide .mine { padding: 0.15rem 0.45rem; border: 0; background: #10201a; color: #dbe7e1; }
+.none { color: var(--ifm-color-emphasis-700); font-style: italic; }
 .result { display: flex; flex-direction: column; justify-content: space-between; gap: 0.8rem; }
 .result ul { margin: 0; padding-left: 1.1rem; font-size: 0.92rem; }
 .good { margin: 0; font-weight: 700; color: var(--dg-hl-t); }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-@media (max-width: 760px) { .checker { grid-template-columns: minmax(0, 1fr); } .checker textarea { font-size: 1rem; } .buttons button { min-height: 2.75rem; } }
+@media (max-width: 760px) { .checker { grid-template-columns: minmax(0, 1fr); } .editor > * { font-size: 1rem; } .wide th:first-child { width: 7rem; min-width: 7rem; max-width: 7rem; } .buttons button { min-height: 2.75rem; } }

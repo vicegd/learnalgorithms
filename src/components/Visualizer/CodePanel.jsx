@@ -1,7 +1,8 @@
 /** The code next to the picture, in Llano or in the language of the reader, with the line of this step. */
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import {namesOf} from '@site/src/visual/pseudocode';
 import {Llano} from '@site/src/components/Pseudocode';
 import colors from '@site/src/components/Pseudocode/styles.module.css';
 import styles from './styles.module.css';
@@ -12,11 +13,11 @@ const CONTROL = new Set('for while do if else elif return break continue in of a
 // strings | comments | comparisons and arrows | what changes a value | words
 const TOKENS = /("[^"]*"|'[^']*'|`[^`]*`)|(\/\/ .*$|# .*$)|([=!]==?|[<>]=|[=-]>)|(\+\+|--|[+\-*/%]?\/?=)|([A-Za-z_]\w*)/g;
 
-/** The same three colors as Llano: the control, what changes, and the comments. */
+/** The same colors as Llano: the control, the functions, what changes, and the comments. */
 function Line({text}) {
   const out = []; let from = 0;
   for (const m of text.matchAll(TOKENS)) {
-    const role = m[2] ? 'comment' : m[4] ? 'change' : m[5] && CONTROL.has(m[5]) ? 'control' : null;
+    const role = m[2] ? 'comment' : m[4] ? 'change' : !m[5] ? null : CONTROL.has(m[5]) ? 'control' : text[m.index + m[0].length] === '(' ? 'call' : null;
     if (!role) continue;
     out.push(text.slice(from, m.index), <span key={m.index} className={colors[role]}>{m[0]}</span>);
     from = m.index + m[0].length;
@@ -35,6 +36,7 @@ export default function CodePanel({id, lines, line, variant}) {
   useEffect(() => { if (language !== 'llano' && !listings) import('@site/src/data/listings.json').then((m) => setListings(m.default), () => setLanguage('llano')); }, [language, listings]);
   const choose = (l) => { setLanguage(l); try { window.localStorage.setItem(KEY, l); } catch { /* it is only a convenience */ } };
 
+  const names = useMemo(() => namesOf(lines.map((l) => l.text).join('\n')), [lines]);
   const listing = language === 'llano' ? null : listings?.[id][language];
   const shown = listing ? listing.code.split('\n').map((text) => ({text: compact(text, language)})) : lines;
   const active = listing ? listing.at[variant] ?? listing.at[line] : lines.findIndex((l) => l.tag !== undefined && l.tag === line);
@@ -54,7 +56,7 @@ export default function CodePanel({id, lines, line, variant}) {
         {shown.map((l, i) => (
           <code key={i} className={clsx(i === active && styles.codeOn)} {...(i === active ? {'data-on': '', 'aria-current': 'step'} : {})}>
             <span className={styles.codeNumber}>{l.text ? i + 1 : ''}</span>
-            {listing ? <Line text={l.text} /> : <Llano text={l.text} />}{'\n'}
+            {listing ? <Line text={l.text} /> : <Llano text={l.text} names={names} />}{'\n'}
           </code>
         ))}
       </pre>
