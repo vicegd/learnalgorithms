@@ -17,15 +17,13 @@ This website does not collect personal data. There are no accounts and no identi
 
 Sometimes the website shows, at random, one of two versions of the same feature (an A/B test). Both versions have exactly the same content.
 
+When you run code from a lesson, Python and JavaScript run in your own browser. Java code is sent to the server of this website, run in an isolated environment and discarded: it is not stored.
+
 Please do not write personal data in comments or questions.
 
 ## If you write an email
 
-The website works without knowing who you are, but an email is different: if you write to [hello@learnalgorithms.dev](mailto:hello@learnalgorithms.dev), the author receives your address and what you tell him. They are used only to answer you, and are never joined to the usage data of the website. You can ask at any time for your messages to be deleted. To ask something without giving your address, use the [anonymous questions](/ask).
-
-When you run code from a lesson, Python and JavaScript run in your own browser. Java code is sent to the server of this website, run in an isolated environment and discarded: it is not stored.
-
-When you send a question, the author receives it by email too, through an external email service.
+The website works without knowing who you are, but an email is different: if you write to [hello@learnalgorithms.dev](mailto:hello@learnalgorithms.dev), the author receives your address and what you tell him. They are used only to answer you, and are never joined to the usage data of the website. You can ask at any time for your messages to be deleted. To ask something without giving your address, use the [anonymous questions](/ask); the author receives them by email too, through an external email service, without any data about you.
 
 ## How it is used
 
