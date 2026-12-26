@@ -43,6 +43,8 @@ What you need before studying algorithms, from scratch and whatever your program
 
 ### 1. First Steps
 
+Reading code, the basic data structures, and recursion.
+
 1. [Reading the Code of the Course](./01-first-steps/01-reading-code.mdx): an optional review, with a short test to know if you need it.
 2. [Arrays and Linked Lists](./01-first-steps/02-arrays-and-linked-lists.mdx): consecutive positions or nodes joined by references.
 3. [Stacks, Queues and Deques](./01-first-steps/03-stacks-and-queues.mdx): the last to arrive, or the one that has been waiting longest.
@@ -53,6 +55,8 @@ What you need before studying algorithms, from scratch and whatever your program
 8. [References](./01-first-steps/references.mdx): textbooks and online resources.
 
 ### 2. Trees and Graphs
+
+The structures with branches and connections, and how to choose the right one.
 
 1. [Trees and Search Trees](./02-trees-and-graphs/01-trees.mdx): vocabulary, traversals, and why balance matters.
 2. [Heaps and Priority Queues](./02-trees-and-graphs/02-heaps.mdx): the smallest element, again and again.
@@ -101,11 +105,11 @@ The tools to measure, calculate and predict the cost of an algorithm.
 
 One of the most studied problems in computing.
 
-1. [The Sorting Problem](./05-sorting/01-the-sorting-problem.mdx)
-2. [Bubble Sort](./05-sorting/02-bubble-sort.mdx)
-3. [Insertion Sort](./05-sorting/03-insertion-sort.mdx)
-4. [Selection Sort](./05-sorting/04-selection-sort.mdx)
-5. [Quicksort](./05-sorting/05-quicksort.mdx)
+1. [The Sorting Problem](./05-sorting/01-the-sorting-problem.mdx): what sorting is, and what to compare: cost, stability and memory.
+2. [Bubble Sort](./05-sorting/02-bubble-sort.mdx): exchanging neighbors, and why it is rarely a good idea.
+3. [Insertion Sort](./05-sorting/03-insertion-sort.mdx): the best of the simple ones for small or almost sorted data.
+4. [Selection Sort](./05-sorting/04-selection-sort.mdx): very few exchanges, but always the same number of comparisons.
+5. [Quicksort](./05-sorting/05-quicksort.mdx): partition around a pivot, and how to choose it well.
 6. [Beyond Quadratic Sorting](./05-sorting/06-efficient-sorting.mdx): Mergesort, the $n \log n$ limit and what real libraries use.
 7. [Shellsort and Heapsort](./05-sorting/07-shellsort-and-heapsort.mdx): insertion over long distances, and selection with a heap.
 8. [Sorting Without Comparisons](./05-sorting/08-sorting-without-comparisons.mdx): counting sort and radix sort, in linear time.
@@ -119,6 +123,8 @@ One of the most studied problems in computing.
 
 ### 6. Brute Force
 
+The most direct way to solve a problem, and the reference for every other technique.
+
 1. [Brute Force and Exhaustive Search](./06-brute-force/01-brute-force-and-exhaustive-search.mdx): the most direct way to solve a problem, and the reference for every other technique.
 2. [Avoiding Repeated Work](./06-brute-force/02-avoiding-repeated-work.mdx): prefix sums, two pointers and sliding windows, from quadratic to linear.
 3. [Summary](./06-brute-force/summary.mdx): the key ideas and an overview table of the chapter.
@@ -127,11 +133,13 @@ One of the most studied problems in computing.
 
 ### 7. Divide and Conquer
 
-1. [The Divide and Conquer Scheme](./07-divide-and-conquer/01-divide-and-conquer-scheme.mdx)
+Split a problem into smaller independent ones, solve them, and combine the results.
+
+1. [The Divide and Conquer Scheme](./07-divide-and-conquer/01-divide-and-conquer-scheme.mdx): the general scheme, and when it is worth dividing.
 2. [Analyzing Divide and Conquer](./07-divide-and-conquer/02-analysis.mdx): recurrences by subtraction and by division.
 3. [Numbers and Searches](./07-divide-and-conquer/03-numbers-and-searches.mdx): factorial, searches, Fibonacci and the greatest common divisor.
 4. [Classic Problems](./07-divide-and-conquer/04-classic-problems.mdx): Mergesort, Quicksort, the towers of Hanoi, large integers, tournaments and trominoes.
-5. [Majority, Mode and Median](./07-divide-and-conquer/05-majority-mode-and-median.mdx)
+5. [Majority, Mode and Median](./07-divide-and-conquer/05-majority-mode-and-median.mdx): three questions about an array, and how to find the median without sorting it.
 6. [The Maximum Subarray](./07-divide-and-conquer/06-maximum-subarray.mdx): one problem solved four times, from cubic to linear.
 7. [Summary](./07-divide-and-conquer/summary.mdx): the key ideas and an overview table of the chapter.
 8. [Exercises](./07-divide-and-conquer/07-exercises.mdx): 10 exercises, with solutions.
@@ -140,7 +148,9 @@ One of the most studied problems in computing.
 
 ### 8. Greedy Algorithms
 
-1. [The Greedy Method](./08-greedy-algorithms/01-greedy-method.mdx)
+Make the best choice at each step and never go back: when it works, and how to prove it.
+
+1. [The Greedy Method](./08-greedy-algorithms/01-greedy-method.mdx): the scheme, and how to prove a criterion or refute it with a counterexample.
 2. [Knapsack and Scheduling](./08-greedy-algorithms/02-classic-problems.mdx): files on a disk, the knapsack, the plumber, and the meeting room.
 3. [Heuristics and Spanning Trees](./08-greedy-algorithms/03-heuristics-and-spanning-trees.mdx): the knight's tour, assignment, coloring, and the minimum spanning trees of Prim and Kruskal.
 4. [The Story Behind Huffman Coding](./08-greedy-algorithms/huffman-story.mdx): how a student invented an optimal code to avoid an exam.
@@ -152,7 +162,9 @@ One of the most studied problems in computing.
 
 ### 9. Dynamic Programming
 
-1. [The Dynamic Programming Method](./09-dynamic-programming/01-dynamic-programming-method.mdx)
+Solve each subproblem only once, and keep its answer in a table.
+
+1. [The Dynamic Programming Method](./09-dynamic-programming/01-dynamic-programming-method.mdx): from a slow recursion to a table, step by step.
 2. [Combinations, Knapsack and Change](./09-dynamic-programming/02-classic-problems.mdx): three tables, filled step by step.
 3. [Sequences and Strings](./09-dynamic-programming/03-sequences-and-strings.mdx): the river, the longest common subsequence, and the edit distance.
 4. [Shortest Paths: Bellman-Ford and Floyd-Warshall](./09-dynamic-programming/04-shortest-paths.mdx): negative weights, and all the pairs of nodes.
@@ -164,7 +176,9 @@ One of the most studied problems in computing.
 
 ### 10. Backtracking
 
-1. [The Backtracking Scheme](./10-backtracking/01-backtracking-scheme.mdx)
+Try the options step by step, and go back as soon as one cannot work.
+
+1. [The Backtracking Scheme](./10-backtracking/01-backtracking-scheme.mdx): the tree of decisions, the scheme, and pruning.
 2. [Permutations, Subsets and Queens](./10-backtracking/02-classic-problems.mdx): from simple to demanding, with pruning and checks in constant time.
 3. [Tours, Assignments and Sudoku](./10-backtracking/03-tours-assignments-and-sudoku.mdx): the knight's tour, coloring, assignment, magic squares and Sudoku.
 4. [Games: Minimax and Alpha-Beta Pruning](./10-backtracking/04-games-and-minimax.mdx): playing perfectly against somebody who wants the opposite.
@@ -175,7 +189,9 @@ One of the most studied problems in computing.
 
 ### 11. Branch and Bound
 
-1. [The Branch and Bound Scheme](./11-branch-and-bound/01-branch-and-bound-scheme.mdx)
+Explore the most promising options first, and discard those that cannot beat the best solution found.
+
+1. [The Branch and Bound Scheme](./11-branch-and-bound/01-branch-and-bound-scheme.mdx): live nodes, bounds and the order of exploration.
 2. [Classic Problems](./11-branch-and-bound/02-classic-problems.mdx): assignment, knapsack, sliding puzzles, rectangle placement, N-queens and the traveling salesman.
 3. [Summary](./11-branch-and-bound/summary.mdx): the key ideas and an overview table of the chapter.
 4. [Exercises](./11-branch-and-bound/03-exercises.mdx): 6 exercises, with solutions.
@@ -183,6 +199,8 @@ One of the most studied problems in computing.
 6. [References](./11-branch-and-bound/references.mdx): readings, textbooks and original papers.
 
 ### 12. Choosing a Technique
+
+All the techniques on the same problems, and what to do when no fast algorithm is known.
 
 1. [Comparing the Design Techniques](./12-synthesis/01-choosing-a-technique.mdx): the 0/1 knapsack solved with the six techniques, the change problem and Fibonacci, and a guide to choose a technique for a new problem.
 2. [Hard Problems: P, NP and NP-Completeness](./12-synthesis/02-hard-problems.mdx): problems without a known fast algorithm, and what to do with them.
@@ -194,8 +212,10 @@ One of the most studied problems in computing.
 
 ### 13. Parallel Algorithms
 
-1. [Concurrency and Parallelism](./13-parallel-algorithms/01-parallel-algorithms.mdx)
-2. [The Fork/Join Framework](./13-parallel-algorithms/02-fork-join-framework.mdx)
+Use several processors at once, and predict how much time that saves.
+
+1. [Concurrency and Parallelism](./13-parallel-algorithms/01-parallel-algorithms.mdx): what each one means, and processes, threads and tasks.
+2. [The Fork/Join Framework](./13-parallel-algorithms/02-fork-join-framework.mdx): parallel divide and conquer in Java, and when to stop dividing.
 3. [Performance of Parallel Algorithms](./13-parallel-algorithms/03-parallel-performance.mdx): speedup, efficiency and Amdahl's law.
 4. [Summary](./13-parallel-algorithms/summary.mdx): the key ideas and an overview table of the chapter.
 5. [Exercises](./13-parallel-algorithms/04-exercises.mdx): 9 exercises, with solutions.
@@ -220,6 +240,8 @@ What a first course on algorithms usually leaves out, and a professional ends up
 
 ### 15. Advanced Data Structures
 
+Structures that solve one particular problem very well.
+
 1. [Balanced Search Trees: AVL](./15-advanced-data-structures/01-balanced-trees.mdx): heights and rotations, and how they compare with red-black trees.
 2. [B-Trees and Database Indexes](./15-advanced-data-structures/02-b-trees-and-indexes.mdx): trees for the disk, and what an index can and cannot do.
 3. [Ranges That Change: Fenwick and Segment Trees](./15-advanced-data-structures/03-fenwick-and-segment-trees.mdx): sums and minimums of data that keeps changing.
@@ -231,6 +253,8 @@ What a first course on algorithms usually leaves out, and a professional ends up
 
 ### 16. Graphs, Text and Geometry
 
+Classic problems beyond the basic course.
+
 1. [Strongly Connected Components](./16-graphs-text-and-geometry/01-strongly-connected-components.mdx): who can go and come back, with two depth-first searches.
 2. [Maximum Flow and Matching](./16-graphs-text-and-geometry/02-maximum-flow.mdx): how much fits through a network, where its bottleneck is, and who does what.
 3. [Searching in Text](./16-graphs-text-and-geometry/03-searching-in-text.mdx): Knuth-Morris-Pratt and Rabin-Karp.
@@ -241,6 +265,8 @@ What a first course on algorithms usually leaves out, and a professional ends up
 8. [References](./16-graphs-text-and-geometry/references.mdx): textbooks and original papers.
 
 ### 17. Randomness and Approximation
+
+What we gain by giving up certainty, or a perfect solution.
 
 1. [Randomized Algorithms](./17-randomness-and-approximation/01-randomized-algorithms.mdx): Las Vegas and Monte Carlo, shuffling well, and testing whether a number is prime.
 2. [Approximation Algorithms](./17-randomness-and-approximation/02-approximation-algorithms.mdx): fast solutions to hard problems, with a proof of how good they are.

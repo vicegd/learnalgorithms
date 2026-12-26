@@ -220,6 +220,10 @@ for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) {
   }
 }
 
+// Course overview: every chapter and every lesson has its short explanation.
+for (const m of overview.matchAll(/^### (.*)\n\n1\. /gm)) fail(`Course overview: the chapter "${m[1]}" has no explanation.`);
+for (const m of overview.matchAll(/^\d+\. \[([^\]]+)\]\([^)]*\)$/gm)) fail(`Course overview: "${m[1]}" has no explanation.`);
+
 // 9. The chapters of the README, and the pages in the site map.
 for (const c of chapters) if (!read('README.md').includes(`    ${c.label}\n`)) fail(`README: the chapter "${c.label}" is not in its content tree.`);
 const siteMap = read('src/pages/site-map.js');
