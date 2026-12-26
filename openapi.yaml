@@ -46,7 +46,7 @@ components:
           description: Time spent on page in milliseconds (submissions < 3000 ms are silently discarded).
         website:
           type: string
-          description: Honeypot field; must remain empty.
+          description: Trap for bots. People do not see this field, so it must be empty; a submission with anything in it is discarded.
         client:
           type: [string, 'null']
           format: uuid
@@ -58,6 +58,7 @@ components:
         sessionId:
           type: string
           format: uuid
+          description: Random number chosen by the browser for each tab and forgotten when it is closed. It groups the events of a tab; visitors are counted with the key added by the server.
         eventType:
           type: string
           enum:
@@ -184,7 +185,7 @@ paths:
   /popular:
     get:
       summary: Most read lessons of the last 7 days
-      description: Computed from the site's own visit statistics (distinct daily visitors per lesson) and cached for 15 minutes.
+      description: Computed from the site's own visit statistics (distinct daily visitors per lesson) and recalculated every 15 minutes at most.
       responses:
         '200':
           description: Top pages
