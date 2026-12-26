@@ -1,4 +1,5 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import styles from './survey.module.css';
@@ -21,7 +22,7 @@ const QUESTIONS = [
   {
     key: 'tools',
     label: '3. Interactive study tools',
-    hint: 'Big-O Cheat Sheet, Dependency Map, Flashcards, WASM/HPC Benchmark Lab, progress tracker, search, and audio narration.',
+    hint: 'For example, the visualizer, the practice questions, the flashcards or the code you can run.',
   },
   {
     key: 'overall',
@@ -55,11 +56,22 @@ export default function CourseSurveyPage() {
   const enteredAt = useRef(Date.now());
   const [scores, setScores] = useState({clarity: 0, usefulness: 0, tools: 0, overall: 0});
   const [code, setCode] = useState('');
+  const [codeInLink, setCodeInLink] = useState(false);
   const [comment, setComment] = useState('');
   const [website, setWebsite] = useState(''); // honeypot
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+
+  // The link given to the students carries the code (/survey#CODE), so that nobody has to
+  // type it. What goes after # is not sent to any server when the page is opened.
+  useEffect(() => {
+    let fromLink = '';
+    try { fromLink = decodeURIComponent(window.location.hash.slice(1)).trim().slice(0, 40); } catch { /* not a code */ }
+    if (!fromLink) return;
+    setCode(fromLink);
+    setCodeInLink(true);
+  }, []);
 
   const allRated =
     scores.clarity >= 1 && scores.usefulness >= 1 && scores.tools >= 1 && scores.overall >= 1;
@@ -102,7 +114,8 @@ export default function CourseSurveyPage() {
           // ignore
         }
         if (reason === 'invalid code') {
-          setError('The course code is not correct. Use the code given in class.');
+          setCodeInLink(false); // the field appears, to correct it
+          setError('The course code is not correct. Use the link or the code given in class.');
         } else if (reason === 'survey closed') {
           setError('The survey is not open at the moment.');
         } else {
@@ -122,27 +135,23 @@ export default function CourseSurveyPage() {
     <Layout
       title="Course Satisfaction Survey"
       description="Anonymous 1-minute student satisfaction survey for learnalgorithms.dev.">
+      <Head>
+        <meta name="robots" content="noindex" />
+      </Head>
       <main className={styles.main}>
         <p className={styles.eyebrow}>Anonymous Student Feedback</p>
         <h1 className={styles.title}>Course Satisfaction Survey</h1>
         <p className={styles.intro}>
-          Takes less than a minute. Completely anonymous (no account, no IP stored) — your ratings
-          help evaluate and improve <strong>learnalgorithms.dev</strong> for future cohorts. One
-          response is stored per browser per day: if you submit again today, only your latest
-          submission is kept.
-        </p>
-        <p className={styles.intro}>
-          For students of Algorithmics at the University of Oviedo: you need the course code given
-          in class. Taking part is voluntary and has no effect on your grade.{' '}
-          <Link to="/research">How your answers are used (research study)</Link>.
+          For students of Algorithmics at the University of Oviedo. It takes less than a minute, it is
+          anonymous and voluntary, and it has no effect on your grade.{' '}
+          <Link to="/research">How your answers are used</Link>.
         </p>
 
         {submitted ? (
           <div className={styles.thanksBox} role="status" aria-live="polite">
             <h2>Thank you for your feedback!</h2>
             <p>
-              Your anonymous satisfaction ratings have been recorded (if you already submitted
-              earlier today, your latest response has replaced it).
+              Your answers have been saved. If you had already answered today, they replace the previous ones.
             </p>
             <Link to="/" className={styles.backLink}>
               ← Back to the course
@@ -161,7 +170,7 @@ export default function CourseSurveyPage() {
               className={styles.honeypot}
             />
 
-            <div className={styles.question}>
+            {!codeInLink && <div className={styles.question}>
               <label htmlFor="survey-code" className={styles.qLabel}>
                 Course code
               </label>
@@ -177,7 +186,7 @@ export default function CourseSurveyPage() {
                 maxLength={40}
                 required
               />
-            </div>
+            </div>}
 
             {QUESTIONS.map((q) => (
               <fieldset key={q.key} className={styles.question}>

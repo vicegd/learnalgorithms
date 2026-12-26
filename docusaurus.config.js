@@ -116,7 +116,7 @@ const config = {
         // The stats page is kept but not listed until it has more to show
         // and the tag and personal pages add nothing to search engines.
         sitemap: {
-          ignorePatterns: ['/stats', '/admin/**', '/concepts/tags', '/concepts/tags/**', '/blog/tags', '/blog/tags/**', '/blog/authors', '/my-study', '/survey'],
+          ignorePatterns: ['/stats', '/admin/**', '/concepts/tags', '/concepts/tags/**', '/blog/tags', '/blog/tags/**', '/blog/authors', '/my-study', '/survey', '/research'],
           lastmod: 'date',
           changefreq: null,
           priority: null,

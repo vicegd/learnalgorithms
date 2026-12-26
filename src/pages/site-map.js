@@ -41,7 +41,6 @@ const TOOLS = [
 const PARTICIPATE = [
   {to: '/ask', label: 'Ask a question', text: 'Ask the author privately and anonymously.'},
   {to: '/contact', label: 'Contact', text: 'Every way of writing to the author.'},
-  {to: '/survey', label: 'Course survey', text: 'End-of-course survey for students of Algorithmics.'},
   {href: 'https://github.com/vicegd/learnalgorithms/issues/new/choose', label: 'Report an issue on GitHub', text: 'Report an error or suggest an improvement, in public.'},
 ];
 
@@ -52,14 +51,13 @@ const ABOUT = [
   {href: 'https://vicegd.github.io/algorithms/', label: 'Code repository', text: 'Java implementations of the algorithms, with tests.'},
   {to: '/license', label: 'License', text: 'Terms of use, and how teachers can use the material in their classes.'},
   {to: '/privacy', label: 'Privacy', text: 'What the site collects and what it does not.'},
-  {to: '/research', label: 'Research study', text: 'Information sheet of the research study.'},
 ];
 
 /** Overview of the site: home and its four groups. Each box jumps to its part of the list. */
 const GROUPS = [
   {label: 'Lessons', sub: 'Chapters, appendix…', href: '#lessons', cls: 'course'},
   {label: 'Study tools', sub: 'Tools, My study…', href: '#tools', cls: 'tools'},
-  {label: 'Ask and take part', sub: 'Questions, survey…', href: '#participate', cls: 'study'},
+  {label: 'Ask and contact', sub: 'Questions, email…', href: '#participate', cls: 'study'},
   {label: 'About the site', sub: 'About, legal…', href: '#about', cls: 'about'},
 ];
 
@@ -67,7 +65,7 @@ function Overview() {
   const xs = [40, 195, 350, 505];
   return (
     <svg className={styles.overview} viewBox="0 0 680 216" role="group" aria-labelledby="overview-title">
-      <title id="overview-title">Overview of the site map: lessons, study tools, ask and take part, and about the site.</title>
+      <title id="overview-title">Overview of the site map: lessons, study tools, ask and contact, and about the site.</title>
       <a href="/">
         <rect className={styles.home} x="250" y="10" width="180" height="44" rx="8" />
         <text className={styles.homeText} x="340" y="32" textAnchor="middle" dominantBaseline="central">learnalgorithms.dev</text>

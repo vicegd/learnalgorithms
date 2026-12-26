@@ -223,7 +223,7 @@ for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) {
 // 9. The chapters of the README, and the pages in the site map.
 for (const c of chapters) if (!read('README.md').includes(`    ${c.label}\n`)) fail(`README: the chapter "${c.label}" is not in its content tree.`);
 const siteMap = read('src/pages/site-map.js');
-const HIDDEN = ['index', 'admin', 'site-map', 'stats']; // not listed on purpose
+const HIDDEN = ['index', 'admin', 'site-map', 'stats', 'survey', 'research']; // not listed on purpose: the last two are only for the students of the course
 const publicPages = fs.readdirSync(path.join(ROOT, 'src/pages')).filter((f) => /\.(jsx?|mdx?)$/.test(f)).map((f) => f.replace(/\.\w+$/, ''));
 for (const p of publicPages) if (!HIDDEN.includes(p) && !siteMap.includes(`'/${p}'`)) fail(`Site map: the page /${p} is missing.`);
 

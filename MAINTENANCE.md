@@ -177,7 +177,7 @@ Everything personal lives in the browser (localStorage). `src/utils/myData.js` l
 
 Add it to `api/.env.example` with a comment (never the real value), and read it with a safe default in `server.py`. Secrets never go in the repository or in the website code: the browser only talks to the API.
 
-Current secrets: `ADMIN_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `SURVEY_CODE` (empty = survey closed) and `BADGE_SECRET` (signs progress badges and exports; changing it invalidates the files already exported).
+Current secrets: `ADMIN_TOKEN`, `GITHUB_WEBHOOK_SECRET`, `SURVEY_CODE` (empty = survey closed; give the students the link `learnalgorithms.dev/survey#CODE`, which carries it) and `BADGE_SECRET` (signs progress badges and exports; changing it invalidates the files already exported).
 
 ## Brand and names
 

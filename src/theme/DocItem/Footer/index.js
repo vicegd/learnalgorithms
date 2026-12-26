@@ -132,21 +132,19 @@ export default function FooterWrapper(props) {
       )}
       <section className={styles.card} aria-label="Questions and feedback">
         <div className={styles.cardTitle}>Questions, or something wrong?</div>
-        {trackable && (
-          <div className={styles.helpActions}>
-            <button
-              type="button"
-              className={`${styles.helpBtn} ${styles.helpBtnPrimary}`}
-              aria-expanded={askOpen}
-              onClick={() => setAskOpen(!askOpen)}>
-              🙋 Ask the author
-            </button>
-            <span className={styles.helpNote}>Private and anonymous, here on this page.</span>
-          </div>
-        )}
-        {trackable && askOpen && (
+        <div className={styles.helpActions}>
+          <button
+            type="button"
+            className={`${styles.helpBtn} ${styles.helpBtnPrimary}`}
+            aria-expanded={askOpen}
+            onClick={() => setAskOpen(!askOpen)}>
+            🙋 Ask the author
+          </button>
+          <span className={styles.helpNote}>Private and anonymous, here on this page.</span>
+        </div>
+        {askOpen && (
           <div className={styles.askPanel}>
-            <AskForm page={currentNorm} pageTitle={title} autoFocus />
+            <AskForm page={currentNorm === '/concepts' ? null : currentNorm} pageTitle={title} autoFocus />
           </div>
         )}
         <div className={styles.github} role="group" aria-labelledby="on-github">
