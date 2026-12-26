@@ -58,7 +58,7 @@ export function searchTree({list, value}) {
       comparisons += 1;
       if (x === node.value) return {node};
       side = x < node.value ? 0 : 1;
-      frame(`${x} is ${side ? 'larger' : 'smaller'} than ${node.value}: go to the ${side ? 'right' : 'left'}.`, {...path, [node.value]: 'key'}, {line, ask: {q: `Compare ${x} with ${node.value}. Where do we go?`, options: ['Left', 'Right'], answer: side ? 'Right' : 'Left'}});
+      frame(`${x} is ${side ? 'larger' : 'smaller'} than ${node.value}: go to the ${side ? 'right' : 'left'}.`, {...path, [node.value]: 'key'}, {line, ...(side && line === 'down' ? {code: 'downRight'} : {}), ask: {q: `Compare ${x} with ${node.value}. Where do we go?`, options: ['Left', 'Right'], answer: side ? 'Right' : 'Left'}});
       path[node.value] = 'compare'; parent = node; node = side ? node.right : node.left;
     }
     return {parent, side, path};
@@ -108,11 +108,11 @@ export function avlTree({list}) {
       const middle = side === 'left' ? height(child.left) < height(child.right) : height(child.right) < height(child.left);
       if (middle) {
         node[side] = side === 'left' ? left(child) : right(child);
-        frame(`The tall part is in the middle, so first we rotate ${child.value} to the ${side}.`, {[node.value]: 'wrong', [child.value]: 'swap', [node[side].value]: 'swap'}, {line: 'double'});
+        frame(`The tall part is in the middle, so first we rotate ${child.value} to the ${side}.`, {[node.value]: 'wrong', [child.value]: 'swap', [node[side].value]: 'swap'}, {line: 'double', ...(side === 'left' ? {code: 'doubleRight'} : {})});
       }
       const up = side === 'left' ? right(node) : left(node);
       hang(path, i, up);
-      frame(`Rotate ${node.value} to the ${side === 'left' ? 'right' : 'left'}: ${up.value} goes up to its place.`, {[up.value]: 'sorted', [node.value]: 'swap'}, {line: 'rotate', rotated: true});
+      frame(`Rotate ${node.value} to the ${side === 'left' ? 'right' : 'left'}: ${up.value} goes up to its place.`, {[up.value]: 'sorted', [node.value]: 'swap'}, {line: 'rotate', ...(side === 'left' ? {code: 'rotateRight'} : {}), rotated: true});
     }
   }
   current = null;

@@ -40,7 +40,7 @@ export default function Gallery({choose, href}) {
     <div className={styles.gallery}>
       <header>
         <h1>Visualizer</h1>
-        <p>{TOTAL} algorithms of the course, step by step, next to their pseudocode. Use your own data, go backwards, or try to predict what happens next.</p>
+        <p>{TOTAL} algorithms of the course, step by step, next to their code in pseudocode, Java, Python or JavaScript. Use your own data, go backwards, or try to predict what happens next.</p>
       </header>
       <div className={styles.finder}>
         <label><VizIcon name="search" /><input type="search" placeholder="Find an algorithm" aria-label="Find an algorithm" value={query} onChange={(e) => setQuery(e.target.value)} /></label>

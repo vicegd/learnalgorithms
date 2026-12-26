@@ -158,6 +158,16 @@
 .panel h2 { margin: 0 0 -0.55rem; font-size: 0.86rem; font-weight: 700; color: var(--ifm-color-emphasis-800); }
 .code { position: relative; max-height: 27rem; margin: 0; padding: 0.7rem 0; overflow: auto; border-radius: 12px; background: #10201a; color: #dbe7e1; font-size: 0.8rem; line-height: 1.75; }
 .code code { display: block; min-width: max-content; padding: 0 0.9rem 0 0; border: 0; border-left: 3px solid transparent; background: none; color: inherit; font-size: inherit; line-height: inherit; white-space: pre; transition: background 0.15s; }
+.codeBox { min-width: 0; }
+.languages { display: flex; gap: 2px; padding: 0.35rem 0.35rem 0; border-radius: 12px 12px 0 0; background: #0a1511; }
+.languages button { flex: 1; min-height: 2.1rem; padding: 0.2rem 0.4rem; border: 0; border-radius: 8px 8px 0 0; background: none; color: #a9bdb3; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.languages button:hover { color: #fff; }
+.languages .languageOn { background: #10201a; color: #fff; }
+.codeBox .code { border-radius: 0 0 12px 12px; }
+.codeReal { font-size: 0.76rem; line-height: 1.65; }
+.codeReal code { min-width: 0; padding-left: 2.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.codeReal .codeNumber { margin-left: -2.9rem; }
+.codeNote { margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--ifm-color-emphasis-700); }
 .codeNumber { display: inline-block; width: 2rem; margin-right: 0.75rem; text-align: right; color: #7d968a; user-select: none; }
 .code .codeOn { border-left-color: #ffd166; background: rgb(255 209 102 / 20%); color: #fff; }
 .counters { display: grid; gap: 0.55rem; margin: 0; font-variant-numeric: tabular-nums; }
@@ -337,7 +347,6 @@
 .nowBar rect { stroke-width: 3.5; }
 .sideBySide { display: grid; grid-template-columns: minmax(0, 1.2fr) auto; align-items: center; gap: 1rem; }
 .grid { margin-top: 0.4rem; }
-.panel h2 a { margin-left: 0.4rem; font-size: 0.8rem; font-weight: 400; }
 
 /* ── Compare all ──────────────────────────────────────────────────────────── */
 .raceBar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 0.7rem 1.1rem; margin-bottom: 1rem; }
@@ -428,7 +437,7 @@
   .laneNote { grid-column: 1 / -1; }
 }
 @media (max-width: 640px), (pointer: coarse) {
-  .tool, .kinds button, .apply, .option, .form input, .pick select, .editor button { min-height: 2.75rem; }
+  .tool, .kinds button, .apply, .option, .languages button, .form input, .pick select, .editor button { min-height: 2.75rem; }
   .keys button { width: 2.75rem; height: 2.75rem; }
   .timeline input, .speed input, .size input { height: 2.75rem; }
   .marks i { top: 0.6rem; }

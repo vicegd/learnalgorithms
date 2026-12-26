@@ -6,33 +6,12 @@ import React, {useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import {CODE} from '@site/src/visual/code';
-import {Llano} from '@site/src/components/Pseudocode';
 import usePlayer, {SPEEDS} from './usePlayer';
+import CodePanel from './CodePanel';
 import {Legend} from './Views';
 import {minus} from './MoreViews';
 import VizIcon from './icons';
 import styles from './styles.module.css';
-
-function CodePanel({lines, active}) {
-  const box = useRef(null);
-  useEffect(() => { // only inside its box: the page does not move
-    const el = box.current; const line = el?.querySelector('[data-on]');
-    if (line && el.scrollHeight > el.clientHeight) el.scrollTop = line.offsetTop - el.clientHeight / 2;
-  }, [active]);
-  return (
-    <pre ref={box} className={styles.code} tabIndex={0} aria-label="Pseudocode">
-      {lines.map((l, i) => {
-        const on = l.tag !== undefined && l.tag === active;
-        return (
-          <code key={i} className={clsx(on && styles.codeOn)} {...(on ? {'data-on': '', 'aria-current': 'step'} : {})}>
-            <span className={styles.codeNumber}>{l.text ? i + 1 : ''}</span>
-            <Llano text={l.text} />{'\n'}
-          </code>
-        );
-      })}
-    </pre>
-  );
-}
 
 function Costs({info}) {
   const rows = info.best ? [['Best', info.best], ['Average', info.average], ['Worst', info.worst]] : [['Time', info.worst]];
@@ -167,8 +146,7 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
         </section>
 
         <aside className={styles.panel} aria-label="Code and state">
-          <h2>Pseudocode <Link to="/pseudocode">in Llano</Link></h2>
-          <CodePanel lines={info.code} active={live} />
+          <CodePanel id={id} lines={info.code} line={live} variant={p.ask ? undefined : frame.code} />
           {counters.length && !editor ? (
             <dl className={styles.counters}>
               {counters.map(([label, key]) => (
