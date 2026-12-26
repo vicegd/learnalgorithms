@@ -5,7 +5,9 @@
  * Each function returns a list of frames: {a, text, ...marks}. `a` is the array
  * at that moment, and the marks are positions: `compare`, `swap`, `sorted` (in
  * their final place), `key`, `range` ([from, to]) and `aux`. A frame with `pass`
- * is the end of a pass. The code follows the lessons (chapter 5).
+ * is the end of a pass. For the visualizer, `line` is the line of the pseudocode
+ * (src/visual/code.js), `vars` the variables, and `ask` a question for the mode
+ * "Predict". The code follows the lessons (chapter 5).
  */
 import {choices, row} from './helpers.js';
 
@@ -25,13 +27,13 @@ class Recorder {
 
   compare(i, j, text, marks) {
     this.comparisons += 1;
-    this.frame(text, {compare: [i, j], ...marks});
+    this.frame(text, {compare: [i, j], line: 'cmp', ...marks});
   }
 
   swap(i, j, text, marks) {
     [this.a[i], this.a[j]] = [this.a[j], this.a[i]];
     this.writes += 2;
-    this.frame(text, {swap: [i, j], ...marks});
+    this.frame(text, {swap: [i, j], line: 'swap', ...marks});
   }
 
   end() {
@@ -41,6 +43,9 @@ class Recorder {
   }
 }
 
+/** A question for the mode "Predict": the frame is shown, without its text. */
+const yesNo = (q, yes) => ({q, options: ['Yes', 'No'], answer: yes ? 'Yes' : 'No', show: true});
+
 export function bubble(list) {
   const r = new Recorder(list);
   const {a} = r;
@@ -49,14 +54,15 @@ export function bubble(list) {
     hasChange = false;
     for (let j = a.length - 1; j >= i; j -= 1) {
       const out = a[j - 1] > a[j];
-      r.compare(j - 1, j, out ? `${a[j - 1]} is larger than ${a[j]}: exchange them.` : `${a[j - 1]} and ${a[j]} are in order.`);
+      const vars = {i, j};
+      r.compare(j - 1, j, out ? `${a[j - 1]} is larger than ${a[j]}: exchange them.` : `${a[j - 1]} and ${a[j]} are in order.`, {vars, ask: yesNo(`Will ${a[j - 1]} and ${a[j]} be exchanged?`, out)});
       if (out) {
-        r.swap(j - 1, j, `Exchanged: ${a[j - 1]} moves to the left.`);
+        r.swap(j - 1, j, `Exchanged: ${a[j - 1]} moves to the left.`, {vars});
         hasChange = true;
       }
     }
     r.sorted.add(i - 1);
-    r.frame(hasChange ? `End of pass ${i}: ${a[i - 1]} is in its final place.` : `Pass ${i} did not change anything, so the array is already sorted.`, {pass: i});
+    r.frame(hasChange ? `End of pass ${i}: ${a[i - 1]} is in its final place.` : `Pass ${i} did not change anything, so the array is already sorted.`, {pass: i, line: 'pass', vars: {i}});
   }
   return r.end();
 }
@@ -67,20 +73,20 @@ export function insertion(list) {
   for (let i = 1; i < a.length; i += 1) {
     const key = a[i];
     let j = i - 1;
-    r.frame(`Take ${key}, the first element of the unsorted part.`, {key: i, range: [0, i - 1]});
+    r.frame(`Take ${key}, the first element of the unsorted part.`, {key: i, range: [0, i - 1], line: 'take', vars: {i, key}});
     while (j >= 0) {
       const bigger = key < a[j];
-      r.compare(j, j + 1, bigger ? `${a[j]} is larger than ${key}: it moves one position to the right.` : `${a[j]} is not larger than ${key}: the gap is found.`, {key: j + 1, range: [0, i]});
+      r.compare(j, j + 1, bigger ? `${a[j]} is larger than ${key}: it moves one position to the right.` : `${a[j]} is not larger than ${key}: the gap is found.`, {key: j + 1, range: [0, i], vars: {i, j, key}, ask: yesNo(`The key is ${key}. Will ${a[j]} move to the right?`, bigger)});
       if (!bigger) break;
       // the picture shows the key travelling to the left inside the gap
       a[j + 1] = a[j];
       a[j] = key;
       r.writes += 1;
-      r.frame(`${a[j + 1]} has moved to the right.`, {key: j, range: [0, i]});
+      r.frame(`${a[j + 1]} has moved to the right.`, {key: j, range: [0, i], line: 'move', vars: {i, j: j - 1, key}});
       j -= 1;
     }
     r.writes += 1;
-    r.frame(`End of pass ${i}: the first ${i + 1} elements are in order among themselves.`, {pass: i, range: [0, i], key: j + 1});
+    r.frame(`End of pass ${i}: the first ${i + 1} elements are in order among themselves.`, {pass: i, range: [0, i], key: j + 1, line: 'pass', vars: {i, j, key}});
   }
   return r.end();
 }
@@ -92,12 +98,12 @@ export function selection(list) {
     let min = i;
     for (let j = i + 1; j < a.length; j += 1) {
       const less = a[j] < a[min];
-      r.compare(j, min, less ? `${a[j]} is smaller than ${a[min]}: it is the new minimum.` : `${a[j]} is not smaller than ${a[min]}.`, {key: min, range: [i, a.length - 1]});
+      r.compare(j, min, less ? `${a[j]} is smaller than ${a[min]}: it is the new minimum.` : `${a[j]} is not smaller than ${a[min]}.`, {key: min, range: [i, a.length - 1], vars: {i, j, min}, ask: yesNo(`The smallest so far is ${a[min]}. Is ${a[j]} the new minimum?`, less)});
       if (less) min = j;
     }
-    if (min !== i) r.swap(i, min, `The minimum, ${a[min]}, goes to position ${i}.`);
+    if (min !== i) r.swap(i, min, `The minimum, ${a[min]}, goes to position ${i}.`, {vars: {i, min}});
     r.sorted.add(i);
-    r.frame(`End of pass ${i + 1}: ${a[i]} is in its final place.`, {pass: i + 1});
+    r.frame(`End of pass ${i + 1}: ${a[i]} is in its final place.`, {pass: i + 1, line: 'pass', vars: {i}});
   }
   return r.end();
 }
@@ -106,23 +112,23 @@ export function shell(list) {
   const r = new Recorder(list);
   const {a} = r;
   for (let gap = Math.floor(a.length / 2), pass = 1; gap > 0; gap = Math.floor(gap / 2), pass += 1) {
-    r.frame(`Gap ${gap}: ${gap === 1 ? 'a normal insertion sort.' : `insertion sort among the elements that are ${gap} positions apart.`}`);
+    r.frame(`Gap ${gap}: ${gap === 1 ? 'a normal insertion sort.' : `insertion sort among the elements that are ${gap} positions apart.`}`, {line: 'gap', vars: {gap}});
     for (let i = gap; i < a.length; i += 1) {
       const key = a[i];
       let j = i - gap;
       while (j >= 0) {
         const bigger = key < a[j];
-        r.compare(j, j + gap, bigger ? `${a[j]} is larger than ${key}: it moves ${gap} ${gap === 1 ? 'position' : 'positions'} to the right.` : `${a[j]} is not larger than ${key}: it stays.`, {key: j + gap});
+        r.compare(j, j + gap, bigger ? `${a[j]} is larger than ${key}: it moves ${gap} ${gap === 1 ? 'position' : 'positions'} to the right.` : `${a[j]} is not larger than ${key}: it stays.`, {key: j + gap, vars: {gap, i, j, key}, ask: yesNo(`The gap is ${gap}, and the key is ${key}. Will ${a[j]} move to the right?`, bigger)});
         if (!bigger) break;
         a[j + gap] = a[j];
         a[j] = key;
         r.writes += 1;
-        r.frame(`${a[j + gap]} has moved to the right.`, {key: j});
+        r.frame(`${a[j + gap]} has moved to the right.`, {key: j, line: 'move', vars: {gap, i, j: j - gap, key}});
         j -= gap;
       }
       r.writes += 1;
     }
-    r.frame(`End of gap ${gap}.`, {pass});
+    r.frame(`End of gap ${gap}.`, {pass, line: 'pass', vars: {gap}});
   }
   return r.end();
 }
@@ -137,23 +143,25 @@ export function merge(list) {
     sort(center + 1, right);
     const x = a.slice(left, center + 1);
     const y = a.slice(center + 1, right + 1);
-    r.frame(`Merge ${row(x)} with ${row(y)}.`, {range: [left, right]});
+    const vars = {left, right};
+    r.frame(`Merge ${row(x)} with ${row(y)}.`, {range: [left, right], line: 'merge', vars, halves: [center - left + 1, y.length]});
     let i = 0; let j = 0; let k = left;
-    const put = (text) => { r.writes += 1; r.frame(text, {range: [left, right], key: k}); k += 1; };
+    const put = (text, marks) => { r.writes += 1; r.frame(text, {range: [left, right], key: k, line: 'take', vars, ...marks}); k += 1; };
     // while merging, the elements not taken yet stay at the right of the range, in order
     const layout = () => { const rest = [...x.slice(i), ...y.slice(j)]; for (let t = 0; t < rest.length; t += 1) a[k + t] = rest[t]; };
     while (i < x.length && j < y.length) {
       r.comparisons += 1;
+      const heads = [x[i], y[j]];
       const fromLeft = x[i] <= y[j];
       const taken = fromLeft ? x[i] : y[j];
       const other = fromLeft ? y[j] : x[i];
       if (fromLeft) i += 1; else j += 1;
       a[k] = taken;
       k += 1; layout(); k -= 1;
-      put(`Between ${taken} and ${other}, take ${taken}.`);
+      put(`Between ${taken} and ${other}, take ${taken}.`, heads[0] === heads[1] ? {} : {ask: {q: `The first ones of the two halves are ${heads[0]} and ${heads[1]}. Which one is taken?`, options: heads.map(String), answer: String(taken)}});
     }
     r.writes += right + 1 - k; // the rest is copied without comparing
-    r.frame(`Merged: ${row(a.slice(left, right + 1))}.`, {range: [left, right], merged: [left, right]});
+    r.frame(`Merged: ${row(a.slice(left, right + 1))}.`, {range: [left, right], merged: [left, right], line: 'rest', vars});
   };
   sort(0, a.length - 1);
   return r.end();
@@ -165,40 +173,42 @@ export function quick(list) {
   const order = (i, j, name) => {
     if (i === j) return;
     const out = a[i] > a[j];
-    r.compare(i, j, `Median of three (${name}): ${a[i]} and ${a[j]} are ${out ? 'not in order.' : 'in order.'}`);
-    if (out) r.swap(i, j, 'Exchanged.');
+    r.compare(i, j, `Median of three (${name}): ${a[i]} and ${a[j]} are ${out ? 'not in order.' : 'in order.'}`, {line: 'median'});
+    if (out) r.swap(i, j, 'Exchanged.', {line: 'median'});
   };
   const sort = (left, right) => {
     if (left > right) return;
     if (left === right) { r.sorted.add(left); return; }
     const center = left + Math.floor((right - left) / 2);
-    r.frame(`Sort positions ${left} to ${right}.`, {range: [left, right]});
+    const range = [left, right];
+    r.frame(`Sort positions ${left} to ${right}.`, {range, line: 'call', vars: {left, right}});
     order(left, center, 'first and center');
     order(left, right, 'first and last');
     order(center, right, 'center and last');
     if (right - left < 3) {
       for (let i = left; i <= right; i += 1) r.sorted.add(i);
-      r.frame('With three elements or fewer, that is enough: they are in order.', {range: [left, right]});
+      r.frame('With three elements or fewer, that is enough: they are in order.', {range, line: 'small', vars: {left, right}});
       return;
     }
     const pivot = a[center];
-    r.swap(center, right, `The pivot is ${pivot}. It is hidden at the end.`, {key: right, range: [left, right]});
+    r.swap(center, right, `The pivot is ${pivot}. It is hidden at the end.`, {key: right, range, line: 'hide', vars: {left, right, pivot}});
     let i = left;
     let j = right - 1;
+    const at = () => ({key: right, range, vars: {left, right, pivot, i, j}});
     do {
       while (a[i] <= pivot && i < right) {
-        r.compare(i, right, `${a[i]} is not larger than the pivot: go on to the right.`, {key: right, range: [left, right]});
+        r.compare(i, right, `${a[i]} is not larger than the pivot: go on to the right.`, {...at(), line: 'i', ask: yesNo(`i looks at ${a[i]}, and the pivot is ${pivot}. Does i go on to the right?`, true)});
         i += 1;
       }
-      if (i < right) r.compare(i, right, `${a[i]} is larger than the pivot: stop here.`, {key: right, range: [left, right]});
+      if (i < right) r.compare(i, right, `${a[i]} is larger than the pivot: stop here.`, {...at(), line: 'i', ask: yesNo(`i looks at ${a[i]}, and the pivot is ${pivot}. Does i go on to the right?`, false)});
       while (a[j] >= pivot && j > left) {
-        r.compare(j, right, `${a[j]} is not smaller than the pivot: go on to the left.`, {key: right, range: [left, right]});
+        r.compare(j, right, `${a[j]} is not smaller than the pivot: go on to the left.`, {...at(), line: 'j', ask: yesNo(`j looks at ${a[j]}, and the pivot is ${pivot}. Does j go on to the left?`, true)});
         j -= 1;
       }
-      r.compare(j, right, `${a[j]} ${a[j] < pivot ? 'is smaller than the pivot: stop here.' : 'is the first position: stop here.'}`, {key: right, range: [left, right]});
-      if (i < j) r.swap(i, j, `${a[i]} and ${a[j]} change sides.`, {key: right, range: [left, right]});
+      r.compare(j, right, `${a[j]} ${a[j] < pivot ? 'is smaller than the pivot: stop here.' : 'is the first position: stop here.'}`, {...at(), line: 'j', ...(a[j] < pivot ? {ask: yesNo(`j looks at ${a[j]}, and the pivot is ${pivot}. Does j go on to the left?`, false)} : {})});
+      if (i < j) r.swap(i, j, `${a[i]} and ${a[j]} change sides.`, at());
     } while (i < j);
-    r.swap(i, right, `The two positions have crossed. The pivot, ${pivot}, goes to its final place.`, {range: [left, right]});
+    r.swap(i, right, `The two positions have crossed. The pivot, ${pivot}, goes to its final place.`, {range, line: 'place', vars: {left, right, pivot, i, j}});
     r.sorted.add(i);
     sort(left, i - 1);
     sort(i + 1, right);
@@ -213,30 +223,32 @@ export function heap(list) {
   const goDown = (start, size) => {
     let parent = start;
     let child = 2 * parent + 1;
+    const range = [0, size - 1];
     while (child < size) {
       if (child + 1 < size) {
-        r.compare(child, child + 1, `Of the two children, ${Math.max(a[child], a[child + 1])} is the larger one.`, {key: parent, range: [0, size - 1]});
+        r.compare(child, child + 1, `Of the two children, ${Math.max(a[child], a[child + 1])} is the larger one.`, {key: parent, range, line: 'child', vars: {parent, size}});
         if (a[child + 1] > a[child]) child += 1;
       }
       const ok = a[parent] >= a[child];
-      r.compare(parent, child, ok ? `${a[parent]} is not smaller than ${a[child]}: it is in its place in the heap.` : `${a[parent]} is smaller than its child ${a[child]}: it goes down.`, {range: [0, size - 1]});
+      const vars = {parent, child, size};
+      r.compare(parent, child, ok ? `${a[parent]} is not smaller than ${a[child]}: it is in its place in the heap.` : `${a[parent]} is smaller than its child ${a[child]}: it goes down.`, {range, vars, ask: yesNo(`The larger child of ${a[parent]} is ${a[child]}. Does ${a[parent]} go down?`, !ok)});
       if (ok) return;
-      r.swap(parent, child, `${a[child]} goes up, and ${a[parent]} goes down.`, {range: [0, size - 1]});
+      r.swap(parent, child, `${a[child]} goes up, and ${a[parent]} goes down.`, {range, vars});
       parent = child;
       child = 2 * parent + 1;
     }
   };
   let n = a.length;
   for (let i = Math.floor(n / 2) - 1; i >= 0; i -= 1) goDown(i, n);
-  r.frame(`The array is a heap: the largest element, ${a[0]}, is at the root.`, {pass: 0, range: [0, n - 1]});
+  r.frame(`The array is a heap: the largest element, ${a[0]}, is at the root.`, {pass: 0, range: [0, n - 1], line: 'built', vars: {size: n}});
   let pass = 0;
   while (n > 1) {
     n -= 1;
-    r.swap(0, n, `The largest one, ${a[0]}, goes to its final place.`);
+    r.swap(0, n, `The largest one, ${a[0]}, goes to its final place.`, {line: 'out', vars: {last: n}});
     r.sorted.add(n);
     goDown(0, n);
     pass += 1;
-    r.frame(`The first ${n} ${n === 1 ? 'element is' : 'elements are'} a heap again.`, {pass, range: [0, n - 1]});
+    r.frame(`The first ${n} ${n === 1 ? 'element is' : 'elements are'} a heap again.`, {pass, range: [0, n - 1], line: 'pass', vars: {last: n}});
   }
   return r.end();
 }

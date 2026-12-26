@@ -4,7 +4,8 @@
  *
  * Graph: {directed, nodes: [{label, x, y}], edges: [[u, v, weight]]}.
  * Frame: {text, nodes: [state], edges: [state], notes: [text under each node],
- * lists: [{name, items: [{t, s}]}]}. States: see visualizer.module.css.
+ * lists: [{name, items: [{t, s}]}], line (of the pseudocode, see code.js), ask (a
+ * question for the mode "Predict")}. States: see Views.jsx.
  */
 const N = (label, x, y) => ({label: String(label), x, y});
 
@@ -84,6 +85,8 @@ class Recorder {
   }
 }
 
+/** A question whose answer is a node: it is asked before the frame, on the previous picture. */
+const which = (q, node) => ({q, node});
 const items = (list, state) => list.map((t) => ({t: String(t), s: state}));
 
 export function bfs(g, start) {
@@ -92,20 +95,20 @@ export function bfs(g, start) {
   const lists = () => [{name: 'Queue', items: items(queue.map((v) => r.name(v)), 'wait')}, {name: 'Visited, in order', items: items(order.map((v) => r.name(v)), 'done')}];
   const reach = (v, d) => { distance[v] = d; r.notes[v] = String(d); r.nodes[v] = 'wait'; };
   reach(start, 0);
-  r.frame(`Mark ${r.name(start)}, the start, with distance 0, and put it in the queue.`, lists());
+  r.frame(`Mark ${r.name(start)}, the start, with distance 0, and put it in the queue.`, lists(), {line: 'init'});
   while (queue.length) {
     const u = queue.shift(); order.push(u);
     r.nodes[u] = 'now';
-    r.frame(`Take ${r.name(u)} out of the queue, and look at its neighbors.`, lists());
+    r.frame(`Take ${r.name(u)} out of the queue, and look at its neighbors.`, lists(), {line: 'take', ask: order.length > 1 ? which('Which node leaves the queue now?', u) : undefined});
     for (const [v, e] of adj[u]) {
       if (distance[v] === -1) {
         reach(v, distance[u] + 1); queue.push(v); r.edges[e] = 'tree';
-        r.frame(`${r.name(v)} is new: its distance is ${distance[v]}, and it goes to the end of the queue.`, lists());
-      } else r.frame(`${r.name(v)} was already marked: nothing to do.`, lists(), {edge: {[e]: 'look'}});
+        r.frame(`${r.name(v)} is new: its distance is ${distance[v]}, and it goes to the end of the queue.`, lists(), {line: 'new'});
+      } else r.frame(`${r.name(v)} was already marked: nothing to do.`, lists(), {line: 'old', edge: {[e]: 'look'}});
     }
     r.nodes[u] = 'done';
   }
-  r.frame(`The queue is empty. The numbers are the distances from ${r.name(start)}, in edges.`, lists(), {result: order.map((v) => r.name(v)).join(' ')});
+  r.frame(`The queue is empty. The numbers are the distances from ${r.name(start)}, in edges.`, lists(), {line: 'end', result: order.map((v) => r.name(v)).join(' ')});
   return r.frames;
 }
 
@@ -117,13 +120,13 @@ export function dfs(g, start) {
     seen.add(u); stack.push(u); order.push(u);
     r.notes[u] = `#${order.length}`;
     r.nodes[u] = 'wait';
-    r.frame(order.length === 1 ? `Visit ${r.name(u)}, the start, and look at its neighbors.` : `Visit ${r.name(u)} at once, before the other neighbors of ${r.name(stack.at(-2))}.`, lists(), {node: {[u]: 'now'}});
+    r.frame(order.length === 1 ? `Visit ${r.name(u)}, the start, and look at its neighbors.` : `Visit ${r.name(u)} at once, before the other neighbors of ${r.name(stack.at(-2))}.`, lists(), {line: 'visit', node: {[u]: 'now'}, ask: order.length > 1 ? which('Which node is visited now?', u) : undefined});
     for (const [v, e] of adj[u]) {
       if (!seen.has(v)) {
         r.edges[e] = 'tree';
         visit(v);
-        r.frame(`Back in ${r.name(u)}, to look at the rest of its neighbors.`, lists(), {node: {[u]: 'now'}});
-      } else if (r.edges[e] !== 'tree') r.frame(`${r.name(v)} was already visited: nothing to do.`, lists(), {node: {[u]: 'now'}, edge: {[e]: 'look'}});
+        r.frame(`Back in ${r.name(u)}, to look at the rest of its neighbors.`, lists(), {line: 'back', node: {[u]: 'now'}});
+      } else if (r.edges[e] !== 'tree') r.frame(`${r.name(v)} was already visited: nothing to do.`, lists(), {line: 'old', node: {[u]: 'now'}, edge: {[e]: 'look'}});
     }
     stack.pop();
     r.nodes[u] = 'done';
@@ -140,19 +143,24 @@ export function topological(g) {
   waiting.forEach((w, v) => { r.notes[v] = String(w); });
   const ready = []; const order = [];
   const lists = () => [{name: 'Queue of tasks that are ready', items: items(ready.map((v) => r.name(v)), 'wait')}, {name: 'Order', items: items(order.map((v) => r.name(v)), 'done')}];
-  r.frame('For each task, count how many others it is waiting for: the edges that arrive.', lists());
+  r.frame('For each task, count how many others it is waiting for: the edges that arrive.', lists(), {line: 'count'});
   waiting.forEach((w, v) => { if (w === 0) { ready.push(v); r.nodes[v] = 'wait'; } });
-  r.frame(`Those with 0 are ready, and go into the queue: ${ready.map((v) => r.name(v)).join(' and ')}.`, lists());
+  r.frame(`Those with 0 are ready, and go into the queue: ${ready.map((v) => r.name(v)).join(' and ')}.`, lists(), {line: 'ready'});
   while (ready.length) {
     const u = ready.shift(); order.push(u);
     r.nodes[u] = 'now';
-    r.frame(`Do ${r.name(u)}, the first one of the queue.`, lists());
+    r.frame(`Do ${r.name(u)}, the first one of the queue.`, lists(), {line: 'take'});
     for (const [v, e] of adj[u]) {
       waiting[v] -= 1; r.notes[v] = String(waiting[v]); r.edges[e] = 'out';
       if (waiting[v] === 0) { ready.push(v); r.nodes[v] = 'wait'; }
-      r.frame(waiting[v] === 0 ? `${r.name(v)} was waiting only for it: now it is ready.` : `${r.name(v)} still waits for ${waiting[v]} more.`, lists(), {edge: {[e]: 'look'}});
+      r.frame(waiting[v] === 0 ? `${r.name(v)} was waiting only for it: now it is ready.` : `${r.name(v)} still waits for ${waiting[v]} more.`, lists(), {line: waiting[v] === 0 ? 'free' : 'less', ask: {q: `${r.name(u)} is done. How many does ${r.name(v)} wait for now?`, number: waiting[v]}, edge: {[e]: 'look'}});
     }
     r.nodes[u] = 'done';
+  }
+  if (order.length < g.nodes.length) {
+    const rest = g.nodes.map((_, v) => v).filter((v) => !order.includes(v)).map((v) => r.name(v)).join(', ');
+    r.frame(`The queue is empty, but there are nodes left: ${rest}. They wait for one another in a cycle, so there is no valid order.`, lists(), {result: ''});
+    return r.frames;
   }
   r.frame('All the tasks are done, so this is a valid order: every edge goes forwards.', lists(), {result: order.map((v) => r.name(v)).join(' ')});
   return r.frames;
@@ -169,27 +177,27 @@ export function components(g) {
     {name: 'Finished, in order', items: finished.map((v) => ({t: r.name(v), s: of[v] === -1 ? 'wait' : 'done'}))},
     {name: 'Components', items: items(groups.map((c) => c.map((v) => r.name(v)).join(' ')), 'done')},
   ];
-  r.frame('First search: we want to know in which order the nodes finish.', lists());
+  r.frame('First search: we want to know in which order the nodes finish.', lists(), {line: 'one'});
   const visit = (u) => {
     seen[u] = true; r.nodes[u] = 'now';
-    r.frame(`Visit ${r.name(u)}.`, lists());
+    r.frame(`Visit ${r.name(u)}.`, lists(), {line: 'visit'});
     for (const [v, e] of adj[u]) {
-      if (seen[v]) { r.frame(`${r.name(v)} was already visited.`, lists(), {edge: {[e]: 'look'}}); continue; }
+      if (seen[v]) { r.frame(`${r.name(v)} was already visited.`, lists(), {line: 'seen', edge: {[e]: 'look'}}); continue; }
       r.nodes[u] = 'wait'; r.edges[e] = 'tree';
       visit(v);
       r.nodes[u] = 'now';
     }
     finished.push(u); r.nodes[u] = 'done'; r.notes[u] = String(finished.length);
-    r.frame(`${r.name(u)} has nothing left to visit: it finishes, number ${finished.length}.`, lists());
+    r.frame(`${r.name(u)} has nothing left to visit: it finishes, number ${finished.length}.`, lists(), {line: 'finish', ask: which('Which node finishes now?', u)});
   };
   g.nodes.forEach((_, u) => { if (!seen[u]) visit(u); });
   r.nodes.fill(''); r.edges.fill('');
-  r.frame('Second search: from the last to finish to the first, and going through the arrows backwards.', lists());
+  r.frame('Second search: from the last to finish to the first, and going through the arrows backwards.', lists(), {line: 'two'});
   const mark = (u, c) => {
     of[u] = c; groups[c].push(u); r.nodes[u] = 'now';
-    r.frame(`${r.name(u)} belongs to component ${c + 1}. Who points to it?`, lists());
+    r.frame(`${r.name(u)} belongs to component ${c + 1}. Who points to it?`, lists(), {line: 'mark'});
     for (const [v, e] of back[u]) {
-      if (of[v] === -1) { r.edges[e] = 'tree'; r.nodes[u] = 'wait'; mark(v, c); r.nodes[u] = 'now'; } else if (of[v] !== c) r.frame(`${r.name(v)} points to it, but it is already in component ${of[v] + 1}.`, lists(), {edge: {[e]: 'look'}});
+      if (of[v] === -1) { r.edges[e] = 'tree'; r.nodes[u] = 'wait'; mark(v, c); r.nodes[u] = 'now'; } else if (of[v] !== c) r.frame(`${r.name(v)} points to it, but it is already in component ${of[v] + 1}.`, lists(), {line: 'other', edge: {[e]: 'look'}});
     }
     r.nodes[u] = 'done';
   };
@@ -198,7 +206,7 @@ export function components(g) {
     if (of[u] !== -1) continue;
     groups.push([]);
     mark(u, groups.length - 1);
-    r.frame(`Nobody else can be reached: component ${groups.length} is complete.`, lists());
+    r.frame(`Nobody else can be reached: component ${groups.length} is complete.`, lists(), {line: 'done'});
   }
   g.edges.forEach(([u, v], i) => { r.edges[i] = of[u] === of[v] ? 'tree' : 'out'; });
   of.forEach((c, v) => { r.notes[v] = `c${c + 1}`; });
@@ -216,14 +224,14 @@ export function dijkstra(g, start) {
   ];
   d[start] = 0; r.nodes[start] = 'wait';
   d.forEach((x, v) => { r.notes[v] = show(x); });
-  r.frame(`The distance of ${r.name(start)} is 0, and the others are infinite until we find a path.`, lists());
+  r.frame(`The distance of ${r.name(start)} is 0, and the others are infinite until we find a path.`, lists(), {line: 'init'});
   for (;;) {
     let u = -1;
     d.forEach((x, v) => { if (!done.includes(v) && x < Infinity && (u === -1 || x < d[u])) u = v; });
     if (u === -1) break;
     done.push(u);
     r.nodes[u] = 'now';
-    r.frame(`Choose ${r.name(u)}, the closest of those not chosen yet. Its distance, ${d[u]}, is final.`, lists());
+    r.frame(`Choose ${r.name(u)}, the closest of those not chosen yet. Its distance, ${d[u]}, is final.`, lists(), {line: 'take', ask: done.length > 1 ? which('Which node is chosen now?', u) : undefined});
     for (const [v, e] of adj[u]) {
       if (done.includes(v)) continue;
       const w = g.edges[e][2]; const better = d[u] + w < d[v]; const before = d[v];
@@ -233,11 +241,12 @@ export function dijkstra(g, start) {
       }
       r.frame(better
         ? `Through ${r.name(u)}, ${r.name(v)} is at ${d[u]} + ${w} = ${d[v]}, ${before === Infinity ? 'the first path that we find' : `better than ${before}`}.`
-        : `Through ${r.name(u)}, ${r.name(v)} would be at ${d[u]} + ${w} = ${d[u] + w}, not better than ${d[v]}.`, lists(), better ? {} : {edge: {[e]: 'look'}});
+        : `Through ${r.name(u)}, ${r.name(v)} would be at ${d[u]} + ${w} = ${d[u] + w}, not better than ${d[v]}.`, lists(), better ? {line: 'yes'} : {line: 'no', edge: {[e]: 'look'}});
     }
     r.nodes[u] = 'done';
   }
-  r.frame(`All the distances are final. The marked edges form the shortest paths from ${r.name(start)}.`, lists(), {result: d.map(show).join(' ')});
+  const away = d.map((x, v) => (x === Infinity ? r.name(v) : null)).filter((x) => x !== null);
+  r.frame(`All the distances are final${away.length ? `, and there is no path to ${away.join(', ')}` : ''}. The marked edges form the shortest paths from ${r.name(start)}.`, lists(), {result: d.map(show).join(' ')});
   return r.frames;
 }
 
@@ -249,14 +258,14 @@ export function prim(g, start) {
   const crossing = () => g.edges.map((_, i) => i).filter((i) => tree.has(g.edges[i][0]) !== tree.has(g.edges[i][1])).sort((a, b) => g.edges[a][2] - g.edges[b][2] || a - b);
   const lists = () => [{name: 'Edges that leave the tree', items: items(crossing().map((e) => edgeName(r, e)), 'wait')}, {name: `Tree: ${total}`, items: items(chosen.map((e) => edgeName(r, e)), 'done')}];
   r.nodes[start] = 'done';
-  r.frame(`The tree starts with one node, ${r.name(start)}.`, lists(), {edge: Object.fromEntries(crossing().map((e) => [e, 'look']))});
+  r.frame(`The tree starts with one node, ${r.name(start)}.`, lists(), {line: 'init', edge: Object.fromEntries(crossing().map((e) => [e, 'look']))});
   while (crossing().length) {
     const e = crossing()[0]; const [u, v, w] = g.edges[e]; const added = tree.has(u) ? v : u;
     tree.add(added); chosen.push(e); total += w;
     r.edges[e] = 'tree'; r.nodes[added] = 'done';
-    r.frame(`The cheapest edge that leaves the tree is ${edgeName(r, e)}: it brings ${r.name(added)}. Total: ${total}.`, lists(), {node: {[added]: 'now'}, edge: Object.fromEntries(crossing().map((x) => [x, 'look']))});
+    r.frame(`The cheapest edge that leaves the tree is ${edgeName(r, e)}: it brings ${r.name(added)}. Total: ${total}.`, lists(), {line: 'add', ask: which('Which node joins the tree now?', added), node: {[added]: 'now'}, edge: Object.fromEntries(crossing().map((x) => [x, 'look']))});
   }
-  r.frame(`All the nodes are in the tree. It has ${chosen.length} edges, and costs ${total}.`, lists(), {result: String(total)});
+  r.frame(`${tree.size === g.nodes.length ? 'All the nodes are in the tree.' : 'No edge leaves the tree: the other nodes cannot be reached.'} It has ${chosen.length} edges, and costs ${total}.`, lists(), {result: String(total)});
   return r.frames;
 }
 
@@ -265,7 +274,8 @@ export function kruskal(g) {
   const order = g.edges.map((_, i) => i).sort((a, b) => g.edges[a][2] - g.edges[b][2] || a - b);
   const group = g.nodes.map((_, i) => i); const state = {}; let total = 0; let count = 0;
   const lists = () => [{name: 'Edges, from the cheapest', items: order.map((e) => ({t: edgeName(r, e), s: state[e] || 'wait'}))}];
-  r.frame('Sort the edges by weight. At the beginning, each node is a tree on its own.', lists());
+  const accept = (e, yes) => ({q: `The next edge is ${edgeName(r, e)}. Is it accepted?`, options: ['Yes', 'No'], answer: yes ? 'Yes' : 'No'});
+  r.frame('Sort the edges by weight. At the beginning, each node is a tree on its own.', lists(), {line: 'sort'});
   for (const e of order) {
     if (count === g.nodes.length - 1) break;
     const [u, v, w] = g.edges[e];
@@ -273,13 +283,13 @@ export function kruskal(g) {
       const old = group[v]; const now = group[u];
       group.forEach((x, i) => { if (x === old) group[i] = now; });
       total += w; count += 1; state[e] = 'done'; r.edges[e] = 'tree'; r.nodes[u] = 'done'; r.nodes[v] = 'done';
-      r.frame(`${edgeName(r, e)} joins two different trees: accept it. Total: ${total}.`, lists(), {node: {[u]: 'now', [v]: 'now'}});
+      r.frame(`${edgeName(r, e)} joins two different trees: accept it. Total: ${total}.`, lists(), {line: 'yes', ask: accept(e, true), node: {[u]: 'now', [v]: 'now'}});
     } else {
       state[e] = 'no'; r.edges[e] = 'out';
-      r.frame(`${edgeName(r, e)}: ${r.name(u)} and ${r.name(v)} are already connected, and it would close a cycle. Reject it.`, lists(), {node: {[u]: 'now', [v]: 'now'}, edge: {[e]: 'no'}});
+      r.frame(`${edgeName(r, e)}: ${r.name(u)} and ${r.name(v)} are already connected, and it would close a cycle. Reject it.`, lists(), {line: 'no', ask: accept(e, false), node: {[u]: 'now', [v]: 'now'}, edge: {[e]: 'no'}});
     }
   }
-  r.frame(`${count} edges connect the ${g.nodes.length} nodes, so we can stop. The tree costs ${total}.`, lists(), {result: String(total)});
+  r.frame(count === g.nodes.length - 1 ? `${count} edges connect the ${g.nodes.length} nodes, so we can stop. The tree costs ${total}.` : `There are no more edges, and some nodes are not connected. The trees cost ${total}.`, lists(), {line: 'end', result: String(total)});
   return r.frames;
 }
 

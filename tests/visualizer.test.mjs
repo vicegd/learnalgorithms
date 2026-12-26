@@ -8,6 +8,10 @@ import {queens} from '../src/visual/queens.js';
 import {TEXT_ALGORITHMS, readText} from '../src/visual/text.js';
 import {START_KEYS, bTree, readKeys} from '../src/visual/btree.js';
 import {strongComponents} from '../src/practice/further.js';
+import {ALGORITHMS as SORTING} from '../src/practice/sorting.js';
+import {CODE, NO_LINE} from '../src/visual/code.js';
+import {nextLabel, packGraph, unpackGraph} from '../src/visual/data.js';
+import {askOf, identities, isRight} from '../src/visual/steps.js';
 import {makeRandom} from '../src/practice/random.js';
 import {dijkstra, fewestCoins, knapsackTable, kruskalCost, lcsTable, editTable} from '../src/practice/techniques.js';
 
@@ -116,6 +120,91 @@ test('the B-tree is always in order, with its leaves at the same depth and no no
     assert.deepEqual(inOrder(levels[0][0]), [...new Set(keys)].sort((x, y) => x - y));
   }
   assert.deepEqual(readKeys('4, 7 1'), [4, 7, 1]); assert.equal(readKeys('100'), null); assert.equal(readKeys(''), null);
+});
+
+// -- What the page adds to the frames: the line of the pseudocode, the questions and the movement
+
+const everyRun = () => {
+  const r = makeRandom('all'); const out = [];
+  const add = (id, frames) => out.push([id, frames]);
+  for (let k = 0; k < 25; k += 1) {
+    const list = Array.from({length: r.int(2, 20)}, () => r.int(1, k % 2 ? 20 : 5));
+    for (const [id, a] of Object.entries(SORTING)) add(id, a.run(list));
+    for (const [id, a] of Object.entries(GRAPH_ALGORITHMS)) add(id, a.run(k ? randomGraph(a, random(`q${k}`)) : GRAPHS[a.graph], 0));
+    const word = (n) => Array.from({length: n}, () => r.pick(['a', 'b'])).join('');
+    for (const [id, a] of Object.entries(TEXT_ALGORITHMS)) add(id, a.run({text: word(r.int(6, 16)), pattern: word(r.int(1, 5))}));
+    add('btree', bTree(Array.from({length: r.int(1, 24)}, () => r.int(0, 60))));
+  }
+  for (const [id, a] of Object.entries(TABLE_ALGORITHMS)) add(id, a.run(a.data));
+  for (const n of [3, 4, 5, 6]) add('queens', queens(n));
+  return out;
+};
+
+test('every frame has its line of the pseudocode, and every line is used', () => {
+  const used = {};
+  for (const [id, frames] of everyRun()) {
+    const tags = new Set(CODE[id].code.map((l) => l.tag).filter(Boolean));
+    used[id] ??= new Set();
+    frames.forEach((f, i) => {
+      used[id].add(f.line);
+      if (!NO_LINE.has(f.line)) assert.ok(tags.has(f.line), `${id}: ${f.line}`);
+      else if (f.line === undefined) assert.ok(i === 0 || i === frames.length - 1, `${id}, frame ${i}: no line`);
+    });
+  }
+  for (const [id, info] of Object.entries(CODE)) {
+    assert.ok(used[id], id);
+    for (const l of info.code) { assert.ok(l.text.length <= 40, l.text); if (l.tag) assert.ok(used[id].has(l.tag), `${id}: the line ${l.tag} is never used`); }
+  }
+});
+
+test('the questions have one right answer, and it is among the options', () => {
+  let asked = 0;
+  for (const [id, frames] of everyRun()) for (const f of frames) {
+    const ask = askOf(f);
+    if (!ask) continue;
+    asked += 1;
+    assert.doesNotMatch(ask.q, /undefined|NaN|null/);
+    assert.equal([ask.node, ask.number, ask.answer].filter((x) => x !== undefined).length, 1, id);
+    if (ask.options) assert.equal(ask.options.filter((o) => o === ask.answer).length, 1, `${id}: ${ask.q}`);
+    if (ask.node !== undefined) assert.ok(f.nodes[ask.node] !== undefined);
+    assert.ok(isRight(ask, ask.node ?? ask.number ?? ask.answer));
+  }
+  assert.ok(asked > 1000);
+});
+
+test('each bar keeps its element while it moves', () => {
+  const r = makeRandom('ids');
+  for (let k = 0; k < 100; k += 1) {
+    const list = Array.from({length: r.int(1, 20)}, () => r.int(1, k % 2 ? 40 : 6));
+    for (const a of Object.values(SORTING)) {
+      const frames = a.run(list); const ids = identities(frames);
+      frames.forEach((f, i) => {
+        assert.equal(new Set(ids[i]).size, list.length);
+        assert.deepEqual(ids[i].map((id) => list[id]), f.a);
+      });
+    }
+  }
+});
+
+test('a graph goes to the address and comes back, and a wrong one is not accepted', () => {
+  for (const a of Object.values(GRAPH_ALGORITHMS)) {
+    const g = randomGraph(a, random('pack')); assert.deepEqual(unpackGraph(packGraph(g), a), {directed: Boolean(a.directed), nodes: g.nodes, edges: g.edges});
+    assert.deepEqual(unpackGraph(packGraph(GRAPHS[a.graph]), a).nodes, GRAPHS[a.graph].nodes);
+  }
+  const bad = ['', 'A,1,1', 'A,1,1;B,2,2|0,2', 'A,1,1;B,2,2|0,0', 'A,1,1;B,2,2|0,1;1,0', 'A,1,999;B,2,2|', '<b>,1,1|', 'A,1,1;B,2,2|0,1,5'];
+  for (const t of bad) assert.equal(unpackGraph(t, {}), null, t);
+  assert.equal(nextLabel(GRAPHS.search.nodes), '6'); assert.equal(nextLabel(GRAPHS.tree.nodes), '7'); assert.equal(nextLabel(GRAPHS.paths.nodes), 'F');
+});
+
+test('graphs that the reader draws: a cycle, and parts that are not joined', () => {
+  const n = (label) => ({label, x: 0, y: 0});
+  const cycle = {directed: true, nodes: ['A', 'B', 'C'].map(n), edges: [[0, 1], [1, 2], [2, 1]]};
+  assert.match(run('topological', cycle).at(-1).text, /cycle/);
+  const apart = {directed: false, nodes: ['A', 'B', 'C', 'D'].map(n), edges: [[0, 1, 2], [2, 3, 1]]};
+  assert.match(run('prim', apart).at(-1).text, /cannot be reached/);
+  assert.match(run('kruskal', apart).at(-1).text, /not connected/);
+  assert.match(run('dijkstra', {...apart, directed: true}).at(-1).text, /no path to C, D/);
+  for (const id of ['bfs', 'dfs']) assert.equal(result(id, apart), 'A B');
 });
 
 test('what the reader types is checked', () => {
