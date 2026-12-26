@@ -60,7 +60,7 @@ export default function VisualizerPage() {
   const is = (list) => Object.hasOwn(list, name || '');
   const common = {initialStep: initial.step || 0};
   return (
-    <Layout title="Visualizer" description="See 42 algorithms step by step next to their pseudocode, forwards and backwards, with your own data: searching, sorting, trees, hash tables, recursion, graphs, shortest paths, greedy algorithms, dynamic programming, backtracking, and branch and bound.">
+    <Layout title="Visualizer" description="See 60 algorithms step by step next to their pseudocode, forwards and backwards, with your own data: searching, sorting, trees, hash tables, recursion, graphs, shortest paths, greedy algorithms, dynamic programming, backtracking, and branch and bound.">
       <main className={clsx(styles.main, name && styles.mainOpen)}>
         {name === null ? <Gallery choose={choose} href={href} /> : (
           <>

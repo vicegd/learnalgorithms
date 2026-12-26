@@ -287,6 +287,8 @@ class BloomFilter {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="bloom" name="Bloom filter">The bits of each word. One of the words was never added, and it says yes.</VisualizerLink>
+
 It never forgets anything that was added: there are no false negatives. The false positives depend on the space. With **10 bits per element** and 7 functions, the theory says 0.8%. We added 100,000 addresses to the filter of this lesson, and asked about another 100,000: it was wrong with 819, a 0.8%. The filter takes up 122 KB; the addresses, about 2.6 MB.
 
 <ProofLink to="/concepts/large-data-and-online-decisions/proofs#how-many-bits-a-bloom-filter-needs" title="How many bits a Bloom filter needs" />

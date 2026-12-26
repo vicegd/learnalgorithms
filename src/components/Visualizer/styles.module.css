@@ -291,7 +291,7 @@
 .asked text { font-size: 22px; font-weight: 800; fill: var(--dg-pur-t); }
 .strip { display: block; width: 100%; height: auto; margin: 0 auto; }
 /* a tall tree fits in the screen, with its controls */
-.tree { max-height: max(300px, 50vh); }
+.tree { max-height: max(300px, 45vh); }
 .cells ~ .tableWrap .tree { max-height: max(240px, 33vh); }
 .tableWrap:has(+ .tableWrap) .tree { max-height: max(230px, 32vh); }
 .crowded b { visibility: hidden; }
@@ -303,6 +303,7 @@
 /* ── Cells, trees, lists, rods and intervals ──────────────────────────────── */
 .cells { display: grid; gap: 1rem; width: 100%; max-width: calc(var(--n) * 58px); margin: 0 auto; }
 .cells + * { margin-top: 0.9rem; }
+.cells + .chains { margin-top: 1.6rem; }
 * + .cells { margin-top: 0.6rem; }
 .rowName { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; color: var(--ifm-color-emphasis-800); }
 .cellLine { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font-variant-numeric: tabular-nums; }
@@ -401,7 +402,8 @@
 @media (max-width: 640px) {
   .box { height: 36px; margin: 0 1px; border-radius: 6px; }
   .box.key, .box.compare, .box.swap, .box.sorted, .box.wrong { border-width: 2px; }
-  .chainsTwo { grid-auto-flow: row; grid-template-rows: none; min-width: 0; }
+  .chainsTwo { grid-auto-flow: row; grid-template-rows: none; min-width: 0; gap: 3px; }
+  .chainsTwo:not(.chainsMini) .box { height: 25px; }
   .finder nav { flex-wrap: nowrap; overflow-x: auto; margin-inline: -0.85rem; padding-inline: 0.85rem; }
   .finder nav a { flex: none; padding-block: 0.6rem; }
   .main { padding-inline: 0.85rem; }
@@ -449,3 +451,14 @@
 .node.compare { --b: var(--dg-blue-t); }
 .node.key { --b: var(--dg-pur-t); }
 .node.sorted { --b: var(--dg-hl-t); }
+.paint0 { --b: #1d4ed8; } .paint1 { --b: #b45309; } .paint2 { --b: #15803d; }
+:global([data-theme='dark']) .paint0 { --b: #93c5fd; } :global([data-theme='dark']) .paint1 { --b: #fdba74; } :global([data-theme='dark']) .paint2 { --b: #86efac; }
+.node .pointName { font-size: 13px; }
+.sudoku { display: grid; grid-template-columns: repeat(4, 3.6rem); width: fit-content; margin: 0 auto; border: 3px solid var(--ifm-color-emphasis-800); border-radius: 10px; overflow: hidden; font-size: 1.5rem; }
+.sudoku span { display: flex; align-items: center; justify-content: center; height: 3.6rem; border: 1px solid var(--ifm-color-emphasis-400); background: var(--c, var(--ifm-background-surface-color)); transition: background 0.18s; }
+.sudoku span:nth-child(4n + 2) { border-right: 3px solid var(--ifm-color-emphasis-800); }
+.sudoku span:nth-child(n + 5):nth-child(-n + 8) { border-bottom: 3px solid var(--ifm-color-emphasis-800); }
+.sudoku .given { font-weight: 800; background: var(--c, var(--dg-soft)); }
+.cardPicture .sudoku { width: 92px; grid-template-columns: repeat(4, 1fr); border-width: 1.5px; font-size: 0.8rem; }
+.cardPicture .sudoku span { height: 22px; }
+.cyan { --hue: #0e7490; }

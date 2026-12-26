@@ -10,9 +10,12 @@ import {START_KEYS, bTree, readKeys} from '../src/visual/btree.js';
 import {strongComponents} from '../src/practice/further.js';
 import {ALGORITHMS as SORTING} from '../src/practice/sorting.js';
 import {ARRAY_ALGORITHMS, COUNTING} from '../src/visual/arrays.js';
+import {GEOMETRY, readPoints, somePoints} from '../src/visual/geometry.js';
+import {BRACKETS, MEMORY} from '../src/visual/memory.js';
+import {PREFIX, RANGE_TREES} from '../src/visual/ranges.js';
 import {STRUCTURES, readPairs} from '../src/visual/structures.js';
 import {RECURSION} from '../src/visual/recursion.js';
-import {DECISIONS, GREEDY, readCosts, readLeaves, readRequests, readSubset, readWord} from '../src/visual/techniques.js';
+import {CHAIN, DECISIONS, GREEDY, readCosts, readFraction, readLeaves, readRequests, readSizes, readSubset, readSudoku, readWord} from '../src/visual/techniques.js';
 import {place} from '../src/visual/layout.js';
 import {EXAMPLES} from '../src/components/Pseudocode/examples.js';
 import {check, parts, tidy} from '../src/visual/pseudocode.js';
@@ -131,13 +134,15 @@ test('the B-tree is always in order, with its leaves at the same depth and no no
 
 // -- Arrays, structures, recursion and techniques
 
-const SIMPLE = {...ARRAY_ALGORITHMS, ...COUNTING, ...STRUCTURES, ...RECURSION, ...GREEDY, ...DECISIONS};
+const SIMPLE = {...ARRAY_ALGORITHMS, ...COUNTING, ...PREFIX, ...BRACKETS, ...STRUCTURES, ...RANGE_TREES, ...MEMORY, ...RECURSION, ...GREEDY, ...CHAIN, ...DECISIONS, ...GEOMETRY};
 const end = (id, data) => SIMPLE[id].run(data || SIMPLE[id].data).at(-1);
 const byValue = (a, b) => a - b;
 /** Data of each algorithm, at random. */
 const someData = (id, r) => {
   const list = (n, max = 99) => Array.from({length: r.int(1, n)}, () => r.int(0, max));
   const up = (l) => l.sort(byValue);
+  const word = (n, letters) => Array.from({length: r.int(1, n)}, () => r.pick([...letters])).join('');
+  const range = (n) => { const a = r.int(0, n - 1); return {from: a, to: r.int(a, n - 1)}; };
   const two = (l) => (l.length > 1 ? l : [...l, 50]);
   return {
     sequential: () => ({list: list(16, 20), value: r.int(0, 20)}), binary: () => ({list: up(list(16, 30)), value: r.int(0, 30)}), pairs: () => ({list: up(two(list(16, 20))), value: r.int(0, 40)}),
@@ -147,6 +152,12 @@ const someData = (id, r) => {
     calls: () => ({n: r.int(1, 7)}), memo: () => ({n: r.int(1, 7)}), hanoi: () => ({n: r.int(1, 5)}),
     activities: () => ({requests: Array.from({length: r.int(1, 10)}, () => { const a = r.int(0, 20); return [a, a + r.int(1, 4)]; })}), huffman: () => ({text: `AB${Array.from({length: r.int(1, 12)}, () => r.pick([...'ABCDEFGH'])).join('')}`}),
     subsets: () => ({list: r.distinct(r.int(1, 6), 1, 12), target: r.int(1, 25)}), alphabeta: () => ({leaves: Array.from({length: 9}, () => r.int(0, 12))}), assignment: () => ({cost: Array.from({length: 4}, () => Array.from({length: 4}, () => r.int(1, 40)))}),
+    prefix: () => { const l = list(14); return {list: l, ...range(l.length)}; }, letters: () => ({text: word(16, 'abcdef')}), quickselect: () => ({list: list(16, 20)}), radix: () => ({list: list(12, r.pick([9, 99, 999]))}),
+    brackets: () => ({text: word(10, '()[]{}')}), priority: () => ({list: list(14, 30), value: r.int(0, 30)}), trie: () => ({words: Array.from({length: r.int(1, 8)}, () => word(5, 'abc')), prefix: word(2, 'abc')}),
+    fenwick: () => { const l = Array.from({length: r.int(2, 16)}, () => r.int(0, 20)); return {list: l, first: r.int(1, l.length), change: r.int(1, l.length)}; }, segment: () => ({list: Array.from({length: 8}, () => r.int(0, 30)), ...range(8)}),
+    bloom: () => ({words: Array.from({length: r.int(1, 6)}, () => word(4, 'abcd')), questions: Array.from({length: r.int(1, 6)}, () => word(4, 'abcd'))}), lru: () => ({uses: Array.from({length: r.int(1, 16)}, () => r.pick([...'ABCDE'])), places: r.int(1, 5)}),
+    fraction: () => { const n = r.int(1, 7); const some = () => Array.from({length: n}, () => r.int(1, 30)); return {weights: some(), values: some(), capacity: r.int(1, 120)}; }, chain: () => ({sizes: Array.from({length: r.int(3, 7)}, () => r.int(1, 60))}),
+    permutations: () => ({n: r.int(2, 4)}), sudoku: () => ({given: Array.from({length: 16}, () => (r.int(0, 5) ? 0 : r.int(1, 4)))}), hull: () => ({points: somePoints(r.int(4, 14), () => r.int(0, 999999) / 1000000)}),
   }[id]();
 };
 
@@ -195,16 +206,49 @@ test('with random data, the results are those of another method', () => {
   assert.match(run('bellman', cycle).at(-1).text, /negative cycle/);
 });
 
+test('the second group of algorithms: the lessons, and another method with random data', () => {
+  const ends = {prefix: 11, letters: 5, quickselect: 4, brackets: true, segment: 1, fraction: 164, chain: 11000, permutations: 6};
+  for (const [id, x] of Object.entries(ends)) assert.equal(end(id).result, x, id);
+  assert.deepEqual(result('coloring', GRAPHS.ring), [0, 1, 0, 1, 2]); assert.equal(result('flow', GRAPHS.pipes), 18);
+  assert.deepEqual(end('priority').result, [2, 5, 3, 9, 6, 8]); assert.deepEqual(end('trie').result, ['car', 'card', 'care']);
+  assert.deepEqual([end('lru').hits, end('lru').misses], [2, 5]); assert.deepEqual([2, 3, 4].map((n) => end('permutations', {n}).result), [2, 6, 24]);
+  const r = makeRandom('second'); const sum = (l) => l.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < 150; k += 1) {
+    const d = (id) => someData(id, r); let x;
+    x = d('prefix'); assert.equal(end('prefix', x).result, sum(x.list.slice(x.from, x.to + 1)));
+    x = d('letters'); { let best = 0; for (let i = 0; i < x.text.length; i += 1) for (let j = i + 1; j <= x.text.length; j += 1) if (new Set(x.text.slice(i, j)).size === j - i) best = Math.max(best, j - i); assert.equal(end('letters', x).result, best); }
+    x = d('quickselect'); assert.equal(end('quickselect', x).result, [...x.list].sort(byValue)[Math.floor(x.list.length / 2)]);
+    x = d('radix'); assert.deepEqual(end('radix', x).result, [...x.list].sort(byValue));
+    x = d('brackets'); { let t = x.text; for (let i = 0; i < 20; i += 1) t = t.replace(/\(\)|\[\]|\{\}/, ''); assert.equal(end('brackets', x).result, t === ''); }
+    x = d('priority'); { const h = end('priority', x).result; assert.deepEqual([...h].sort(byValue), [...x.list, x.value].sort(byValue).slice(1)); h.forEach((v, i) => assert.ok(!i || h[(i - 1) >> 1] <= v)); }
+    x = d('trie'); assert.deepEqual(end('trie', x).result, [...new Set(x.words)].filter((w) => w.startsWith(x.prefix)).sort());
+    x = d('fenwick'); { const f = RANGE_TREES.fenwick.run(x); const total = f.find((y) => y.line === 'total'); assert.ok(total.text.includes(` ${sum(x.list.slice(0, x.first))}`), total.text); }
+    x = d('segment'); assert.equal(end('segment', x).result, Math.min(...x.list.slice(x.from, x.to + 1)));
+    x = d('bloom'); end('bloom', x).result.forEach((yes, i) => { if (x.words.includes(x.questions[i])) assert.ok(yes); });
+    x = d('lru'); { let c = []; let hits = 0; for (const u of x.uses) { if (c.includes(u)) hits += 1; c = [...c.filter((y) => y !== u), u].slice(-x.places); } assert.equal(end('lru', x).hits, hits); }
+    x = d('fraction'); { let left = x.capacity; const best = sum(x.weights.map((w, i) => [x.values[i] / w, w]).sort((a, b) => b[0] - a[0]).map(([v, w]) => { const t = Math.min(w, left); left -= t; return t * v; })); assert.ok(Math.abs(end('fraction', x).result - best) < 1e-5); }
+    x = d('chain'); { const s = x.sizes; const go = (i, j) => (i === j ? 0 : Math.min(...Array.from({length: j - i}, (_, a) => go(i, i + a) + go(i + a + 1, j) + s[i] * s[i + a + 1] * s[j + 1]))); assert.equal(end('chain', x).result, go(0, s.length - 2)); }
+    x = d('sudoku'); { const s = end('sudoku', x).result; if (s) for (let i = 0; i < 4; i += 1) { const rows = [[0, 1, 2, 3].map((c) => s[4 * i + c]), [0, 1, 2, 3].map((c) => s[4 * c + i]), [0, 1, 4, 5].map((c) => s[8 * (i >> 1) + 2 * (i % 2) + c])]; rows.forEach((l) => assert.equal(new Set(l).size, 4)); x.given.forEach((v, j) => assert.ok(!v || s[j] === v)); } }
+    x = d('hull'); { const h = end('hull', x).result; const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); h.forEach((a, i) => { const b = h[(i + 1) % h.length]; assert.ok(turn(a, b, h[(i + 2) % h.length]) > 0); x.points.forEach((p) => assert.ok(turn(a, b, p) >= 0)); }); }
+    const g = randomGraph(GRAPH_ALGORITHMS.flow, random(`f${k}`)); const f = run('flow', g).at(-1); assert.equal(f.result, f.cut);
+    const c = randomGraph(GRAPH_ALGORITHMS.coloring, random(`k${k}`)); const colors = result('coloring', c); const m = 3 ** c.nodes.length;
+    if (colors) c.edges.forEach(([u, v]) => assert.notEqual(colors[u], colors[v])); else for (let i = 0; i < m; i += 1) assert.ok(c.edges.some(([u, v]) => Math.floor(i / 3 ** u) % 3 === Math.floor(i / 3 ** v) % 3));
+  }
+  assert.equal(end('sudoku', {given: [1, 1, ...Array(14).fill(0)]}).result, null); assert.equal(end('sudoku', {given: [...'1203000400000000'].map(Number)}).result, null);
+  assert.deepEqual(readFraction('1 2', '3 4', '5'), {weights: [1, 2], values: [3, 4], capacity: 5}); assert.equal(readFraction('1 2', '3', '5'), null);
+  assert.equal(readSizes('1 2'), null); assert.equal(readSudoku('123'), null); assert.equal(readPoints('1,1 2,2 3,3'), null); assert.equal(ARRAY_ALGORITHMS.letters.read('a b'), null); assert.equal(COUNTING.radix.read('1000'), null);
+});
+
 test('in every tree, the parents exist, and no two nodes are in the same place', () => {
   const r = makeRandom('trees');
-  for (const id of ['bst', 'avl', 'sets', 'calls', 'memo', 'huffman', 'subsets', 'alphabeta', 'assignment']) for (let k = 0; k < 12; k += 1) {
+  for (const id of ['bst', 'avl', 'priority', 'trie', 'segment', 'permutations', 'sets', 'calls', 'memo', 'huffman', 'subsets', 'alphabeta', 'assignment']) for (let k = 0; k < 12; k += 1) {
     const frames = SIMPLE[id].run(someData(id, r)); const last = frames.at(-1).tree;
     for (const f of frames) {
       const ids = f.tree.map((n) => n.id); assert.equal(new Set(ids).size, ids.length);
       f.tree.forEach((n, i) => assert.ok(n.parent === null || (id === 'sets' ? ids.includes(n.parent) : ids.indexOf(n.parent) < i)));
-      const {at} = place(f.tree, ['bst', 'avl'].includes(id)); assert.equal(new Set([...at.values()].map(String)).size, ids.length);
+      const {at} = place(f.tree, ['bst', 'avl', 'priority', 'segment'].includes(id)); assert.equal(new Set([...at.values()].map(String)).size, ids.length);
       // the trees that only grow are placed as in the last frame
-      if (['calls', 'memo', 'subsets', 'assignment'].includes(id)) assert.ok(ids.every((x) => last.some((n) => n.id === x)), id);
+      if (['calls', 'memo', 'subsets', 'assignment', 'trie', 'permutations', 'segment'].includes(id)) assert.ok(ids.every((x) => last.some((n) => n.id === x)), id);
     }
   }
 });
@@ -250,6 +294,7 @@ const everyRun = () => {
   }
   for (const [id, a] of Object.entries(TABLE_ALGORITHMS)) add(id, a.run(a.data));
   add('bellman', GRAPH_ALGORITHMS.bellman.run({directed: true, nodes: ['A', 'B'].map((label) => ({label, x: 0, y: 0})), edges: [[0, 1, -2], [1, 0, 1]]}, 0)); // a negative cycle
+  add('coloring', GRAPH_ALGORITHMS.coloring.run({directed: false, nodes: ['A', 'B', 'C', 'D'].map((label) => ({label, x: 0, y: 0})), edges: [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]})); // four nodes that need four colors
   for (const n of [3, 4, 5, 6]) add('queens', queens(n));
   return out;
 };

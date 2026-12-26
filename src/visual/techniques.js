@@ -168,6 +168,97 @@ export function assignment({cost}) {
   return frames;
 }
 
+// -- Fractional knapsack ---------------------------------------------------------------------
+
+export function fraction({weights, values, capacity}) {
+  const items = weights.map((w, i) => ({n: i + 1, w, v: values[i], r: values[i] / w, part: null})).sort((a, b) => b.r - a.r || a.n - b.n);
+  const frames = []; let load = 0; let worth = 0; const round = (x) => String(Math.round(x * 100) / 100); const bars = [];
+  const rowsOf = [['Weight', (x) => x.w], ['Value', (x) => x.v], ['Value of each unit', (x) => round(x.r)], ['How much we take', (x) => (x.part === null ? '' : round(x.part))]];
+  const frame = (text, now, rest = {}) => frames.push({text, bars: [{name: `room for ${capacity}`, from: 0, to: capacity, s: load === capacity ? 'out' : ''}, ...bars.map((b) => ({...b}))], free: load, vars: {weight: load, value: round(worth)}, at: {},
+    names: rowsOf.map(([name]) => name), columns: items.map((x) => String(x.n)), grid: rowsOf.map(([, f]) => items.map((x, i) => ({t: String(f(x)), s: i === now ? 'key' : x.part ? 'sorted' : x.part === 0 ? 'out' : ''}))), ...rest});
+  frame('Calculate the value of each unit of weight, and sort the objects from the best one.', -1, {line: 'sort'});
+  items.forEach((x, i) => {
+    const left = capacity - load; const take = Math.min(left, x.w); const from = load;
+    const ask = {q: `There is room for ${left}, and object ${x.n} weighs ${x.w}. What do we do?`, options: ['Take it all', 'Take a part', 'Leave it'], answer: !take ? 'Leave it' : take === x.w ? 'Take it all' : 'Take a part'};
+    x.part = take / x.w; load += take; worth += x.part * x.v;
+    if (take) bars.push({name: `object ${x.n}`, from, to: load, s: 'sorted'});
+    frame(!take ? `The knapsack is full: leave object ${x.n}.` : take === x.w ? `Object ${x.n} fits: take it all. The weight is ${load}, and the value, ${round(worth)}.` : `Only ${take} of the ${x.w} of object ${x.n} fit: take ${round(x.part)} of it. The value is ${round(worth)}.`, i, {line: !take ? 'full' : take === x.w ? 'all' : 'part', ask});
+  });
+  frame(`The knapsack has a value of ${round(worth)}. No other choice gives more, because no unit of weight could be worth more.`, -1, {line: 'end', result: Math.round(worth * 1e6) / 1e6});
+  return frames;
+}
+
+// -- Multiplying matrices --------------------------------------------------------------------
+
+export function matrixChain({sizes}) {
+  const n = sizes.length - 1; const names = 'ABCDEFG'; const cost = Array.from({length: n}, (_, i) => Array.from({length: n}, (__, j) => (i === j ? 0 : null))); const cut = cost.map((r) => r.map(() => -1)); const frames = [];
+  const say = (x) => x.toLocaleString('en-US');
+  const show = (i, j) => (i === j ? names[i] : cut[i][j] < 0 ? names.slice(i, j + 1) : `(${show(i, cut[i][j])}${show(cut[i][j] + 1, j)})`);
+  const frame = (text, marks = {}, rest = {}) => frames.push({text, grid: cost.map((r, i) => r.map((c, j) => ({t: c === null ? '' : say(c), s: marks[`${i}-${j}`] || (j < i ? 'out' : '')}))), names: [...names.slice(0, n)], lists: [{name: 'Matrices', items: Array.from({length: n}, (_, i) => ({t: `${names[i]}: ${sizes[i]} × ${sizes[i + 1]}`, s: rest.from !== undefined && i >= rest.from && i <= rest.to ? 'wait' : ''}))}], ...rest});
+  frame('Each cell is the lowest cost of multiplying from one matrix to another. A matrix on its own costs nothing.', {}, {line: 'init'});
+  for (let len = 2; len <= n; len += 1) for (let i = 0; i + len <= n; i += 1) {
+    const j = i + len - 1;
+    for (let k = i; k < j; k += 1) {
+      const last = sizes[i] * sizes[k + 1] * sizes[j + 1]; const total = cost[i][k] + cost[k + 1][j] + last; const before = cost[i][j]; const better = before === null || total < before;
+      const ask = before === null ? undefined : {q: `${names.slice(i, j + 1)}: we had ${say(before)}. Splitting it into ${show(i, k)} and ${show(k + 1, j)} costs ${say(cost[i][k])} + ${say(cost[k + 1][j])} + ${say(last)}. Is it better?`, options: ['Yes', 'No'], answer: better ? 'Yes' : 'No'};
+      if (better) { cost[i][j] = total; cut[i][j] = k; }
+      frame(`${names.slice(i, j + 1)} as ${show(i, k)} by ${show(k + 1, j)}: ${say(cost[i][k])} + ${say(cost[k + 1][j])} + ${sizes[i]} · ${sizes[k + 1]} · ${sizes[j + 1]} = ${say(total)}${before === null ? '' : better ? `, better than ${say(before)}` : `, not better than ${say(before)}`}.`, {[`${i}-${k}`]: 'compare', [`${k + 1}-${j}`]: 'compare', [`${i}-${j}`]: better ? 'sorted' : 'wrong'}, {line: better ? 'better' : 'try', from: i, to: j, length: k === i && i === 0, ask});
+    }
+  }
+  frame(`The best order is ${show(0, n - 1)}, with ${say(cost[0][n - 1])} multiplications of numbers.`, {[`0-${n - 1}`]: 'sorted'}, {line: 'end', result: cost[0][n - 1]});
+  return frames;
+}
+
+// -- Permutations ------------------------------------------------------------------------------
+
+export function permutations({n}) {
+  const frames = []; const tree = []; const sol = []; const used = Array(n).fill(false); let found = 0; let calls = 0;
+  const frame = (text, rest = {}) => frames.push({text, tree: tree.map((x) => ({...x})), found, calls, at: {}, vars: {level: sol.length}, rows: [{name: 'The permutation', cells: Array.from({length: n}, (_, i) => ({t: sol[i] === undefined ? '' : String(sol[i]), s: sol.length === n ? 'sorted' : i === sol.length - 1 ? 'key' : ''}))}], ...rest});
+  const go = (parent, label) => {
+    calls += 1; const me = {id: calls, parent, label, s: 'key'}; const up = tree.find((x) => x.id === parent); if (up) up.s = 'swap'; tree.push(me);
+    if (sol.length === n) { found += 1; me.s = 'sorted'; frame(`There is an element in each place: ${sol.join(' ')}. It is permutation number ${found}.`, {line: 'found', complete: true}); up.s = 'key'; return; }
+    if (parent === null) frame(`Place the elements from 0 to ${n - 1}, one position at a time. Nothing is placed yet.`, {line: 'start'});
+    else frame(`Put ${label} in position ${sol.length - 1}. ${used.filter((u) => !u).length === 1 ? 'Only one is' : `${used.filter((u) => !u).length} are`} left.`, {line: 'choose'});
+    for (let i = 0; i < n; i += 1) {
+      if (used[i]) continue;
+      used[i] = true; sol.push(i); go(me.id, String(i)); sol.pop(); used[i] = false;
+      const next = Array.from({length: n}, (_, k) => k).find((k) => k > i && !used[k]);
+      frame(`Take ${i} away from position ${sol.length}${next === undefined ? '. There are no more to try here: go back' : `, and try ${next}`}.`, {line: 'undo', ask: {q: `We take ${i} away from position ${sol.length}. ${sol.length ? `Before it there is ${sol.join(' ')}. ` : ''}What is next?`, options: [...Array.from({length: n}, (_, k) => k).filter((k) => k > i && !used[k]).map((k) => `Try ${k}`), 'Go back'], answer: next === undefined ? 'Go back' : `Try ${next}`}});
+    }
+    me.s = ''; if (up) up.s = 'key';
+  };
+  go(null, '·');
+  frame(`${found} permutations of ${n} elements, with ${calls} calls.`, {line: 'end', result: found});
+  return frames;
+}
+
+// -- Sudoku ---------------------------------------------------------------------------------------
+
+/** The one of the lesson, with 4 × 4 cells and the digits from 1 to 4, so that all the steps can be seen. */
+export function sudoku({given}) {
+  const frames = []; const grid = [...given]; let writes = 0; let backs = 0; const N = 4;
+  const why = (cell, v) => { const r = Math.floor(cell / N); const c = cell % N; for (let i = 0; i < 16; i += 1) { if (grid[i] !== v || i === cell) continue; const [x, y] = [Math.floor(i / N), i % N]; if (x === r) return ['row', i]; if (y === c) return ['column', i]; if (x >> 1 === r >> 1 && y >> 1 === c >> 1) return ['box', i]; } return null; };
+  const frame = (text, marks = {}, rest = {}) => frames.push({text, sudoku: grid.map((v, i) => ({t: v ? String(v) : '', given: Boolean(given[i]), s: marks[i] || ''})), writes, backs, ...rest});
+  if (grid.some((v, i) => v && why(i, v))) { frame('Two of the given digits contradict each other: there is nothing to solve.', Object.fromEntries(grid.map((v, i) => [i, v && why(i, v) ? 'wrong' : ''])), {line: 'load', result: null}); return frames; }
+  frame('Each row, each column and each 2 × 2 box must have the digits from 1 to 4.', {}, {line: 'load'});
+  const solve = () => {
+    const cell = grid.indexOf(0); if (cell === -1) return true;
+    const where = `row ${Math.floor(cell / N) + 1}, column ${(cell % N) + 1}`;
+    for (let v = 1; v <= N; v += 1) {
+      const no = why(cell, v); const ask = {q: `First empty cell: ${where}. Can it be a ${v}?`, options: ['Yes', 'No'], answer: no ? 'No' : 'Yes'};
+      if (no) { frame(`${v} is already in the ${no[0]} of ${where}.`, {[cell]: 'key', [no[1]]: 'wrong'}, {line: 'no', ask}); continue; }
+      grid[cell] = v; writes += 1; frame(`Write a ${v} in ${where}.`, {[cell]: 'sorted'}, {line: 'write', ask});
+      if (solve()) return true;
+      grid[cell] = 0; backs += 1; frame(`With ${v} in ${where}, there is no way to go on: erase it.`, {[cell]: 'wrong'}, {line: 'erase', back: true});
+    }
+    frame(`No digit fits in ${where}. Go back to the previous one.`, {[cell]: 'wrong'}, {line: 'back'});
+    return false;
+  };
+  const ok = solve();
+  frame(ok ? `Solved, with ${plural(writes, 'digit')} written and ${plural(backs, 'step')} back.` : 'It has no solution.', ok ? Object.fromEntries(given.map((v, i) => [i, v ? '' : 'sorted'])) : {}, {line: 'end', result: ok ? [...grid] : null});
+  return frames;
+}
+
 // -- What the reader writes ---------------------------------------------------------------------
 
 const numbers = (text, min, max, low, high) => { const p = String(text || '').trim().split(/[\s,;]+/).filter(Boolean); return p.length >= min && p.length <= max && p.every((x) => /^\d{1,2}$/.test(x) && Number(x) >= low && Number(x) <= high) ? p.map(Number) : null; };
@@ -185,9 +276,18 @@ export const readCosts = (text) => { const p = numbers(text, 16, 16, 1, 99); ret
 export const GREEDY = {
   activities: {name: 'Activity selection', idea: 'As many activities as possible in the same room: always the one that ends first.', lesson: '/concepts/greedy-algorithms/classic-problems#the-meeting-room', data: {requests: [[8, 11], [9, 10], [10, 12], [11, 14], [12, 13], [13, 16], [15, 17], [16, 18]]}, run: activities},
   huffman: {name: 'Huffman coding', idea: 'Short codes for the frequent letters: joins the two least frequent trees until there is only one.', lesson: '/concepts/greedy-algorithms/huffman-story#how-to-build-the-tree-step-by-step', data: {text: 'CARRERA'}, run: huffman},
+  fraction: {name: 'Fractional knapsack', idea: 'Objects that can be broken: take first those whose units of weight are worth the most.', lesson: '/concepts/greedy-algorithms/classic-problems#the-knapsack-problem', data: {weights: [10, 20, 30, 40, 50], values: [20, 30, 66, 40, 60], capacity: 100}, run: fraction},
 };
+export const CHAIN = {
+  chain: {name: 'Multiplying matrices', idea: 'In which order is it cheapest to multiply several matrices? From the short groups to the long ones.', lesson: '/concepts/dynamic-programming/intervals-subsets-and-trees', data: {sizes: [10, 100, 5, 50, 20]}, run: matrixChain},
+};
+export const readFraction = (w, v, c) => { const weights = numbers(w, 1, 7, 1, 99); const values = numbers(v, 1, 7, 1, 99); const x = String(c || '').trim(); return weights && values && weights.length === values.length && /^\d{1,3}$/.test(x) && Number(x) >= 1 && Number(x) <= 300 ? {weights, values, capacity: Number(x)} : null; };
+export const readSizes = (text) => { const p = String(text || '').trim().split(/[\s,;]+/).filter(Boolean); return p.length >= 3 && p.length <= 7 && p.every((x) => /^\d{1,3}$/.test(x) && Number(x) >= 1) ? {sizes: p.map(Number)} : null; };
+export const readSudoku = (text) => { const t = String(text || '').replace(/[\s|]/g, '').replace(/[.\-_]/g, '0'); return /^[0-4]{16}$/.test(t) ? {given: [...t].map(Number)} : null; };
 export const DECISIONS = {
+  permutations: {name: 'Permutations', idea: 'All the orders of some elements: choose one, go on with the others, and take it away to try the next one.', lesson: '/concepts/backtracking/classic-problems#permutations', data: {n: 3}, run: permutations, sizes: [2, 3, 4], read: (t) => { const n = Number(String(t).trim()); return [2, 3, 4].includes(n) ? {n} : null; }},
   subsets: {name: 'Subset sum', idea: 'Which numbers add up to a target? Each one is taken or left, and hopeless branches are cut.', lesson: '/concepts/backtracking/classic-problems#subset-sum', data: {list: [1, 2, 3, 4, 5], target: 10}, run: subsets},
+  sudoku: {name: 'Sudoku', idea: 'Fills the first empty cell with a digit that fits, and goes back when there is none. Here, with 4 × 4 cells.', lesson: '/concepts/backtracking/tours-assignments-and-sudoku#sudoku', data: {given: [4, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 3]}, run: sudoku},
   alphabeta: {name: 'Minimax with alpha-beta', idea: 'Chooses a move thinking that the rival will also choose well, and does not look at what cannot change the result.', lesson: '/concepts/backtracking/games-and-minimax#alpha-beta-pruning', data: {leaves: [5, 3, 8, 2, 7, 9, 6, 4, 1]}, run: alphaBeta},
   assignment: {name: 'Branch and bound', idea: 'Four agents and four tasks, at the lowest cost: always expands the most promising node, and prunes those that cannot win.', lesson: '/concepts/branch-and-bound/classic-problems#task-assignment', data: {cost: [[11, 12, 18, 40], [14, 15, 13, 22], [11, 17, 19, 23], [17, 14, 20, 28]]}, run: assignment},
 };

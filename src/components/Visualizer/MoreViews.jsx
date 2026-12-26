@@ -19,7 +19,7 @@ export function CellsView({rows, at = {}, band, mini = false}) {
             {k === 0 && band && !mini ? <span className={styles.window} style={{transform: `translateX(${band[0] * 100}%)`, '--w': band[1] - band[0] + 1}}><i /></span> : null}
             {row.cells.map((c, i) => <span key={i} className={clsx(styles.box, styles[c.s])}><b key={c.t}>{minus(c.t)}</b></span>)}
           </div>
-          {mini ? null : <div className={clsx(styles.cellLine, styles.cellIndex)} aria-hidden="true">{row.cells.map((_, i) => <span key={i}>{i}</span>)}</div>}
+          {mini || row.plain ? null : <div className={clsx(styles.cellLine, styles.cellIndex)} aria-hidden="true">{row.cells.map((_, i) => <span key={i}>{i + (row.from || 0)}</span>)}</div>}
           {k === 0 && pointers.length && !mini ? (
             <div className={clsx(styles.pointers, styles.cellPointers)} aria-hidden="true">
               {pointers.map(([name, p], i) => {
@@ -81,7 +81,7 @@ export function ChainsView({table, mini = false}) {
       {table.map((row, i) => (
         <li key={i}>
           <span className={clsx(styles.box, styles[row.s])}><b>{i}</b></span>
-          {row.items.map((x) => <span key={x.t} className={clsx(styles.box, styles.link, styles[x.s])}><b>{x.t}</b></span>)}
+          {row.items.map((x, k) => <span key={`${x.t}-${row.items.slice(0, k).filter((y) => y.t === x.t).length}`} className={clsx(styles.box, styles.link, styles[x.s])}><b>{x.t}</b></span>)}
         </li>
       ))}
     </ol>
@@ -117,7 +117,7 @@ export function RodsView({rods, disc, mini = false}) {
 /** Requests of a room, on a line of time. `free`: from when it is free. */
 export function IntervalsView({bars, free, mini = false}) {
   const from = Math.min(...bars.map((b) => b.from)); const to = Math.max(...bars.map((b) => b.to));
-  const W = 560; const H = 28; const x = (t) => 14 + ((t - from) * (W - 28)) / Math.max(1, to - from); const step = to - from > 16 ? 2 : 1;
+  const W = 560; const H = 28; const x = (t) => 14 + ((t - from) * (W - 28)) / Math.max(1, to - from); const step = [1, 2, 5, 10, 20, 50].find((s) => (to - from) / s <= 16) || 100;
   const bottom = bars.length * H + 8;
   return (
     <svg className={clsx(styles.strip, styles.intervals)} viewBox={`0 0 ${W} ${bottom + (mini ? 0 : 22)}`} role="img" aria-label={bars.map((b) => `${b.name}, from ${b.from} to ${b.to}${b.s === 'sorted' ? ', accepted' : b.s === 'out' ? ', rejected' : ''}`).join('; ')}>
@@ -144,5 +144,29 @@ export function GridView({grid, rows, columns, corner, ask}) {
         <tbody>{grid.map((row, i) => <tr key={rows[i]}><th scope="row">{rows[i]}</th>{row.map((c, j) => <td key={j} className={styles[c.s]}>{ask && ask(c) ? '?' : minus(c.t)}</td>)}</tr>)}</tbody>
       </table>
     </div>
+  );
+}
+
+/** A small Sudoku of 4 × 4. The given digits are in bold. */
+export function SudokuView({cells}) {
+  return (
+    <div className={styles.sudoku} role="img" aria-label={[0, 1, 2, 3].map((r) => `Row ${r + 1}: ${cells.slice(4 * r, 4 * r + 4).map((c) => c.t || 'empty').join(', ')}`).join('; ')}>
+      {cells.map((c, i) => <span key={i} className={clsx(styles[c.s], c.given && styles.given)}>{c.t}</span>)}
+    </div>
+  );
+}
+
+/** Points in the plane, with their names, and the lines of the hull. */
+export function PointsView({frame, mini = false}) {
+  const at = ([x, y]) => [18 + x * 24, 306 - y * 24]; const E = {tree: 'edgeTree', look: 'edgeLook', no: 'edgeNo'};
+  return (
+    <svg className={styles.graph} style={mini ? undefined : {maxWidth: 470}} viewBox="0 0 520 324" role="img" aria-label={frame.points.map((p, i) => `${frame.names[i]} (${p.join(', ')})${frame.states[i] === 'sorted' ? ', corner' : ''}`).join('; ')}>
+      {frame.path.map(([a, b, s], i) => { const [x1, y1] = at(frame.points[a]); const [x2, y2] = at(frame.points[b]); return <line key={i} className={clsx(styles.line, styles[E[s]])} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
+      {frame.points.map((p, i) => { const [x, y] = at(p); return (
+        <g key={i} className={clsx(styles.node, styles[frame.states[i] || 'rest'])}>
+          <circle cx={x} cy={y} r="12" />{mini ? null : <text className={styles.pointName} x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central">{frame.names[i]}</text>}
+        </g>
+      ); })}
+    </svg>
   );
 }

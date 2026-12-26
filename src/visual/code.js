@@ -435,6 +435,201 @@ while live is not empty:
       limit ← min(limit, its cost)   @solution
     else if its bound < limit:       @prune
       put it in live                 @child`)},
+
+  prefix: {worst: 'O(n)', memory: 'O(n)', note: 'and then, O(1) for each question', code: code(`
+prefix[0] ← 0                        @init
+for i ← 0 to n − 1:
+  prefix[i + 1] ← prefix[i] + a[i]   @add
+
+sum(from, to):                       @ask
+  return prefix[to + 1]
+         − prefix[from]              @answer`)},
+  letters: {worst: 'O(n)', memory: 'O(n)', code: code(`
+longestRun(text):
+  start ← 0;  best ← 0               @init
+  for end ← 0 to n − 1:
+    c ← text[end]
+    if c is already in the window:   @repeated
+      start ← just after that c
+    remember that c is in end        @enter
+    best ← max(best, end − start + 1) @best
+  return best                        @end`)},
+  quickselect: {best: 'O(n)', average: 'O(n)', worst: N2, memory: 'O(1)', code: code(`
+select(left, right, k):              @init
+  if left = right: return a[left]    @one
+  pivot ← the one in the center      @pivot
+  for each other element x:
+    if x ≤ pivot: x to the left part @small
+    else: x stays on the right       @large
+  p ← final position of the pivot    @place
+  if p = k: return pivot             @found
+  if p > k:
+    return select(left, p − 1, k)    @left
+  return select(p + 1, right, k)     @right`)},
+  radix: {worst: 'O(d · n)', memory: 'O(n)', note: 'd digits', stable: true, code: code(`
+radixSort(a):
+  queues ← 10 empty queues           @init
+  for each digit, from the last one:
+    for each x in a:
+      put x in the queue of its digit @put
+    a ← the queues, from 0 to 9      @collect`)},
+
+  brackets: {worst: 'O(n)', memory: 'O(n)', code: code(`
+isBalanced(text):
+  stack ← []                         @init
+  for each bracket c of text:
+    if c opens: push c               @push
+    else:
+      if stack is empty: return false @empty
+      take the top out of the stack  @pop
+      if it does not match c:
+        return false                 @different
+  return true if stack is empty      @end`)},
+  priority: {worst: 'O(log n)', memory: 'O(n)', note: 'to add or remove one element', code: code(`
+the root is a[0], the smallest       @init
+
+add(x):
+  put x at the end                   @add
+  while x < its parent:              @stay
+    exchange them                    @up
+
+removeSmallest():
+  take a[0] out                      @remove
+  put the last one in a[0]           @root
+  while it is > its smaller child:   @fits
+    exchange them                    @down`)},
+  trie: {worst: 'O(L)', memory: 'O(all the letters)', note: 'a word of L letters', code: code(`
+root ← a node with no children       @init
+
+add(word):
+  node ← root
+  for each letter of word:
+    if node has no child for it:
+      make that child                @new
+    node ← that child                @walk
+  mark node as the end of a word     @mark
+
+startingWith(prefix):
+  follow the letters of prefix       @follow
+  if there is no way: return []      @none
+  return the words below that node   @collect`)},
+  fenwick: {worst: 'O(log n)', memory: 'O(n)', note: 'for each sum or change', code: code(`
+last(i) is the last 1 of i, in binary @init
+
+prefix(i):
+  total ← 0
+  while i > 0:
+    total ← total + tree[i]
+    i ← i − last(i)                  @sum
+  return total                       @total
+
+add(i, amount):                      @change
+  while i ≤ n:
+    tree[i] ← tree[i] + amount
+    i ← i + last(i)                  @add`)},
+  segment: {worst: 'O(log n)', memory: 'O(n)', note: 'for each question; O(n) to build it', code: code(`
+the values are tree[n..2n − 1]       @init
+for i ← n − 1 down to 1:
+  tree[i] ← min of its two children  @build
+
+minimum(from, to):                   @ask
+  left ← from + n;  right ← to + n + 1
+  best ← ∞
+  while left < right:
+    if left is odd:
+      best ← min(best, tree[left])
+      left ← left + 1                @left
+    if right is odd:
+      right ← right − 1
+      best ← min(best, tree[right])  @right
+    left ← ⌊left / 2⌋
+    right ← ⌊right / 2⌋              @up
+  return best                        @end`)},
+  bloom: {worst: 'O(1)', memory: 'O(bits)', note: 'the words are not stored', code: code(`
+bits ← all of them 0                 @init
+
+add(word):
+  for each hash function h:
+    bits[h(word)] ← 1                @add
+
+mayContain(word):
+  for each hash function h:
+    if bits[h(word)] = 0:
+      return false                   @no
+  return true                        @yes`)},
+  lru: {worst: 'O(1)', memory: 'O(places)', note: 'with a hash table and a linked list', code: code(`
+cache ← []                           @init
+
+get(x):
+  if x is in cache:
+    move x to the end                @hit
+    return it
+  if cache is full:
+    remove the first one             @out
+  bring x, and put it at the end     @put`)},
+
+  fraction: {worst: NLOGN, memory: 'O(n)', code: code(`
+sort the objects by value / weight   @sort
+weight ← 0
+for each object:
+  if weight = capacity: stop         @full
+  if it fits: take it all            @all
+  else: take the part that fits      @part`)},
+  chain: {worst: 'O(n³)', memory: 'O(n²)', code: code(`
+cost[i][i] ← 0                       @init
+for length ← 2 to n:
+  for each group i..j of that length:
+    for k ← i to j − 1:
+      last ← d[i] · d[k + 1] · d[j + 1]
+      c ← cost[i][k] + cost[k + 1][j]
+          + last                     @try
+      if c < cost[i][j]:
+        cost[i][j] ← c               @better`)},
+  permutations: {worst: 'O(n!)', memory: 'O(n)', code: code(`
+permute(level):                      @start
+  if level = n:
+    write it;  return                @found
+  for each element x not used:
+    put x in position level          @choose
+    permute(level + 1)
+    take x away                      @undo`)},
+  coloring: {worst: 'O(mⁿ)', memory: 'O(n)', note: 'm colors; it stops at the first solution', code: code(`
+color(v):                            @init
+  if v = n: return true              @end
+  for each color c:
+    if a neighbor of v has c: skip   @no
+    paint v with c                   @paint
+    if color(v + 1): return true
+    take the color away              @erase
+  return false                       @none`)},
+  sudoku: {worst: 'O(dᶜ)', memory: 'O(c)', note: 'd digits, c empty cells', code: code(`
+solve():                             @load
+  if there are no empty cells:
+    return true
+  for v ← 1 to 4:
+    if v is in its row, column or box:
+      skip                           @no
+    write v in the first empty cell  @write
+    if solve(): return true
+    erase it                         @erase
+  return false                       @back`)},
+
+  flow: {worst: 'O(n · m²)', memory: 'O(n + m)', code: code(`
+total ← 0                            @init
+while there is a path with room:     @end
+  take the one with the fewest edges @path
+  amount ← the room of its worst edge
+  send amount along the path
+  total ← total + amount             @send`)},
+  hull: {worst: NLOGN, memory: 'O(n)', code: code(`
+sort the points from left to right   @sort
+
+half(points):                        @half
+  stack ← []
+  for each point p:
+    while p does not turn left:      @ok
+      take the last one out          @pop
+    push p                           @push`)},
 };
 /** Frames that belong to no line: the beginning and the end. */
 export const NO_LINE = new Set([undefined, 'end']);

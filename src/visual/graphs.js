@@ -34,6 +34,14 @@ export const GRAPHS = {
     directed: true, nodes: [N('A', 50, 150), N('B', 185, 55), N('C', 185, 245), N('D', 330, 100), N('E', 470, 185)],
     edges: [[3, 4, 1], [1, 3, 2], [2, 1, -3], [0, 1, 4], [0, 2, 5]],
   },
+  ring: { // a cycle of 5 nodes: two colors are not enough
+    directed: false, nodes: [N(0, 260, 40), N(1, 425, 130), N(2, 360, 262), N(3, 160, 262), N(4, 95, 130)],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 4], [0, 4]],
+  },
+  pipes: {
+    directed: true, nodes: [N('S', 45, 152), N('A', 180, 55), N('B', 180, 250), N('C', 345, 55), N('D', 345, 250), N('T', 475, 152)],
+    edges: [[0, 1, 10], [0, 2, 9], [1, 3, 6], [1, 4, 4], [2, 4, 9], [4, 3, 5], [3, 5, 8], [4, 5, 10]],
+  },
   pairs: {
     directed: true, nodes: [N('A', 80, 45), N('B', 440, 45), N('C', 260, 125), N('D', 260, 265)],
     edges: [[0, 1, 6], [0, 2, 2], [1, 3, 2], [2, 1, 1], [2, 3, 7], [3, 0, 4]],
@@ -322,6 +330,56 @@ export function floydWarshall(g) {
   return r.frames;
 }
 
+/** Colors the nodes in order, with backtracking. Its states are c0, c1, c2. */
+export const COLORS = ['blue', 'orange', 'green'];
+export function coloring(g) {
+  const r = new Recorder(g); const n = g.nodes.length; const m = COLORS.length; const color = Array(n).fill(-1); let nodes = 0; let backs = 0;
+  const adj = neighbors(g).map((l) => l.map(([v, e]) => [v, e]));
+  const paint = () => { r.nodes = color.map((c) => (c < 0 ? '' : `c${c}`)); };
+  const frame = (text, rest = {}) => { paint(); r.frame(text, [], {tried: nodes, backs, ...rest}); };
+  frame(`${m} colors for ${n} nodes: two nodes with an edge cannot have the same one. Go through the nodes in order.`, {line: 'init'});
+  const go = (v) => {
+    if (v === n) return true;
+    for (let c = 0; c < m; c += 1) {
+      nodes += 1; const clash = adj[v].find(([u]) => u < v && color[u] === c);
+      const ask = {q: `Can ${r.name(v)} be ${COLORS[c]}?`, options: ['Yes', 'No'], answer: clash ? 'No' : 'Yes'};
+      if (clash) { frame(`${r.name(v)} cannot be ${COLORS[c]}: ${r.name(clash[0])} already is.`, {line: 'no', ask, node: {[v]: 'now'}, edge: {[clash[1]]: 'no'}}); continue; }
+      color[v] = c; frame(`Paint ${r.name(v)} ${COLORS[c]}.`, {line: 'paint', ask});
+      if (go(v + 1)) return true;
+      color[v] = -1; backs += 1; frame(`With ${r.name(v)} in ${COLORS[c]}, there is no way to go on: take the color away.`, {line: 'erase', back: true, node: {[v]: 'now'}});
+    }
+    return false;
+  };
+  const ok = go(0);
+  frame(ok ? 'All the nodes have a color, and no edge joins two equal ones. It is the first solution: without stopping here, it would find the others.' : `It cannot be done with ${m} colors.`, {line: ok ? 'end' : 'none', result: ok ? [...color] : null});
+  return r.frames;
+}
+
+/** Edmonds-Karp, from the first node to the last one. `labels`: what each edge carries, of what fits. */
+export function maximumFlow(g) {
+  const r = new Recorder(g); const n = g.nodes.length; const [s, t] = [0, n - 1]; const flow = g.edges.map(() => 0); let total = 0;
+  const free = (e, back) => (back ? flow[e] : g.edges[e][2] - flow[e]);
+  const adj = g.nodes.map(() => []); g.edges.forEach(([u, v], e) => { adj[u].push([v, e, false]); adj[v].push([u, e, true]); }); adj.forEach((l) => l.sort((a, b) => a[0] - b[0]));
+  const frame = (text, rest = {}) => r.frame(text, [], {labels: g.edges.map((x, e) => `${flow[e]}/${x[2]}`), total, vars: {flow: total}, ...rest});
+  r.nodes[s] = 'done'; r.nodes[t] = 'done';
+  frame(`How much can go from ${r.name(s)} to ${r.name(t)}? On each edge, what it carries, and what fits in it.`, {line: 'init'});
+  for (;;) {
+    const from = Array(n).fill(null); const queue = [s]; from[s] = [];
+    while (queue.length && !from[t]) { const u = queue.shift(); for (const [v, e, back] of adj[u]) if (!from[v] && free(e, back) > 0) { from[v] = [u, e, back]; queue.push(v); } }
+    if (!from[t]) {
+      const side = g.nodes.map((_, v) => Boolean(from[v])); const cut = g.edges.map((_, e) => e).filter((e) => side[g.edges[e][0]] && !side[g.edges[e][1]]);
+      frame(`There are no more paths with room. The maximum is ${total}. ${cut.length ? 'The marked edges are full, and separate the two sides: together, exactly the same amount fits in them.' : ''}`, {line: 'end', result: total, cut: cut.reduce((x, e) => x + g.edges[e][2], 0), edge: Object.fromEntries(cut.map((e) => [e, 'no'])), node: Object.fromEntries(side.map((x, v) => [v, x ? 'done' : 'wait']))});
+      return r.frames;
+    }
+    const path = []; for (let v = t; v !== s; v = from[v][0]) path.unshift([v, from[v][1], from[v][2]]);
+    const amount = Math.min(...path.map(([, e, back]) => free(e, back))); const names = [r.name(s), ...path.map(([v]) => r.name(v))].join(' → '); const returned = path.filter(([, , back]) => back);
+    const look = {edge: Object.fromEntries(path.map(([, e]) => [e, 'look'])), node: Object.fromEntries(path.slice(0, -1).map(([v]) => [v, 'now']))};
+    frame(`The path with the fewest edges that still has room: ${names}.${returned.length ? ' One of its edges is followed backwards: part of what it carries can be returned.' : ''}`, {line: 'path', path: true, ...look});
+    path.forEach(([, e, back]) => { flow[e] += back ? -amount : amount; }); total += amount;
+    frame(`Send ${amount}, which is what fits through its narrowest edge. In total, ${total}.`, {line: 'send', ...look, edge: Object.fromEntries(path.map(([, e]) => [e, 'tree'])), ask: {q: `Along ${names}, there is room for ${path.map(([, e, back]) => (back ? flow[e] + amount : g.edges[e][2] - flow[e] + amount)).join(', ')}. How much can we send?`, number: amount}});
+  }
+}
+
 const edgeName = (r, e) => { const [u, v, w] = r.g.edges[e]; return `${r.name(u)}–${r.name(v)} (${w})`; };
 
 export function prim(g, start) {
@@ -375,4 +433,6 @@ export const GRAPH_ALGORITHMS = {
   kruskal: {name: 'Kruskal', idea: 'Minimum spanning tree: takes the edges from the cheapest one, except those that close a cycle.', lesson: '/concepts/greedy-algorithms/heuristics-and-spanning-trees#kruskals-algorithm', graph: 'tree', weighted: true, run: kruskal},
   bellman: {name: 'Bellman-Ford', idea: 'Shortest paths, also with negative weights: looks at every edge, round after round, until nothing improves.', lesson: '/concepts/dynamic-programming/shortest-paths#bellman-ford-with-at-most-k-edges', graph: 'negative', directed: true, weighted: true, negative: true, start: true, run: bellmanFord},
   floyd: {name: 'Floyd-Warshall', idea: 'The distances between all the pairs of nodes: allows one more node in the middle each time.', lesson: '/concepts/dynamic-programming/shortest-paths#floyd-warshall-all-the-pairs', graph: 'pairs', directed: true, weighted: true, cycles: true, size: 5, run: floydWarshall},
+  coloring: {name: 'Graph coloring', idea: 'Three colors, and no edge between two equal ones. Paints the nodes in order, and goes back if a node has no color left.', lesson: '/concepts/backtracking/tours-assignments-and-sudoku#graph-coloring', graph: 'ring', own: true, run: coloring},
+  flow: {name: 'Maximum flow', idea: 'How much can go from the first node to the last one? Looks for paths with room, until there are none. A bad decision can be returned.', lesson: '/concepts/graphs-text-and-geometry/maximum-flow#being-able-to-change-your-mind', graph: 'pipes', directed: true, weighted: true, own: true, run: maximumFlow},
 };

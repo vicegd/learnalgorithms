@@ -80,6 +80,41 @@ export function searchTree({list, value}) {
   return frames;
 }
 
+/** A heap in an array: adds `value`, and then removes the smallest. The nodes keep their id while they move. */
+export function priorityQueue({list, value}) {
+  const frames = []; let id = 0; const heap = []; let exchanges = 0;
+  const up = (i, on) => { while (i > 0 && heap[i].v < heap[(i - 1) >> 1].v) { const p = (i - 1) >> 1; [heap[i], heap[p]] = [heap[p], heap[i]]; i = p; on?.(i); } return i; };
+  for (const v of list) { heap.push({id: id += 1, v}); up(heap.length - 1); } // the one of the beginning, without showing it
+  const frame = (text, marks = {}, rest = {}) => frames.push({text, exchanges, vars: {size: heap.length}, at: {}, ...rest,
+    tree: heap.map((x, i) => ({id: x.id, parent: i ? heap[(i - 1) >> 1].id : null, side: i % 2 ? 0 : 1, label: String(x.v), s: marks[i] || ''})), rows: [{name: 'The same heap, in an array', cells: heap.map((x, i) => ({t: String(x.v), s: marks[i] || ''}))}]});
+  frame('A heap: each node is not larger than its children. The smallest is always at the root.', {}, {line: 'init'});
+  heap.push({id: id += 1, v: value}); let i = heap.length - 1;
+  frame(`Add ${value}: it goes to the first free place, at the end.`, {[i]: 'sorted'}, {line: 'add', op: true});
+  while (i > 0) {
+    const p = (i - 1) >> 1; const goes = heap[i].v < heap[p].v; const [x, y] = [heap[i].v, heap[p].v];
+    const ask = {q: `${x} is under ${y}. Do we exchange them?`, options: ['Yes', 'No'], answer: goes ? 'Yes' : 'No'};
+    if (!goes) { frame(`${x} is not smaller than its parent, ${y}: it is in its place.`, {[i]: 'sorted', [p]: 'compare'}, {line: 'stay', ask}); break; }
+    [heap[i], heap[p]] = [heap[p], heap[i]]; exchanges += 1;
+    frame(`${x} is smaller than its parent, ${y}: it goes up.`, {[p]: 'swap', [i]: 'compare'}, {line: 'up', ask}); i = p;
+  }
+  const smallest = heap[0].v; const last = heap.pop();
+  frame(`Now remove the smallest, ${smallest}.${heap.length ? ` To keep the shape, the last one, ${last.v}, will go to the root.` : ''}`, {0: 'wrong'}, {line: 'remove', op: true});
+  if (heap.length) {
+    heap[0] = last; i = 0;
+    frame(`${last.v} is at the root.`, {0: 'key'}, {line: 'root'});
+    for (;;) {
+      const [l, r] = [2 * i + 1, 2 * i + 2]; if (l >= heap.length) break;
+      const child = r < heap.length && heap[r].v < heap[l].v ? r : l; const goes = heap[child].v < heap[i].v; const [x, y] = [heap[i].v, heap[child].v];
+      const kids = r < heap.length && heap[l].v !== heap[r].v ? {q: `${x} has two children, ${heap[l].v} and ${heap[r].v}. What happens?`, options: [`${heap[l].v} goes up`, `${heap[r].v} goes up`, 'Nothing'], answer: goes ? `${y} goes up` : 'Nothing'} : undefined;
+      if (!goes) { frame(`${x} is not larger than its smaller child, ${y}: it is in its place.`, {[i]: 'sorted', [child]: 'compare'}, {line: 'fits', ask: kids}); break; }
+      [heap[i], heap[child]] = [heap[child], heap[i]]; exchanges += 1;
+      frame(`${x} is larger than its smaller child, ${y}: it goes down.`, {[child]: 'swap', [i]: 'compare'}, {line: 'down', ask: kids}); i = child;
+    }
+  }
+  frame(`It is a heap again. Each operation has followed only one path, of at most ${Math.floor(Math.log2(list.length + 1))} steps.`, {}, {line: 'end', result: heap.map((x) => x.v)});
+  return frames;
+}
+
 export function avlTree({list}) {
   const frames = []; let root = null; let rotations = 0; let current = null;
   const height = (n) => (n ? n.height : -1);
@@ -167,6 +202,7 @@ export const readPairs = (text) => {
 export const STRUCTURES = {
   hash: {name: 'Hash table', idea: 'Calculates the position of each element from its value. Those that share a position go to a small list.', lesson: '/concepts/first-steps/hash-tables#collisions', data: {list: [15, 24, 10, 5, 40, 27], value: 10}, run: hashTable, fields: ['Add', 'Look for'], read: withValue},
   bst: {name: 'Binary search tree', idea: 'Smaller elements to the left, larger ones to the right. Each comparison goes down one level.', lesson: '/concepts/trees-and-graphs/trees#binary-search-trees', data: {list: [40, 20, 60, 10, 30, 50, 70], value: 50}, run: searchTree, fields: ['Add', 'Look for'], read: withValue},
+  priority: {name: 'Priority queue', idea: 'A heap: the smallest is always at the top. Adding goes up one path, and removing goes down another.', lesson: '/concepts/trees-and-graphs/heaps#adding-and-removing', data: {list: [2, 5, 3, 9, 6, 8], value: 1}, run: priorityQueue, fields: ['Heap', 'Add'], read: (a, v) => { const l = list(a, 14); const value = optional(v); return l && Number.isInteger(value) ? {list: l, value} : null; }},
   avl: {name: 'AVL tree', idea: 'A search tree that repairs itself: when one side is too tall, a rotation balances it.', lesson: '/concepts/advanced-data-structures/balanced-trees#the-code', data: {list: [10, 20, 30, 40, 50, 60]}, run: avlTree, fields: ['Add'], read: (a) => { const l = list(a); return l && {list: l}; }},
   sets: {name: 'Disjoint sets', idea: 'Each group is a tree that points upwards. To join two groups, the root of the smaller one hangs from the larger one.', lesson: '/concepts/trees-and-graphs/disjoint-sets#trees-that-point-upwards', data: {n: 6, pairs: [[0, 1], [2, 3], [0, 2], [4, 5], [3, 5], [1, 3]]}, run: disjointSets, fields: ['Join'], read: readPairs},
 };

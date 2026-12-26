@@ -235,6 +235,8 @@ coloring(v) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="coloring" name="Graph coloring">A cycle of 5 nodes and three colors, or a graph that you draw.</VisualizerLink>
+
 **Example.** For a cycle of 5 vertices (each vertex joined to the next, and the last to the first), the algorithm finds **no coloring with 2 colors** (an odd cycle cannot alternate two colors) and **30 colorings with 3 colors**. The first one found is $(0, 1, 0, 1, 2)$.
 
 **Complexity.** $O(m^n)$ nodes in the worst case, and $O(n)$ per feasibility check, so $O(n \cdot m^n)$. Deciding whether a graph can be colored with 3 colors is NP-complete.
@@ -636,6 +638,8 @@ solve() {
 ```
 
 </CodeTabs>
+
+<VisualizerLink algorithm="sudoku" name="Sudoku">The same method in a small one, of 4 × 4, where each step can be seen.</VisualizerLink>
 
 Before calling `solve()`, `load()` writes the given digits and marks them in the three tables. It also **checks** them: `solve()` only looks at the digits that it writes, so without this check it would accept a full grid with two equal digits in a row. If `load()` returns `false`, there is nothing to solve. Here the grid itself is the solution vector, and the undo step (writing 0 again) is skipped once the solution is found, because `solve()` returns as soon as it succeeds.
 

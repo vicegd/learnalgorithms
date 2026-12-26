@@ -36,7 +36,7 @@ const TOOLS = [
   {to: '/practice', label: 'Practice', text: 'Questions that are new every time and corrected at once, and exams that can be shared with a code.'},
   {to: '/pseudocode', label: 'Pseudocode (Llano)', text: 'Llano, a small notation to write algorithms, with the reason for each rule and a box that checks yours. Free for anyone to use.'},
   {to: '/study-paths', label: 'Study paths', text: 'Ways of going through the course with a goal: from scratch, interviews, an exam…'},
-  {to: '/visualizer', label: 'Visualizer', text: '42 algorithms step by step, next to their pseudocode and with your own data: searching, sorting, trees, recursion, graphs, dynamic programming, backtracking…'},
+  {to: '/visualizer', label: 'Visualizer', text: '60 algorithms step by step, next to their pseudocode and with your own data: searching, sorting, trees, recursion, graphs, dynamic programming, backtracking…'},
 ];
 
 const PARTICIPATE = [

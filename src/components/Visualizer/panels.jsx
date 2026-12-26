@@ -64,6 +64,8 @@ const GRAPH_LEGEND = {
   dijkstra: [['key', 'chosen now'], ['swap', 'provisional distance'], ['sorted', 'final distance']],
   prim: [['key', 'just added'], ['sorted', 'in the tree']],
   kruskal: [['key', 'ends of the edge'], ['sorted', 'in some tree']],
+  coloring: [['key', 'being painted']],
+  flow: [['key', 'on the path'], ['sorted', 'the two ends, or their side']],
   bellman: [['key', 'has just improved'], ['swap', 'provisional distance'], ['sorted', 'final distance']],
   floyd: [['key', 'allowed in the middle'], ['compare', 'the two cells that it adds up'], ['sorted', 'improves'], ['wrong', 'does not improve']],
 };
@@ -75,10 +77,12 @@ const GRAPH_TIPS = {
   dijkstra: [<>Turn on <strong>Predict</strong>: the next one is always the smallest number that is not final.</>, <>Look for a node whose distance goes down twice.</>],
   prim: [<>Start at another node: the edges are chosen in another order, but the cost is the same.</>, <>Do the same graph with <strong>Kruskal</strong>, and compare the order.</>],
   kruskal: [<>Before each step, say if the edge will be accepted or rejected.</>, <>Do the same graph with <strong>Prim</strong>: the total is the same.</>],
+  coloring: [<>With 5 nodes in a ring, two colors are not enough. And with 6? Edit the graph.</>, <>Join all the nodes with each other, with 4 nodes: what does it say?</>],
+  flow: [<>Turn on <strong>Predict</strong>: each path sends what fits through its narrowest edge.</>, <>At the end, add up what fits in the marked edges: it is the <strong>minimum cut</strong>.</>],
   bellman: [<>The edges are in a bad order on purpose. In which round does each node get its final distance?</>, <>Edit the graph, and make a negative cycle: join E with A, with weight −20.</>, <>Why is Dijkstra wrong with this graph?</>],
   floyd: [<>Turn on <strong>Predict</strong>: each cell needs only one addition and one comparison.</>, <>When a node is allowed, its own row and column do not change. Why?</>],
 };
-export const kindOf = (a) => `${a.directed ? 'd' : 'u'}${a.weighted ? 'w' : ''}${a.cycles ? 'c' : ''}${a.negative ? 'n' : ''}`;
+export const kindOf = (a) => `${a.directed ? 'd' : 'u'}${a.weighted ? 'w' : ''}${a.cycles ? 'c' : ''}${a.negative ? 'n' : ''}${a.own ? a.graph : ''}`;
 
 /** Draw a graph: add nodes, move them, join them, and change or delete what is selected. */
 function GraphEditor({graph, algorithm, change, close}) {
@@ -115,7 +119,7 @@ function GraphEditor({graph, algorithm, change, close}) {
         {edge ? (
           <>
             <strong>{nodes[edge[0]].label} {algorithm.directed ? '→' : '–'} {nodes[edge[1]].label}</strong>
-            {algorithm.weighted ? <label>Weight <input key={selected.edge} type="number" min={algorithm.negative ? -99 : 1} max="99" defaultValue={edge[2]} onChange={(e) => { const w = Math.round(Number(e.target.value)); if (e.target.value !== '' && w >= (algorithm.negative ? -99 : 1) && w <= 99) setEdge([edge[0], edge[1], w]); }} /></label> : null}
+            {algorithm.weighted ? <label>{algorithm.own ? 'Capacity' : 'Weight'} <input key={selected.edge} type="number" min={algorithm.negative ? -99 : 1} max="99" defaultValue={edge[2]} onChange={(e) => { const w = Math.round(Number(e.target.value)); if (e.target.value !== '' && w >= (algorithm.negative ? -99 : 1) && w <= 99) setEdge([edge[0], edge[1], w]); }} /></label> : null}
             {algorithm.directed ? <button type="button" onClick={() => setEdge([edge[1], edge[0], ...edge.slice(2)])}>Turn round</button> : null}
             <button type="button" onClick={remove}>Delete the edge</button>
           </>
@@ -144,15 +148,16 @@ export function GraphPanel({name, custom, setCustom, initialStart, initialStep})
   const move = (i, x, y) => change({...graph, nodes: graph.nodes.map((n, k) => (k === i ? {...n, x, y} : n))});
   return (
     <Workspace key={name} id={name} algorithm={algorithm} frames={frames} initialStep={initialStep} tips={GRAPH_TIPS[name]} legend={GRAPH_LEGEND[name]}
-      topic={name === 'scc' ? 'further' : ['bellman', 'floyd'].includes(name) ? 'dp' : ['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}
+      topic={['scc', 'flow'].includes(name) ? 'further' : name === 'coloring' ? 'backtracking' : ['bellman', 'floyd'].includes(name) ? 'dp' : ['bfs', 'dfs', 'topological'].includes(name) ? 'basics' : 'greedy'}
       share={() => ({...(custom[kind] ? {graph: packGraph(graph)} : {}), ...(algorithm.start && from ? {start: from} : {})})}
       view={(frame, {ask, onNode}) => {
         const picture = <GraphView graph={graph} frame={frame} ask={ask} onNode={onNode} onMove={move} />;
         const names = graph.nodes.map((n) => n.label);
         return frame.grid ? <div className={styles.sideBySide}>{picture}<GridView grid={frame.grid} rows={names} columns={names} corner="From \ to" /></div> : picture;
       }}
-      jump={{bellman: {label: 'Next round', find: (f) => f.round}, floyd: {label: 'Next node allowed', find: (f) => f.round}}[name]}
-      below={name === 'floyd' ? undefined : (frame) => <Lists lists={frame.lists} />}
+      jump={{bellman: {label: 'Next round', find: (f) => f.round}, floyd: {label: 'Next node allowed', find: (f) => f.round}, flow: {label: 'Next path', find: (f) => f.path}, coloring: {label: 'Next step back', find: (f) => f.back}}[name]}
+      counters={{flow: [['Flow', 'total']], coloring: [['Colors tried', 'tried'], ['Steps back', 'backs']]}[name]}
+      below={['floyd', 'flow', 'coloring'].includes(name) ? undefined : (frame) => <Lists lists={frame.lists} />}
       editor={editing ? <GraphEditor graph={graph} algorithm={algorithm} change={change} close={() => setEditing(false)} /> : null}
       data={(
         <>
@@ -162,7 +167,7 @@ export function GraphPanel({name, custom, setCustom, initialStart, initialStep})
             [editing ? 'Editing' : 'Edit it', () => setEditing(!editing), {icon: 'edit', on: editing}],
           ]} />
           {algorithm.start ? <label className={styles.pick}><span>Start at</span><select value={from} onChange={(e) => setStart(Number(e.target.value))}>{graph.nodes.map((n, i) => <option key={i} value={i}>{n.label}</option>)}</select></label> : null}
-          {['bellman', 'floyd'].includes(name) ? null : <span className={styles.muted}>With several options, it takes the first node in order.</span>}
+          {name === 'flow' ? <span className={styles.muted}>From the first node to the last one.</span> : ['bellman', 'floyd', 'coloring'].includes(name) ? null : <span className={styles.muted}>With several options, it takes the first node in order.</span>}
         </>
       )} />
   );

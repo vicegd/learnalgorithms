@@ -228,7 +228,7 @@ for (const m of overview.matchAll(/^\d+\. \[([^\]]+)\]\([^)]*\)$/gm)) fail(`Cour
 const linked = new Map();
 for (const f of files('concepts').filter((x) => x.endsWith('.mdx'))) for (const m of read(f).matchAll(/<VisualizerLink algorithm="(\w+)"/g)) linked.set(m[1], [...(linked.get(m[1]) || []), `/${f.replace(/\.mdx$/, '').split('/').map((x) => x.replace(/^\d+-/, '')).join('/')}`]);
 const drawn = {};
-for (const f of ['src/practice/sorting.js', ...['arrays', 'structures', 'recursion', 'techniques', 'graphs', 'tables', 'text'].map((x) => `src/visual/${x}.js`), 'src/components/Visualizer/panels.jsx']) {
+for (const f of ['src/practice/sorting.js', ...['arrays', 'ranges', 'memory', 'geometry', 'structures', 'recursion', 'techniques', 'graphs', 'tables', 'text'].map((x) => `src/visual/${x}.js`), 'src/components/Visualizer/panels.jsx']) {
   for (const m of read(f).matchAll(/(\w+): \{\s*name: '[^']+',[^\n]*?(?:\n[^\n]*?)??lesson: '([^'#]+)|(\w+): \{name: '[^']+',[^\n]*?lesson: `\$\{(\w+)\}([^`#]*)/g)) drawn[m[1] || m[3]] = m[2] || read(f).match(new RegExp(`const ${m[4]} = '([^'#]+)`))[1] + m[5];
 }
 for (const [id, lesson] of Object.entries(drawn)) if (!linked.get(id)?.includes(lesson)) fail(`Visualizer: ${lesson} has no <VisualizerLink algorithm="${id}">.`);

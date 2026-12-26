@@ -154,7 +154,7 @@ export default function Workspace({id, algorithm, frames, view, below, data, leg
               ))}
             </dl>
           ) : null}
-          {frames.some((f) => f.vars) && !editor ? (
+          {frames.some((f) => f.vars && Object.keys(f.vars).length) && !editor ? (
             <div className={styles.vars}><h2>Variables</h2><ul>{vars.length ? vars.map(([k, v]) => <li key={k}><code>{k}</code> {minus(v)}</li>) : <li className={styles.muted}>–</li>}</ul></div>
           ) : null}
           <details className={styles.tips} open>

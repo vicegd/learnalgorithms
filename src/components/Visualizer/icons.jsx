@@ -27,6 +27,7 @@ const PATHS = {
   greedy: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><path d="M12 11.9v.2" strokeWidth="3" /></>,
   dp: <path d="M3.5 3.5h17v17h-17zM3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17" />,
   decisions: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></>,
+  advanced: <><path d="M12 3 3 8l9 5 9-5z" /><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5" /></>,
   text: <path d="M4 7V4.5h16V7M12 4.5v15M9 19.5h6" />,
 };
 

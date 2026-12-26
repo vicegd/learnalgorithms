@@ -130,6 +130,8 @@ function turn(a, b, c) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="hull" name="Convex hull">Each turn, and the points that are removed. Try your own points.</VisualizerLink>
+
 **The cost.** Sorting is $O(n \log n)$. The rest is linear: each point enters the stack once in each half, and leaves it once at most, although there is a loop inside another.
 
 Can it be done faster? In general, no. Put $n$ numbers on a parabola, as points $(x, x^2)$: all of them are corners, and the hull gives them back **sorted**. If there were a faster method based on comparisons, it would also be a faster way of [sorting](../05-sorting/06-efficient-sorting.mdx). It is a reduction, the same tool that is used with [hard problems](../12-synthesis/02-hard-problems.mdx).

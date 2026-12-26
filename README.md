@@ -25,7 +25,7 @@ Each chapter contains:
 And for the whole course:
 
 - **Practice** (`/practice`): questions that are new every time and corrected at once, and exams that are shared with a code.
-- **Visualizer** (`/visualizer`): 42 algorithms step by step next to their code (pseudocode, Java, Python and JavaScript), in ten categories, with the reader's own data and graphs, questions about the next step, and all the sorting algorithms compared at once.
+- **Visualizer** (`/visualizer`): 60 algorithms step by step next to their code (pseudocode, Java, Python and JavaScript), in eleven categories, with the reader's own data and graphs, questions about the next step, and all the sorting algorithms compared at once.
 - **Pseudocode: Llano** (`/pseudocode`): the notation of the visualizer, with the reason for each rule, a comparison with those of books and exams, and a box that checks what the reader writes.
 - **Study paths** (`/study-paths`), **flashcards** with spaced repetition (`/flashcards`), a **dependency map** of the lessons (`/knowledge-graph`) and **benchmarks** (`/benchmarks`).
 - **Big-O Cheat Sheet** (`/cheat-sheet`): interactive complexity comparison table with search, paradigm and property filters (*Stable*, *In-place*, *Optimal*), column sorting, and side-by-side comparison.

@@ -81,7 +81,7 @@ export function HeapTree({frame, ids}) {
 // -- Graphs ------------------------------------------------------------------------
 
 const R = 21;
-const NODE = {now: 'key', wait: 'swap', done: 'sorted'};
+const NODE = {now: 'key', wait: 'swap', done: 'sorted', c0: 'paint0', c1: 'paint1', c2: 'paint2'};
 const EDGE = {tree: 'edgeTree', look: 'edgeLook', out: 'edgeOut', no: 'edgeNo'};
 export const GRAPH_SIZE = [520, 305];
 
@@ -128,8 +128,8 @@ export function GraphView({graph, frame, ask, onNode, edit, onMove, mini = false
             <line className={clsx(styles.line, styles[c])} x1={x1} y1={y1} x2={x2} y2={y2} markerEnd={directed ? `url(#arrow-${id}-${c})` : undefined} />
             {w === undefined ? null : (
               <g className={clsx(styles.weight, styles[c])}>
-                <rect x={(x1 + x2) / 2 - 12} y={(y1 + y2) / 2 - 10} width="24" height="20" rx="10" />
-                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 0.5} textAnchor="middle" dominantBaseline="central">{minus(w)}</text>
+                {frame.labels ? <rect x={(x1 + x2) / 2 - 22} y={(y1 + y2) / 2 - 10} width="44" height="20" rx="10" /> : <rect x={(x1 + x2) / 2 - 12} y={(y1 + y2) / 2 - 10} width="24" height="20" rx="10" />}
+                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 0.5} textAnchor="middle" dominantBaseline="central">{frame.labels ? frame.labels[i] : minus(w)}</text>
               </g>
             )}
           </g>

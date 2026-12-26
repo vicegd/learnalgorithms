@@ -87,6 +87,8 @@ function rangeSum(prefix, from, to) {
 
 </CodeTabs>
 
+<VisualizerLink algorithm="prefix" name="Prefix sums">How the sums are built, and the subtraction that answers each question.</VisualizerLink>
+
 The array has $n + 1$ positions, and the first one is 0: the sum of no days. Without it, the ranges that start on day 0 would need a special case.
 
 Preparing costs $O(n)$, and each question, $O(1)$. For $q$ questions, $O(n + q)$ instead of $O(n \cdot q)$. In exchange, we need $O(n)$ memory, and the data **must not change**: if the sales of one day are corrected, all the sums after it are wrong.
@@ -282,6 +284,8 @@ function longestWithoutRepeats(text) {
 ```
 
 </CodeTabs>
+
+<VisualizerLink algorithm="letters" name="Window of variable size">How the window grows and shrinks. Try your own words.</VisualizerLink>
 
 Brute force would look at the $n(n + 1)/2$ possible runs. Here neither of the two ends ever goes back, so the cost is $O(n)$ on average, with a hash table.
 

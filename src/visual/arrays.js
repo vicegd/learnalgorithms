@@ -133,6 +133,69 @@ export function counting({list}) {
   return frames;
 }
 
+/** Radix sort: ten queues, one digit at a time, from the last one. */
+export function radix({list}) {
+  const frames = []; let a = [...list]; const digits = String(Math.max(...a)).length; const queues = Array.from({length: 10}, () => []);
+  const NAMES = ['units', 'tens', 'hundreds'];
+  const frame = (text, state, marks, rest) => frames.push({text, rows: [{name: 'Array', cells: cells(a, state)}], at: {}, table: queues.map((q, i) => ({s: marks.at === i ? 'key' : '', items: q.map((t, k) => ({t, s: marks.at === i && k === q.length - 1 ? 'swap' : ''}))})), ...rest});
+  frame(`The largest number has ${digits} ${digits === 1 ? 'digit' : 'digits'}: ${digits} ${digits === 1 ? 'pass' : 'passes'}. There is a queue for each digit, from 0 to 9.`, () => '', {}, {line: 'init'});
+  for (let d = 0; d < digits; d += 1) {
+    a.forEach((x, i) => {
+      const digit = Math.floor(x / 10 ** d) % 10; queues[digit].push(x);
+      frame(`${x}: the digit of the ${NAMES[d]} is ${digit}. It goes to queue ${digit}.`, (k) => (k === i ? 'key' : k < i ? 'out' : ''), {at: digit}, {line: 'put', pass: d + 1, ask: {q: `Now, by the ${NAMES[d]}. To which queue does ${x} go?`, number: digit}});
+    });
+    a = queues.flat(); queues.forEach((q) => { q.length = 0; });
+    frame(`Collect the queues in order, from 0 to 9. The numbers are sorted by their last ${d ? `${d + 1} digits` : 'digit'}.`, () => 'swap', {}, {line: 'collect', collected: true});
+  }
+  frame('Sorted, digit by digit, without comparing any number with another.', () => 'sorted', {}, {line: 'end', result: a});
+  return frames;
+}
+
+/** The longest run of letters without repetitions. */
+export function letters({text}) {
+  const list = [...text]; const frames = []; const seen = {}; let start = 0; let best = 0; let win = [0, -1];
+  const frame = (t, end, state = {}, rest = {}) => frames.push({text: t, rows: [{name: 'Text', cells: cells(list, (i) => state[i] || (i >= start && i <= end ? 'key' : i < start ? 'out' : ''))}], at: end >= 0 && end < list.length ? {start, end} : {}, band: end >= start ? [start, Math.min(end, list.length - 1)] : undefined, vars: {start, best}, ...rest});
+  frame('The window is empty. Its right end will always move forward.', -1, {}, {line: 'init'});
+  list.forEach((c, end) => {
+    const inside = seen[c] !== undefined && seen[c] >= start; const before = seen[c];
+    const ask = end ? {q: `The window has ${list.slice(start, end).join('')}. Now ${c} comes. Is it already in the window?`, options: ['Yes', 'No'], answer: inside ? 'Yes' : 'No'} : undefined;
+    if (inside) { frame(`${c} is already in the window, in position ${before}.`, end, {[before]: 'wrong', [end]: 'wrong'}, {line: 'repeated', ask}); start = before + 1; }
+    seen[c] = end; const size = end - start + 1; const better = size > best; if (better) { best = size; win = [start, end]; }
+    frame(`${inside ? `The window now starts in position ${start}, just after it` : `${c} enters the window`}. It has ${size}${better ? ', the longest so far' : ''}.`, end, {}, {line: better ? 'best' : 'enter', ask: inside ? undefined : ask});
+  });
+  start = win[0];
+  frame(`The longest run is ${list.slice(win[0], win[1] + 1).join('')}, with ${best}. Neither end has ever gone back.`, list.length, Object.fromEntries(list.map((_, i) => [i, i >= win[0] && i <= win[1] ? 'sorted' : 'out'])), {line: 'end', band: win, result: best});
+  return frames;
+}
+
+/** Quickselect: the median, with the partition of the repository (the pivot is the central element). */
+export function quickselect({list}) {
+  const a = [...list]; const k = Math.floor(a.length / 2); const frames = []; let left = 0; let right = a.length - 1; let comparisons = 0;
+  const frame = (text, state = {}, rest = {}, at = {}) => frames.push({text, rows: [{name: 'Array', cells: cells(a, (i) => state[i] || (i < left || i > right ? 'out' : ''))}], at: {k, ...at}, band: [left, right], comparisons, vars: {left, right, k}, ...rest});
+  const swap = (i, j) => { [a[i], a[j]] = [a[j], a[i]]; };
+  frame(`The median would be in position ${k}, if the array were sorted. We look only for that one.`, {[k]: 'compare'}, {line: 'init'});
+  while (left < right) {
+    const center = Math.floor((left + right) / 2); const pivot = a[center];
+    swap(left, center);
+    frame(`The pivot is the one in the center, ${pivot}. Put it at the beginning.`, {[left]: 'key'}, {line: 'pivot', pivot: true});
+    let s = left;
+    for (let i = left + 1; i <= right; i += 1) {
+      comparisons += 1; const small = a[i] <= pivot;
+      if (small) { s += 1; swap(s, i); }
+      frame(small ? `${a[s]} is not larger than ${pivot}: it goes to the left part.` : `${a[i]} is larger than ${pivot}: it stays on the right.`, {[left]: 'key', ...Object.fromEntries(Array.from({length: s - left}, (_, x) => [left + 1 + x, 'compare'])), [small ? s : i]: small ? 'swap' : 'wrong'}, {line: small ? 'small' : 'large'}, {i});
+    }
+    swap(left, s);
+    frame(`The pivot goes between the two parts: ${pivot} is in position ${s}, its final one.`, {[s]: 'sorted'}, {line: 'place'}, {p: s});
+    const ask = {q: `${pivot} is in its final position, ${s}, and we want position ${k}. Where do we go on?`, options: ['Left part', 'Right part', 'We have finished'], answer: s === k ? 'We have finished' : s > k ? 'Left part' : 'Right part'};
+    if (s === k) { frame(`${s} is the position that we wanted: the median is ${pivot}. It took ${comparisons} comparisons, and the rest is not sorted.`, {[k]: 'sorted'}, {line: 'found', ask, result: pivot}); return frames; }
+    const gone = s > k ? right - s + 1 : s - left + 1;
+    if (s > k) right = s - 1; else left = s + 1;
+    frame(`We want position ${k}, so go on in the ${s > k ? 'left' : 'right'} part. Discard ${gone} ${gone === 1 ? 'element' : 'elements'} without sorting them.`, {}, {line: s > k ? 'left' : 'right', ask});
+  }
+  frame(`Only one is left: the median is ${a[k]}. It took ${comparisons} comparisons.`, {[k]: 'sorted'}, {line: 'one', result: a[k]});
+  return frames;
+}
+
 const numbers = (text, min, max, low = 0, high = 99) => {
   const p = String(text || '').trim().split(/[\s,;]+/).filter(Boolean);
   return p.length >= min && p.length <= max && p.every((x) => /^-?\d{1,2}$/.test(x) && Number(x) >= low && Number(x) <= high) ? p.map(Number) : null;
@@ -155,9 +218,15 @@ export const ARRAY_ALGORITHMS = {
     read: (a, v) => { const list = numbers(a, 1, MAX_ARRAY); return list && both(list, one(v, 1, list.length)); }, error: `Write up to ${MAX_ARRAY} whole numbers from 0 to 99, and a size that is not larger than the array.`},
   subarray: {name: 'Maximum subarray', idea: 'Kadane: at each position, the best sum that ends there either extends the previous one or starts again.', lesson: '/concepts/divide-and-conquer/maximum-subarray#a-better-question-on', data: {list: [3, -5, 4, -1, 2, 1, -6, 3]}, run: subarray, fields: ['Array'],
     read: (a) => { const list = numbers(a, 1, MAX_ARRAY, -99); return list && {list}; }, error: `Write up to ${MAX_ARRAY} whole numbers from −99 to 99.`},
+  letters: {name: 'Window of variable size', idea: 'The longest run of letters without repetitions. If a letter is repeated, the window starts just after it.', lesson: `${REPEATED}#a-window-that-grows-and-shrinks`, data: {text: 'programming'}, run: letters, fields: ['Text'],
+    read: (t) => { const text = String(t || '').trim().toLowerCase(); return /^[a-z]{1,16}$/.test(text) ? {text} : null; }, error: 'Write from 1 to 16 letters, without spaces.'},
+  quickselect: {name: 'Quickselect', idea: 'The median without sorting: after each partition of Quicksort, only one of the two parts matters.', lesson: '/concepts/divide-and-conquer/majority-mode-and-median#the-median', data: {list: [4, 5, 6, 1, 3, 2, 7]}, run: quickselect, fields: ['Array'],
+    read: (a) => { const list = numbers(a, 1, MAX_ARRAY); return list && {list}; }, error: `Write up to ${MAX_ARRAY} whole numbers from 0 to 99.`},
 };
 /** It is in the group of sorting, but it works on counters and not on exchanges. */
 export const COUNTING = {
   counting: {name: 'Counting sort', idea: 'Counts how many times each value appears, and writes each one as many times. It never compares two elements.', lesson: '/concepts/sorting/sorting-without-comparisons#counting-sort', data: {list: [3, 1, 0, 3, 1, 3]}, run: counting, fields: ['Array'],
     read: (a) => { const list = numbers(a, 1, MAX_ARRAY, 0, 11); return list && {list}; }, error: `Write up to ${MAX_ARRAY} whole numbers from 0 to 11: it needs one counter for each value.`},
+  radix: {name: 'Radix sort', idea: 'Sorts by the last digit, then by the one before, and so on. Each pass keeps the order of the previous ones.', lesson: '/concepts/sorting/sorting-without-comparisons#radix-sort', data: {list: [170, 45, 75, 90, 802, 24, 2, 66]}, run: radix, fields: ['Array'],
+    read: (a) => { const p = String(a || '').trim().split(/[\s,;]+/).filter(Boolean); return p.length && p.length <= 12 && p.every((x) => /^\d{1,3}$/.test(x)) ? {list: p.map(Number)} : null; }, error: 'Write up to 12 whole numbers from 0 to 999.'},
 };
